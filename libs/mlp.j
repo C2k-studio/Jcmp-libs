@@ -1,4 +1,4 @@
-// mlp 0.1.0 -- train a small network in a few lines (on top of <neuron>).   #import <mlp>
+// mlp 0.1.2 -- train a small network in a few lines (on top of <neuron>).   #import <mlp>
 //   int[] sizes = arr(3);  sizes.push(2); sizes.push(16); sizes.push(1);
 //   Mlp net = Mlp::make(sizes, Mlp::TANH(), 1);                  // layers 2 -> 16 -> 1; the activation between them; the seed
 //   net.fit(x, y, 300, 0.01);                                   // x: Tensor32 (rows of inputs), y: Tensor32 (rows of outputs); 300 epochs, learning rate
@@ -157,8 +157,8 @@ struct Mlp {
     }
 
     bool save(self, String path) {
-        String cfg = str(self.act) + " " + str(self.sizes.len);
-        for i in 0..self.sizes.len { cfg = cfg + " " + str(self.sizes[i]); }
+        String cfg = stg(self.act) + " " + stg(self.sizes.len);
+        for i in 0..self.sizes.len { cfg = cfg + " " + stg(self.sizes[i]); }
         cfg = cfg + "\n";
         if !self.g.save(path) { return false; }
         switch Fs::write_text(path + ".cfg", cfg) {

@@ -1,4 +1,4 @@
-// gpu 0.2.0 -- the graphics chip for J2K programs.   #import <gpu>   (needs jcmp 1.1.0.0; license: MPL-2.0)
+// gpu 0.2.2 -- the graphics chip for J2K programs.   #import <gpu>   (needs jcmp 1.1.0.0; license: MPL-2.0)
 //   Gpu g = Gpu::open(320, 180);                  // a picture of 320 x 180 logical pixels, scaled to the screen (in the Jaric app)
 //   if !g.ok() { jout << "no graphics chip here\n"; return; }
 //   g.load(1, "ship.png");                        // a picture file becomes the texture 1
@@ -84,7 +84,7 @@ struct Gpu {
             Option::Some(t): { tmp = t; }
             Option::None: { }
         }
-        g.path = tmp + "/gpu-cmd-" + str(Sys::getpid());
+        g.path = tmp + "/gpu-cmd-" + stg(Sys::getpid());
         g.fd = Sys::open_write(g.path.c());
         if g.fd < 0 { g.alive = false; return g; }
         g.buf_cap = 65536;

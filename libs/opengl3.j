@@ -1,4 +1,4 @@
-// opengl3 0.3.0 -- OpenGL ES 3.1 (and 2.0) from J2K, on the real driver of the phone: no app is needed.   #import <opengl3>
+// opengl3 0.3.1 -- OpenGL ES 3.1 (and 2.0) from J2K, on the real driver of the phone: no app is needed.   #import <opengl3>
 //   (needs jcmp 1.2.3 for the automatic dynamic build, or jcmp -dyn before; the library native; license: MPL-2.0)
 //   0.2.0: textures (make_texture, make_target_texture), framebuffers (render to a texture), vertex arrays, indices (Ints, draw_elements), instancing, additive blending; native 0.1.1 has call9 (glTexImage2D).
 //   0.3.0: Gl::attach(w, h) uses the OpenGL ES context that an app made current (the game is a .so loaded by a GLSurfaceView); a program that imports <opengl3> needs no -dyn.
@@ -139,7 +139,7 @@ struct Gl {
         if major >= 3 && minor > 0 { Native::poke32(cx + 8, 12539); Native::poke32(cx + 12, minor); n = 16; }   // EGL_CONTEXT_MINOR_VERSION
         Native::poke32(cx + n, 12344);
         g.ctx = Native::call4(make_ctx, g.dpy, cfg, 0, cx);
-        if g.ctx == 0 { g.log = "eglCreateContext failed: this phone has no OpenGL ES " + str(major) + "." + str(minor); return g; }
+        if g.ctx == 0 { g.log = "eglCreateContext failed: this phone has no OpenGL ES " + stg(major) + "." + stg(minor); return g; }
         if Native::call4(make_current, g.dpy, g.surf, g.surf, g.ctx) == 0 { g.log = "eglMakeCurrent failed"; return g; }
         g.ok = true;
         i64 gs = g.fn("glGetString");

@@ -1,4 +1,4 @@
-// web 0.1.0 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net>; license: MPL-2.0)
+// web 0.1.2 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net>; license: MPL-2.0)
 //   HttpResponse r = Web::request("POST", "https://api.example.org/x", "Authorization: Bearer KEY", "{\"a\":1}")?;
 //   jout << r.status << " " << r.body << "\n";          // r.header("content-type") reads a header of the answer
 //   Web::get(url, headers)    Web::post_json(url, headers, json)    Web::post_form(url, headers, "a=1&b=2")
@@ -67,7 +67,7 @@ struct Web {
         }
         String req = method + " " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nUser-Agent: j2k-web\r\nAccept: */*\r\nConnection: close\r\n";
         if headers.len > 0 { req = req + headers + "\r\n"; }
-        if body.len > 0 || method == "POST" || method == "PUT" || method == "PATCH" { req = req + "Content-Length: " + str(body.len) + "\r\n"; }
+        if body.len > 0 || method == "POST" || method == "PUT" || method == "PATCH" { req = req + "Content-Length: " + stg(body.len) + "\r\n"; }
         req = req + "\r\n" + body;
         switch Net::http_chan_send(secure, h, req) {
             Result::Ok(n): { }

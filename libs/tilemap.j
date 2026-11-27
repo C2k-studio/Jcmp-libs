@@ -1,4 +1,4 @@
-// tilemap 0.1.0 -- the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving.   #import <tilemap>   (needs jcmp 1.2.1.0; license: MPL-2.0)
+// tilemap 0.1.1 -- the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving.   #import <tilemap>   (needs jcmp 1.2.1.0; license: MPL-2.0)
 //   TileMap m = TileMap::make(2000, 600, 2);   m.set(0, 10, 20, 5);   int t = m.get(0, 10, 20);       // 2000 x 600 tiles, 2 layers (0 ground, 1 things on it); a tile is a number 0..65535
 //   if m.dirty(0, 10, 20) { ... }   m.clean();                                                        // which chunks changed since the last clean (to draw or save only those)
 //   m.save("world.jw"); TileMap w = TileMap::load("world.jw", @ok);
@@ -82,13 +82,13 @@ struct TileMap {
 
     // the world as text: a header, then for each chunk that exists  layer chunk  and its 256 numbers (the file of a save; small, readable)
     void save(self, String path) {
-        String s = "tilemap 1 " + str(self.w) + " " + str(self.h) + " " + str(self.layers) + "\n";
+        String s = "tilemap 1 " + stg(self.w) + " " + stg(self.h) + " " + stg(self.layers) + "\n";
         i64 total = self.layers * self.cw * self.ch;
         for c in 0..total {
             i64 at = self.chunk_of[c];
             if at == 0 { continue; }
-            s.append("c " + str(c));
-            for k in 0..256 { s.append(" "); s.append(str(self.data[(at - 1) * 256 + k])); }
+            s.append("c " + stg(c));
+            for k in 0..256 { s.append(" "); s.append(stg(self.data[(at - 1) * 256 + k])); }
             s.append("\n");
         }
         Fs::write_text(path, s);

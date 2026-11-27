@@ -1,4 +1,4 @@
-// llama 0.2.0 -- runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling.   #import <llama>   (needs <gguf>; license: MPL-2.0)
+// llama 0.2.2 -- runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling.   #import <llama>   (needs <gguf>; license: MPL-2.0)
 //   switch Lm::load("stories15M-q4_0.gguf") {
 //       Result::Ok(m): {
 //           int[] ids = m.encode("Once upon a time");              // token numbers (with the start token)
@@ -434,7 +434,7 @@ struct Lm {
                 m.wq = arr(m.layers + 1); m.wk = arr(m.layers + 1); m.wv = arr(m.layers + 1); m.wo = arr(m.layers + 1);
                 m.anorm = arr(m.layers + 1); m.gate = arr(m.layers + 1); m.down = arr(m.layers + 1); m.up = arr(m.layers + 1); m.fnorm = arr(m.layers + 1);
                 for l in 0..m.layers {
-                    String pre = "blk." + str(l) + ".";
+                    String pre = "blk." + stg(l) + ".";
                     m.wq.push(f.load_mat(pre + "attn_q.weight", @ok));
                     if !ok { return Lm::bad("missing " + pre + "attn_q.weight"); }
                     m.wk.push(f.load_mat(pre + "attn_k.weight", @ok));

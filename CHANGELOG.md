@@ -1,5 +1,10 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## Libraries brought up to Jexcmp 1.2.41 (2026-11-27)
+* **Added:** `console` `draw2d` `geom` `heap` `os` `pool` `rng` `utf8` 0.1.0 and `softcanvas` 0.1.0 in the index.
+* **Changed:** `profile` 0.2.0 (a start and a stop cost much less).
+* **Fixed:** `str(x)`, which stops working in jcmp 1.2.42, is written `stg(x)`: discord 0.2.2, gamej 0.2.4, gguf 0.2.2, gpu 0.2.2, llama 0.2.2, mlp 0.1.2, neuron 0.7.3, opengl3 0.3.1, shaders 0.1.1, telegram 0.1.1, tilemap 0.1.1, vulkan 0.3.2, web 0.1.2; `qr` 0.1.1 did not compile (it used `alloc`).
+
 ## exapi 0.1.0 (2026-11-27)
 * **Added:** `<exapi>`: ask the app exshell (0.1.89 or newer) from a program: `Ex::notify`, clipboard, open and share files, pick, sound, battery, torch, vibrate, sessions, settings, `Ex::system`, `Ex::send("tool args")`.
 * **Fixed:** none.
