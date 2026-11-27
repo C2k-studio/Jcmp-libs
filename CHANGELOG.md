@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## exapi 0.1.0 (2026-11-27)
+* **Added:** `<exapi>`: ask the app exshell (0.1.89 or newer) from a program: `Ex::notify`, clipboard, open and share files, pick, sound, battery, torch, vibrate, sessions, settings, `Ex::system`, `Ex::send("tool args")`.
+* **Fixed:** none.
+
 ## ui 0.1.0 (2026-11-04)
 * **Added:** `<ui>`: the parts of the screens of an app, in immediate mode, over `<canvas2d>`: `title`, `label`, `button`, `toggle`, `slider`, `cols(n)` / `end_cols`, `spacer`, and a theme (`u.th`). A tap clicks a button when the finger goes down and up inside its box. Text is the 3 x 5 font of `canvas_text` for now (capitals, digits, signs).
 * **Fixed:** none.
