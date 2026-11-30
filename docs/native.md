@@ -8,9 +8,9 @@ Install: `jc lib install native`   Use: `#import <native>`   Build the program w
 
 ```
 native 0.1.1 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from J2K.   #import <native>   (needs jcmp 1.1.1 or newer; license: MPL-2.0)
-int lib = Native::open("libvulkan.so");              // 0 when it is not there
-int fn = Native::sym(lib, "vkEnumerateInstanceVersion");
-int rc = Native::call1(fn, (int)@version);           // call1 .. call9: integer and pointer arguments, the result in x0
+i64 lib = Native::open("libvulkan.so");              // 0 when it is not there
+i64 fn = Native::sym(lib, "vkEnumerateInstanceVersion");
+i64 rc = Native::call1(fn, (i64)@version);           // call1 .. call9: integer and pointer arguments, the result in x0
 It works in a program built with  jcmp -dyn  (a dynamic executable: the loader of Android gives it libdl.so and libc.so) and in a
 shared library (-l) that Android loads. A static program (the default) has no libdl: Native::open gives 0 there.
 How: the memory of libdl.so is read (the maps of the process and its ELF tables) to find dlopen and dlsym, then they are called
@@ -23,13 +23,13 @@ through function pointers. Floating point arguments: callf1 .. callf4 (float arg
 #import <stdlib>
 #import <native>
 int main() {
-    int lib = Native::open("libvulkan.so");         // build with:  jcmp -dyn native.jk -o native
+    i64 lib = Native::open("libvulkan.so");         // build with:  jcmp -dyn native.jk -o native
     if lib == 0 { cout << "no libvulkan (build with jcmp -dyn)\n"; return 1; }
-    int fn = Native::sym(lib, "vkEnumerateInstanceVersion");
+    i64 fn = Native::sym(lib, "vkEnumerateInstanceVersion");
     char out[16];
     out[0] = 0; out[1] = 0; out[2] = 0; out[3] = 0;
-    Native::call1(fn, (int)@out);
-    int v = Native::peek32((int)@out);
+    Native::call1(fn, (i64)@out);
+    int v = Native::peek32((i64)@out);
     cout << "Vulkan " << (v >> 22) << "." << ((v >> 12) & 1023) << "\n";
     return 0;
 }
@@ -49,8 +49,8 @@ Every function below is used as shown: `Type::name(...)` is a static function, `
 
 | call | gives | what it does |
 |---|---|---|
-| `Native::open(String lib)` | `int` | the handle of a library (`libvulkan.so` ...), 0 if it is not there or the program was not built with `-dyn` |
-| `Native::sym(int handle, String name)` | `int` | the address of a function of a library, 0 if none |
+| `Native::open(String lib)` | `i64` | the handle of a library (`libvulkan.so` ...), 0 if it is not there or the program was not built with `-dyn` |
+| `Native::sym(i64 handle, String name)` | `i64` | the address of a function of a library, 0 if none |
 | `Native::call0(int fn)` | `int` | call a C function (an address) with no argument |
 | `Native::call1(int fn, int a)` | `int` | ... with 1 whole number or pointer |
 | `Native::call2(int fn, int a, int b)` | `int` | ... with 2 |
@@ -75,3 +75,5 @@ Every function below is used as shown: `Type::name(...)` is a static function, `
 | `Native::peek64(int a)` | `int` | read 64 bits |
 | `Native::poke32(int a, int v)` | `void` | write 32 bits |
 | `Native::poke64(int a, int v)` | `void` | write 64 bits |
+
+A handle of a library and an address of a function are 64-bit: keep them in `i64`. `int` has 32 bits, and a cut address ends the program. From 0.1.2 `#import <native>` works on its own.

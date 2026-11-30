@@ -23,10 +23,10 @@ jai 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/jai.j
 jobs 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/jobs.j fcc752c3d79e0f882a2796142f5c8997a9acdbd4b0be126495d52953b9712768
 llama 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/llama.j 6b68e12f110ceb7fba1b060979d457ae810f457ef76dc4d70911f09eea4f3b1b
 mlp 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/mlp.j 22926b16337dfcb451d3eea81e42553e9f073124a02443c4635b68abaa45a171
-native 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/native.j b652d074087de7c3b41e00acc44d12c14230a7aac4c2f086b171e9e8e783d2d8
+native 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/native.j 02cb0e2ea4b743944ceed9191a618d4dc10807ffec0d0f6923077069f3a7b41a
 neuron 0.7.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/neuron.j 9fefa54f0f8436c5de3512f4dd7cb71ee4c64ff6a8c757c773b5eea0d1595f2c
 neurongpu 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/neurongpu.j af7e5df964b6d6a8624c210818d0f8374ef7d9ff3f142952fee8f49b4a43693b
-npu 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/npu.j 4223f5d7868e7a497686ca9d22e83e6b7183e2a5d08b78b1eb4cce359471f39f
+npu 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/npu.j 588dee85ee0103f4ccdeda58ee767bd16275f72e2a4ddf5a9e64c30943623504
 opengl3 0.3.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/opengl3.j 811cde10e752293f22a8830ea3888a798b1465ffd39fa12fb0d6a177dbf853d3
 os 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/os.j 49fa41a67a7b28dfa7f7d58453bac85046f6a474c4b9681dd364c33fd11281e4
 phys2d 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/phys2d.j a4f19dea2ecbd56b154977712c3e63e2dfe6f135176a96686ad24d58824b9f34
