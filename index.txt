@@ -12,7 +12,8 @@ discord 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/d
 draw2d 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/draw2d.j 2049ae179709b8de9f32f976b70f14a56d1435f8160b81b1f323b4be63bd2a42
 example 1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/example.j cf5e1db20206e7ced9f9ce5f7bd42d4da222ecd96ffdf7fa8618eb018550ee34
 exapi 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/exapi.j 793d2db65254fb8b3c722b93787d7cb98cfe3d07abc652978f9c3dc1fe6a3901
-gamej 0.2.4 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamej.j ac5d23739e818020a72e8636eddd9075218653ac456f49704a705c7a5132bd82
+gamej 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
+gamelib 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamelib.j 92da0710ee40db6b08db43b68d297349dde9683aee54a6682a7370cba9f8ada8
 geom 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/geom.j d54ede10e3102025acb9529ecca2a6f7df4cf7cc303947715beae231fa8e3d62
 gguf 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gguf.j 019f4a9750c22d781e8cb1a84ee116e67a99bdab68677b2a595ede97a180c0a0
 glapp 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glapp.j f1107a3c8ab15a44d3dcd17aef9a4892a335c1c7b3de51745dbc2ddcf7021b2a

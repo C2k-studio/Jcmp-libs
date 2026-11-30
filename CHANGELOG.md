@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-11-30: gamelib
+* **Changed:** the engine `<gamej>` is now `<gamelib>` (0.3.0, the same code): the name says what it is. `<gamej>` stays as a thin library that imports `<gamelib>`, so old projects still build.
+
 ## npu 0.3.0 and native 0.1.2 (2026-11-30)
 * **Added:** `<npu>`: a convolution (`NpuConv2d`) and a whole network as one model on the NPU (`NpuNet`: convolution, one filter per channel, the largest of 2 x 2, twice as large, adding, relu, sigmoid).
 * **Fixed:** `<native>` works on its own (`#import <native>`); the manual keeps handles in `i64` (an `int` cuts them).
