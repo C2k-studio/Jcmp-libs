@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-01: gamelib 0.3.4 (on the branch next, not released)
+* **Changed:** in exshell a game opens in the screen window by itself and leaves the terminal as it is; `-popup` is not needed (still taken). `GAMEJ_TERM=1` draws in the terminal.
+
 ## 2026-12-01: exapi 0.2.0
 * **Added:** `Ex::popup(command)`: a new session in a floating window (exshell 0.1.113 or newer).
 
