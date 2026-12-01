@@ -1,4 +1,28 @@
-# gguf 0.1.0
+# `<gguf>` — a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32
+
+Version 0.2.2 · source: [`libs/gguf.j`](../libs/gguf.j) · license MPL-2.0
+
+## Install and use
+
+```
+jex install gguf neuron simd        # fetch it (once)
+jex list                      # every library; a * marks the ones installed
+jex remove gguf         # take it away
+```
+
+In your program:
+
+```
+#import <neuron>
+#import <simd>
+#import <gguf>
+```
+
+Build: `jexcmp program.jex -o program`
+
+It uses: [`<neuron>`](neuron.md), [`<simd>`](simd.md) (installed with the same command above).
+
+## Guide
 
 A reader of GGUF model files (the format of llama.cpp and many model sites). `#import <gguf>` (needs `neuron`, for `Tensor32`).
 
@@ -19,3 +43,104 @@ switch Gg::open("model.gguf") {
 * The header is read into memory (up to 64 MB); a tensor is read from the file only when `load` is called, so a big model costs memory only for the tensors you use.
 * Tested on a small file with all four tensor types, a Thai name, arrays, and a file that is not GGUF.
 * 0.2.0: `load_mat(i)` gives a `QMat` (int8 values and scales) for Q8_0 / Q4_0 tensors without making float32 first; `load` still gives float32.
+
+## About (the header of the library)
+
+```
+gguf 0.2.2 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <neuron>, <simd>; license: MPL-2.0)
+switch Gg::open("model.gguf") {
+Result::Ok(f): {
+jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";
+for i in 0..f.tensor_count() { jout << f.name(i) << " " << f.shape_text(i) << " type " << f.type_name(i) << "\n"; }
+Tensor32 w = f.load("token_embd.weight");          // dequantised to float32; shape = [ne1, ne0] (rows, row width)
+}
+Result::Err(e): { jout << e.message << "\n"; }
+}
+Types read: F32, F16, Q8_0, Q4_0 (the ones small models use); other tensor types are listed but load() gives an Error text via ok=false.
+f.tokens (the vocabulary), f.merges (BPE merges, if the file has them). The whole header is read into memory (up to 64 MB); a tensor is read from the file when it is loaded.
+```
+
+## Reference
+
+`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
+
+### struct `GgReader`
+
+| field | type | what it is |
+|---|---|---|
+| `b` | `String` |  |
+| `p` | `i64` |  |
+| `bad` | `bool` |  |
+
+| call | gives | what it does |
+|---|---|---|
+| `x.u8()` | `i64` |  |
+| `x.u32()` | `i64` |  |
+| `x.u64()` | `i64` |  |
+| `x.str()` | `String` |  |
+
+### struct `QMat`
+
+a matrix of a model: quantised tensors (Q8_0, Q4_0) are kept as bytes (int8, one byte per weight) with a scale for every 32 weights, so a product with them moves a quarter of the memory of float32 and can use the int8 dot product (i8x16.dot); other types are float32 in `f`
+
+| field | type | what it is |
+|---|---|---|
+| `quant` | `i64` | 1: wq / ws hold the weights; 0: f holds them |
+| `f` | `Tensor32` |  |
+| `rows` | `i64` |  |
+| `cols` | `i64` |  |
+| `wq` | `i64` | the address of rows * cols int8 weights (row after row) |
+| `ws` | `i64` | the address of rows * cols / 32 float scales |
+
+### struct `GgufFile`
+
+| field | type | what it is |
+|---|---|---|
+| `path` | `String` |  |
+| `version` | `i64` |  |
+| `align` | `i64` |  |
+| `data_start` | `i64` |  |
+| `keys` | `String[]` | the metadata: names ... |
+| `vals` | `String[]` | ... and values as text (an array shows as "[array of N]") |
+| `tokens` | `String[]` | tokenizer.ggml.tokens |
+| `merges` | `String[]` | tokenizer.ggml.merges |
+| `scores` | `double[]` | tokenizer.ggml.scores (the score of every token, for the SentencePiece merges) |
+| `t_names` | `String[]` |  |
+| `t_type` | `i64[]` |  |
+| `t_off` | `i64[]` |  |
+| `t_dims` | `i64[]` | 4 numbers per tensor (ne0 first; unused ones are 1) |
+| `t_nd` | `i64[]` |  |
+
+| call | gives | what it does |
+|---|---|---|
+| `x.meta(String key)` | `String` |  |
+| `x.meta_int(String key, i64 fallback)` | `i64` |  |
+| `x.meta_double(String key, double fallback)` | `double` |  |
+| `x.tensor_count()` | `i64` |  |
+| `x.name(i64 i)` | `String` |  |
+| `x.find(String name)` | `i64` |  |
+| `x.type_name(i64 i)` | `String` |  |
+| `x.shape_text(i64 i)` | `String` | the dimensions as text, the widest-varying first as GGUF writes them: "4096 32000" |
+| `x.elements(i64 i)` | `i64` |  |
+| `x.supported(i64 i)` | `bool` |  |
+| `x.load_at(i64 i, bool^ ok)` | `Tensor32` | the numbers of the tensor i as float32. The shape is [ne_last .. ne1, ne0] (one dimension: [1, ne0]); ok is false for a type that is not read |
+| `x.load_mat(String name, bool^ ok)` | `QMat` | a weight matrix: Q8_0 and Q4_0 stay as int8 + scales (Q4_0 is widened to one byte per weight), the other types become float32 |
+| `x.load(String name, bool^ ok)` | `Tensor32` | by name; a missing name or an unsupported type gives a 1 x 1 table with ok false |
+
+### struct `Gg`
+
+| call | gives | what it does |
+|---|---|---|
+| `Gg::bad(String why)` | `Result<GgufFile, Error>` |  |
+| `Gg::open(String path)` | `Result<GgufFile, Error>` |  |
+
+### Functions (not in a type)
+
+| call | gives | what it does |
+|---|---|---|
+| `gg_half(i64 h)` | `double` | a half precision number (16 bits) as a double |
+| `gg_f32(i64 bits)` | `float` | the four bytes of a float32 (as an int) as a float |
+
+## See also
+
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)

@@ -1,6 +1,6 @@
 # Lesson: `<simd>` - four numbers in one step
 
-**Install:** `jc lib install simd`   **Use:** `#import <simd>`
+**Install:** `jex install simd`   **Use:** `#import <simd>`
 
 One NEON register holds 128 bits: two doubles, four floats or whole numbers, or sixteen bytes. An operation on a vector works on every lane at once.
 

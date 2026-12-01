@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""gendocs.py: writes docs/NAME.md for every library of libs/ from its header comment, its functions and examples/NAME.jk (+ the output of the example).
+"""gendocs.py: writes docs/NAME.md for every library of libs/ from its header comment, its functions and examples/NAME.jex (+ the output of the example).
 Run it from the root of the repository:  python3 tools/gendocs.py  [--jcmp path-to-jcmp]"""
 import os, re, subprocess, sys
-jcmp = sys.argv[sys.argv.index("--jcmp") + 1] if "--jcmp" in sys.argv else "jcmp"
+jcmp = sys.argv[sys.argv.index("--jcmp") + 1] if "--jcmp" in sys.argv else "jexcmp"
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 libs = os.path.join(root, "libs")
 env = dict(os.environ, J2K_PATH=libs)
@@ -19,9 +19,9 @@ ABOUT = {
  "deflate": ("CRC-32, DEFLATE and gzip", "Compress and decompress data in memory, make and open `.gz` data."),
  "gamej": ("Jaric Engine: a small game engine", "The loop, input, time, 2D drawing, text, pictures made of letters, collision, sound and touch; in a terminal or on a surface in the Jaric app."),
  "gpu": ("the graphics chip through the Jaric app", "Commands for triangles, rectangles, lines, textures and tints are sent in one batch per picture; the app draws them with OpenGL ES."),
- "native": ("call the libraries of the system", "`dlopen`, `dlsym` and calls of C functions from J2K; the program must be built with `jcmp -dyn`."),
- "opengl3": ("OpenGL ES 3.1 / 2.0 on the real driver", "Off-screen drawing with shaders (GLSL), triangles, reading pixels and compute shaders on the graphics chip; build with `jcmp -dyn`."),
- "vulkan": ("Vulkan on the real driver (first step)", "An instance and the first chip: name, version, memory and queues; the rest of Vulkan is built with `native`; build with `jcmp -dyn`."),
+ "native": ("call the libraries of the system", "`dlopen`, `dlsym` and calls of C functions from J2K; the program must be built with `jexcmp -dyn`."),
+ "opengl3": ("OpenGL ES 3.1 / 2.0 on the real driver", "Off-screen drawing with shaders (GLSL), triangles, reading pixels and compute shaders on the graphics chip; build with `jexcmp -dyn`."),
+ "vulkan": ("Vulkan on the real driver (first step)", "An instance and the first chip: name, version, memory and queues; the rest of Vulkan is built with `native`; build with `jexcmp -dyn`."),
 }
 
 D = {
@@ -143,6 +143,65 @@ D = {
  "Vk.fn": "the address of a Vulkan function by name", "Vk.api_text": "the Vulkan version as text", "Vk.open": "make an instance and look at the first chip: `device_name`, `api_version`, `memory_mb`, `has_compute`, `queue_families`; `ok` and `log`", "Vk.close": "destroy the instance",
 }
 
+
+D.update({ 'Ansi.esc': 'the control sequence ESC [ followed by tail', 'Ansi.reset': 'back to the normal colour and style', 'Ansi.wrap': 'text between a style code and the reset', 'Ansi.red': 'the text in red', 'Ansi.green': 'the text in green', 'Ansi.yellow': 'the text in yellow', 'Ansi.blue': 'the text in blue', 'Ansi.magenta': 'the text in magenta', 'Ansi.cyan': 'the text in cyan', 'Ansi.gray': 'the text in gray', 'Ansi.bold': 'the text in bold', 'Ansi.dim': 'the text dimmed', 'Ansi.under': 'the text underlined', 'Ansi.rgb': 'the code that sets the text colour to red, green, blue (0 to 255)', 'Ansi.back': 'the same for the background colour', 'Ansi.clear': 'the code that clears the terminal', 'Ansi.move': 'the code that moves the cursor to a row and column (from 1)', 'Ansi.hide_cursor': 'the code that hides the cursor', 'Ansi.show_cursor': 'the code that shows it again', 'Ansi.bar': 'a progress bar of `width` characters for done of total', 'Ansi.yes': 'ask a yes / no question; Enter alone gives `def`', 'Ansi.choose': 'ask to pick one of the options written as "a|b|c"; gives its number', 'Args.parse': 'sort the words of a command line into flags, values and plain words', 'Args.refresh': 'read the words again (after changing them)', 'Args.flag': 'true when the flag is given', 'Args.value': 'the word after the flag (or after `=`), else the fallback', 'Args.number': 'the same as a whole number', 'Astar.iabs': 'the number without its sign (used inside)', 'Astar.put': 'put a number into the queue (used inside)', 'Astar.take': 'take the smallest number out of the queue (used inside)', 'Astar.path': 'the places y * w + x from the start to the goal; empty when there is no way', 'BigInt.zero': 'the number 0', 'BigInt.from': 'a whole number (0 or more) as a BigInt', 'BigInt.parse': 'a number from its digits', 'BigInt.trim': 'drop zeros in front (used inside)', 'BigInt.is_zero': 'true when it is 0', 'BigInt.compare': '-1, 0 or 1: smaller, equal or bigger', 'BigInt.add': 'the sum', 'BigInt.sub': 'the difference (0 when the answer would be below 0)', 'BigInt.mul': 'the product', 'BigInt.div_small': 'divide by a small number; the remainder is stored through `rest`', 'BigInt.text': 'the digits as a String', 'BigInt.digits': 'how many digits it has', 'Dialog.parse': 'read a talk from its text (== place, lines, > choice -> place)', 'Dialog.find': 'the number of a place, -1 when there is none', 'Dialog.go': 'go to a place; false when there is none', 'Dialog.over': 'true when the talk has ended', 'Dialog.choose': 'take choice n', 'Dialog.check': 'the first choice that goes to a missing place ("" when all are good)', 'Md5.rotl': 'turn the bits of a 32-bit number (used inside)', 'Md5.hex': 'the MD5 of the bytes of a String, as 32 hex digits', 'Sha1.rotl': 'turn the bits of a 32-bit number (used inside)', 'Sha1.hex': 'the SHA-1 of the bytes of a String, as 40 hex digits', 'Ease.clamp01': 't kept between 0 and 1', 'Ease.lerp': 'the value between a and b at t', 'Ease.mix': 'the same with t first', 'Ease.linear': 'even speed', 'Ease.in_quad': 'slow start', 'Ease.out_quad': 'slow end', 'Ease.in_out_quad': 'slow start and end', 'Ease.in_cubic': 'slower start', 'Ease.out_cubic': 'slower end', 'Ease.in_out_cubic': 'slower start and end', 'Ease.in_sine': 'gentle start', 'Ease.out_sine': 'gentle end', 'Ease.in_out_sine': 'gentle start and end', 'Ease.out_back': 'goes a little past the end and comes back', 'Ease.out_bounce': 'bounces at the end', 'Ease.in_bounce': 'bounces at the start', 'Ease.out_elastic': 'swings around the end like a spring', 'Geom.sqr': 'v * v', 'Geom.dist': 'the distance between two points', 'Geom.point_in_rect': 'is the point inside the box', 'Geom.point_in_circle': 'is the point inside the circle', 'Geom.rect_hit': 'do two boxes touch', 'Geom.circle_hit': 'do two circles touch', 'Geom.circle_rect': 'does a circle touch a box', 'Geom.rect_push': 'do two boxes touch, and the move that takes the first one out', 'Geom.dist_point_segment': 'the distance from a point to a line piece', 'Geom.segments_hit': 'do two line pieces cross', 'Geom.cross': 'which side of a line a point is on (used inside)', 'Geom.on_segment': 'is a point of the line inside the piece (used inside)', 'Geom.ray_rect': 'how far along a ray the box is hit (below 0: never)', 'Geom.ray_circle': 'how far along a ray the circle is hit (below 0: never)', 'Geom.point_in_polygon': 'is the point inside the shape of n corners', 'Geom.polygon_area': 'the area of the shape', 'Glob.matches': 'does the name fit the pattern (* any text, ? one character, [a-c] one of)', 'Glob.one': 'match one character of the pattern (used inside)', 'Ini.make': 'an empty settings file', 'Ini.parse': 'read a settings text', 'Ini.find': 'the number of a setting, -1 when there is none', 'Ini.has': 'is the setting there', 'Ini.get': 'the value as text, else the fallback', 'Ini.get_int': 'the value as a whole number, else the fallback', 'Ini.get_bool': 'the value as yes / no, else the fallback', 'Ini.set': 'put a value', 'Ini.text': 'the settings as a file text', 'KeyMap.make': 'an empty key map', 'KeyMap.bind': 'let a key do an action', 'KeyMap.action': 'the action of a key ("" when it does nothing)', 'KeyMap.is': 'does this key do this action', 'KeyMap.code': 'the key number of a name ("a", "left", "space", ...)', 'KeyMap.name_of': 'the name of a key number', 'KeyMap.load': 'read lines  action = key, key ; gives how many words were not understood', 'KeyMap.text': 'the map as such lines', 'Lists.range': 'the numbers from `from` up to but not `to`', 'Lists.sum': 'the sum', 'Lists.min': 'the smallest', 'Lists.max': 'the biggest', 'Lists.average': 'the average', 'Lists.index_of': 'where v is first, -1 when it is not there', 'Lists.has': 'is v there', 'Lists.count': 'how many times v is there', 'Lists.reverse': 'turn the list around (in place)', 'Lists.shuffle': 'mix the list (in place; the same seed gives the same order)', 'Lists.unique': 'the values without repeats', 'Lists.search': 'find v in a sorted list', 'Lists.join': 'the Strings with `sep` between them', 'Lists.join_ints': 'the numbers as text with `sep` between them', 'Lists.find_text': 'where the text is, -1 when it is not there', 'Noise.make': 'noise with a seed', 'Noise.lattice': 'the random value at a whole point (used inside)', 'Noise.fade': 'the smooth step between points (used inside)', 'Noise.at': 'a smooth value 0 .. 1 at a point of the plane', 'Noise.at1': 'the same along one line', 'Noise.fbm': 'several layers added: hills with small bumps', 'Ring.make': 'a ring that holds cap things', 'Ring.push': 'add one; the oldest is dropped when the ring is full', 'Ring.size': 'how many it holds now', 'Ring.full': 'is it full', 'Ring.at': 'number i, 0 is the oldest', 'Ring.newest': 'the one added last', 'Ring.clear': 'empty it', 'Rng.make': 'random numbers that start from a seed', 'Rng.bits': '64 random bits', 'Rng.range': 'a whole number from lo up to but not hi', 'Rng.pick': 'a whole number from 0 up to but not n', 'Rng.unit': 'a number from 0.0 up to 1.0', 'Rng.between': 'a number between lo and hi', 'Rng.chance': 'true with the probability p', 'Rng.normal': 'a number from a bell curve (middle, spread)', 'Rng.shuffle': 'mix n numbers in place', 'SaveData.make': 'an empty save', 'SaveData.find': 'the number of a name, -1 when it is not there', 'SaveData.has': 'is the name there', 'SaveData.set': 'put a text under a name', 'SaveData.set_int': 'put a whole number', 'SaveData.set_bool': 'put yes / no', 'SaveData.get': 'the text of a name, else the fallback', 'SaveData.get_int': 'the whole number, else the fallback', 'SaveData.get_bool': 'yes / no, else the fallback', 'SaveData.remove': 'take a name away', 'SaveData.pack': 'make a text safe for one line (used inside)', 'SaveData.unpack': 'the other way (used inside)', 'SaveData.text': 'the whole save as text', 'SaveData.parse': 'a save from such a text', 'SaveData.save': 'write to a file (a second file first, then renamed); false when it fails', 'SaveData.load': 'read a file; `ok` is false when it cannot be read', 'SoftCanvas.init': 'an empty canvas', 'SoftCanvas.make': 'a picture of width x height pixels in memory', 'SoftCanvas.put': 'mix a colour into one pixel with a coverage 0 .. 1', 'SoftCanvas.begin': 'start a frame', 'SoftCanvas.end': 'finish a frame', 'SoftCanvas.clear': 'fill with one colour', 'SoftCanvas.rect': 'a filled box', 'SoftCanvas.tri_cov': 'how much of a pixel a triangle covers (used inside)', 'SoftCanvas.tri': 'a filled triangle', 'SoftCanvas.line': 'a line of a width', 'SoftCanvas.circle': 'a filled circle', 'SoftCanvas.has_instancing': 'false: not done by this canvas', 'SoftCanvas.has_shaders': 'false: not done by this canvas', 'SoftCanvas.load': 'load a picture file; gives its number', 'SoftCanvas.sample': 'one channel of a loaded picture at u, v (used inside)', 'SoftCanvas.image': 'draw a loaded picture in a box with a tint', 'SoftCanvas.get': 'the colour of a pixel', 'SoftCanvas.save_ppm': 'save the picture as a .ppm file', 'Table.make': 'a table with up to six column titles ("" for no column)', 'Table.right': 'align a column to the right', 'Table.row': 'add a row', 'Table.render': 'the table as text', 'Template.make': 'a template with no values', 'Template.find': 'the number of a name, -1 when it has no value', 'Template.set': 'give a name its text', 'Template.set_int': 'give a name a number', 'Template.fill': 'the text with every {name} replaced; names without a value stay', 'Template.missing': 'the first name of the text that has no value', 'Stopwatch.start': 'a stopwatch that starts now', 'Stopwatch.ms': 'milliseconds since the start', 'Stopwatch.seconds': 'seconds since the start', 'Stopwatch.reset': 'start again', 'Countdown.make': 'a countdown of ms milliseconds', 'Countdown.left_ms': 'milliseconds left', 'Countdown.done': 'true when the time is over', 'Countdown.restart': 'start again', 'Every.make': 'something every ms milliseconds', 'Every.tick': 'true once each time the time has passed', 'Tween.make': 'a value that goes from `from` to `to` in ms milliseconds', 'Tween.back_and_forth': 'go there and back for ever', 'Tween.restart': 'start again', 'Tween.step': 'let ms milliseconds pass', 'Tween.done': 'true when it has arrived', 'Tween.value': 'where the value is now', 'Url.parse': 'take an address apart: scheme, host, port, path, query, fragment', 'Url.param': 'the value of a name in the query, decoded', 'Url.encode': 'make a text safe inside an address (%xx)', 'Url.hexval': 'the value of a hex digit (used inside)', 'Url.decode': 'the other way (also + means a space)', 'Utf8.size': 'the bytes of a character that starts with this byte', 'Utf8.width_at': 'the bytes of the character at a byte position', 'Utf8.decode': 'the code point at a byte position', 'Utf8.next': 'the byte position of the next character', 'Utf8.encode': 'a code point as text', 'Utf8.len': 'the number of characters', 'Utf8.valid': 'is it good UTF-8', 'Utf8.pos_of': 'the byte position of character number index', 'Utf8.at': 'the code point of character number index', 'Utf8.slice': 'the characters from .. to (not bytes)', 'Utf8.reverse': 'the characters in the other order', 'Utf8.is_thai': 'is it a Thai code point', 'Utf8.is_mark': 'a mark that sits on another letter (width 0)', 'Utf8.is_wide': 'a character that takes two columns', 'Utf8.width': 'the columns one character takes', 'Utf8.text_width': 'the columns the text takes on a terminal', 'Utf8.lower_cp': 'the small letter of a code point', 'Utf8.upper_cp': 'the capital letter of a code point', 'Utf8.lower': 'the text in small letters', 'Utf8.upper': 'the text in capitals', 'Uuid.format': '16 bytes as the text of an id (used inside)', 'Uuid.v4': 'a new random id', 'Uuid.from_seed': 'an id made from a seed (the same seed, the same id)', 'Uuid.valid': 'does the text have the form of an id',})
+
+BUILTIN = {"stdlib", "core", "number", "text", "files", "system", "time", "data", "crypto", "net", "math", "gfx", "cpu", "simd_core", "vector", "matrix"}
+NORUN = {"gamelib", "gamej", "gpu", "glapp", "telegram", "discord", "web", "websocket", "llama", "neurongpu", "npu"}
+VERS = {}
+for l in open(os.path.join(root, "index.txt")):
+    w = l.split()
+    if len(w) >= 4 and not l.startswith("#"): VERS[w[0]] = w[1]
+broken = []
+
+def esc(t):
+    return (t or "").replace("|", "\\|").replace("\n", " ").strip()
+
+TYPE = r"(?:static )?[A-Za-z_][\w]*(?:<[^()]*?>)?(?:\[\]|\^)*"
+FN = re.compile(r"^(\s*)(static )?((?:[A-Za-z_]\w*)(?:<[^()]*?>)?(?:\[\]|\^)*) (\w+)(?:<[^()>]*>)?\((.*?)\)\s*(\{|;)(.*)$")
+
+def api_of(src):
+    types, free, consts = [], [], []
+    cur = None
+    depth = 0
+    prev = []
+    for l in src:
+        stripped = l.strip()
+        c = re.match(r"^\s*//\s?(.*)$", l)
+        if c:
+            prev.append(c.group(1).strip()); continue
+        code = re.sub(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'', '""', l)
+        trail = ""
+        t = re.search(r"//\s*(.*)$", code)
+        if t: trail = l[l.rfind("//") + 2:].strip(); code = code[:t.start()]
+        if depth == 0:
+            m = re.match(r"^(struct|enum|itf)\s+(\w+(?:<[^>]*>)?)", l)
+            d = re.match(r"^#define\s+(\w+)\s+(.+?)\s*(?://\s*(.*))?$", l)
+            f = FN.match(l)
+            if m:
+                cur = [m.group(1), re.sub(r"<.*", "", m.group(2)), " ".join(prev), [], []]
+                types.append(cur)
+            elif d:
+                consts.append((d.group(1), d.group(2), d.group(3) or ""))
+            elif f and f.group(1) == "" and f.group(3) not in ("return", "else", "if", "export"):
+                free.append((f.group(3), f.group(4), f.group(5), trail or " ".join(prev)))
+        elif depth == 1 and cur is not None:
+            f = FN.match(l)
+            fld = re.match(r"^\s+((?:[A-Za-z_]\w*)(?:<[^()]*?>)?(?:\[[^\]]*\]|\^)*) (\w+(?:\[[^\]]*\])*)\s*;", code)
+            if f and f.group(3) not in ("return", "else", "if"):
+                params = f.group(5).replace("self, ", "").replace("self", "").strip()
+                static = bool(f.group(2))
+                cur[4].append((static, f.group(3), f.group(4), params, trail or " ".join(prev)))
+            elif fld:
+                cur[3].append((fld.group(2), fld.group(1), trail))
+        depth += code.count("{") - code.count("}")
+        if depth <= 0:
+            depth = 0
+            if "}" in code: cur = None
+        prev = []
+    types = [x for x in types if x[3] or x[4]]
+    return types, free, consts
+
 names = sorted(f[:-2] for f in os.listdir(libs) if f.endswith(".j"))
 index = []
 for n in names:
@@ -152,70 +211,87 @@ for n in names:
     for l in src:
         if l.startswith("//"): head.append(l[2:].strip())
         else: break
-    # the reference
-    ref = []
-    cur = None
-    prev_comment = []
-    for l in src:
-        m = re.match(r"^struct (\w+)", l)
-        if m:
-            cur = m.group(1)
-            ref.append(("struct", cur, " ".join(prev_comment)))
-            prev_comment = []
-            continue
-        mm = re.match(r"^    (static )?([\w<>\[\]\^]+) (\w+)\(([^)]*)\)", l)
-        if mm and cur:
-            static, ret, name, params = mm.groups()
-            params = params.replace("self, ", "").replace("self", "").strip()
-            trail = ""
-            t = re.search(r"//\s*(.*)$", l)
-            if t: trail = t.group(1)
-            doc = D.get(cur + "." + name) or trail or " ".join(prev_comment)
-            call = ("%s::%s(%s)" % (cur, name, params)) if static else ("x.%s(%s)" % (name, params))
-            ref.append(("fn", call, ret, doc))
-            prev_comment = []
-            continue
-        c = re.match(r"^\s*//\s?(.*)$", l)
-        if c: prev_comment.append(c.group(1).strip())
-        elif l.strip() == "" or l.startswith("}"): prev_comment = []
-        else: prev_comment = []
-    ex = os.path.join(root, "examples", n + ".jk")
+    ref, free, consts = api_of(src)
+    ex = os.path.join(root, "examples", n + ".jex")
     example = open(ex).read() if os.path.exists(ex) else ""
+    flags = ["-dyn"] if n in DYN else []
     out = ""
+    built = None
     if example:
-        flags = ["-dyn"] if n in DYN else []
-        r = subprocess.run([jcmp] + flags + [ex, "-o", ""+TMP+"/gendocs_" + n], capture_output=True, text=True, env=env)
-        if r.returncode == 0:
-            o = subprocess.run([""+TMP+"/gendocs_" + n], capture_output=True, text=True)
-            out = o.stdout.replace("\x1b[H", "")
+        exe = os.path.join(TMP, "gendocs_" + n)
+        r = subprocess.run([jcmp] + flags + [ex, "-o", exe], capture_output=True, text=True, env=env)
+        built = r.returncode == 0
+        if built and n not in NORUN:
+            try:
+                o = subprocess.run([exe], capture_output=True, text=True, errors="replace", timeout=30, stdin=subprocess.DEVNULL, cwd=TMP)
+                out = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", o.stdout)
+                if len(out) > 4000: out = out[:4000] + "\n..."
+            except subprocess.TimeoutExpired:
+                out = ""
+        if not built: broken.append(n)
     title, about = ABOUT.get(n, (n, ""))
-    version = ""
-    mv = re.search(r"%s (\d+\.\d+\.\d+)" % n, " ".join(src[:2]))
-    if mv: version = mv.group(1)
+    first = head[0] if head else ""
+    mt = re.match(r"%s [\d.]+ -- (.*?)(?:\s{2,}#import.*|\s{2,}\(.*)?$" % n, first)
+    if mt and title == n: title = mt.group(1).rstrip(". ")
+    version = VERS.get(n, "")
+    needs = []
+    for l in src:
+        m = re.match(r'^#import\s+[<"](\w+)[>"]', l)
+        if m and m.group(1) not in BUILTIN and m.group(1) != n and m.group(1) not in needs: needs.append(m.group(1))
     md = ["# `<%s>` — %s" % (n, title), ""]
-    md.append("Install: `jc lib install %s`   Use: `#import <%s>`%s" % (n, n, ("   Build the program with `jcmp -dyn`." if n in DYN else "")))
-    md += ["", about, ""]
-    md.append("## About (the header of the library)")
-    md += ["", "```", *head, "```", ""]
+    md.append("Version %s · source: [`libs/%s.j`](../libs/%s.j) · license MPL-2.0" % (version or "?", n, n))
+    md += ["", "## Install and use", "", "```", "jex install %s        # fetch it (once)" % " ".join([n] + needs),
+           "jex list%s# every library; a * marks the ones installed" % (" " * (len(" ".join([n] + needs)) + 6)),
+           "jex remove %s         # take it away" % n, "```", "",
+           "In your program:", "", "```", *["#import <%s>" % x for x in needs + [n]], "```", "",
+           "Build: `jexcmp %sprogram.jex -o program`%s" % ("-dyn " if n in DYN else "", "  (it must be a dynamic program: `-dyn`)." if n in DYN else "")]
+    if needs: md += ["", "It uses: " + ", ".join("[`<%s>`](%s.md)" % (x, x) for x in needs) + " (installed with the same command above)."]
+    if about: md += ["", about]
+    guide = os.path.join(root, "docs", "guide", n + ".md")
+    if os.path.exists(guide):
+        g_text = open(guide).read().strip()
+        g_text = re.sub(r"^# .*\n+", "", g_text)
+        md += ["", "## Guide", "", re.sub(r"^## ", "### ", g_text, flags=re.M)]
+    md += ["", "## About (the header of the library)", "", "```", *head, "```", ""]
     if example:
-        md += ["## Example", "", "```jk", example.rstrip(), "```", ""]
-        if out.strip():
-            md += ["Output:", "", "```", out.rstrip(), "```", ""]
-    md.append("## Reference")
-    md.append("")
-    md.append("Every function below is used as shown: `Type::name(...)` is a static function, `x.name(...)` a method of a value of the type.")
-    md.append("")
-    for item in ref:
-        if item[0] == "struct":
-            md.append("### `%s`" % item[1])
+        md += ["## Example", "", "File `examples/%s.jex`; build and run it:" % n, "", "```", "jexcmp %sexamples/%s.jex -o %s && ./%s" % ("-dyn " if n in DYN else "", n, n, n), "```", "", "```jex", example.rstrip(), "```", ""]
+        if out.strip(): md += ["What it prints:", "", "```", out.rstrip(), "```", ""]
+    if ref or free or consts:
+        md += ["## Reference", "", "`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.", ""]
+    for kind, name, note, fields, fns in ref:
+        md += ["### %s `%s`" % (kind, name), ""]
+        if note: md += [note, ""]
+        if fields:
+            md += ["| field | type | what it is |", "|---|---|---|"] + ["| `%s` | `%s` | %s |" % (f, t, esc(d)) for f, t, d in fields] + [""]
+        if fns:
+            md += ["| call | gives | what it does |", "|---|---|---|"]
+            for static, ret, fname, params, d in fns:
+                d = D.get(name + "." + fname) or d
+                call = ("%s::%s(%s)" % (name, fname, params)) if static else ("x.%s(%s)" % (fname, params))
+                md.append("| `%s` | `%s` | %s |" % (call, ret, esc(d)))
             md.append("")
-            md.append("| call | gives | what it does |")
-            md.append("|---|---|---|")
-        else:
-            md.append("| `%s` | `%s` | %s |" % (item[1], item[2], item[3]))
-    md.append("")
+    if free:
+        md += ["### Functions (not in a type)", "", "| call | gives | what it does |", "|---|---|---|"] + ["| `%s(%s)` | `%s` | %s |" % (f, p, r, esc(d)) for r, f, p, d in free] + [""]
+    if consts:
+        md += ["### Constants", "", "| name | value | note |", "|---|---|---|"] + ["| `%s` | `%s` | %s |" % (a, b, esc(c)) for a, b, c in consts] + [""]
+    md += ["## See also", "", "[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)", ""]
     open(os.path.join(root, "docs", n + ".md"), "w").write("\n".join(md))
-    index.append((n, title))
-rows = ["| library | what it is |", "|---|---|"] + ["| [`<%s>`](%s.md) | %s |" % (n, n, t) for n, t in index]
-open(os.path.join(root, "docs", "README.md"), "w").write("# The libraries of Jcmp-libs: how to use them\n\nEach page has what the library is, an example that runs (with its output) and the list of its functions.\n\n" + "\n".join(rows) + "\n")
+    index.append((n, title, version))
+rows = ["| library | version | what it is |", "|---|---|---|"] + ["| [`<%s>`](%s.md) | %s | %s |" % (n, n, v, esc(t)) for n, t, v in index]
+intro = """# The libraries of Jcmp-libs: how to use them
+
+```
+jex list                 # every library; a * marks the ones installed
+jex install png sprite   # fetch libraries (one or several)
+jex installed            # the ones here
+jex remove png           # take one away
+jex lib update           # fetch newer versions
+```
+Then write `#import <name>` in your program and build it with `jexcmp program.jex -o program`.
+Each page has: how to install it, a guide where one is written, an example that runs (with what it prints) and the list of its types and functions.
+A short tour of the small libraries for games and tools: [utility-libs.md](utility-libs.md).
+
+"""
+open(os.path.join(root, "docs", "README.md"), "w").write(intro + "\n".join(rows) + "\n")
 print("wrote %d pages" % len(index))
+if broken: print("examples that did not build:", " ".join(broken))

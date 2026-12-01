@@ -1,0 +1,15 @@
+// keys with names: the game asks for actions, the player can change the keys in a text file
+#import <stdlib>
+#import <keymap>
+
+fnv main() {
+    KeyMap k = KeyMap::make();
+    i64 bad = k.load("left = a, left\nright = d, right\nquit = q, esc\n");
+    jout << "words not understood: " << bad << "\n";
+    jout << "a      -> " << k.action(KeyMap::code("a")) << "\n";
+    jout << "right  -> " << k.action(KeyMap::code("right")) << "\n";
+    jout << "z      -> [" << k.action(KeyMap::code("z")) << "]\n";
+    jout << "is quit: " << k.is("quit", 27) << "\n";
+    k.bind("jump", KeyMap::code("space"));
+    jout << "--- saved ---\n" << k.text();
+}

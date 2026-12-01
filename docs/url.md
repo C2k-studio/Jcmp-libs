@@ -1,0 +1,108 @@
+# `<url>` — take an address apart (https://host:8080/path?x=1#top), and the %20 escapes
+
+Version 0.1.0 · source: [`libs/url.j`](../libs/url.j) · license MPL-2.0
+
+## Install and use
+
+```
+jex install url        # fetch it (once)
+jex list         # every library; a * marks the ones installed
+jex remove url         # take it away
+```
+
+In your program:
+
+```
+#import <url>
+```
+
+Build: `jexcmp program.jex -o program`
+
+## Guide
+
+**Take an address apart**
+
+```
+Url u = Url::parse("https://example.com:8080/a/b?x=1&y=two%20words#top");
+u.scheme  u.host  u.port (-1 when missing)  u.path  u.query  u.fragment
+u.param("y")                         // "two words"
+Url::encode("a b&c")  Url::decode("a%20b")
+```
+
+## About (the header of the library)
+
+```
+url 0.1.0 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
+Url u = Url::parse("https://example.com:8080/a/b?x=1&y=two#top");
+u.scheme  u.host  u.port (-1 when not written)  u.path  u.query  u.fragment      // the parts as text ("" when missing)
+String v = u.param("y");                    // "two": a value of the query ("" when missing)
+String e = Url::encode("a b&c");  String d = Url::decode("a%20b");      // percent escapes
+```
+
+## Example
+
+File `examples/url.jex`; build and run it:
+
+```
+jexcmp examples/url.jex -o url && ./url
+```
+
+```jex
+// take an address apart, and encode text for it
+#import <stdlib>
+#import <url>
+
+fnv main() {
+    Url u = Url::parse("https://example.com:8080/shop/list?item=turnip&note=two%20words#top");
+    jout << "scheme   " << u.scheme << "\n";
+    jout << "host     " << u.host << "\n";
+    jout << "port     " << u.port << "\n";
+    jout << "path     " << u.path << "\n";
+    jout << "query    " << u.query << "\n";
+    jout << "fragment " << u.fragment << "\n";
+    jout << "note     " << u.param("note") << "\n";
+    jout << Url::encode("a b&c=d") << "\n";
+    jout << Url::decode("50%25+off") << "\n";
+}
+```
+
+What it prints:
+
+```
+scheme   https
+host     example.com
+port     8080
+path     /shop/list
+query    item=turnip&note=two%20words
+fragment top
+note     two words
+a%20b%26c%3Dd
+50% off
+```
+
+## Reference
+
+`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
+
+### struct `Url`
+
+| field | type | what it is |
+|---|---|---|
+| `scheme` | `String` |  |
+| `host` | `String` |  |
+| `port` | `i64` |  |
+| `path` | `String` |  |
+| `query` | `String` |  |
+| `fragment` | `String` |  |
+
+| call | gives | what it does |
+|---|---|---|
+| `Url::parse(String s)` | `Url` | take an address apart: scheme, host, port, path, query, fragment |
+| `x.param(String name)` | `String` | the value of a name in the query, decoded |
+| `Url::encode(String s)` | `String` | make a text safe inside an address (%xx) |
+| `Url::hexval(char c)` | `i64` | the value of a hex digit (used inside) |
+| `Url::decode(String s)` | `String` | the other way (also + means a space) |
+
+## See also
+
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)

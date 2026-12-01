@@ -1,6 +1,6 @@
 # Lesson: `<deflate>` - packing bytes smaller (and gzip, and a checksum)
 
-**Install:** `jc lib install deflate`   **Use:** `#import <deflate>`   **Version:** 0.1.0
+**Install:** `jex install deflate`   **Use:** `#import <deflate>`   **Version:** 0.1.0
 
 Repeated bytes can be written shorter: "the cat sat, the cat ran" says "the cat " twice, the second time as "go back 12 places and copy 8". That is the idea of **DEFLATE**, the method inside `.zip`, `.gz` and `.png` files. The library packs and unpacks it, reads and writes `.gz`, and gives the **CRC-32** checksum that those formats use to see that no byte changed.
 

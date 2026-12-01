@@ -1,6 +1,6 @@
 # Lesson: `<neurongpu>` - the matrix product on the graphics chip
 
-**Install:** `jc lib install neurongpu` (it needs `neuron`)   **Use:** `#import <neuron>` then `#import <neurongpu>`
+**Install:** `jex install neurongpu` (it needs `neuron`)   **Use:** `#import <neuron>` then `#import <neurongpu>`
 
 Training and running a network is mostly matrix products. The phone's GPU does a big product faster than the CPU, but sending the numbers to it costs time, so it pays only for big tables.
 

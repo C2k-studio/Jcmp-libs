@@ -1,0 +1,21 @@
+// the shortest way around walls on a map of tiles
+#import <stdlib>
+#import <astar>
+
+fnv main() {
+    int w = 7;
+    int h = 5;
+    i64[] wall = arr(w * h);                      // 0 free, anything else a wall; the place of (x, y) is y * w + x
+    for i in 0..w * h { wall.push(0); }
+    for y in 0..4 { wall[y * w + 3] = 1; }        // a wall with a gap at the bottom
+    i64[] way = Astar::path(wall, w, h, 0, 0, 6, 0);
+    jout << "steps: " << way.len << "\n";
+    for i in 0..way.len { wall[(int)way[i]] = 2; }
+    for y in 0..h {
+        for x in 0..w {
+            i64 v = wall[y * w + x];
+            if v == 1 { jout << "#"; } else if v == 2 { jout << "*"; } else { jout << "."; }
+        }
+        jout << "\n";
+    }
+}

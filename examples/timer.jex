@@ -1,0 +1,14 @@
+// a stopwatch, a countdown and "every so often"
+#import <stdlib>
+#import <timer>
+
+fnv main() {
+    Stopwatch s = Stopwatch::start();
+    Countdown c = Countdown::make(50);
+    Every e = Every::make(10);
+    int ticks = 0;
+    while !c.done() { if e.tick() { ticks += 1; } }
+    jout << "countdown of 50 ms done\n";
+    jout << "at least 50 ms passed: " << (s.ms() >= 50) << "\n";
+    jout << "ticks every 10 ms: " << (ticks >= 3) << "\n";
+}

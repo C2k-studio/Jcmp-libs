@@ -1,0 +1,14 @@
+// the words of a command line: flags, values and plain words
+#import <stdlib>
+#import <args>
+
+fnv main() {
+    String[] argv = arr(8);                       // a real program passes Env::args()
+    argv.push("pack"); argv.push("-v"); argv.push("-o"); argv.push("out.zip"); argv.push("-level=9"); argv.push("a.txt"); argv.push("b.txt");
+    Args a = Args::parse(argv);
+    jout << "verbose: " << a.flag("-v") << "\n";
+    jout << "output:  " << a.value("-o", "a.zip") << "\n";
+    jout << "level:   " << a.number("-level", 6) << "\n";
+    jout << "files:   " << a.words.len << "\n";
+    for i in 0..a.words.len { jout << "  " << a.words[i] << "\n"; }
+}

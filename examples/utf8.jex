@@ -1,0 +1,14 @@
+// text as characters, not bytes
+#import <stdlib>
+#import <utf8>
+
+fnv main() {
+    str s = "สวัสดี jex";
+    jout << "bytes      " << s.len << "\n";
+    jout << "characters " << Utf8::len(s) << "\n";
+    jout << "columns    " << Utf8::text_width(s) << "\n";
+    jout << "the second " << Utf8::at(s, 1) << "\n";
+    jout << "1..4       " << Utf8::slice(s, 1, 4) << "\n";
+    jout << Utf8::upper("straße ñ é abc") << "\n";
+    jout << "valid      " << Utf8::valid(s) << "\n";
+}

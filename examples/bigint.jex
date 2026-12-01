@@ -1,0 +1,17 @@
+// whole numbers of any length: 30 factorial does not fit in 64 bits
+#import <stdlib>
+#import <bigint>
+
+fnv main() {
+    BigInt f = BigInt::from(1);
+    for i in 1..31 { f = f.mul(BigInt::from(i)); }
+    jout << "30! = " << f.text() << "  (" << f.digits() << " digits)\n";
+    BigInt a = BigInt::parse("123456789012345678901234567890");
+    BigInt b = BigInt::parse("987654321098765432109876543210");
+    jout << "a + b = " << a.add(b).text() << "\n";
+    jout << "b - a = " << b.sub(a).text() << "\n";
+    jout << "compare: " << a.compare(b) << "\n";
+    i64 rest = 0;
+    BigInt q = a.div_small(97, @rest);
+    jout << "a / 97 = " << q.text() << " rest " << rest << "\n";
+}

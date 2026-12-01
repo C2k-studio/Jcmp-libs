@@ -1,6 +1,6 @@
 # Utility libraries (0.1.0): ease, astar, url, args, timer, table, digest, noise, glob, savedata, keymap, tween, dialog, ansi, lists, ini, template, bigint, ring, uuid
 
-Small libraries that games and command-line tools need again and again. Each one is one file: `jex lib install NAME`, then `#import <NAME>`.
+Small libraries that games and command-line tools need again and again. Each one is one file: `jex install NAME`, then `#import <NAME>`.
 Every example below is in the test `t681_libs_batch` of the compiler, so it compiles and gives the shown answers.
 
 ## ease: how a value moves

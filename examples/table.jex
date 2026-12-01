@@ -1,0 +1,13 @@
+// tidy columns in a terminal
+#import <stdlib>
+#import <table>
+
+fnv main() {
+    Table t = Table::make("name", "price", "left", "", "", "");
+    t.row("turnip", "35", "7", "", "", "");
+    t.row("potato", "80", "12", "", "", "");
+    t.row("melon", "250", "1", "", "", "");
+    t.right(1);
+    t.right(2);
+    jout << t.render();
+}

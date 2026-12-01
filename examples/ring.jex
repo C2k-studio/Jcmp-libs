@@ -1,0 +1,13 @@
+// a ring keeps the newest N things: a log, the last positions of a trail
+#import <stdlib>
+#import <ring>
+
+fnv main() {
+    Ring<i64> r = Ring<i64>::make(3);
+    for i in 1..8 {
+        r.push(i * 10);
+        jout << "push " << i * 10 << " -> size " << r.size() << ", oldest " << r.at(0) << ", newest " << r.newest() << "\n";
+    }
+    r.clear();
+    jout << "after clear: " << r.size() << "\n";
+}

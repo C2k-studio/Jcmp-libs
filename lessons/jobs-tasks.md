@@ -1,6 +1,6 @@
 # Lesson: `<jobs>` and `<tasks>` - using all the cores
 
-**Install:** `jc lib install jobs`, `jc lib install tasks`   **Use:** `#import <cpu>` then `#import <jobs>` and/or `#import <tasks>`
+**Install:** `jex install jobs`, `jex install tasks`   **Use:** `#import <cpu>` then `#import <jobs>` and/or `#import <tasks>`
 
 The phone has eight cores. `Jobs` splits many small jobs between threads; `Task` runs one function on its own thread and gives you its value; `Channel` is a queue between threads.
 

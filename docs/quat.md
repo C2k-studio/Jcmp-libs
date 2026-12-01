@@ -1,6 +1,22 @@
 # `<quat>` — rotations in 3D (quaternions)
 
-Install: `jc lib install quat`   Use: `#import <quat>`
+Version 0.9.187 · source: [`libs/quat.j`](../libs/quat.j) · license MPL-2.0
+
+## Install and use
+
+```
+jex install quat        # fetch it (once)
+jex list          # every library; a * marks the ones installed
+jex remove quat         # take it away
+```
+
+In your program:
+
+```
+#import <quat>
+```
+
+Build: `jexcmp program.jex -o program`
 
 A quaternion turns a vector about an axis without the problems of angles.
 
@@ -14,7 +30,13 @@ vec3 v = q.rotate(vec3::make(1.0, 0.0, 0.0));         q * r  turns by r first, t
 
 ## Example
 
-```jk
+File `examples/quat.jex`; build and run it:
+
+```
+jexcmp examples/quat.jex -o quat && ./quat
+```
+
+```jex
 #import <stdlib>
 #import <math>
 using math::quat;
@@ -26,7 +48,7 @@ void main() {
 }
 ```
 
-Output:
+What it prints:
 
 ```
 0.000000 1.000000 0.000000
@@ -34,9 +56,18 @@ Output:
 
 ## Reference
 
-Every function below is used as shown: `Type::name(...)` is a static function, `x.name(...)` a method of a value of the type.
+`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
 
-### `quat`
+### struct `quat`
+
+quat: a rotation in 3D as four numbers (a quaternion x, y, z, w). #import <math>   using math::quat; quat q = quat::from_axis_angle(vec3::make(0.0, 1.0, 0.0), Math::pi() / 2.0);   (a quarter turn about the y axis) vec3 v = q.rotate(vec3::make(1.0, 0.0, 0.0));         q * r  turns by r first, then by q
+
+| field | type | what it is |
+|---|---|---|
+| `x` | `double` |  |
+| `y` | `double` |  |
+| `z` | `double` |  |
+| `w` | `double` |  |
 
 | call | gives | what it does |
 |---|---|---|
@@ -49,3 +80,7 @@ Every function below is used as shown: `Type::name(...)` is a static function, `
 | `x.normalize()` | `quat` | length 1 (a rotation must be normalized) |
 | `x.rotate(vec3 v)` | `vec3` | turn a vec3 |
 | `x.slerp(quat o, double t)` | `quat` | a smooth mix between two rotations (t from 0 to 1) |
+
+## See also
+
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)

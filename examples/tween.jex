@@ -1,0 +1,13 @@
+// a value that moves over time: a menu that slides in
+#import <stdlib>
+#import <tween>
+
+fnv main() {
+    Tween t = Tween::make(0.0, 100.0, 500);       // from 0 to 100 in 500 ms
+    t.curve = 2;                                  // slow at the end
+    while !t.done() {
+        jout << (int)t.value() << " ";
+        t.step(100);                              // a game passes the time of the frame
+    }
+    jout << (int)t.value() << " done\n";
+}

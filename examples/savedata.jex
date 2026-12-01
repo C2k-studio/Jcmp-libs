@@ -1,0 +1,18 @@
+// save a game and load it again
+#import <stdlib>
+#import <savedata>
+
+fnv main() {
+    SaveData s = SaveData::make();
+    s.set_int("day", 12);
+    s.set("name", "Lan");
+    s.set_bool("rain", true);
+    bool saved = s.save("farm.save");             // written to a second file first, then renamed: never half a file
+    jout << "saved: " << saved << "\n";
+    bool ok = false;
+    SaveData t = SaveData::load("farm.save", @ok);
+    jout << "loaded: " << ok << "\n";
+    jout << "day " << t.get_int("day", 1) << ", name " << t.get("name", "?") << ", rain " << t.get_bool("rain", false) << "\n";
+    jout << "gold " << t.get_int("gold", 100) << " (not saved: the second value)\n";
+    Fs::remove("farm.save");
+}

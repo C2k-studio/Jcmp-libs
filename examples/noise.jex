@@ -1,0 +1,18 @@
+// smooth random values: hills for a map, the same on every phone for the same seed
+#import <stdlib>
+#import <noise>
+
+fnv main() {
+    Noise n = Noise::make(42);
+    String shade = " .:-=+*#%@";
+    for y in 0..8 {
+        for x in 0..40 {
+            double h = n.fbm((double)x * 0.1, (double)y * 0.2, 3);
+            int k = (int)(h * 10.0);
+            if k > 9 { k = 9; }
+            if k < 0 { k = 0; }
+            jout << shade[k];
+        }
+        jout << "\n";
+    }
+}

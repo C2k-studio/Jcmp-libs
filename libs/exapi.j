@@ -1,5 +1,5 @@
-// exapi 0.1.0: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
-// Needs jcmp 1.2.41.4 or newer, and the app exshell 0.1.89 or newer.
+// exapi 0.1.1: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// Needs jexcmp 1.2.41.4 or newer, and the app exshell 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable EXSHELL_API): only the programs of exshell can reach it, in a screen program and in
 // the background alike. Outside exshell every call answers that there is no app (Ex::inside() is false).
 //

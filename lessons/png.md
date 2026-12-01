@@ -1,6 +1,6 @@
 # Lesson: `<png>` - reading pictures
 
-**Install:** `jc lib install deflate png`   **Use:** `#import <deflate>` and `#import <png>`   **Version:** 0.1.0
+**Install:** `jex install deflate png`   **Use:** `#import <deflate>` and `#import <png>`   **Version:** 0.1.0
 
 A PNG file is a picture packed with DEFLATE. `Png::decode` gives you the dots: for every dot four numbers 0-255 (red, green, blue, alpha = how solid it is). All kinds of PNG without interlacing are read (grey, colour, palettes, with or without alpha, 1 to 16 bits).
 
@@ -70,7 +70,7 @@ int main() {
 ## Things to know
 * A big picture is a big `String` (4 bytes a dot): a 4000 x 3000 photo takes 48 MB.
 * To show the picture in the app use `<gpu>` / `<canvas>`; to read a photo of a QR code use `<qr>`.
-* Writing PNG is in the tool `imgj` (`jc install imgj`), which also reads JPEG.
+* Writing PNG is in the tool `imgj` (`ex install imgj`), which also reads JPEG.
 
 ## Exercises
 1. Make a gray copy of the picture as numbers and print the darkest dot.

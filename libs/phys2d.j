@@ -1,4 +1,4 @@
-// phys2d 0.1.0 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (needs jcmp 1.2.1.0; license: MPL-2.0)
+// phys2d 0.1.1 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 //   Body b = Body::make(50.0, 0.0, 8.0, 16.0);        // x, y, width, height in dots (the top left corner)
 //   b.vx = 120.0;  b.jump(300.0);                       // speed in dots a second; jump() gives an upward speed when the body stands on something
 //   b.step(world, 0, 16, 99, 1.0 / 60.0, 900.0);       // the tile layer 0; tiles are 16 dots; the numbers 1..99 are solid; dt in seconds; gravity in dots a second a second
@@ -140,4 +140,3 @@ struct Camera {
     double world_x(self, i64 sx) { return (double)sx + self.x; }
     double world_y(self, i64 sy) { return (double)sy + self.y; }
 }
-

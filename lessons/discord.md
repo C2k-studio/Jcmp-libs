@@ -1,6 +1,6 @@
 # Lesson: `<discord>` - a bot for a server, by asking or by listening
 
-**Install:** `jc lib install web websocket discord`   **Use:** `#import <discord>`   **Version:** 0.2.0
+**Install:** `jex install web websocket discord`   **Use:** `#import <discord>`   **Version:** 0.2.0
 
 Make the bot in the **developer portal** (discord.com/developers): a new application, a Bot, copy its **token** (secret!), turn on **Message Content Intent**, and invite the bot to your server with the OAuth2 link. Channel numbers are huge, so channels and messages are **text** in J2K.
 

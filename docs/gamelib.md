@@ -1,13 +1,27 @@
-# `<gamelib>` — Jaric Engine: a small game engine
+# `<gamelib>` — JARIC ENGINE, a small game engine for the terminal and the Jaric app
 
-Install: `jex lib install gamelib`   Use: `#import <gamelib>`
+Version 0.3.1 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
 
-The loop, input, time, 2D drawing, text, pictures made of letters, collision, sound and touch; in a terminal or on a surface in the Jaric app.
+## Install and use
+
+```
+jex install gamelib        # fetch it (once)
+jex list             # every library; a * marks the ones installed
+jex remove gamelib         # take it away
+```
+
+In your program:
+
+```
+#import <gamelib>
+```
+
+Build: `jexcmp program.jex -o program`
 
 ## About (the header of the library)
 
 ```
-gamelib 0.2.2 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jcmp 1.1.0.0; license: MPL-2.0)
+gamelib 0.3.1 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 while g.running() {
 g.begin();                                // keys, the time since the last frame (g.dt, seconds)
@@ -29,7 +43,13 @@ The back key of the app ends a game that has a surface.
 
 ## Example
 
-```jk
+File `examples/gamelib.jex`; build and run it:
+
+```
+jexcmp examples/gamelib.jex -o gamelib && ./gamelib
+```
+
+```jex
 #import <stdlib>
 #import <gamelib>
 void main() {
@@ -45,55 +65,90 @@ void main() {
 }
 ```
 
-Output:
-
-```
-16762940 true
-```
-
 ## Reference
 
-Every function below is used as shown: `Type::name(...)` is a static function, `x.name(...)` a method of a value of the type.
+`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
 
-### `Key`
-
-| call | gives | what it does |
-|---|---|---|
-| `Key::up()` | `int` | the code of the arrow up (for `held` and `hit`) |
-| `Key::down()` | `int` | the code of the arrow down |
-| `Key::right()` | `int` | the code of the arrow right |
-| `Key::left()` | `int` | the code of the arrow left |
-| `Key::space()` | `int` | the code of the space key |
-| `Key::enter()` | `int` | the code of Enter |
-| `Key::esc()` | `int` | the code of Esc (it also ends the game) |
-### `Game`
+### struct `Key`
 
 | call | gives | what it does |
 |---|---|---|
-| `Game::rgb(int r, int g, int b)` | `int` | a colour from red, green, blue (0 to 255 each) as 0xRRGGBB |
+| `Key::up()` | `i64` | the code of the arrow up (for `held` and `hit`) |
+| `Key::down()` | `i64` | the code of the arrow down |
+| `Key::right()` | `i64` | the code of the arrow right |
+| `Key::left()` | `i64` | the code of the arrow left |
+| `Key::space()` | `i64` | the code of the space key |
+| `Key::enter()` | `i64` | the code of Enter |
+| `Key::esc()` | `i64` | the code of Esc (it also ends the game) |
+
+### struct `Game`
+
+| field | type | what it is |
+|---|---|---|
+| `w` | `i64` |  |
+| `h` | `i64` |  |
+| `cols` | `i64` |  |
+| `rows` | `i64` |  |
+| `px` | `i64[]` |  |
+| `prev` | `i64[]` |  |
+| `key_at` | `i64[]` | the time (ms) each key was last seen |
+| `key_hit` | `i64[]` | 1: pressed since the last begin() |
+| `alive` | `bool` |  |
+| `first` | `bool` |  |
+| `frame` | `i64` |  |
+| `last_ms` | `i64` |  |
+| `target_ms` | `i64` |  |
+| `limit` | `i64` | GAME_FRAMES |
+| `surf` | `bool` | drawing on the surface of the app |
+| `sfd` | `i64` |  |
+| `sbuf` | `char^` |  |
+| `spath` | `String` |  |
+| `touch_x` | `i64` |  |
+| `touch_y` | `i64` |  |
+| `touch_down` | `bool` |  |
+| `touch_hit` | `bool` |  |
+| `dt` | `double` |  |
+| `font` | `String` |  |
+
+| call | gives | what it does |
+|---|---|---|
+| `Game::rgb(i64 r, i64 g, i64 b)` | `i64` | a colour from red, green, blue (0 to 255 each) as 0xRRGGBB |
 | `Game::open(String title)` | `Game` | start the game: the whole terminal is the screen (a surface of 160 x 90 pixels in the Jaric app) |
 | `x.running()` | `bool` | true until the game is ended (Esc, Ctrl-C, `quit`, the back key) |
 | `x.quit()` | `void` | end the game after this turn |
-| `x.set_fps(int fps)` | `void` | turns per second (default 60) |
+| `x.set_fps(i64 fps)` | `void` | turns per second (default 60) |
 | `x.close()` | `void` | give the terminal back (call it at the end) |
-| `x.note_key(int k, int now)` | `void` | (internal) record that a key was seen |
+| `x.note_key(i64 k, i64 now)` | `void` | (internal) record that a key was seen |
 | `x.begin()` | `void` | start a turn: read the keys and touches, measure `g.dt` (seconds since the last turn) |
 | `x.touching()` | `bool` | true while a finger is on the screen (the Jaric app); `g.touch_x`, `g.touch_y` say where |
 | `x.tapped()` | `bool` | true in the turn when a finger touched the screen |
-| `x.hit(int k)` | `bool` | true if the key was pressed since the last turn (once for each press) |
-| `x.held(int k)` | `bool` | true if the key was pressed lately (0.18 s): a terminal sends no key release |
-| `x.clear(int c)` | `void` | fill the picture with one colour |
-| `x.pixel(int x, int y, int c)` | `void` | set one pixel |
-| `x.get(int x, int y)` | `int` | the colour of a pixel (0 outside the picture) |
-| `x.rect(int x, int y, int rw, int rh, int c)` | `void` | a filled rectangle: x, y, width, height, colour |
-| `x.frame_rect(int x, int y, int rw, int rh, int c)` | `void` | the outline of a rectangle |
-| `x.line(int x0, int y0, int x1, int y1, int c)` | `void` | a line between two points |
-| `x.circle(int cx, int cy, int r, int c)` | `void` | a filled circle: the middle and the radius |
-| `x.text(int x, int y, String s, int c)` | `int` | write a text in the small 3 x 5 font (capitals, digits, signs); gives the x after the last letter |
-| `x.text_scaled(int x, int y, String s, int c, int scale)` | `int` | the same, each dot `scale` pixels big |
-| `x.art(int x, int y, String rows, String legend)` | `void` | a picture made of letters: rows separated by new lines, a legend `<letter>#RRGGBB` repeated; '.' and ' ' are empty |
-| `Game::overlap(int ax, int ay, int aw, int ah, int bx, int by, int bw, int bh)` | `bool` | true if two boxes (x, y, width, height) touch |
-| `Game::allowed(String name)` | `bool` | The permissions of a program that jc started (JC_PERMS, with commas): a program started another way has all of them. |
+| `x.hit(i64 k)` | `bool` | true if the key was pressed since the last turn (once for each press) |
+| `x.held(i64 k)` | `bool` | true if the key was pressed lately (0.18 s): a terminal sends no key release |
+| `x.clear(i64 c)` | `void` | fill the picture with one colour |
+| `x.pixel(i64 x, i64 y, i64 c)` | `void` | set one pixel |
+| `x.get(i64 x, i64 y)` | `i64` | the colour of a pixel (0 outside the picture) |
+| `x.rect(i64 x, i64 y, i64 rw, i64 rh, i64 c)` | `void` | a filled rectangle: x, y, width, height, colour |
+| `x.frame_rect(i64 x, i64 y, i64 rw, i64 rh, i64 c)` | `void` | the outline of a rectangle |
+| `x.line(i64 x0, i64 y0, i64 x1, i64 y1, i64 c)` | `void` | a line between two points |
+| `x.circle(i64 cx, i64 cy, i64 r, i64 c)` | `void` | a filled circle: the middle and the radius |
+| `x.text(i64 x, i64 y, String s, i64 c)` | `i64` | write a text in the small 3 x 5 font (capitals, digits, signs); gives the x after the last letter |
+| `x.text_scaled(i64 x, i64 y, String s, i64 c, i64 scale)` | `i64` | the same, each dot `scale` pixels big |
+| `x.art(i64 x, i64 y, String rows, String legend)` | `void` | a picture made of letters: rows separated by new lines, a legend `<letter>#RRGGBB` repeated; '.' and ' ' are empty |
+| `Game::overlap(i64 ax, i64 ay, i64 aw, i64 ah, i64 bx, i64 by, i64 bw, i64 bh)` | `bool` | true if two boxes (x, y, width, height) touch |
+| `Game::allowed(String name)` | `bool` | The permissions of a program that ex started (JC_PERMS, with commas): a program started another way has all of them. |
 | `x.sound(String path)` | `void` | play a sound file (the Jaric app) |
 | `x.end()` | `void` | finish the turn: draw the picture (only what changed) and wait for the next turn |
 | `x.present()` | `void` | (internal) draw the picture now |
+
+### Functions (not in a type)
+
+| call | gives | what it does |
+|---|---|---|
+| `game_raw_on()` | `void` |  |
+| `game_raw_off()` | `void` |  |
+| `game_byte(i64 ms)` | `i64` |  |
+| `game_font()` | `String` |  |
+
+## See also
+
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)

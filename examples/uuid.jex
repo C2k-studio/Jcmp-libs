@@ -1,0 +1,10 @@
+// random identifiers
+#import <stdlib>
+#import <uuid>
+
+fnv main() {
+    String a = Uuid::v4();
+    jout << "a new one is 36 long: " << (a.len == 36) << ", valid: " << Uuid::valid(a) << "\n";
+    jout << "from the seed 42: " << Uuid::from_seed(42) << "\n";
+    jout << "not an id: " << Uuid::valid("1234") << "\n";
+}

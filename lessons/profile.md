@@ -1,6 +1,6 @@
 # Lesson: `<profile>` - where does the time go?
 
-**Install:** `jc lib install profile`   **Use:** `#import <profile>`
+**Install:** `jex install profile`   **Use:** `#import <profile>`
 
 A program feels slow, but which part? `Profile` keeps a timer for each name you give it and prints a table.
 

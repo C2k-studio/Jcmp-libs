@@ -1,6 +1,6 @@
 # Lesson: `<neuron>` 1 - tensors and gradients
 
-**Install:** `jc lib install neuron`   **Use:** `#import <neuron>`   **Version:** 0.7.0   (the tool `neuron` is built on it: `jc install neuron`)
+**Install:** `jex install neuron`   **Use:** `#import <neuron>`   **Version:** 0.7.0   (the tool `neuron` is built on it: `ex install neuron`)
 
 A neural network is a pile of multiplications whose numbers are changed until the answers are right. To change them the right way you need the **gradient**: how much the error changes when a number changes. `<neuron>` has a table of numbers (`Tensor32`) and a recorder of the calculation (`Graph`) that finds all the gradients by going backwards.
 

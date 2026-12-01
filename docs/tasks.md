@@ -1,13 +1,27 @@
-# `<tasks>` — tasks
+# `<tasks>` — a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>)
 
-Install: `jc lib install tasks`   Use: `#import <tasks>`
+Version 0.1.1 · source: [`libs/tasks.j`](../libs/tasks.j) · license MPL-2.0
 
+## Install and use
 
+```
+jex install tasks        # fetch it (once)
+jex list           # every library; a * marks the ones installed
+jex remove tasks         # take it away
+```
+
+In your program:
+
+```
+#import <tasks>
+```
+
+Build: `jexcmp program.jex -o program`
 
 ## About (the header of the library)
 
 ```
-tasks 0.1.0 -- a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>).   #import <cpu>  #import <tasks>   (needs jcmp 1.2.1.0; license: MPL-2.0)
+tasks 0.1.1 -- a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>).   #import <cpu>  #import <tasks>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 int square(void^ arg) { int n = (int)arg; return n * n; }
 Task t = Task::run(square, (void^)12);       // starts at once on a new thread
 ...other work...
@@ -21,16 +35,29 @@ A task must not throw out of its function (catch inside). A Channel is a handle:
 
 ## Reference
 
-Every function below is used as shown: `Type::name(...)` is a static function, `x.name(...)` a method of a value of the type.
+`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
 
-### `Task`
+### struct `Task`
+
+| field | type | what it is |
+|---|---|---|
+| `blk` | `i64^` |  |
+| `th` | `Thread` |  |
+| `waited` | `bool` |  |
 
 | call | gives | what it does |
 |---|---|---|
-| `Task::run(int(void^)` | `Task` |  |
+| `Task::run(i64(void^)^ f, void^ arg)` | `Task` |  |
 | `x.ready()` | `bool` |  |
-| `x.wait()` | `int` | the value of the function; waits for it |
-### `Channel`
+| `x.wait()` | `i64` | the value of the function; waits for it |
+
+### struct `Channel`
+
+| field | type | what it is |
+|---|---|---|
+| `state` | `i64^` | [0] mutex, [1] closed |
+| `items` | `T[]` |  |
+| `head` | `i64^` | [0] index of the next item to read |
 
 | call | gives | what it does |
 |---|---|---|
@@ -40,3 +67,13 @@ Every function below is used as shown: `Type::name(...)` is a static function, `
 | `x.receive()` | `T` |  |
 | `x.close()` | `void` |  |
 | `x.is_closed()` | `bool` |  |
+
+### Functions (not in a type)
+
+| call | gives | what it does |
+|---|---|---|
+| `task_main(void^ arg)` | `void` |  |
+
+## See also
+
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)

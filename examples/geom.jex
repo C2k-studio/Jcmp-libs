@@ -1,0 +1,14 @@
+// collisions of a 2D game: do two things touch, and how to push them apart
+#import <stdlib>
+#import <geom>
+
+fnv main() {
+    jout << "distance:        " << Geom::dist(0.0, 0.0, 3.0, 4.0) << "\n";
+    jout << "point in box:    " << Geom::point_in_rect(5.0, 5.0, 0.0, 0.0, 10.0, 10.0) << "\n";
+    jout << "boxes touch:     " << Geom::rect_hit(0.0, 0.0, 10.0, 10.0, 8.0, 2.0, 10.0, 10.0) << "\n";
+    jout << "circles touch:   " << Geom::circle_hit(0.0, 0.0, 2.0, 5.0, 0.0, 2.0) << "\n";
+    Push p = Geom::rect_push(0.0, 0.0, 10.0, 10.0, 8.0, 2.0, 10.0, 10.0);
+    if p.hit { jout << "push the first box by " << p.x << " , " << p.y << "\n"; }
+    jout << "lines cross:     " << Geom::segments_hit(0.0, 0.0, 10.0, 10.0, 0.0, 10.0, 10.0, 0.0) << "\n";
+    jout << "ray hits box at: " << Geom::ray_rect(0.0, 5.0, 1.0, 0.0, 20.0, 0.0, 10.0, 10.0) << "\n";
+}

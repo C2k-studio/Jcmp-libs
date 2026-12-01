@@ -1,0 +1,21 @@
+// random numbers with a seed: the same seed gives the same game
+#import <stdlib>
+#import <rng>
+
+fnv main() {
+    Rng r = Rng::make(2026);
+    jout << "dice:   ";
+    for i in 0..10 { jout << r.range(1, 7) << " "; }
+    jout << "\n";
+    jout << "unit:   " << r.unit() << "\n";
+    jout << "between " << r.between(5.0, 10.0) << "\n";
+    int rare = 0;
+    for i in 0..1000 { if r.chance(0.1) { rare += 1; } }
+    jout << "1 in 10, tried 1000 times: " << rare << "\n";
+    i64 a[6];
+    for i in 0..6 { a[i] = i; }
+    r.shuffle(@a[0], 6);
+    String line = "";
+    for i in 0..6 { line = line + stg(a[i]) + " "; }      // (a number printed alone with jout ends the line)
+    jout << "shuffled: " << line << "\n";
+}

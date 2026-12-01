@@ -1,0 +1,11 @@
+// MD5 and SHA-1: for checking files and old protocols (not for passwords: use Sha256 of stdlib)
+#import <stdlib>
+#import <digest>
+
+fnv main() {
+    String s = "hello, jex";
+    jout << "text   " << s << "\n";
+    jout << "md5    " << Md5::hex(s) << "\n";
+    jout << "sha1   " << Sha1::hex(s) << "\n";
+    jout << "md5 of nothing  " << Md5::hex("") << "\n";
+}

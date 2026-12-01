@@ -1,0 +1,10 @@
+// colours, a progress bar and cursor moves in a terminal
+#import <stdlib>
+#import <ansi>
+
+fnv main() {
+    jout << Ansi::green("saved") << "  " << Ansi::red("failed") << "  " << Ansi::yellow("careful") << "\n";
+    jout << Ansi::bold("bold") << " " << Ansi::dim("dim") << " " << Ansi::under("underline") << "\n";
+    jout << Ansi::rgb(255, 140, 0) << "orange" << Ansi::reset() << "\n";
+    for done in 0..5 { jout << Ansi::bar(done, 4, 20) << " " << done << "/4\n"; }
+}

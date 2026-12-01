@@ -1,7 +1,7 @@
 #import <stdlib>
 #import <telegram>
 // a bot that answers every message with the same words. Make the bot with @BotFather in Telegram, give the token as the first argument:
-//   jcmp telegram_echo.jk -o echo && ./echo 123456:ABC-token
+//   jcmp telegram_echo.jex -o echo && ./echo 123456:ABC-token
 void main() {
     String[] a = Env::args();
     if a.len < 2 { cout << "usage: echo TOKEN\n"; return; }

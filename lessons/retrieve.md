@@ -1,6 +1,6 @@
 # Lesson: `<retrieve>` - find the right page in your own notes
 
-**Install:** `jc lib install retrieve`   **Use:** `#import <retrieve>`
+**Install:** `jex install retrieve`   **Use:** `#import <retrieve>`
 
 A search engine of your own: you give it texts, it gives back the passages that fit a question best. No model, no network.
 

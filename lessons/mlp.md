@@ -1,6 +1,6 @@
 # Lesson: `<mlp>` - a network in a few lines
 
-**Install:** `jc lib install mlp` (it needs `neuron`)   **Use:** `#import <mlp>`
+**Install:** `jex install mlp` (it needs `neuron`)   **Use:** `#import <mlp>`
 
 `Mlp` builds a network of dense layers, trains it with AdamW on shuffled batches, and keeps it in a file. The numbers are float32 (`Tensor32`).
 

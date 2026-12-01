@@ -1,0 +1,18 @@
+// a talk with choices, written as text
+#import <stdlib>
+#import <dialog>
+
+fnv main() {
+    String text = "== start\nLan: Good morning!\nLan: Nice day for the field.\n> Yes it is -> thanks\n> I must go -> end\n== thanks\nLan: Take this seed.\n";
+    Dialog d = Dialog::parse(text);
+    jout << "check: [" << d.check() << "]\n";
+    d.go("start");
+    int turn = 0;
+    while !d.over() && turn < 5 {
+        for i in 0..d.lines.len { jout << d.lines[i] << "\n"; }
+        if d.choices.len == 0 { break; }
+        for i in 0..d.choices.len { jout << "  " << i << ") " << d.choices[i] << "\n"; }
+        d.choose(0);                              // a game takes the number the player picked
+        turn += 1;
+    }
+}

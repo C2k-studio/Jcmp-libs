@@ -1,13 +1,27 @@
-# `<jobs>` — jobs
+# `<jobs>` — run many small jobs on several threads
 
-Install: `jc lib install jobs`   Use: `#import <jobs>`
+Version 0.1.1 · source: [`libs/jobs.j`](../libs/jobs.j) · license MPL-2.0
 
+## Install and use
 
+```
+jex install jobs        # fetch it (once)
+jex list          # every library; a * marks the ones installed
+jex remove jobs         # take it away
+```
+
+In your program:
+
+```
+#import <jobs>
+```
+
+Build: `jexcmp program.jex -o program`
 
 ## About (the header of the library)
 
 ```
-jobs 0.1.0 -- run many small jobs on several threads.   #import <cpu>  #import <jobs>   (needs jcmp 1.2.1.0; license: MPL-2.0)
+jobs 0.1.1 -- run many small jobs on several threads.   #import <cpu>  #import <jobs>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 void work(void^ arg) { int i = (int)arg; ... }          // job number i (0 .. count-1)
 Jobs::run(1000, 4, work);                                // 1000 jobs on 4 threads; returns when all are done; the calling thread works too
 Jobs::run_all(1000, work);                               // the same with one thread a core (Jobs::cores())
@@ -17,12 +31,22 @@ A job must not throw out of its function (catch inside). The jobs share memory: 
 
 ## Reference
 
-Every function below is used as shown: `Type::name(...)` is a static function, `x.name(...)` a method of a value of the type.
+`Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
 
-### `Jobs`
+### struct `Jobs`
 
 | call | gives | what it does |
 |---|---|---|
-| `Jobs::cores()` | `int` | the number of cores this program may use |
-| `Jobs::run(int count, int threads, void(void^)` | `void` | count jobs on `threads` threads (the caller is one of them) |
-| `Jobs::run_all(int count, void(void^)` | `void` |  |
+| `Jobs::cores()` | `i64` | the number of cores this program may use |
+| `Jobs::run(i64 count, i64 threads, void(void^)^ f)` | `void` | count jobs on `threads` threads (the caller is one of them) |
+| `Jobs::run_all(i64 count, void(void^)^ f)` | `void` |  |
+
+### Functions (not in a type)
+
+| call | gives | what it does |
+|---|---|---|
+| `jobs_worker(void^ arg)` | `void` |  |
+
+## See also
+
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)

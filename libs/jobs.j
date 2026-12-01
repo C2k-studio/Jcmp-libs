@@ -1,4 +1,4 @@
-// jobs 0.1.0 -- run many small jobs on several threads.   #import <cpu>  #import <jobs>   (needs jcmp 1.2.1.0; license: MPL-2.0)
+// jobs 0.1.1 -- run many small jobs on several threads.   #import <cpu>  #import <jobs>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 //   void work(void^ arg) { int i = (int)arg; ... }          // job number i (0 .. count-1)
 //   Jobs::run(1000, 4, work);                                // 1000 jobs on 4 threads; returns when all are done; the calling thread works too
 //   Jobs::run_all(1000, work);                               // the same with one thread a core (Jobs::cores())
@@ -42,4 +42,3 @@ struct Jobs {
         Jobs::run(count, Jobs::cores(), f);
     }
 }
-

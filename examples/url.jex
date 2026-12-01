@@ -1,0 +1,16 @@
+// take an address apart, and encode text for it
+#import <stdlib>
+#import <url>
+
+fnv main() {
+    Url u = Url::parse("https://example.com:8080/shop/list?item=turnip&note=two%20words#top");
+    jout << "scheme   " << u.scheme << "\n";
+    jout << "host     " << u.host << "\n";
+    jout << "port     " << u.port << "\n";
+    jout << "path     " << u.path << "\n";
+    jout << "query    " << u.query << "\n";
+    jout << "fragment " << u.fragment << "\n";
+    jout << "note     " << u.param("note") << "\n";
+    jout << Url::encode("a b&c=d") << "\n";
+    jout << Url::decode("50%25+off") << "\n";
+}

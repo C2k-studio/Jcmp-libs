@@ -1,6 +1,6 @@
 # Lesson: `<quat>` - turning things in 3D
 
-**Install:** `jc lib install quat`   **Use:** `#import <vector>` and `#import <quat>`   (`vec3` is in `<vector>`; `Math::pi()` in `<math>`)
+**Install:** `jex install quat`   **Use:** `#import <vector>` and `#import <quat>`   (`vec3` is in `<vector>`; `Math::pi()` in `<math>`)
 
 Rotation in 3D with three angles (Euler angles) has traps (gimbal lock, order). A **quaternion** stores a rotation as four numbers `x y z w` and has none of them: turns multiply, and you can move smoothly from one turn to another (`slerp`). Games, cameras and robots use them.
 

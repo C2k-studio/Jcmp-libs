@@ -1,0 +1,13 @@
+// does a file name fit a pattern
+#import <stdlib>
+#import <glob>
+
+fnv main() {
+    String[] names = "main.jex notes.txt a1.png a2.png b1.png".split(" ");
+    String[] patterns = "*.jex a?.png [!a]*.png".split(" ");
+    for p in 0..patterns.len {
+        jout << patterns[p] << ":";
+        for i in 0..names.len { if Glob::matches(patterns[p], names[i]) { jout << " " << names[i]; } }
+        jout << "\n";
+    }
+}

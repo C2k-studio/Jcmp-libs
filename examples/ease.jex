@@ -1,0 +1,11 @@
+// easing: how a value moves from 0 to 1 over time
+#import <stdlib>
+#import <ease>
+
+fnv main() {
+    jout << "t     linear  out_cubic  in_out_quad  out_bounce  x (10..50)\n";
+    for i in 0..6 {
+        double t = (double)i / 5.0;
+        jout << t << "  " << Ease::linear(t) << "  " << Ease::out_cubic(t) << "  " << Ease::in_out_quad(t) << "  " << Ease::out_bounce(t) << "  " << Ease::lerp(10.0, 50.0, Ease::out_cubic(t)) << "\n";
+    }
+}

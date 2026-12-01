@@ -1,0 +1,14 @@
+// a settings file: read it, ask for values, change one, write it back
+#import <stdlib>
+#import <ini>
+
+fnv main() {
+    String file = "title = Farm\n[screen]\nwidth = 120\ncolour = yes\n";
+    Ini c = Ini::parse(file);
+    jout << "title:  " << c.get("", "title", "?") << "\n";
+    jout << "width:  " << c.get_int("screen", "width", 80) << "\n";
+    jout << "height: " << c.get_int("screen", "height", 24) << " (not in the file: the second value)\n";
+    jout << "colour: " << c.get_bool("screen", "colour", false) << "\n";
+    c.set("screen", "width", "100");
+    jout << "--- new file ---\n" << c.text();
+}

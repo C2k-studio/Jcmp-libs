@@ -1,6 +1,6 @@
 # Lesson: `<telegram>` - a bot that answers
 
-**Install:** `jc lib install web telegram`   **Use:** `#import <telegram>`   **Version:** 0.1.0
+**Install:** `jex install web telegram`   **Use:** `#import <telegram>`   **Version:** 0.1.0
 
 Make the bot in the chat with **BotFather** on Telegram (`/newbot`): you get a **token** like `123456:ABC...`. Keep it secret (never in a file you share, never in git); read it from the environment: `export TG_TOKEN=...`.
 

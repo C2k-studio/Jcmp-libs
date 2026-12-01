@@ -1,0 +1,16 @@
+// what is done to a list again and again
+#import <stdlib>
+#import <lists>
+
+fnv main() {
+    i64[] a = Lists::range(1, 11);
+    jout << "range:    " << Lists::join_ints(a, " ") << "\n";
+    jout << "sum " << Lists::sum(a) << "  min " << Lists::min(a) << "  max " << Lists::max(a) << "  average " << Lists::average(a) << "\n";
+    Lists::shuffle(a, 7);
+    jout << "shuffled: " << Lists::join_ints(a, " ") << "\n";
+    Lists::reverse(a);
+    jout << "reversed: " << Lists::join_ints(a, " ") << "\n";
+    jout << "where is 3: " << Lists::index_of(a, 3) << "  has 99: " << Lists::has(a, 99) << "\n";
+    String[] w = "rice,corn,bean".split(",");
+    jout << Lists::join(w, " + ") << "\n";
+}

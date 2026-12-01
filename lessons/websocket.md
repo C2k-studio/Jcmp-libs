@@ -1,6 +1,6 @@
 # Lesson: `<websocket>` - a connection that stays open
 
-**Install:** `jc lib install websocket`   **Use:** `#import <websocket>` (it needs `net`; secure `wss://` uses TLS 1.3)   **Version:** 0.2.0
+**Install:** `jex install websocket`   **Use:** `#import <websocket>` (it needs `net`; secure `wss://` uses TLS 1.3)   **Version:** 0.2.0
 
 A normal HTTP request asks once and gets one answer. A **WebSocket** stays open in both directions: the server can send a message whenever it has one, and you can send whenever you want. Chats, games, live prices and the Gateway of Discord work this way.
 

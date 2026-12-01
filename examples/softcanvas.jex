@@ -1,0 +1,19 @@
+// draw into memory (no screen needed), then save the picture as a .ppm file
+#import <stdlib>
+#import <canvas2d>
+#import <softcanvas>
+
+fnv main() {
+    SoftCanvas c;
+    c.make(64, 48);
+    c.begin();
+    c.clear(Color::rgb(10, 20, 40));
+    c.rect(8.0, 8.0, 20.0, 12.0, Color::rgb(255, 200, 60));
+    c.circle(44.0, 24.0, 10.0, Color::rgb(220, 60, 60));
+    c.line(0.0, 47.0, 63.0, 30.0, 2.0, Color::rgb(80, 220, 120));
+    c.end();
+    jout << "pixel in the box:  " << c.get(10, 10) << "\n";
+    jout << "pixel outside:     " << c.get(0, 0) << "\n";
+    jout << "saved: " << c.save_ppm("picture.ppm") << "\n";
+    Fs::remove("picture.ppm");
+}

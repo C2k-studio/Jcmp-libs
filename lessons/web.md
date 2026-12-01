@@ -1,6 +1,6 @@
 # Lesson: `<web>` - asking the net
 
-**Install:** `jc lib install web`   **Use:** `#import <web>`   **Version:** 0.1.0
+**Install:** `jex install web`   **Use:** `#import <web>`   **Version:** 0.1.0
 
 `<web>` is an HTTP client for the APIs of the net (`http` and `https`). One call makes one request and gives the **status** (200 good, 404 not found, ...), the **headers** and the **body**. A status of 400 or more is *not* an `Error`: the body usually says why. Only a connection that fails is an `Error`.
 

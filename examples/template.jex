@@ -1,0 +1,12 @@
+// fill the {name} places of a text (a text from a file; inside the program {{x}} keeps the braces)
+#import <stdlib>
+#import <template>
+
+fnv main() {
+    String form = "Dear {{name}}, you have {{gold}} coins. Bye, {{sender}}";
+    Template t = Template::make();
+    t.set("name", "Lan");
+    t.set_int("gold", 120);
+    jout << t.fill(form) << "\n";
+    jout << "without a value: " << t.missing(form) << "\n";
+}

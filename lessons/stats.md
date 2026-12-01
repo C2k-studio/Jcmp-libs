@@ -1,6 +1,6 @@
 # Lesson: `<stats>` - numbers about numbers
 
-**Install:** `jc lib install stats`   **Use:** `#import <stats>`
+**Install:** `jex install stats`   **Use:** `#import <stats>`
 
 A list of measurements is easier to understand when you know its middle and its spread. `Stats` works on a `double[]`.
 

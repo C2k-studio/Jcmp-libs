@@ -1,0 +1,19 @@
+// more shapes over any canvas: here into memory
+#import <stdlib>
+#import <canvas2d>
+#import <softcanvas>
+#import <draw2d>
+
+fnv main() {
+    SoftCanvas c;
+    c.make(40, 16);
+    c.begin();
+    c.clear(Color::rgb(0, 0, 0));
+    draw_ellipse(@c, 10.0, 8.0, 8.0, 6.0, Color::rgb(255, 255, 255));
+    draw_rrect(@c, 22.0, 2.0, 16.0, 12.0, 4.0, Color::rgb(255, 255, 255));
+    c.end();
+    for y in 0..16 {
+        for x in 0..40 { if c.get(x, y) == Color::rgb(0, 0, 0) { jout << "."; } else { jout << "#"; } }
+        jout << "\n";
+    }
+}

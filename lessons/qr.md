@@ -1,6 +1,6 @@
 # Lesson: `<qr>` - reading QR codes from a picture
 
-**Install:** `jc lib install deflate png qr`   **Use:** `#import <stdlib>`, `#import <files>`, `#import <deflate>`, `#import <png>`, `#import <qr>` and `using stdlib;` (the library uses the plain names of the standard library)   **Version:** 0.1.0
+**Install:** `jex install deflate png qr`   **Use:** `#import <stdlib>`, `#import <files>`, `#import <deflate>`, `#import <png>`, `#import <qr>` and `using stdlib;` (the library uses the plain names of the standard library)   **Version:** 0.1.0
 
 A QR code is a square of dark and light dots that holds text (an address, a Wi-Fi password, a payment). `Qr::scan` finds the code in a picture and gives the text. Versions 1 to 40, all four levels of error correction (damaged codes are repaired), numbers, letters and UTF-8 text, any turning and a small tilt, and the uneven light of a photo.
 
@@ -38,7 +38,7 @@ int main() {
 ```
 
 ## Step 2: from the camera
-The tool `cam` (`jc install cam`) makes pictures and reads codes: `cam qr` scans from the camera. In your own program take the frame the camera gives (RGBA bytes) and give it to `Qr::scan` the same way.
+The tool `cam` (`ex install cam`) makes pictures and reads codes: `cam qr` scans from the camera. In your own program take the frame the camera gives (RGBA bytes) and give it to `Qr::scan` the same way.
 
 ## Things to know
 * A big photo takes longer: the program looks for the three square marks first; a photo of 1000 x 1000 dots is read in a fraction of a second.

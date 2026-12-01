@@ -1,6 +1,6 @@
 # Lesson: `<complex>` - numbers with an imaginary part
 
-**Install:** `jc lib install complex`   **Use:** `#import <complex>`
+**Install:** `jex install complex`   **Use:** `#import <complex>`
 
 A complex number is `re + im i` where `i * i = -1`. They describe things that turn: waves, signals, rotations in a plane, fractals (the Mandelbrot set is a loop of complex multiplications). `cplx` has the operators `+ - * /` and `==`, so you write formulas as you read them.
 
