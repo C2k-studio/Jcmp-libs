@@ -13,6 +13,7 @@ compute 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/c
 console 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/console.j cf4d5895ba3a2a9a7e77cac04430f433eb1656cc9591a966fd146b1c2632f842
 deflate 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/deflate.j be0a67d46051f0a1585bd8691aed749cf89fec0914ac118291979f8e619b6dd9
 dialog 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/dialog.j 92e548b0856968056913a294cf883d94898067c260858a26b1d5264a95a3b8f3
+digest 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/digest.j ff17fec61b7176a2b9a9b0383f551df3cedd704b378393e0d0d1e75ca5c611e6
 discord 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/discord.j 264d5583a4d8b0aa96668c3edfa5af965347357f0ea8be1fd6a21d2fee9bd44f
 draw2d 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/draw2d.j 2049ae179709b8de9f32f976b70f14a56d1435f8160b81b1f323b4be63bd2a42
 ease 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/ease.j 1726dced7ee72c3621d65d8db9cd82b2fa0bba56d0388ae078d6de27e3138a2b
