@@ -17,16 +17,16 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<args>`](args.md) | 0.1.0 | read the command line of a tool without writing the loop again: flags, options with a value, plain words |
 | [`<astar>`](astar.md) | 0.2.0 | the shortest way on a grid of tiles (A*): for characters that walk around walls |
 | [`<bigint>`](bigint.md) | 0.1.0 | whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number |
-| [`<canvas>`](canvas.md) | 0.9.188 | drawing with characters, with a depth buffer |
+| [`<canvas>`](canvas.md) | 0.9.189 | drawing with characters, with a depth buffer |
 | [`<canvas2d>`](canvas2d.md) | 0.2.0 | one interface for drawing 2D, so that a game is written once and runs on every graphics backend |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
-| [`<compute>`](compute.md) | 0.1.2 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
+| [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.0 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
 | [`<deflate>`](deflate.md) | 0.1.1 | CRC-32, DEFLATE and gzip |
 | [`<dialog>`](dialog.md) | 0.1.0 | conversations with choices, written in a plain text file |
 | [`<digest>`](digest.md) | 0.1.0 | MD5 and SHA-1 (old hashes: for file checks, ETags, git object names, the WebSocket handshake; NOT for passwords or secrets) |
 | [`<discord>`](discord.md) | 0.2.2 | a bot of Discord in J2K: REST (send, read messages by asking) and the live Gateway (events as they happen) |
-| [`<draw2d>`](draw2d.md) | 0.1.0 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
+| [`<draw2d>`](draw2d.md) | 0.1.1 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
 | [`<ease>`](ease.md) | 0.1.0 | easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...) |
 | [`<example>`](example.md) | 1.1 | example |
 | [`<exapi>`](exapi.md) | 0.1.1 | exapi |
@@ -35,12 +35,12 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<geom>`](geom.md) | 0.1.0 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
 | [`<gguf>`](gguf.md) | 0.2.2 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
 | [`<glapp>`](glapp.md) | 0.2.1 | a game that is a shared library inside an Android app: the app (a GLSurfaceView) owns the screen and the OpenGL ES context |
-| [`<glcanvas>`](glcanvas.md) | 0.2.1 | the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call |
+| [`<glcanvas>`](glcanvas.md) | 0.2.2 | the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call |
 | [`<glob>`](glob.md) | 0.2.0 | does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)? |
 | [`<gpu>`](gpu.md) | 0.2.3 | the graphics chip through the Jaric app |
 | [`<heap>`](heap.md) | 0.1.0 | alloc and free on a machine without an OS: blocks of any size from the heap range of a #target, and free one at a time (first fit, neighbours are joined) |
 | [`<ini>`](ini.md) | 0.1.0 | settings files with [sections] and name = value lines |
-| [`<jobs>`](jobs.md) | 0.1.1 | run many small jobs on several threads |
+| [`<jobs>`](jobs.md) | 0.1.2 | run many small jobs on several threads |
 | [`<keymap>`](keymap.md) | 0.1.0 | say what a key does by a name, so the player can change the keys |
 | [`<lists>`](lists.md) | 0.1.0 | the things done to a list again and again: add up, find, turn round, no doubles, join |
 | [`<llama>`](llama.md) | 0.2.2 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
@@ -52,12 +52,12 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<npu>`](npu.md) | 0.3.0 | the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet) |
 | [`<opengl3>`](opengl3.md) | 0.3.2 | OpenGL ES 3.1 / 2.0 on the real driver |
 | [`<os>`](os.md) | 0.1.0 | the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap |
-| [`<phys2d>`](phys2d.md) | 0.1.1 | a body that falls and walks in a world of tiles, and a camera that follows it |
-| [`<png>`](png.md) | 0.1.1 | reads PNG pictures |
+| [`<phys2d>`](phys2d.md) | 0.1.2 | a body that falls and walks in a world of tiles, and a camera that follows it |
+| [`<png>`](png.md) | 0.1.2 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.0 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
 | [`<profile>`](profile.md) | 0.2.1 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.1.1 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out |
-| [`<quat>`](quat.md) | 0.9.187 | rotations in 3D (quaternions) |
+| [`<quat>`](quat.md) | 0.9.188 | rotations in 3D (quaternions) |
 | [`<retrieve>`](retrieve.md) | 0.1.1 | search in your own texts (BM25): the documents, the READMEs, the examples |
 | [`<ring>`](ring.md) | 0.1.0 | a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player) |
 | [`<rng>`](rng.md) | 0.1.0 | random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI) |
@@ -66,11 +66,11 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<shaders>`](shaders.md) | 0.1.2 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
 | [`<softcanvas>`](softcanvas.md) | 0.1.0 | a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface |
-| [`<sprite>`](sprite.md) | 0.1.1 | pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled |
-| [`<spritebatch>`](spritebatch.md) | 0.1.1 | many sprites drawn in order: a texture atlas and a batch |
+| [`<sprite>`](sprite.md) | 0.1.2 | pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled |
+| [`<spritebatch>`](spritebatch.md) | 0.1.2 | many sprites drawn in order: a texture atlas and a batch |
 | [`<stats>`](stats.md) | 0.9.187 | numbers about a list of numbers |
 | [`<table>`](table.md) | 0.1.0 | print rows of text in tidy columns (for tools and for the console of a game) |
-| [`<tasks>`](tasks.md) | 0.1.1 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
+| [`<tasks>`](tasks.md) | 0.1.2 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
 | [`<telegram>`](telegram.md) | 0.1.1 | a bot of Telegram in J2K |
 | [`<template>`](template.md) | 0.1.0 | fill the {name} places of a text |
 | [`<tilemap>`](tilemap.md) | 0.1.2 | the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving |

@@ -1,27 +1,30 @@
 # `<compute>` — GPU compute that is compiled once and run many times on numbers that stay on the chip
 
-Version 0.1.2 · source: [`libs/compute.j`](../libs/compute.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/compute.j`](../libs/compute.j) · license MPL-2.0
 
 ## Install and use
 
 ```
-jex install compute        # fetch it (once)
-jex list             # every library; a * marks the ones installed
+jex install compute opengl3        # fetch it (once)
+jex list                     # every library; a * marks the ones installed
 jex remove compute         # take it away
 ```
 
 In your program:
 
 ```
+#import <opengl3>
 #import <compute>
 ```
 
 Build: `jexcmp program.jex -o program`
 
+It uses: [`<opengl3>`](opengl3.md) (installed with the same command above).
+
 ## About (the header of the library)
 
 ```
-compute 0.1.2 -- GPU compute that is compiled once and run many times on numbers that stay on the chip.   #import <opengl3> <compute>   (needs jexcmp -dyn; license: MPL-2.0)
+compute 0.1.3 -- GPU compute that is compiled once and run many times on numbers that stay on the chip.   #import <opengl3> <compute>   (needs jexcmp -dyn; license: MPL-2.0)
 Gl gl = Gl::open(64, 64, 3, 1);
 Kernel k = Kernel::make(gl, glsl_source);           // "#version 310 es ... layout(std430, binding = 0) buffer A { float a[]; };  layout(std430, binding = 1) buffer B { float b[]; };"
 if !k.ok { jout << k.error << "\n"; return; }

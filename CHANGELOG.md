@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-01: one import is enough
+* **Fixed:** `#import <png>` (and sprite, spritebatch, phys2d, draw2d, glcanvas, compute, canvas, quat, jobs, tasks) did not compile alone: the library did not import what it uses. `jex install NAME` now also fetches what it needs.
+
 ## 2026-12-01: documents and names
 * **Docs:** every library page now has: how to install it (`jex install NAME`, `jex list`, `jex remove NAME`), what it needs, a guide where one is written, a runnable example with what it prints (25 new examples), and the types, fields, methods and functions.
 * **Changed:** the commands in all documents are `jex ...` (libraries) and `ex ...` (tools); the compiler is `jexcmp`; the examples are `.jex` files.

@@ -1,18 +1,20 @@
 # `<glcanvas>` — the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call
 
-Version 0.2.1 · source: [`libs/glcanvas.j`](../libs/glcanvas.j) · license MPL-2.0
+Version 0.2.2 · source: [`libs/glcanvas.j`](../libs/glcanvas.j) · license MPL-2.0
 
 ## Install and use
 
 ```
-jex install glcanvas deflate png        # fetch it (once)
-jex list                          # every library; a * marks the ones installed
+jex install glcanvas opengl3 canvas2d deflate png        # fetch it (once)
+jex list                                           # every library; a * marks the ones installed
 jex remove glcanvas         # take it away
 ```
 
 In your program:
 
 ```
+#import <opengl3>
+#import <canvas2d>
 #import <deflate>
 #import <png>
 #import <glcanvas>
@@ -20,12 +22,12 @@ In your program:
 
 Build: `jexcmp program.jex -o program`
 
-It uses: [`<deflate>`](deflate.md), [`<png>`](png.md) (installed with the same command above).
+It uses: [`<opengl3>`](opengl3.md), [`<canvas2d>`](canvas2d.md), [`<deflate>`](deflate.md), [`<png>`](png.md) (installed with the same command above).
 
 ## About (the header of the library)
 
 ```
-glcanvas 0.2.1 -- the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call.   #import <opengl3> <canvas2d> <glcanvas>   (license: MPL-2.0)
+glcanvas 0.2.2 -- the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call.   #import <opengl3> <canvas2d> <glcanvas>   (license: MPL-2.0)
 0.2.1: image_rot (a picture turned about its middle; a method of GlCanvas, not of the interface).
 0.2.0: pictures (load a PNG, image()), the same code on an OpenGL ES 2 context (Gl::open(w, h, 2, 0)): no vertex arrays, shaders of GLSL 100.
 Gl gl = Gl::open(320, 180, 3, 1);                      // off-screen; in an app: Gl::attach(w, h)

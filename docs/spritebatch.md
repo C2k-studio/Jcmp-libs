@@ -1,27 +1,30 @@
 # `<spritebatch>` — many sprites drawn in order: a texture atlas and a batch
 
-Version 0.1.1 · source: [`libs/spritebatch.j`](../libs/spritebatch.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/spritebatch.j`](../libs/spritebatch.j) · license MPL-2.0
 
 ## Install and use
 
 ```
-jex install spritebatch        # fetch it (once)
-jex list                 # every library; a * marks the ones installed
+jex install spritebatch sprite        # fetch it (once)
+jex list                        # every library; a * marks the ones installed
 jex remove spritebatch         # take it away
 ```
 
 In your program:
 
 ```
+#import <sprite>
 #import <spritebatch>
 ```
 
 Build: `jexcmp program.jex -o program`
 
+It uses: [`<sprite>`](sprite.md) (installed with the same command above).
+
 ## About (the header of the library)
 
 ```
-spritebatch 0.1.1 -- many sprites drawn in order: a texture atlas and a batch.   #import <deflate> <png> <gamej> <sprite> <spritebatch>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+spritebatch 0.1.2 -- many sprites drawn in order: a texture atlas and a batch.   #import <deflate> <png> <gamej> <sprite> <spritebatch>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 Atlas a = Atlas::make(256, 256);                 // one big picture; small sprites are packed into it row by row
 int hero = a.add(Sprites::load("hero.png", @ok)); int tree = a.add(tree_sprite);     // the number of the sprite, or -1 when the atlas is full
 SpriteBatch b = SpriteBatch::make(a);
