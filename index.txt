@@ -20,7 +20,7 @@ ease 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/ease
 example 1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/example.j d6aaef01171e02275f71bc0991748f768e0974a006b9ad4f3cd4d1d1e1bee341
 exapi 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/exapi.j 916f6ba35735dee784651fde7b25d9971dcd1f237afee3e33f15528a8e1561a3
 gamej 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
-gamelib 0.3.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamelib.j 664d04297f16350fd03c48eefc24bba9824f1cd90a2cb4814596c2d3b05b601d
+gamelib 0.3.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamelib.j b92af671146f8d88c85965dbb8af0daf8bd47c870d2fe3d732290180a1247bd7
 geom 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/geom.j d54ede10e3102025acb9529ecca2a6f7df4cf7cc303947715beae231fa8e3d62
 gguf 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gguf.j 019f4a9750c22d781e8cb1a84ee116e67a99bdab68677b2a595ede97a180c0a0
 glapp 0.2.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glapp.j 25ced75ecddfb051a86009197b4b718067835ba6679b07bb9a684372fcd86556

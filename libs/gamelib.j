@@ -1,4 +1,4 @@
-// gamelib 0.3.1 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gamelib 0.3.2 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 //   Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 //   while g.running() {
 //       g.begin();                                // keys, the time since the last frame (g.dt, seconds)
@@ -16,6 +16,10 @@
 // In the Jaric app the game draws on a SURFACE (a picture of g.w x g.h pixels, 160 x 90, drawn by the graphics chip and scaled to the screen) and
 // a touch comes as g.touching() / g.tapped() with g.touch_x, g.touch_y (in pixels). Elsewhere the terminal is the screen. GAMEJ_TERM=1 forces the terminal.
 // The back key of the app ends a game that has a surface.
+// In exshell (app 0.1.112 or newer) run the game with  -popup : the picture floats in a window over the terminal (move it, push it into an
+// edge to hide it, the button on the top bar shows it again; its cross ends the game).
+
+#import <stdlib>
 
 struct Key {
     static i64 up() { return 257; }
@@ -120,6 +124,15 @@ struct Game {
         switch Env::get("GAMEJ_TERM") {
             Option::Some(v): { in_app = false; }
             Option::None: { }
+        }
+        String[] av = Env::args();                                // game -popup : in exshell the picture goes to the screen window over the terminal
+        for i in 1..av.len {
+            if av[i] == "-popup" {
+                switch Env::get("EXSHELL") {
+                    Option::Some(v): { in_app = true; }
+                    Option::None: { }
+                }
+            }
         }
         if game_os {                                              // Jaric OS: a small picture that the system makes bigger (3 times on the phone)
             g.w = 180;

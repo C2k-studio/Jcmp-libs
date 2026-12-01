@@ -31,7 +31,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<example>`](example.md) | 1.1 | example |
 | [`<exapi>`](exapi.md) | 0.1.1 | exapi |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |
-| [`<gamelib>`](gamelib.md) | 0.3.1 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
+| [`<gamelib>`](gamelib.md) | 0.3.2 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
 | [`<geom>`](geom.md) | 0.1.0 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
 | [`<gguf>`](gguf.md) | 0.2.2 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
 | [`<glapp>`](glapp.md) | 0.2.1 | a game that is a shared library inside an Android app: the app (a GLSurfaceView) owns the screen and the OpenGL ES context |

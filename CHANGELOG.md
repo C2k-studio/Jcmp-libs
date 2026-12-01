@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-01: gamelib 0.3.2
+* **Added:** `./game -popup` in exshell (app 0.1.112 or newer): the picture goes to the screen window over the terminal.
+* **Fixed:** `#import <gamelib>` alone did not compile (it now imports what it uses).
+
 ## 2026-12-01: one import is enough
 * **Fixed:** `#import <png>` (and sprite, spritebatch, phys2d, draw2d, glcanvas, compute, canvas, quat, jobs, tasks) did not compile alone: the library did not import what it uses. `jex install NAME` now also fetches what it needs.
 
