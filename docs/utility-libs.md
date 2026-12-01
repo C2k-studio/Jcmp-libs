@@ -1,4 +1,4 @@
-# Utility libraries (0.1.0): ease, astar, url, args, timer, table, digest, noise, glob, savedata, keymap, tween, dialog, ansi
+# Utility libraries (0.1.0): ease, astar, url, args, timer, table, digest, noise, glob, savedata, keymap, tween, dialog, ansi, lists, ini, template, bigint, ring, uuid
 
 Small libraries that games and command-line tools need again and again. Each one is one file: `jex lib install NAME`, then `#import <NAME>`.
 Every example below is in the test `t681_libs_batch` of the compiler, so it compiles and gives the shown answers.
@@ -122,4 +122,55 @@ Lan: You are kind.
 jout << Ansi::green("ok") << " " << Ansi::bar(37, 100, 20) << "\n";
 bool y = Ansi::yes("Save the game?", true);
 i64 n = Ansi::choose("Where?", "farm|river|market");
+```
+
+## lists: the things done to a list again and again
+
+```
+i64[] a = Lists::range(1, 6);                     // 1 2 3 4 5
+Lists::sum(a)  Lists::min(a)  Lists::max(a)  Lists::average(a)
+Lists::index_of(a, 3)  Lists::has(a, 3)  Lists::count(a, 3)
+Lists::reverse(a);  Lists::shuffle(a, 42);        // in place; the same seed, the same order
+i64[] u = Lists::unique(a);  i64 at = Lists::search(sorted, 7);
+String s = Lists::join(words, ", ");  Lists::join_ints(a, " ");
+```
+Test of the six libraries below: `t684_general_libs`.
+
+## ini: settings files
+
+```
+Ini c = Ini::parse(text);                         // [section] and name = value lines; # and ; are notes
+c.get_int("screen", "width", 80)  c.get_bool("screen", "colour", false)  c.get("", "title", "?")
+c.set("screen", "width", "100");  String file = c.text();
+```
+
+## template: fill `{name}` places
+
+```
+Template t = Template::make();  t.set("name", "Lan");
+String out = t.fill(form);                        // form comes from a file; a name without a value stays
+String miss = t.missing(form);                    // the first name that has no value
+```
+In a text written inside the program, `{x}` is filled by the compiler: write `{{x}}` to keep the braces.
+
+## bigint: whole numbers of any length (0 and up)
+
+```
+BigInt f = BigInt::from(1);
+for i in 1..31 { f = f.mul(BigInt::from(i)); }
+jout << f.text() << "\n";                         // 265252859812191058636308480000000
+```
+`parse`, `add`, `sub` (0 when the answer would be below 0), `mul`, `div_small(d, @rest)`, `compare`, `digits`.
+
+## ring: the newest N things
+
+```
+Ring<String> log = Ring<String>::make(100);  log.push("door open");
+log.size()  log.at(0)  log.newest()  log.full()  log.clear()
+```
+
+## uuid: random identifiers
+
+```
+String id = Uuid::v4();   Uuid::from_seed(42)   Uuid::valid(id)
 ```

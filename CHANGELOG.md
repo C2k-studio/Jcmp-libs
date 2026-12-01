@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-01: six general libraries; astar and glob faster
+* **Added:** `lists` (sum, find, reverse, shuffle, unique, search, join), `ini` (settings files), `template` (fill `{name}` places), `bigint` (whole numbers of any length), `ring` (the newest N things), `uuid` (version 4), all 0.1.0. Test t684 of the compiler.
+* **Faster:** `astar` 0.2.0 keeps the waiting places in a binary heap (five ways across a 200 x 200 map: 219 ms -> 16 ms, the same ways); `glob` 0.2.0 walks the name once instead of calling itself (a pattern with six `*` against a 41-character name: 52 ms -> under 1 ms).
+
 ## 2026-12-01: fourteen small libraries (0.1.0)
 * **Added:** `ease` (easing curves), `astar` (shortest way on a grid), `url` (parse and escape addresses), `args` (command line of a tool), `timer` (Stopwatch, Countdown, Every), `table` (tidy columns), `digest` (MD5, SHA-1), `noise` (value noise, fbm), `glob` (shell patterns). And for games: `savedata`, `keymap`, `tween`, `dialog`, `ansi`. See docs/utility-libs.md. Tested by t681 of the compiler.
 * Found while writing `digest`: a compiler bug in the peephole (a repeated load `[xB, xI, lsl #3]` was dropped although the index register was changed in between): fixed in Jexcmp 1.2.41.9 (t680). `digest` needs 1.2.41.9 or newer and goes into the index with that release.
