@@ -2,14 +2,19 @@
 # One line for each library:  NAME VERSION URL SHA256
 # The index of libraries for jget (jc lib list | install NAME).
 # The libraries that come with the compiler (cpu, net, math ...) are not listed here: they need no install.
+ansi 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/ansi.j a85c589513edf24527e9f65ce7b7cf32554f09bbb43cca67a0e7477c23d88ad2
+args 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/args.j aa426e80b8ff354e3087b2944f2385da72bd828af99249697af36b0d993e3ce6
+astar 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/astar.j e944e49674d2af6baa1ea65d9364916e17bf8ef4b2dd5829ee2de23ab4b77418
 canvas 0.9.188 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/canvas.j a07e8b8644b50a4ba48bde127a32f3d4dc5373b12b2c7d51a5ed6e897eaaeb05
 canvas2d 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603
 complex 0.9.187 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/complex.j 7ae9a3fc6f62b4bdd4357eb12a22d5cf510cb666f42603d1c540f38c56e07820
 compute 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/compute.j 11c1c41207a7bea2c6a3e383beb6225fbf90e24ec85ec5841d37d12d340a57bc
 console 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/console.j cf4d5895ba3a2a9a7e77cac04430f433eb1656cc9591a966fd146b1c2632f842
 deflate 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/deflate.j be0a67d46051f0a1585bd8691aed749cf89fec0914ac118291979f8e619b6dd9
+dialog 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/dialog.j 92e548b0856968056913a294cf883d94898067c260858a26b1d5264a95a3b8f3
 discord 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/discord.j 264d5583a4d8b0aa96668c3edfa5af965347357f0ea8be1fd6a21d2fee9bd44f
 draw2d 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/draw2d.j 2049ae179709b8de9f32f976b70f14a56d1435f8160b81b1f323b4be63bd2a42
+ease 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/ease.j 1726dced7ee72c3621d65d8db9cd82b2fa0bba56d0388ae078d6de27e3138a2b
 example 1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/example.j cf5e1db20206e7ced9f9ce5f7bd42d4da222ecd96ffdf7fa8618eb018550ee34
 exapi 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/exapi.j 793d2db65254fb8b3c722b93787d7cb98cfe3d07abc652978f9c3dc1fe6a3901
 gamej 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
@@ -18,15 +23,18 @@ geom 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/geom
 gguf 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gguf.j 019f4a9750c22d781e8cb1a84ee116e67a99bdab68677b2a595ede97a180c0a0
 glapp 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glapp.j f1107a3c8ab15a44d3dcd17aef9a4892a335c1c7b3de51745dbc2ddcf7021b2a
 glcanvas 0.2.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glcanvas.j f292f9b7f283608564b9381fc1a6eac5f0a1a8b2d284748b8cd54382c7679112
+glob 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glob.j c64e368f1098addf69fcb33eb09e6852d2569273a19ecf83e2025ce63cee1c56
 gpu 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gpu.j 0f97b6ad8131f738e2e32896eb3fde2d0dbe07ae77d5012f6bfa7d1b17b560cb
 heap 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/heap.j 9c2948bf01c988cafd51649f2c96e5585c087924e8015be5c4178db00321c4c8
 jai 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/jai.j 4994fd130a2422b84bc67c853ccae2bd3300ac33e7fd62a3e1d48a528b4a29e4
 jobs 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/jobs.j fcc752c3d79e0f882a2796142f5c8997a9acdbd4b0be126495d52953b9712768
+keymap 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/keymap.j fea2a2f1641426df3b0bd558ac3320f88f22eb5434233a0eab0aa230e1ad15ac
 llama 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/llama.j 6b68e12f110ceb7fba1b060979d457ae810f457ef76dc4d70911f09eea4f3b1b
 mlp 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/mlp.j 22926b16337dfcb451d3eea81e42553e9f073124a02443c4635b68abaa45a171
 native 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/native.j 02cb0e2ea4b743944ceed9191a618d4dc10807ffec0d0f6923077069f3a7b41a
 neuron 0.7.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/neuron.j 9fefa54f0f8436c5de3512f4dd7cb71ee4c64ff6a8c757c773b5eea0d1595f2c
 neurongpu 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/neurongpu.j af7e5df964b6d6a8624c210818d0f8374ef7d9ff3f142952fee8f49b4a43693b
+noise 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/noise.j e7c86a829aa32b7ce396d69b4e7603eb0a5eda7c0f55f3545c6ab2de5aa060a2
 npu 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/npu.j 588dee85ee0103f4ccdeda58ee767bd16275f72e2a4ddf5a9e64c30943623504
 opengl3 0.3.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/opengl3.j 811cde10e752293f22a8830ea3888a798b1465ffd39fa12fb0d6a177dbf853d3
 os 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/os.j 49fa41a67a7b28dfa7f7d58453bac85046f6a474c4b9681dd364c33fd11281e4
@@ -38,6 +46,7 @@ qr 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/qr.j 7
 quat 0.9.187 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/quat.j 206a72aa0c03abe51cf9759d924428508114b80642a4508985fbfc7096808346
 retrieve 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/retrieve.j 2d553f7c4bd35b7a83d66b04b07ad1bf02ceb20a12dc21fee8069fbb53535c18
 rng 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/rng.j ddebc734697a21cd71e9bc53befd8b3c6c9a81002c8d84c81a312304dc909eee
+savedata 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/savedata.j ec4e848a6dd358735497dd020d231ba21e3b7d0bb7ac7195e8e50adcc1ff6b46
 screen 0.9.188 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/screen.j b34f5aac628a3b399bd4841b77a758753f3b736584bcab44a1a90a2d04e4d65d
 shaders 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/shaders.j 5af13efaef8cf9dab57be7a44580dcd197a52c4cc69f2a815b92436a6a41df23
 simd 0.10.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/simd.j a4d6ac36957cf47ddb493f5b8ea5836644d283fad2f1db1b16e67cdd2f9e25ef
@@ -45,10 +54,14 @@ softcanvas 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/lib
 sprite 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/sprite.j cf69d2d82a92512cb536cb0d0e45c2671809c5f99ce65914efe4a2e05aa43459
 spritebatch 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/spritebatch.j aeaf8326528e94549d67a2effde22c339c99eaa7548a16c4c7e0465eedc4a4b7
 stats 0.9.187 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/stats.j f8e547b2894955a5698e126040fccd770ea7511917ef30bbc64b949ab81834f1
+table 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/table.j a79a4db8b1caa290332fca5d01ed9fd23e002089053b1f28646b5d7030a05bbe
 tasks 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/tasks.j 07d5dd95e3aedd51eb97336125850b22f5a3e2626da325d995c6ce0bc16a85ed
 telegram 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/telegram.j f3e2256012c05a8c6dd17fbcf4f1b94881280a2d35d116ad1ba5581538bfbae1
 tilemap 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/tilemap.j 1fdb375deca554acc982383a3710fa763c1aa6a32f29a7b4c2531eb023f3bd12
+timer 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/timer.j c43b6ad2f5aca00ee4542439188e1cb37b0e88e52109b2febff9e76088def6a6
+tween 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/tween.j 451feb427163705c89a7ccc9293c5de793b08858bd595ab6a0fe228ee9213675
 ui 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/ui.j 518126871de6a6bdcbe0c504da1f5e8f08fd22f2c757259e8c8bf57f12e0decb
+url 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/url.j 0fcacfc689553b4db0d5e32776a444dd7dcd7992d77a67f9186a7ae43a3d2695
 utf8 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/utf8.j 168560df4568b9526e09e19a1c1b933aae5698d2e5db6b66a6937915c66055fd
 vulkan 0.3.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/vulkan.j 8cf3b378b4aa20f5fed3c85b838d02d5b2c18c0832228d44c66e41da7a3e9f2f
 web 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/web.j c44fa7e8e7a2848afb368ea8b86de833da1d88c8ec6cdd5a6f9cbed433bae88f

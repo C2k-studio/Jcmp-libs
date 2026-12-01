@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-01: fourteen small libraries (0.1.0)
+* **Added:** `ease` (easing curves), `astar` (shortest way on a grid), `url` (parse and escape addresses), `args` (command line of a tool), `timer` (Stopwatch, Countdown, Every), `table` (tidy columns), `digest` (MD5, SHA-1), `noise` (value noise, fbm), `glob` (shell patterns). And for games: `savedata`, `keymap`, `tween`, `dialog`, `ansi`. See docs/utility-libs.md. Tested by t681 of the compiler.
+* Found while writing `digest`: a compiler bug in the peephole (a repeated load `[xB, xI, lsl #3]` was dropped although the index register was changed in between): fixed in Jexcmp 1.2.41.9 (t680). `digest` needs 1.2.41.9 or newer and goes into the index with that release.
+
 ## 2026-11-30: gamelib
 * **Changed:** the engine `<gamej>` is now `<gamelib>` (0.3.0, the same code): the name says what it is. `<gamej>` stays as a thin library that imports `<gamelib>`, so old projects still build.
 

@@ -1,0 +1,54 @@
+// args 0.1.0 -- read the command line of a tool without writing the loop again: flags, options with a value, plain words.   #import <args>   (license: MPL-2.0)
+//   Args a = Args::parse(Env::args());          // looks at the words after the program name
+//   if a.flag("-v") { ... }                      // true when -v (or --verbose, if you ask for "--verbose") is there
+//   String out = a.value("-o", "a.out");         // the word after -o  (or "-o=file" / "--out=file"); the second is the default
+//   i64 n = a.number("-n", 10);                  // like value, as a number
+//   a.words.len   a.words[0]                     // the plain words (not flags, not the values of options that you asked for with value/number)
+// Ask for the options (value / number) before you read words: that is how Args knows that the word after -o belongs to -o.
+#import <stdlib>
+
+struct Args {
+    String[] all;                  // every word after the program name
+    String[] words;                // the plain words, after the options were taken
+    bool[] used;
+
+    static Args parse(String[] argv) {
+        Args a;
+        a.all = arr(8);
+        a.words = arr(8);
+        a.used = arr(8);
+        for i in 1..argv.len { a.all.push(argv[i] + ""); a.used.push(false); }
+        a.refresh();
+        return a;
+    }
+
+    void refresh(self) {
+        self.words = arr(8);
+        for i in 0..self.all.len {
+            String w = self.all[i] + "";
+            if !self.used[i] && !(w.starts_with("-") && w.len > 1) { self.words.push(w); }
+        }
+    }
+
+    bool flag(self, String name) {
+        for i in 0..self.all.len {
+            if self.all[i] == name { self.used[i] = true; self.refresh(); return true; }
+        }
+        return false;
+    }
+
+    String value(self, String name, String fallback) {
+        for i in 0..self.all.len {
+            String w = self.all[i] + "";
+            if w == name && i + 1 < self.all.len { self.used[i] = true; self.used[i + 1] = true; self.refresh(); return self.all[i + 1] + ""; }
+            if w.starts_with(name + "=") { self.used[i] = true; self.refresh(); return w.slice(name.len + 1, w.len) + ""; }
+        }
+        return fallback;
+    }
+
+    i64 number(self, String name, i64 fallback) {
+        String v = self.value(name, "");
+        if v.len == 0 { return fallback; }
+        return v.to_int();
+    }
+}

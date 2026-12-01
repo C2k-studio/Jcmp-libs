@@ -1,0 +1,134 @@
+// savedata 0.1.0 -- save and load a game: names with values in a text file that can be read by eye.   #import <savedata>   (license: MPL-2.0)
+//   SaveData s = SaveData::make();
+//   s.set_int("day", 12);   s.set("name", "Lan");   s.set_bool("rain", true);
+//   bool ok = s.save("farm.save");                 // written to farm.save.tmp first, then renamed: a crash cannot leave half a file
+//   SaveData t = SaveData::load("farm.save", @ok); // ok false: no file (t is empty)
+//   i64 day = t.get_int("day", 1);  String n = t.get("name", "?");  bool r = t.get_bool("rain", false);
+//   if t.has("day") { ... }   t.remove("day");     t.keys.len
+// The file: one "name=value" per line; a new line, a backslash and '=' inside a name or a value are written as \n, \\ and \e.
+#import <stdlib>
+
+struct SaveData {
+    String[] keys;
+    String[] vals;
+
+    static SaveData make() {
+        SaveData s;
+        s.keys = arr(16);
+        s.vals = arr(16);
+        return s;
+    }
+
+    i64 find(self, String key) {
+        for i in 0..self.keys.len { if self.keys[i] == key { return i; } }
+        return 0 - 1;
+    }
+    bool has(self, String key) { return self.find(key) >= 0; }
+    void set(self, String key, String value) {
+        i64 i = self.find(key);
+        if i >= 0 { self.vals[i] = value + ""; return; }
+        self.keys.push(key + "");
+        self.vals.push(value + "");
+    }
+    void set_int(self, String key, i64 v) { self.set(key, stg(v)); }
+    void set_bool(self, String key, bool v) { if v { self.set(key, "1"); } else { self.set(key, "0"); } }
+    String get(self, String key, String fallback) {
+        i64 i = self.find(key);
+        if i < 0 { return fallback + ""; }
+        return self.vals[i] + "";
+    }
+    i64 get_int(self, String key, i64 fallback) {
+        i64 i = self.find(key);
+        if i < 0 { return fallback; }
+        String v = self.vals[i] + "";
+        i64 at = 0;
+        if v.len > 0 && v[0] == '-' { at = 1; }
+        if at >= v.len || v.len > 18 { return fallback; }
+        i64 n = 0;
+        while at < v.len {
+            if v[at] < '0' || v[at] > '9' { return fallback; }
+            n = n * 10 + (v[at] - '0');
+            at += 1;
+        }
+        if v[0] == '-' { return 0 - n; }
+        return n;
+    }
+    bool get_bool(self, String key, bool fallback) {
+        i64 i = self.find(key);
+        if i < 0 { return fallback; }
+        return self.vals[i] == "1" || self.vals[i] == "true";
+    }
+    void remove(self, String key) {
+        i64 i = self.find(key);
+        if i < 0 { return; }
+        for k in i..self.keys.len - 1 {
+            self.keys[k] = self.keys[k + 1] + "";
+            self.vals[k] = self.vals[k + 1] + "";
+        }
+        self.keys.pop();
+        self.vals.pop();
+    }
+
+    static String pack(String s) {
+        String r = "";
+        for i in 0..s.len {
+            char c = s[i];
+            if c == '\\' { r.push('\\'); r.push('\\'); }
+            else if c == '\n' { r.push('\\'); r.push('n'); }
+            else if c == '=' { r.push('\\'); r.push('e'); }
+            else { r.push(c); }
+        }
+        return r;
+    }
+    static String unpack(String s) {
+        String r = "";
+        i64 i = 0;
+        while i < s.len {
+            char c = s[i];
+            if c == '\\' && i + 1 < s.len {
+                char d = s[i + 1];
+                if d == 'n' { r.push('\n'); }
+                else if d == 'e' { r.push('='); }
+                else { r.push(d); }
+                i += 2;
+            } else { r.push(c); i += 1; }
+        }
+        return r;
+    }
+
+    String text(self) {
+        String out = "";
+        for i in 0..self.keys.len {
+            String line = SaveData::pack(self.keys[i]) + "=" + SaveData::pack(self.vals[i]);
+            out = out + line + "\n";
+        }
+        return out;
+    }
+    static SaveData parse(String text) {
+        SaveData s = SaveData::make();
+        String[] lines = text.split("\n");
+        for i in 0..lines.len {
+            String line = lines[i] + "";
+            i64 eq = line.find("=");
+            if eq < 0 { continue; }
+            String k = line.slice(0, eq) + "";
+            String v = line.slice(eq + 1, line.len) + "";
+            s.set(SaveData::unpack(k), SaveData::unpack(v));
+        }
+        return s;
+    }
+    bool save(self, String path) {
+        String tmp = path + ".tmp";
+        Result<i64, Error> w = Fs::write_text(tmp, self.text());
+        if !w.is_ok() { return false; }
+        Result<i64, Error> m = Fs::rename(tmp, path);
+        return m.is_ok();
+    }
+    static SaveData load(String path, bool^ ok) {
+        Result<String, Error> r = Fs::read_text(path);
+        if !r.is_ok() { ok[0] = false; return SaveData::make(); }
+        ok[0] = true;
+        String t = r.take();
+        return SaveData::parse(t);
+    }
+}
