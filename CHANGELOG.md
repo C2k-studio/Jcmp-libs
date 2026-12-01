@@ -1,5 +1,11 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-01: exapi 0.2.0
+* **Added:** `Ex::popup(command)`: a new session in a floating window (exshell 0.1.113 or newer).
+
+## 2026-12-01: gamelib 0.3.3
+* **Fixed:** with `-popup` the terminal behind the screen window went black: it is left as it is now.
+
 ## 2026-12-01: gamelib 0.3.2
 * **Added:** `./game -popup` in exshell (app 0.1.112 or newer): the picture goes to the screen window over the terminal.
 * **Fixed:** `#import <gamelib>` alone did not compile (it now imports what it uses).

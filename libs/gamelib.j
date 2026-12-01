@@ -1,4 +1,4 @@
-// gamelib 0.3.2 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gamelib 0.3.3 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 //   Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 //   while g.running() {
 //       g.begin();                                // keys, the time since the last frame (g.dt, seconds)
@@ -34,6 +34,7 @@ struct Key {
 char game_tio[64];
 bool game_raw;
 bool game_tty;
+bool game_popup;               // -popup: the picture is in a window of its own, the terminal behind stays as it is
 bool game_os;                  // the program runs in Jaric OS (the system says so: JARIC_OS): the picture goes to the screen of the system (call 400), the touch comes from it (call 401)
 i64 game_os_seq;
 
@@ -129,7 +130,7 @@ struct Game {
         for i in 1..av.len {
             if av[i] == "-popup" {
                 switch Env::get("EXSHELL") {
-                    Option::Some(v): { in_app = true; }
+                    Option::Some(v): { in_app = true; game_popup = true; }
                     Option::None: { }
                 }
             }
@@ -159,7 +160,8 @@ struct Game {
         g.font = game_font();
         if game_tty {
             game_raw_on();
-            jout << "\e[?1049h\e[?25l\e[2J";
+            if g.surf && game_popup { jout << "the screen window is open (Esc or its cross ends it)\r\n"; }
+            else { jout << "\e[?1049h\e[?25l\e[2J"; }
         }
         if g.surf {
             String tmp = "/data/local/tmp";
@@ -204,7 +206,7 @@ struct Game {
             self.surf = false;
         }
         if game_tty {
-            jout << "\e[0m\e[?25h\e[?1049l";
+            if !game_popup { jout << "\e[0m\e[?25h\e[?1049l"; }
             game_raw_off();
         }
         self.alive = false;

@@ -128,6 +128,8 @@ struct Ex {
     static bool resume() { ExResult r = Ex::ask1("resume"); return r.ok; }
     static bool stop() { ExResult r = Ex::ask1("stop"); return r.ok; }
     static bool tab(String command) { ExResult r = Ex::ask2("tab", command); return r.ok; }
+    // a new session in a floating window over the terminal (exshell 0.1.113 or newer); the command may be empty
+    static bool popup(String command) { ExResult r = Ex::ask2("popup", command); return r.ok; }
     static bool set(String key, String value) { ExResult r = Ex::ask3("set", key, value); return r.ok; }
     static String get(String key) { ExResult r = Ex::ask2("get", key); if !r.ok { return ""; } return r.text + ""; }
     static bool awake(bool on) { String v = "off"; if on { v = "on"; } ExResult r = Ex::ask2("awake", v); return r.ok; }

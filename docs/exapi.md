@@ -1,6 +1,6 @@
 # `<exapi>` — exapi
 
-Version 0.1.1 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
 
 ## Install and use
 
@@ -125,6 +125,7 @@ License: MPL-2.0
 | `Ex::resume()` | `bool` |  |
 | `Ex::stop()` | `bool` |  |
 | `Ex::tab(String command)` | `bool` |  |
+| `Ex::popup(String command)` | `bool` | a new session in a floating window over the terminal (exshell 0.1.113 or newer); the command may be empty |
 | `Ex::set(String key, String value)` | `bool` |  |
 | `Ex::get(String key)` | `String` |  |
 | `Ex::awake(bool on)` | `bool` |  |

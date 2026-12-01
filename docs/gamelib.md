@@ -1,6 +1,6 @@
 # `<gamelib>` — JARIC ENGINE, a small game engine for the terminal and the Jaric app
 
-Version 0.3.2 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
+Version 0.3.3 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-gamelib 0.3.2 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+gamelib 0.3.3 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 while g.running() {
 g.begin();                                // keys, the time since the last frame (g.dt, seconds)
