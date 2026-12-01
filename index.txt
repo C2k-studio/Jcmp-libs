@@ -70,6 +70,6 @@ ui 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/ui.j 5
 url 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/url.j 0fcacfc689553b4db0d5e32776a444dd7dcd7992d77a67f9186a7ae43a3d2695
 utf8 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/utf8.j 168560df4568b9526e09e19a1c1b933aae5698d2e5db6b66a6937915c66055fd
 uuid 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/uuid.j 35bcb8b9c1e94827bfc215548b9b6127b0b4d05f04888fb987060bf984a48c26
-vulkan 0.3.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/vulkan.j 8cf3b378b4aa20f5fed3c85b838d02d5b2c18c0832228d44c66e41da7a3e9f2f
+vulkan 0.3.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/vulkan.j a61fe9ddee3d509d6e5b2b76c050aff0e2e45538abcdcc309473a8878f4f31b8
 web 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/web.j c44fa7e8e7a2848afb368ea8b86de833da1d88c8ec6cdd5a6f9cbed433bae88f
 websocket 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/websocket.j 781ca667abf0fbe48983437872d903fd6b39fe431736e91b7760491fba5a1b9f

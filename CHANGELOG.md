@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## vulkan 0.3.3
+* The message when the Vulkan driver cannot be loaded names the compiler `jexcmp`.
+
 ## 2026-12-01: six general libraries; astar and glob faster
 * **Added:** `lists` (sum, find, reverse, shuffle, unique, search, join), `ini` (settings files), `template` (fill `{name}` places), `bigint` (whole numbers of any length), `ring` (the newest N things), `uuid` (version 4), all 0.1.0. Test t684 of the compiler.
 * **Faster:** `astar` 0.2.0 keeps the waiting places in a binary heap (five ways across a 200 x 200 map: 219 ms -> 16 ms, the same ways); `glob` 0.2.0 walks the name once instead of calling itself (a pattern with six `*` against a 41-character name: 52 ms -> under 1 ms).
