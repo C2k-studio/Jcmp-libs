@@ -1,6 +1,6 @@
-# Lesson: `<neuron>` 4 - layers for text and pictures
+# Lesson: `<xtorch>` 4 - layers for text and pictures
 
-**Use:** `#import <neuron>`
+**Use:** `#import <xtorch>`
 
 Beyond `matmul` and the bends, the library has the pieces of today's networks, each with a gradient that is checked against a numeric difference.
 
@@ -17,7 +17,7 @@ Beyond `matmul` and the bends, the library has the pieces of today's networks, e
 ## Step 1: a small picture network (a horizontal, a vertical or a diagonal bar)
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Graph g;
 
@@ -67,7 +67,7 @@ int main() {
 ## Step 2: one block of a language model by hand
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Graph g;
 

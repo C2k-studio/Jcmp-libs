@@ -1,6 +1,6 @@
 # llama 0.1.1
 
-Runs Llama-style language models from GGUF files on the CPU of the phone. `#import <llama>` (needs `gguf`, `neuron`).
+Runs Llama-style language models from GGUF files on the CPU of the phone. `#import <llama>` (needs `gguf`, `xtorch`).
 
 ```jk
 switch Lm::load("stories15M-q4_0.gguf") {

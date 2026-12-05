@@ -72,4 +72,4 @@ int main() {
 2. Write `percentile(xs, p)` using a sorted copy.
 3. Normalise a list: subtract the mean and divide by the spread, then check the new mean is 0.
 
-**Next:** `<neuron>` (learning from numbers).
+**Next:** `<xtorch>` (learning from numbers).

@@ -5,7 +5,7 @@ Version 0.2.2 · source: [`libs/gguf.j`](../libs/gguf.j) · license MPL-2.0
 ## Install and use
 
 ```
-jex install gguf neuron simd        # fetch it (once)
+jex install gguf xtorch simd        # fetch it (once)
 jex list                      # every library; a * marks the ones installed
 jex remove gguf         # take it away
 ```
@@ -13,18 +13,18 @@ jex remove gguf         # take it away
 In your program:
 
 ```
-#import <neuron>
+#import <xtorch>
 #import <simd>
 #import <gguf>
 ```
 
 Build: `jexcmp program.jex -o program`
 
-It uses: [`<neuron>`](neuron.md), [`<simd>`](simd.md) (installed with the same command above).
+It uses: [`<xtorch>`](xtorch.md), [`<simd>`](simd.md) (installed with the same command above).
 
 ## Guide
 
-A reader of GGUF model files (the format of llama.cpp and many model sites). `#import <gguf>` (needs `neuron`, for `Tensor32`).
+A reader of GGUF model files (the format of llama.cpp and many model sites). `#import <gguf>` (needs `xtorch`, for `Tensor32`).
 
 ```jk
 switch Gg::open("model.gguf") {
@@ -47,7 +47,7 @@ switch Gg::open("model.gguf") {
 ## About (the header of the library)
 
 ```
-gguf 0.2.2 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <neuron>, <simd>; license: MPL-2.0)
+gguf 0.2.2 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
 switch Gg::open("model.gguf") {
 Result::Ok(f): {
 jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";

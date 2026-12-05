@@ -1,6 +1,6 @@
 # gguf 0.1.0
 
-A reader of GGUF model files (the format of llama.cpp and many model sites). `#import <gguf>` (needs `neuron`, for `Tensor32`).
+A reader of GGUF model files (the format of llama.cpp and many model sites). `#import <gguf>` (needs `xtorch`, for `Tensor32`).
 
 ```jk
 switch Gg::open("model.gguf") {

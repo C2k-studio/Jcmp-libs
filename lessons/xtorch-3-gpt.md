@@ -1,6 +1,6 @@
-# Lesson: `<neuron>` 3 - a language model that you train
+# Lesson: `<xtorch>` 3 - a language model that you train
 
-**Use:** `#import <neuron>`   The tool: `neuron gpt train FILE|FOLDER` (`ex install neuron`)
+**Use:** `#import <xtorch>`   The tool: `xtorch gpt train FILE|FOLDER` (`ex install xtorch`)
 
 A language model reads text and learns which letter (or word) comes next. `Gpt` is a small GPT: a table of vectors for the tokens and for the positions, blocks of **attention** (every place looks at the places before it and takes what it needs) and a layer that scores the next token. It works **byte by byte** (256 tokens), so Thai, English and code need no tokenizer.
 
@@ -18,7 +18,7 @@ A language model reads text and learns which letter (or word) comes next. `Gpt` 
 ## Step 1: teach it a sentence
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Gpt m;
 
@@ -44,7 +44,7 @@ int main() {
 ## Step 2: keep a part aside and see if it learns or only remembers
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Gpt m;
 
@@ -69,7 +69,7 @@ int main() {
 ```
 
 ## From the shell
-`neuron gpt train notes.txt` (one file) or `neuron gpt train docs/ size=medium minutes=10` (a folder, a bigger model, stops by itself); `neuron gpt write cats.gpt "the cat"`. It prints the **check** loss: if the loss on the learned text falls and the check does not, the model only remembers.
+`xtorch gpt train notes.txt` (one file) or `xtorch gpt train docs/ size=medium minutes=10` (a folder, a bigger model, stops by itself); `xtorch gpt write cats.gpt "the cat"`. It prints the **check** loss: if the loss on the learned text falls and the check does not, the model only remembers.
 
 ## Things to know
 * A phone trains models of thousands to a few million numbers on megabytes of text: they learn the style and habits of the text, not the world. Use them for a narrow job with your own text.

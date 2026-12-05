@@ -1,8 +1,8 @@
-# Lesson: `<neuron>` 2 - training a network
+# Lesson: `<xtorch>` 2 - training a network
 
-**Use:** `#import <neuron>`   Needs lesson 1.
+**Use:** `#import <xtorch>`   Needs lesson 1.
 
-One neuron draws a line. A **layer** is many neurons side by side (`x @ w + b`); put a bend (`tanh`, `relu`) between two layers and the network can learn curves and classes. XOR is the classic test: no single line separates the points.
+One xtorch draws a line. A **layer** is many neurons side by side (`x @ w + b`); put a bend (`tanh`, `relu`) between two layers and the network can learn curves and classes. XOR is the classic test: no single line separates the points.
 
 ## Syntax
 | what | form |
@@ -18,7 +18,7 @@ One neuron draws a line. A **layer** is many neurons side by side (`x @ w + b`);
 ## Step 1: XOR
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Graph g;
 
@@ -54,7 +54,7 @@ int main() {
 ## Step 2: tell three groups apart (classes)
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Graph g;
 

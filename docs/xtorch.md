@@ -1,20 +1,20 @@
-# `<neuron>` — tensors and small neural networks that train on the phone
+# `<xtorch>` — tensors and small neural networks that train on the phone
 
-Version 0.7.4 · source: [`libs/neuron.j`](../libs/neuron.j) · license MPL-2.0
+Version 0.7.4 · source: [`libs/xtorch.j`](../libs/xtorch.j) · license MPL-2.0
 
 ## Install and use
 
 ```
-jex install neuron simd        # fetch it (once)
+jex install xtorch simd        # fetch it (once)
 jex list                 # every library; a * marks the ones installed
-jex remove neuron         # take it away
+jex remove xtorch         # take it away
 ```
 
 In your program:
 
 ```
 #import <simd>
-#import <neuron>
+#import <xtorch>
 ```
 
 Build: `jexcmp program.jex -o program`
@@ -26,7 +26,7 @@ A `Tensor` is a table of numbers; a `Network` is layers of neurons that learn wi
 ## About (the header of the library)
 
 ```
-neuron 0.7.4 -- tensors and small neural networks that train on the phone.   #import <neuron>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+xtorch 0.7.4 -- tensors and small neural networks that train on the phone.   #import <xtorch>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 0.7.2: matmul_fast and Tensor32.matmul use the micro-kernel product nt_gemm (4 x 8 pieces, fmla, packed strips and panels; the order of the sums is fixed, see nt_gemm)
 0.2.0: Tensor::matmul_fast(o): float32 + NEON dot products + threads for big tables (see the fast way below)
 Gpt m = Gpt::make(256, 64, 64, 4, 2, 1);   m.step(data, starts, lr, decay, clip);   m.write(prompt, n, temp, topk, seed)      // 0.7.0: a GPT that trains on the phone (bottom of this file)
@@ -38,16 +38,16 @@ A Tensor is a table of rows x cols numbers (double); the methods return new Tens
 
 ## Example
 
-File `examples/neuron.jex`; build and run it:
+File `examples/xtorch.jex`; build and run it:
 
 ```
-jexcmp examples/neuron.jex -o neuron && ./neuron
+jexcmp examples/xtorch.jex -o xtorch && ./xtorch
 ```
 
 ```jex
 #import <stdlib>
 #import <math>
-#import <neuron>
+#import <xtorch>
 void main() {
     Tensor x = Tensor::zeros(4, 2);                 // 4 examples with 2 numbers each
     Tensor y = Tensor::zeros(4, 1);                 // the answer for each

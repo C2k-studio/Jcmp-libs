@@ -1,4 +1,4 @@
-// gguf 0.2.2 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <neuron>, <simd>; license: MPL-2.0)
+// gguf 0.2.3 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
 //   switch Gg::open("model.gguf") {
 //       Result::Ok(f): {
 //           jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";
@@ -10,7 +10,7 @@
 // Types read: F32, F16, Q8_0, Q4_0 (the ones small models use); other tensor types are listed but load() gives an Error text via ok=false.
 // f.tokens (the vocabulary), f.merges (BPE merges, if the file has them). The whole header is read into memory (up to 64 MB); a tensor is read from the file when it is loaded.
 
-#import <neuron>
+#import <xtorch>
 #import <simd>
 
 struct GgReader {
@@ -401,4 +401,3 @@ struct Gg {
         return Result<GgufFile, Error>::Ok(f);
     }
 }
-

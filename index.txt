@@ -22,7 +22,7 @@ exapi 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/exa
 gamej 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
 gamelib 0.3.4 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gamelib.j 39e52ee572cacea8eb8256ca5081d0816f2caa298b97b18b7c30083f3994a3a4
 geom 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/geom.j d54ede10e3102025acb9529ecca2a6f7df4cf7cc303947715beae231fa8e3d62
-gguf 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gguf.j 019f4a9750c22d781e8cb1a84ee116e67a99bdab68677b2a595ede97a180c0a0
+gguf 0.2.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/gguf.j 74f62243a8edee7d1400e680be929c381d8eb6f59e9d5af78092b5d35a9fc806
 glapp 0.2.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glapp.j 25ced75ecddfb051a86009197b4b718067835ba6679b07bb9a684372fcd86556
 glcanvas 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glcanvas.j 7d8f5bba64d9c251ba08e7f868938f913195eba4d6dcd8ed269a952b3aa905ef
 glob 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/glob.j 60fbbc545d0b75695838f169a4a903b72172b942e18034922f13173bf7067a79
@@ -34,10 +34,8 @@ jobs 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/jobs
 keymap 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/keymap.j fea2a2f1641426df3b0bd558ac3320f88f22eb5434233a0eab0aa230e1ad15ac
 lists 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/lists.j 0197124fd438166b2989c40a09cf609b1b36fe0ba1fe622a820f6e0fcb253f1b
 llama 0.2.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/llama.j 6b68e12f110ceb7fba1b060979d457ae810f457ef76dc4d70911f09eea4f3b1b
-mlp 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/mlp.j 22926b16337dfcb451d3eea81e42553e9f073124a02443c4635b68abaa45a171
+mlp 0.1.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/mlp.j 2bcfbd6976048aa1ea1a5cbcd66f0d290f7b934e8ae482b7ad0c010bfee58426
 native 0.1.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/native.j 0f6e9b62a6ec67ac66f96def47a7ba545e06040124a2ba5b308a33e8bf15067e
-neuron 0.7.4 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/neuron.j 27c1d011bf4275a5ce73ea253e662af82c408bb0345e1735177a9cc5caefc31a
-neurongpu 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/neurongpu.j af7e5df964b6d6a8624c210818d0f8374ef7d9ff3f142952fee8f49b4a43693b
 noise 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/noise.j e7c86a829aa32b7ce396d69b4e7603eb0a5eda7c0f55f3545c6ab2de5aa060a2
 npu 0.3.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/npu.j 588dee85ee0103f4ccdeda58ee767bd16275f72e2a4ddf5a9e64c30943623504
 opengl3 0.3.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/opengl3.j 517de0e21fb5afc8ffbd4addb7beed48bbbb592fb46b48621e2c28415b7e7712
@@ -74,3 +72,5 @@ uuid 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/uuid
 vulkan 0.3.3 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/vulkan.j a61fe9ddee3d509d6e5b2b76c050aff0e2e45538abcdcc309473a8878f4f31b8
 web 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/web.j c44fa7e8e7a2848afb368ea8b86de833da1d88c8ec6cdd5a6f9cbed433bae88f
 websocket 0.2.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/websocket.j 781ca667abf0fbe48983437872d903fd6b39fe431736e91b7760491fba5a1b9f
+xtorch 0.7.4 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/xtorch.j 9161c25d0afe4b71ed8b7f55a2edd525325633eb343f1222880e3ee530f0276f
+xtorchgpu 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/xtorchgpu.j bd958662f9e6290accb6ac52b7f00b2e9860d2215537711b5c17d80fd35aca1d

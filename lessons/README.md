@@ -7,11 +7,11 @@ One lesson per library: a table of the syntax it adds, programs that compile and
 * [discord](discord.md) - Lesson: `<discord>` - a bot for a server, by asking or by listening
 * [jobs-tasks](jobs-tasks.md) - Lesson: `<jobs>` and `<tasks>` - using all the cores
 * [mlp](mlp.md) - Lesson: `<mlp>` - a network in a few lines
-* [neuron-1-tensors](neuron-1-tensors.md) - Lesson: `<neuron>` 1 - tensors and gradients
-* [neuron-2-training](neuron-2-training.md) - Lesson: `<neuron>` 2 - training a network
-* [neuron-3-gpt](neuron-3-gpt.md) - Lesson: `<neuron>` 3 - a language model that you train
-* [neuron-4-layers](neuron-4-layers.md) - Lesson: `<neuron>` 4 - layers for text and pictures
-* [neurongpu](neurongpu.md) - Lesson: `<neurongpu>` - the matrix product on the graphics chip
+* [xtorch-1-tensors](xtorch-1-tensors.md) - Lesson: `<xtorch>` 1 - tensors and gradients
+* [xtorch-2-training](xtorch-2-training.md) - Lesson: `<xtorch>` 2 - training a network
+* [xtorch-3-gpt](xtorch-3-gpt.md) - Lesson: `<xtorch>` 3 - a language model that you train
+* [xtorch-4-layers](xtorch-4-layers.md) - Lesson: `<xtorch>` 4 - layers for text and pictures
+* [xtorchgpu](xtorchgpu.md) - Lesson: `<xtorchgpu>` - the matrix product on the graphics chip
 * [png](png.md) - Lesson: `<png>` - reading pictures
 * [profile](profile.md) - Lesson: `<profile>` - where does the time go?
 * [qr](qr.md) - Lesson: `<qr>` - reading QR codes from a picture

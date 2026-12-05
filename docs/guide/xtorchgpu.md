@@ -1,19 +1,19 @@
-# neurongpu 0.1.0
+# xtorchgpu 0.1.0
 
-The matrix product of `<neuron>` on the GPU. `#import <neurongpu>`.
+The matrix product of `<xtorch>` on the GPU. `#import <xtorchgpu>`.
 
 | call | gives | what it does |
 |---|---|---|
-| `NeuronGpu::enable(min_work)` | `bool` | from now on `Tensor32.matmul` sends a product with `m * k * n >= min_work` to the GPU; false when there is no GPU |
-| `NeuronGpu::disable()` | `void` | back to the CPU |
+| `XtorchGpu::enable(min_work)` | `bool` | from now on `Tensor32.matmul` sends a product with `m * k * n >= min_work` to the GPU; false when there is no GPU |
+| `XtorchGpu::disable()` | `void` | back to the CPU |
 
 `Graph.matmul`, `Linear` and `Gpt` all call `Tensor32.matmul`, so one `enable` is enough.
 
 ```
-#import <neuron>
-#import <neurongpu>
+#import <xtorch>
+#import <xtorchgpu>
 int main() {
-    NeuronGpu::enable(16000000);          // from 256 x 256 x 256 up
+    XtorchGpu::enable(16000000);          // from 256 x 256 x 256 up
     // ... train as before ...
     return 0;
 }

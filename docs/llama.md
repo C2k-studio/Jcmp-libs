@@ -24,7 +24,7 @@ It uses: [`<gguf>`](gguf.md), [`<simd>`](simd.md) (installed with the same comma
 
 ## Guide
 
-Runs Llama-style language models from GGUF files on the CPU of the phone. `#import <llama>` (needs `gguf`, `neuron`).
+Runs Llama-style language models from GGUF files on the CPU of the phone. `#import <llama>` (needs `gguf`, `xtorch`).
 
 ```jk
 switch Lm::load("stories15M-q4_0.gguf") {

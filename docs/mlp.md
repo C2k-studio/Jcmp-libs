@@ -1,11 +1,11 @@
-# `<mlp>` — train a small network in a few lines (on top of <neuron>)
+# `<mlp>` — train a small network in a few lines (on top of <xtorch>)
 
 Version 0.1.2 · source: [`libs/mlp.j`](../libs/mlp.j) · license MPL-2.0
 
 ## Install and use
 
 ```
-jex install mlp neuron        # fetch it (once)
+jex install mlp xtorch        # fetch it (once)
 jex list                # every library; a * marks the ones installed
 jex remove mlp         # take it away
 ```
@@ -13,18 +13,18 @@ jex remove mlp         # take it away
 In your program:
 
 ```
-#import <neuron>
+#import <xtorch>
 #import <mlp>
 ```
 
 Build: `jexcmp program.jex -o program`
 
-It uses: [`<neuron>`](neuron.md) (installed with the same command above).
+It uses: [`<xtorch>`](xtorch.md) (installed with the same command above).
 
 ## About (the header of the library)
 
 ```
-mlp 0.1.2 -- train a small network in a few lines (on top of <neuron>).   #import <mlp>
+mlp 0.1.2 -- train a small network in a few lines (on top of <xtorch>).   #import <mlp>
 int[] sizes = arr(3);  sizes.push(2); sizes.push(16); sizes.push(1);
 Mlp net = Mlp::make(sizes, Mlp::TANH(), 1);                  // layers 2 -> 16 -> 1; the activation between them; the seed
 net.fit(x, y, 300, 0.01);                                   // x: Tensor32 (rows of inputs), y: Tensor32 (rows of outputs); 300 epochs, learning rate

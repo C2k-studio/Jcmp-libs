@@ -1,8 +1,8 @@
-# Lesson: `<neuron>` 1 - tensors and gradients
+# Lesson: `<xtorch>` 1 - tensors and gradients
 
-**Install:** `jex install neuron`   **Use:** `#import <neuron>`   **Version:** 0.7.0   (the tool `neuron` is built on it: `ex install neuron`)
+**Install:** `jex install xtorch`   **Use:** `#import <xtorch>`   **Version:** 0.7.0   (the tool `xtorch` is built on it: `ex install xtorch`)
 
-A neural network is a pile of multiplications whose numbers are changed until the answers are right. To change them the right way you need the **gradient**: how much the error changes when a number changes. `<neuron>` has a table of numbers (`Tensor32`) and a recorder of the calculation (`Graph`) that finds all the gradients by going backwards.
+A neural network is a pile of multiplications whose numbers are changed until the answers are right. To change them the right way you need the **gradient**: how much the error changes when a number changes. `<xtorch>` has a table of numbers (`Tensor32`) and a recorder of the calculation (`Graph`) that finds all the gradients by going backwards.
 
 ## Syntax: `Tensor32` (float32 numbers in rows and columns)
 | what | form |
@@ -26,7 +26,7 @@ The methods give new tables; the old ones do not change. `matmul` is fast (float
 ## Step 1: the smallest learner (find y = 2x + 1)
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Graph g;
 
@@ -57,7 +57,7 @@ int main() {
 The gradient says: change this number by a little and the loss changes by this much. You can test it with two evaluations.
 ```jk
 #import <stdlib>
-#import <neuron>
+#import <xtorch>
 
 Graph g;
 

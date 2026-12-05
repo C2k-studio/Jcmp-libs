@@ -1,6 +1,6 @@
 #import <stdlib>
 #import <math>
-#import <neuron>
+#import <xtorch>
 void main() {
     Tensor x = Tensor::zeros(4, 2);                 // 4 examples with 2 numbers each
     Tensor y = Tensor::zeros(4, 1);                 // the answer for each
