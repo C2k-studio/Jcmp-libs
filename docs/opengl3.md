@@ -26,7 +26,7 @@ Off-screen drawing with shaders (GLSL), triangles, reading pixels and compute sh
 ## About (the header of the library)
 
 ```
-opengl3 0.3.2 -- OpenGL ES 3.1 (and 2.0) from J2K, on the real driver of the phone: no app is needed.   #import <opengl3>
+opengl3 0.3.2 -- OpenGL ES 3.1 (and 2.0) from Jex, on the real driver of the phone: no app is needed.   #import <opengl3>
 (needs jexcmp 1.2.3 for the automatic dynamic build, or jexcmp -dyn before; the library native; license: MPL-2.0)
 0.2.0: textures (make_texture, make_target_texture), framebuffers (render to a texture), vertex arrays, indices (Ints, draw_elements), instancing, additive blending; native 0.1.1 has call9 (glTexImage2D).
 0.3.0: Gl::attach(w, h) uses the OpenGL ES context that an app made current (the game is a .so loaded by a GLSurfaceView); a program that imports <opengl3> needs no -dyn.
@@ -36,7 +36,7 @@ int prog = gl.program(vertex_source, fragment_source);        // 0 and gl.log wh
 gl.use(prog);   gl.draw_triangles(vertices (a Floats), 3);
 String rgba = gl.read_pixels(0, 0, 256, 256);   // 4 bytes per pixel, the first row is the bottom
 gl.compute(source, 64, 1, 1);                    // OpenGL ES 3.1: a compute shader (GLSL) on the graphics chip
-The functions are the ones of the OpenGL ES API in a J2K spelling (gl.gen_buffer = glGenBuffers ...); `gl.fn("glName")` gives any other
+The functions are the ones of the OpenGL ES API in a Jex spelling (gl.gen_buffer = glGenBuffers ...); `gl.fn("glName")` gives any other
 function of the library (call it with Native::call1 .. call8). The picture can be shown through the app with  gfx  (the pixels).
 ```
 
@@ -192,4 +192,4 @@ whole numbers of 4 bytes, for the indices of a mesh
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

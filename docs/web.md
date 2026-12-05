@@ -78,4 +78,4 @@ An answer with a status of 400 or more is NOT an error here (r.status says it, r
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

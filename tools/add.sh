@@ -7,7 +7,7 @@ set -eu
 NAME="$1"; VER="$2"
 case "$NAME" in *[!A-Za-z0-9_]*|"") echo "add: the name must be letters, digits and _ only"; exit 1;; esac
 [ -f "libs/$NAME.j" ] || { echo "add: libs/$NAME.j does not exist"; exit 1; }
-URL="${3:-https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/$NAME.j}"
+URL="${3:-https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/$NAME.j}"
 SUM="$(sha256sum "libs/$NAME.j" | cut -d' ' -f1)"
 grep -v "^$NAME " index.txt > index.txt.new || true
 echo "$NAME $VER $URL $SUM" >> index.txt.new

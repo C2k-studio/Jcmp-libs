@@ -143,4 +143,4 @@ a matrix of a model: quantised tensors (Q8_0, Q4_0) are kept as bytes (int8, one
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

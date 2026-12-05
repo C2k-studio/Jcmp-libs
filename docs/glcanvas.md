@@ -91,4 +91,4 @@ The batch holds 8192 triangles; when it is full it is drawn and started again (o
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

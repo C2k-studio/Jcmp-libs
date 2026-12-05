@@ -70,4 +70,4 @@ Profile::make_exact() reads the monotonic clock instead (a system call: 0.44 us 
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

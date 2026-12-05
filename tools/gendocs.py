@@ -287,7 +287,7 @@ for n in names:
         md += ["### Functions (not in a type)", "", "| call | gives | what it does |", "|---|---|---|"] + ["| `%s(%s)` | `%s` | %s |" % (f, p, r, esc(d)) for r, f, p, d in free] + [""]
     if consts:
         md += ["### Constants", "", "| name | value | note |", "|---|---|---|"] + ["| `%s` | `%s` | %s |" % (a, b, esc(c)) for a, b, c in consts] + [""]
-    md += ["## See also", "", "[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)", ""]
+    md += ["## See also", "", "[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)", ""]
     open(os.path.join(root, "docs", n + ".md"), "w").write("\n".join(md))
     index.append((n, title, version))
 rows = ["| library | version | what it is |", "|---|---|---|"] + ["| [`<%s>`](%s.md) | %s | %s |" % (n, n, v, esc(t)) for n, t, v in index]

@@ -101,4 +101,4 @@ t     linear  out_cubic  in_out_quad  out_bounce  x (10..50)
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

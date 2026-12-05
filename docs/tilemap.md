@@ -62,4 +62,4 @@ The numbers mean what the game says; 0 is empty. Outside the world every tile is
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

@@ -2,7 +2,7 @@
 
 **Install:** `jex install web websocket discord`   **Use:** `#import <discord>`   **Version:** 0.2.0
 
-Make the bot in the **developer portal** (discord.com/developers): a new application, a Bot, copy its **token** (secret!), turn on **Message Content Intent**, and invite the bot to your server with the OAuth2 link. Channel numbers are huge, so channels and messages are **text** in J2K.
+Make the bot in the **developer portal** (discord.com/developers): a new application, a Bot, copy its **token** (secret!), turn on **Message Content Intent**, and invite the bot to your server with the OAuth2 link. Channel numbers are huge, so channels and messages are **text** in Jex.
 
 ## Syntax: REST (asking)
 | what | form | gives |
@@ -28,7 +28,7 @@ Make the bot in the **developer portal** (discord.com/developers): a new applica
 
 int main() {
     Discord bot = Discord::bot("TOKEN-of-the-bot");
-    switch bot.send("123456789012345678", "hello from J2K") {
+    switch bot.send("123456789012345678", "hello from Jex") {
         Result::Ok(x): { cout << "sent\n"; }
         Result::Err(e): { cout << "failed: " << e.message << "\n"; }       // 401: the token is wrong; 403: the bot may not write there
     }

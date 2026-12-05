@@ -74,4 +74,4 @@ Not yet: mirrored codes, white on black, Kanji mode, the strong perspective of a
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

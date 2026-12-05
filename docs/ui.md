@@ -187,4 +187,4 @@ draws in the units of a design width (400 dots wide, say) on a surface of any si
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

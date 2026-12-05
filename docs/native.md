@@ -18,12 +18,12 @@ In your program:
 
 Build: `jexcmp -dyn program.jex -o program`  (it must be a dynamic program: `-dyn`).
 
-`dlopen`, `dlsym` and calls of C functions from J2K; the program must be built with `jexcmp -dyn`.
+`dlopen`, `dlsym` and calls of C functions from Jex; the program must be built with `jexcmp -dyn`.
 
 ## About (the header of the library)
 
 ```
-native 0.1.3 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from J2K.   #import <native>   (needs jexcmp 1.1.1 or newer; license: MPL-2.0)
+native 0.1.3 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from Jex.   #import <native>   (needs jexcmp 1.1.1 or newer; license: MPL-2.0)
 i64 lib = Native::open("libvulkan.so");              // 0 when it is not there (a handle or an address needs i64: int has 32 bits)
 i64 fn = Native::sym(lib, "vkEnumerateInstanceVersion");
 i64 rc = Native::call1(fn, (i64)@version);                     // call1 .. call9: integer and pointer arguments, the result in x0
@@ -110,8 +110,8 @@ Vulkan 1.1
 | `native_base_of(String lib)` | `i64` | the base address of a library in the maps of this process; 0 when it is not loaded |
 | `native_sym_in(i64 base, String name)` | `i64` | the address of a function that a loaded library exports (its dynamic section and symbol table are read from memory) |
 | `native_start()` | `bool` |  |
-| `native_fbits(float x)` | `i64` | the 32 bits of a float (J2K keeps the bits in an integer register, but a float cannot be given to a parameter of a naked function) |
+| `native_fbits(float x)` | `i64` | the 32 bits of a float (Jex keeps the bits in an integer register, but a float cannot be given to a parameter of a naked function) |
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

@@ -1,6 +1,6 @@
 # Jcmp-libs
 
-The index of libraries for [jget](https://github.com/J2k-studio/jget), the download tool of the [J2K language](https://github.com/J2k-studio/Jcmp).
+The index of libraries for [jget](https://github.com/C2k-studio/jget), the download tool of the [Jex language](https://github.com/C2k-studio/Jcmp).
 
 ```
 jex list                  the libraries of this index

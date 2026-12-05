@@ -207,4 +207,4 @@ the shape of a convolution: one picture of h x w points with in_ch numbers each;
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

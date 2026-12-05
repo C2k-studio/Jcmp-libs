@@ -70,4 +70,4 @@ A buffer keeps its number (binding) for the shader; use the bindings 0, 1, 2 ...
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

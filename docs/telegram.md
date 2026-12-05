@@ -1,4 +1,4 @@
-# `<telegram>` — a bot of Telegram in J2K
+# `<telegram>` — a bot of Telegram in Jex
 
 Version 0.1.1 · source: [`libs/telegram.j`](../libs/telegram.j) · license MPL-2.0
 
@@ -38,7 +38,7 @@ Text messages only in this version (other updates are skipped but counted in `up
 ## About (the header of the library)
 
 ```
-telegram 0.1.1 -- a bot of Telegram in J2K.   #import <telegram>   (needs <web>, <json>; license: MPL-2.0)
+telegram 0.1.1 -- a bot of Telegram in Jex.   #import <telegram>   (needs <web>, <json>; license: MPL-2.0)
 Telegram bot = Telegram::bot("123456:ABC-token-from-BotFather");
 bot.send(chat, "hello")?;                                     // a message to a chat (the number of the chat)
 int next = 0;
@@ -98,4 +98,4 @@ The messages are text only in this first version (other updates are skipped, but
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

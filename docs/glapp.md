@@ -56,4 +56,4 @@ The functions below (Java_com_j2k_gamerun_GameLib_*) are the JNI entry points of
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

@@ -25,7 +25,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<deflate>`](deflate.md) | 0.1.1 | CRC-32, DEFLATE and gzip |
 | [`<dialog>`](dialog.md) | 0.1.0 | conversations with choices, written in a plain text file |
 | [`<digest>`](digest.md) | 0.1.0 | MD5 and SHA-1 (old hashes: for file checks, ETags, git object names, the WebSocket handshake; NOT for passwords or secrets) |
-| [`<discord>`](discord.md) | 0.2.2 | a bot of Discord in J2K: REST (send, read messages by asking) and the live Gateway (events as they happen) |
+| [`<discord>`](discord.md) | 0.2.2 | a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen) |
 | [`<draw2d>`](draw2d.md) | 0.1.1 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
 | [`<ease>`](ease.md) | 0.1.0 | easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...) |
 | [`<example>`](example.md) | 1.1 | example |
@@ -72,7 +72,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<stats>`](stats.md) | 0.9.187 | numbers about a list of numbers |
 | [`<table>`](table.md) | 0.1.0 | print rows of text in tidy columns (for tools and for the console of a game) |
 | [`<tasks>`](tasks.md) | 0.1.2 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
-| [`<telegram>`](telegram.md) | 0.1.1 | a bot of Telegram in J2K |
+| [`<telegram>`](telegram.md) | 0.1.1 | a bot of Telegram in Jex |
 | [`<template>`](template.md) | 0.1.0 | fill the {name} places of a text |
 | [`<tilemap>`](tilemap.md) | 0.1.2 | the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving |
 | [`<timer>`](timer.md) | 0.1.0 | a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone) |

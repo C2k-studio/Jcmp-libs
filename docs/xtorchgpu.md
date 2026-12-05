@@ -76,4 +76,4 @@ and the CPU is used as before. The numbers are float32 on both sides; the last d
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

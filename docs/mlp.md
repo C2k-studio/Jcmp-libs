@@ -85,4 +85,4 @@ fit returns the last loss; net.history has the loss of every epoch. The rows are
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

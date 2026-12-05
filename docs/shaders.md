@@ -64,4 +64,4 @@ An include loop (a file that includes itself) stops at depth 8 with an error. Th
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

@@ -65,4 +65,4 @@ blit* draw on any int[] of w * h dots (0xRRGGBB, like the screen of <gamej>), so
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

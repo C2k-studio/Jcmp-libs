@@ -87,4 +87,4 @@ The atlas keeps the sprites in one Sprite (a.sheet), so a graphics chip can take
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

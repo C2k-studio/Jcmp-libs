@@ -26,7 +26,7 @@ An instance and the first chip: name, version, memory and queues; the rest of Vu
 ## About (the header of the library)
 
 ```
-vulkan 0.3.3 -- the first step of Vulkan from J2K, on the real driver (no app needed).   #import <vulkan>   (needs  jexcmp -dyn  and the library native)
+vulkan 0.3.3 -- the first step of Vulkan from Jex, on the real driver (no app needed).   #import <vulkan>   (needs  jexcmp -dyn  and the library native)
 Vk vk = Vk::open();                              // makes an instance and looks at the first graphics chip
 if !vk.ok { jout << vk.log << "\n"; return; }
 jout << vk.device_name << " " << vk.api_text() << " memory " << vk.memory_mb << " MB compute " << vk.has_compute << "\n";
@@ -173,4 +173,4 @@ Mali-G76 Vulkan 1.1.97 memory 7460 MB compute true queues 1
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

@@ -1,6 +1,6 @@
 # Adding a library
 
-1. **One file.** The library is one J2K source file, `libs/NAME.j`. `NAME` is letters, digits and `_` only (it becomes the file name and the word in `#import <NAME>`).
+1. **One file.** The library is one Jex source file, `libs/NAME.j`. `NAME` is letters, digits and `_` only (it becomes the file name and the word in `#import <NAME>`).
 2. **Start with a comment**: what it is, the version, the version of jcmp it needs, the license, how to use it (see `libs/example.j`).
 3. **Names**: begin the names of your functions, structs and globals with the name of the library (`example_greeting`), so that two libraries do not clash.
 4. **Nothing runs on install**: a library is only source; it is compiled when a program imports it. Do not put anything in it that you would not want to run in someone's program.

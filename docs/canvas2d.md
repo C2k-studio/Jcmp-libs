@@ -81,4 +81,4 @@ text drawn by a font (the library <font> has one): <ui> draws its words through 
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)

@@ -80,4 +80,4 @@ blocks in a row from a range and takes them all back, Heap is alloc and free fro
 
 ## See also
 
-[All libraries](README.md) · the language: [Jexcmp](https://github.com/J2k-studio/Jexcmp)
+[All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
