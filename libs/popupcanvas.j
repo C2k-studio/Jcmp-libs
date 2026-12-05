@@ -1,4 +1,4 @@
-// popupcanvas 0.1.1 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+// popupcanvas 0.1.2 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
 // (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 //
 //   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not exshell (win.why says it)
@@ -131,7 +131,7 @@ struct PopupCanvas {
             self.buf[i * 4 + 2] = (char)((c >> 16) & 255);           // red
             self.buf[i * 4 + 3] = (char)255;
         }
-        Sys::lseek(self.fd, 0, 0);                       // lseek to the start
+        Sys::lseek(self.fd, 0, SEEK_START);                       // lseek to the start
         Sys::write(self.fd, self.buf, n * 4);
         jout << "\e]7777;gfx;present\a";
         __flush();

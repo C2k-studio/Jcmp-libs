@@ -1,4 +1,4 @@
-// gpu 0.2.5 -- the graphics chip for Jex programs.   #import <gpu>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gpu 0.2.6 -- the graphics chip for Jex programs.   #import <gpu>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 //   Gpu g = Gpu::open(320, 180);                  // a picture of 320 x 180 logical pixels, scaled to the screen (in the Jaric app)
 //   if !g.ok() { jout << "no graphics chip here\n"; return; }
 //   g.load(1, "ship.png");                        // a picture file becomes the texture 1
@@ -230,7 +230,7 @@ struct Gpu {
                 self.buf[6 + i * 4] = (char)((v >> 16) & 255);
                 self.buf[7 + i * 4] = (char)((v >> 24) & 255);
             }
-            Sys::lseek(self.fd, 0, 0);
+            Sys::lseek(self.fd, 0, SEEK_START);
             Sys::write(self.fd, self.buf, need);
             jout << "\e]7777;gpu;present\a";
             self.cmd = arr(1024);

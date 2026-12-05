@@ -1,4 +1,4 @@
-// gamelib 0.3.5 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gamelib 0.3.6 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 //   Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 //   while g.running() {
 //       g.begin();                                // keys, the time since the last frame (g.dt, seconds)
@@ -458,7 +458,7 @@ struct Game {
                 self.sbuf[i * 4 + 2] = (char)((c >> 16) & 255);
                 self.sbuf[i * 4 + 3] = (char)255;
             }
-            Sys::lseek(self.sfd, 0, 0);               // lseek to the start
+            Sys::lseek(self.sfd, 0, SEEK_START);               // lseek to the start
             Sys::write(self.sfd, self.sbuf, n * 4);
             jout << "\e]7777;gfx;present\a";
             return;

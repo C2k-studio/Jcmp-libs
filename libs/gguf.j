@@ -1,4 +1,4 @@
-// gguf 0.2.3 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
+// gguf 0.2.4 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
 //   switch Gg::open("model.gguf") {
 //       Result::Ok(f): {
 //           jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";
@@ -153,7 +153,7 @@ struct GgufFile {
         else { ok[0] = false; return r; }
         i64 fd = Sys::open_read(self.path.c());
         if fd < 0 { ok[0] = false; return r; }
-        Sys::lseek(fd, self.data_start + self.t_off[i], 0);
+        Sys::lseek(fd, self.data_start + self.t_off[i], SEEK_START);
         String raw = "";
         char buf[65536];
         i64 left = bytes;
@@ -228,7 +228,7 @@ struct GgufFile {
         float^ ws = (float^)Sys::mmap(nb * 4 + 64);
         i64 fd = Sys::open_read(self.path.c());
         if fd < 0 { ok[0] = false; return m; }
-        Sys::lseek(fd, self.data_start + self.t_off[i], 0);
+        Sys::lseek(fd, self.data_start + self.t_off[i], SEEK_START);
         char buf[34816];                                            // 1024 blocks of the biggest kind
         i64 done = 0;
         while done < nb {
@@ -301,8 +301,8 @@ struct Gg {
     static Result<GgufFile, Error> open(String path) {
         i64 fd = Sys::open_read(path.c());
         if fd < 0 { return Result<GgufFile, Error>::Err(Error::make(ErrorKind::Io, "cannot read " + path)); }
-        i64 size = Sys::lseek(fd, 0, 2);
-        Sys::lseek(fd, 0, 0);
+        i64 size = Sys::lseek(fd, 0, SEEK_END);
+        Sys::lseek(fd, 0, SEEK_START);
         i64 want = size;
         if want > 67108864 { want = 67108864; }
         GgReader rd;
