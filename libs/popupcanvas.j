@@ -1,4 +1,4 @@
-// popupcanvas 0.1.0 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+// popupcanvas 0.1.1 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
 // (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 //
 //   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not exshell (win.why says it)
@@ -107,11 +107,11 @@ struct PopupCanvas {
         Sys::write(p.fd, p.buf, width * height * 4);
         p.sc.init();                                                       // a struct with virtual methods needs its init once (the table of its methods)
         p.sc.make(width, height);
-        Sys::call(29, 0, 21505, (i64)@popupcanvas_tio, 0, 0, 0);          // the keys come one by one: no echo, no line editing, no signals
+        Sys::tty_get(0, @popupcanvas_tio);          // the keys come one by one: no echo, no line editing, no signals
         char r[64];
         for i in 0..64 { r[i] = popupcanvas_tio[i]; }
         r[12] = r[12] & 244;
-        Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+        Sys::tty_set(0, @r);
         p.raw = true;
         jout << "\e]7777;gfx;open;" << width << ";" << height << ";" << p.path << "\a";
         __flush();
@@ -131,7 +131,7 @@ struct PopupCanvas {
             self.buf[i * 4 + 2] = (char)((c >> 16) & 255);           // red
             self.buf[i * 4 + 3] = (char)255;
         }
-        Sys::call(62, self.fd, 0, 0, 0, 0, 0);                       // lseek to the start
+        Sys::lseek(self.fd, 0, 0);                       // lseek to the start
         Sys::write(self.fd, self.buf, n * 4);
         jout << "\e]7777;gfx;present\a";
         __flush();
@@ -190,7 +190,7 @@ struct PopupCanvas {
             Sys::close(self.fd);
             Fs::remove(self.path);
         }
-        if self.raw { Sys::call(29, 0, 21506, (i64)@popupcanvas_tio, 0, 0, 0); self.raw = false; }
+        if self.raw { Sys::tty_set(0, @popupcanvas_tio); self.raw = false; }
         self.ok = false;
         self.alive = false;
     }

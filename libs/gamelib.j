@@ -1,4 +1,4 @@
-// gamelib 0.3.4 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gamelib 0.3.5 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 //   Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 //   while g.running() {
 //       g.begin();                                // keys, the time since the last frame (g.dt, seconds)
@@ -41,17 +41,17 @@ i64 game_os_seq;
 
 void game_raw_on() {
     if game_raw || Sys::isatty(0) != 0 { return; }
-    Sys::call(29, 0, 21505, (i64)@game_tio, 0, 0, 0);
+    Sys::tty_get(0, @game_tio);
     char r[64];
     for i in 0..64 { r[i] = game_tio[i]; }
     r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
-    Sys::call(29, 0, 21506, (i64)@r, 0, 0, 0);
+    Sys::tty_set(0, @r);
     game_raw = true;
 }
 
 void game_raw_off() {
     if !game_raw { return; }
-    Sys::call(29, 0, 21506, (i64)@game_tio, 0, 0, 0);
+    Sys::tty_set(0, @game_tio);
     game_raw = false;
 }
 
@@ -458,7 +458,7 @@ struct Game {
                 self.sbuf[i * 4 + 2] = (char)((c >> 16) & 255);
                 self.sbuf[i * 4 + 3] = (char)255;
             }
-            Sys::call(62, self.sfd, 0, 0, 0, 0, 0);               // lseek to the start
+            Sys::lseek(self.sfd, 0, 0);               // lseek to the start
             Sys::write(self.sfd, self.sbuf, n * 4);
             jout << "\e]7777;gfx;present\a";
             return;

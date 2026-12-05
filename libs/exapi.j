@@ -1,4 +1,4 @@
-// exapi 0.1.1: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// exapi 0.1.2: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 // Needs jexcmp 1.2.41.4 or newer, and the app exshell 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable EXSHELL_API): only the programs of exshell can reach it, in a screen program and in
 // the background alike. Outside exshell every call answers that there is no app (Ex::inside() is false).
@@ -75,7 +75,7 @@ struct Ex {
         if path.len > 106 { return ex_result(false, "the path of the app is too long"); }
         addr[0] = 1;                                                 // AF_UNIX
         for i in 0..path.len { addr[2 + i] = path[i]; }
-        i64 fd = Sys::call(198, 1, 1, 0, 0, 0, 0);                   // socket(AF_UNIX, SOCK_STREAM)
+        i64 fd = Sys::socket_local();                   // socket(AF_UNIX, SOCK_STREAM)
         if fd < 0 { return ex_result(false, "no socket"); }
         if Sys::connect(fd, @addr, 2 + path.len + 1) < 0 { Sys::close(fd); return ex_result(false, "the app does not answer (is exshell open?)"); }
         String all = "";
@@ -86,7 +86,7 @@ struct Ex {
             if n <= 0 { Sys::close(fd); return ex_result(false, "the request could not be sent"); }
             off += n;
         }
-        Sys::call(210, fd, 1, 0, 0, 0, 0);                           // shutdown: no more to send
+        Sys::shutdown(fd, 1);                           // shutdown: no more to send
         String got = "";
         char buf[4096];
         while true {
