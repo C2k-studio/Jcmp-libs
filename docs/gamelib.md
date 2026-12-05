@@ -1,6 +1,6 @@
 # `<gamelib>` — JARIC ENGINE, a small game engine for the terminal and the Jaric app
 
-Version 0.3.3 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
+Version 0.3.4 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-gamelib 0.3.3 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+gamelib 0.3.4 -- JARIC ENGINE, a small game engine for the terminal and the Jaric app.   #import <gamelib>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 Game g = Game::open("Pong");                  // the whole terminal is the screen; each text cell is two pixels (half blocks, 24-bit colour)
 while g.running() {
 g.begin();                                // keys, the time since the last frame (g.dt, seconds)
@@ -39,9 +39,9 @@ Sound in the Jaric app: g.sound("file.mp3").
 In the Jaric app the game draws on a SURFACE (a picture of g.w x g.h pixels, 160 x 90, drawn by the graphics chip and scaled to the screen) and
 a touch comes as g.touching() / g.tapped() with g.touch_x, g.touch_y (in pixels). Elsewhere the terminal is the screen. GAMEJ_TERM=1 forces the terminal.
 The back key of the app ends a game that has a surface.
-In exshell (app 0.1.112 or newer) the picture floats in a window over the terminal by itself (gamelib 0.3.4; older versions need `-popup`), and the
-terminal behind stays as it is: move the window, push it into an edge to hide it, bring it back with the button on the top bar; its cross ends
-the game. `GAMEJ_TERM=1 ./game` draws in the terminal instead.
+In exshell (app 0.1.112 or newer) the picture floats in a window over the terminal by itself, and the terminal behind stays as it is
+(move the window, push it into an edge to hide it, the button on the top bar shows it again; its cross ends the game). -popup, the word
+of older versions, is still taken. GAMEJ_TERM=1 draws in the terminal instead.
 ```
 
 ## Example

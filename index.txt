@@ -45,6 +45,7 @@ os 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/os.j 4
 phys2d 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/phys2d.j 3ddfaa94efb848be428f49b04064c0f3411eed4d8b205db388cb066a4286cb2e
 png 0.1.2 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/png.j 059b0a5a1ec100eb50a18beaef7832f8e8a5a557432b4ae7d4e26f9dde8c9591
 pool 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/pool.j d29834835a010c1357d038a587e7d461bceac192f32f0e902c2a5b69256522e9
+popupcanvas 0.1.0 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/popupcanvas.j ddaa27717dbf3bbb86be3c32310d4bdfbb88a23d45b2848ec2a5e679d1c847d2
 profile 0.2.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/profile.j e5fcb94ac81c36eb9c4cd009e7c0f1c69b52d11bad3131e15b8e0f385cae318d
 qr 0.1.1 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/qr.j 75897fcd9c0b52985e2f2929ca12ae967590d466fc0f98c304ef7be678f84fb9
 quat 0.9.188 https://raw.githubusercontent.com/J2k-studio/Jcmp-libs/main/libs/quat.j 931833e05a78eb76632f80fc724b3c813e85a794f5329a7d787b751a7592014c

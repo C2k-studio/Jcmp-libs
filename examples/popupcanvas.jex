@@ -1,0 +1,24 @@
+#import <stdlib>
+#import <popupcanvas>
+#import <draw2d>
+
+i64 main() {
+    PopupCanvas win = PopupCanvas::open(320, 200);
+    if !win.ok { jerr << "popupcanvas: " << win.why << "\n"; return 1; }
+    Canvas2d^ c = @win.sc;
+    i64 touches = 0;
+    double px = 160.0;
+    double py = 100.0;
+    while win.alive {
+        c^.clear(Color::rgb(10, 20, 40));
+        draw_ellipse(c, px, py, 60.0, 40.0, Color::rgb(255, 200, 60));
+        c^.rect(10.0, 10.0, 80.0, 20.0, Color::rgb(60, 160, 255));
+        canvas_text(c, 14.0, 14.0, "POPUP", 3.0, Color::rgb(255, 255, 255));
+        win.present();
+        PopupEvent e = win.poll(100);
+        if e.is_down() || e.is_move() { px = (double)e.x; py = (double)e.y; touches += 1; }
+    }
+    win.close();
+    jout << "touches " << touches << "\n";
+    return 0;
+}

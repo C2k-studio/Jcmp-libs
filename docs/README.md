@@ -31,7 +31,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<example>`](example.md) | 1.1 | example |
 | [`<exapi>`](exapi.md) | 0.2.0 | exapi |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |
-| [`<gamelib>`](gamelib.md) | 0.3.3 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
+| [`<gamelib>`](gamelib.md) | 0.3.4 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
 | [`<geom>`](geom.md) | 0.1.0 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
 | [`<gguf>`](gguf.md) | 0.2.2 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
 | [`<glapp>`](glapp.md) | 0.2.1 | a game that is a shared library inside an Android app: the app (a GLSurfaceView) owns the screen and the OpenGL ES context |
@@ -55,6 +55,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<phys2d>`](phys2d.md) | 0.1.2 | a body that falls and walks in a world of tiles, and a camera that follows it |
 | [`<png>`](png.md) | 0.1.2 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.0 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
+| [`<popupcanvas>`](popupcanvas.md) | 0.1.0 | the screen window of exshell as a canvas |
 | [`<profile>`](profile.md) | 0.2.1 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.1.1 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out |
 | [`<quat>`](quat.md) | 0.9.188 | rotations in 3D (quaternions) |
