@@ -1,9 +1,12 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
-## 2026-12-06: utf8 0.2.0 (not released)
+## 2026-12-06: popupcanvas 0.1.3
+* **Added:** an event of kind 7: another message of the app (`e.msg`, `e.is_message()`), for example the reply to a question the program asked (used by the window of the song in jvp4).
+
+## 2026-12-06: utf8 0.2.0
 * **Added:** `Utf8::count`, `Utf8::chars`, `Utf8::text_at`, `Utf8::cols` (option ก of the language: a String stays UTF-8 bytes, the helpers read characters). Test t711 in the compiler repository.
 
-## 2026-12-06: qr 0.2.0 (not released)
+## 2026-12-06: qr 0.2.0
 * **Added:** `Qr::make(text, level)`, `Qr::dark(x, y)`, `Qr::mask()`: makes a QR code (versions 1 to 40, numeric / alphanumeric / bytes, the four strengths, the mask with the lowest penalty). The dots are those of the python module `qrcode`.
 
 ## 2026-12-02: gamelib 0.3.4

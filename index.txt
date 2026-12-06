@@ -43,9 +43,9 @@ os 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j 4
 phys2d 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/phys2d.j 3ddfaa94efb848be428f49b04064c0f3411eed4d8b205db388cb066a4286cb2e
 png 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/png.j 059b0a5a1ec100eb50a18beaef7832f8e8a5a557432b4ae7d4e26f9dde8c9591
 pool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pool.j d29834835a010c1357d038a587e7d461bceac192f32f0e902c2a5b69256522e9
-popupcanvas 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/popupcanvas.j 44404f5e9ee6e9ed0d0ac2b44f4bb11b00e2007029ae380c31796f9e3ca1111e
+popupcanvas 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/popupcanvas.j b54dd725526e4d99421a35f6b23276633bb0bb82fe955b9617f7456bcb535659
 profile 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/profile.j e5fcb94ac81c36eb9c4cd009e7c0f1c69b52d11bad3131e15b8e0f385cae318d
-qr 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/qr.j 75897fcd9c0b52985e2f2929ca12ae967590d466fc0f98c304ef7be678f84fb9
+qr 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/qr.j 87be3a2a284ebdd74484a200698605bb189ced2cc3848bc5f49ae580768ef976
 quat 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/quat.j 931833e05a78eb76632f80fc724b3c813e85a794f5329a7d787b751a7592014c
 retrieve 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/retrieve.j 2d553f7c4bd35b7a83d66b04b07ad1bf02ceb20a12dc21fee8069fbb53535c18
 ring 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ring.j a0df23d11f50181d0d9c78d7864bf230f5353c75edcdfd92a7bdc7168877d40b
@@ -67,7 +67,7 @@ timer 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tim
 tween 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tween.j 451feb427163705c89a7ccc9293c5de793b08858bd595ab6a0fe228ee9213675
 ui 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ui.j 518126871de6a6bdcbe0c504da1f5e8f08fd22f2c757259e8c8bf57f12e0decb
 url 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/url.j 0fcacfc689553b4db0d5e32776a444dd7dcd7992d77a67f9186a7ae43a3d2695
-utf8 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 168560df4568b9526e09e19a1c1b933aae5698d2e5db6b66a6937915c66055fd
+utf8 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 977b161e4436f39a8cc9a668872e433b7f1ed6c6dabd239e8f74e0fb935af521
 uuid 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/uuid.j 35bcb8b9c1e94827bfc215548b9b6127b0b4d05f04888fb987060bf984a48c26
 vulkan 0.3.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vulkan.j 12fe7106ec0a71191e0029f2a7ee829abe34365b638759f04f7a9a7a19724e8a
 web 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/web.j c44fa7e8e7a2848afb368ea8b86de833da1d88c8ec6cdd5a6f9cbed433bae88f
