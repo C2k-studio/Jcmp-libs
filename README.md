@@ -1,5 +1,7 @@
 # Jcmp-libs
 
+> **Learn:** every lesson of the project is on one page, [the learn hub](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.md) (one section for each part: the language, the machine and the kernel, the libraries, the tools and the app) · [ศูนย์สารบัญภาษาไทย](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.th.md) · [the teaching map](https://github.com/C2k-studio/Jexcmp/blob/main/docs/learn/MAP.md)
+
 The index of libraries for [jget](https://github.com/C2k-studio/jget), the download tool of the [Jex language](https://github.com/C2k-studio/Jcmp).
 
 ```
