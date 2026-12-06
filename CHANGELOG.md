@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-06: utf8 0.2.0 (not released)
+* **Added:** `Utf8::count`, `Utf8::chars`, `Utf8::text_at`, `Utf8::cols` (option ก of the language: a String stays UTF-8 bytes, the helpers read characters). Test t711 in the compiler repository.
+
 ## 2026-12-06: qr 0.2.0 (not released)
 * **Added:** `Qr::make(text, level)`, `Qr::dark(x, y)`, `Qr::mask()`: makes a QR code (versions 1 to 40, numeric / alphanumeric / bytes, the four strengths, the mask with the lowest penalty). The dots are those of the python module `qrcode`.
 

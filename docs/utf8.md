@@ -1,6 +1,6 @@
 # `<utf8>` — text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen
 
-Version 0.1.0 · source: [`libs/utf8.j`](../libs/utf8.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/utf8.j`](../libs/utf8.j) · license MPL-2.0
 
 ## Install and use
 
@@ -100,3 +100,6 @@ valid      true
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Count, chars, text_at, cols (0.2.0)
+`Utf8::count(s)` is the number of characters (the same as `len`); `Utf8::chars(s)` is a list of all the code points; `Utf8::text_at(s, i)` is the character number `i` as a text of its own (`at` gives its code); `Utf8::cols(s, pos)` is the columns of the character at a byte position (0 for a Thai mark, 2 for a wide letter, 1 otherwise). One table of widths for every tool (`fcode`, `jsh`, `less` can use it instead of a copy).
