@@ -1,6 +1,6 @@
-# `<qr>` — reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out
+# `<qr>` — reads QR codes from a picture (the dots in, the text out) and makes them (the text in, the dots out)
 
-Version 0.1.1 · source: [`libs/qr.j`](../libs/qr.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/qr.j`](../libs/qr.j) · license MPL-2.0
 
 ## Install and use
 
@@ -75,3 +75,12 @@ Not yet: mirrored codes, white on black, Kanji mode, the strong perspective of a
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Making a code (0.2.0)
+```
+#import <qr>
+i64 n = Qr::make("https://example.org", 1);      // level 0 L, 1 M, 2 Q, 3 H; n is the size (21 to 177), 0 when it fails (Qr::error())
+for y in 0..n { for x in 0..n { i64 d = Qr::dark(x, y); } }   // 1 = a dark dot (draw it, with a quiet zone of 4 dots round it)
+i64 m = Qr::mask();                              // the mask (0 to 7) that was chosen
+```
+The shortest mode is chosen (digits, capital letters and a few signs, or bytes: UTF-8), then the smallest version that holds the text. The dots are the same as those of the python module `qrcode` for the same version, strength and mask (checked by the test of the tool `qrcode`). The tool `qrcode` draws them in the terminal or in a PNG picture.

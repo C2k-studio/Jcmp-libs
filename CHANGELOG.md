@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-06: qr 0.2.0 (not released)
+* **Added:** `Qr::make(text, level)`, `Qr::dark(x, y)`, `Qr::mask()`: makes a QR code (versions 1 to 40, numeric / alphanumeric / bytes, the four strengths, the mask with the lowest penalty). The dots are those of the python module `qrcode`.
+
 ## 2026-12-02: gamelib 0.3.4
 * **Changed:** in exshell a game opens in the screen window by itself and leaves the terminal as it is; `-popup` is not needed (still taken). `GAMEJ_TERM=1` draws in the terminal.
 

@@ -1,4 +1,4 @@
-// popupcanvas 0.1.2 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+// popupcanvas 0.1.3 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
 // (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 //
 //   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not exshell (win.why says it)
@@ -13,7 +13,7 @@
 //   }
 //   win.close();
 //
-// Events (e.kind):  0 nothing came   1 a finger went down   2 a finger moved   3 a finger was lifted   4 a key (e.key: the letter, or
+// Events (e.kind):  0 nothing came   7 another message of the app (e.msg: the words after 7777;)   1 a finger went down   2 a finger moved   3 a finger was lifted   4 a key (e.key: the letter, or
 // 1001 up, 1002 down, 1003 right, 1004 left)   8 the window was closed with its cross   9 the person asked to end (Esc, q, Ctrl-C, Ctrl-D):
 // win.alive turns false for 8 and 9, so  while win.alive  ends by itself.
 // The window is at most 1920 x 1080 dots. The terminal is put in raw mode while the window is open and given back by close().
@@ -36,17 +36,19 @@ struct PopupEvent {
     i64 y;
     i64 id;
     i64 key;
+    String msg;                       // kind 7: another message of the app, the words after 7777; (for example  pos;1200;1;180000)
     bool is_down(self) { return self.kind == 1; }
     bool is_move(self) { return self.kind == 2; }
     bool is_up(self) { return self.kind == 3; }
     bool is_key(self) { return self.kind == 4; }
     bool is_closed(self) { return self.kind == 8; }
     bool is_quit(self) { return self.kind == 9; }
+    bool is_message(self) { return self.kind == 7; }
 }
 
 PopupEvent popupcanvas_event(i64 kind) {
     PopupEvent e;
-    e.kind = kind; e.x = 0; e.y = 0; e.id = 0; e.key = 0;
+    e.kind = kind; e.x = 0; e.y = 0; e.id = 0; e.key = 0; e.msg = "";
     return e;
 }
 
@@ -180,7 +182,9 @@ struct PopupCanvas {
             if p.len >= 6 { t.id = popupcanvas_number(p[5] + ""); }
             return t;
         }
-        return popupcanvas_event(0);
+        PopupEvent other = popupcanvas_event(7);                      // any other message of the app (a reply to something the program asked)
+        other.msg = m.slice(5, m.len) + "";
+        return other;
     }
 
     // the window is closed and the terminal is as it was
