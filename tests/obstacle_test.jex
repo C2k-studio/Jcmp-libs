@@ -1,0 +1,39 @@
+#import <stdlib>
+#import <obstacle>
+
+i64 pass = 0;
+i64 total = 0;
+fnv check(String name, i64 got, i64 want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; }
+}
+
+fnv main() {
+    check("us 580", Obstacle::us_to_cm(580), 10);
+    check("us 57", Obstacle::us_to_cm(57), 0);
+    Obstacle o = Obstacle::make(20, 50, 3, 5);
+    check("no reading", o.state(), 2);
+    o.feed(200); check("far", o.state(), 0);
+    o.feed(150); o.feed(50); o.feed(45); check("approach: slow", o.state(), 1);
+    o.feed(18); o.feed(15); check("approach: stop", o.state(), 2);
+    o.feed(22); o.feed(23); check("hysteresis holds", o.state(), 2);
+    o.feed(25); o.feed(25); check("border 25 holds", o.state(), 2);
+    o.feed(26); o.feed(26); check("26 leaves stop", o.state(), 1);
+    o.feed(22); o.feed(22); check("22 from slow stays slow", o.state(), 1);
+    o.feed(20); o.feed(20); check("20 stops", o.state(), 2);
+    o.feed(300); o.feed(300); check("wall gone", o.state(), 0);
+    o.feed(5); check("one spike ignored", o.state(), 0);
+    o.feed(0); check("zero ignored", o.state(), 0);
+    o.feed(401); check("401 ignored", o.state(), 0);
+    o.feed(0 - 3); check("bad counted", o.bad, 3);
+    o.reset(); check("reset state", o.state(), 2);
+    check("reset bad", o.bad, 0);
+    o.feed(400); check("400 is good", o.state(), 0);
+    o.reset(); o.feed(60); o.feed(10); check("even window: lower", o.state(), 2);
+    check("steer left", Obstacle::steer(80, 30), 0 - 1);
+    check("steer right", Obstacle::steer(30, 80), 1);
+    check("steer same", Obstacle::steer(40, 40), 0);
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

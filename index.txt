@@ -11,8 +11,10 @@ canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 complex 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/complex.j 7ae9a3fc6f62b4bdd4357eb12a22d5cf510cb666f42603d1c540f38c56e07820
 compute 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/compute.j fa15baf51f0f90b6f5ac3999cc2b08218fd718504c7aa994ee593143bf36dd7d
 console 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/console.j cf4d5895ba3a2a9a7e77cac04430f433eb1656cc9591a966fd146b1c2632f842
+cpuinfo 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cpuinfo.j d64131291acf40075fc068cd8ba5ca16d91ba41f6cadfa02c76e0a6b3f52f510
 csv 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/csv.j fe394f61e92588c607b208e829548d500808aede1894b5c3a6b6d5b9b765f09e
 deflate 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/deflate.j 6e80dd756f411c181e9fd5808586ed2a330d2ba5ee29a27e4270ade306e6313a
+detect 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/detect.j fb637062b60de9149ec69043d01d73bcaeb9ab9be19870159b1e4a073eebe4d4
 dialog 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dialog.j 92e548b0856968056913a294cf883d94898067c260858a26b1d5264a95a3b8f3
 digest 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/digest.j ff17fec61b7176a2b9a9b0383f551df3cedd704b378393e0d0d1e75ca5c611e6
 discord 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/discord.j 53e474aaa15269f55aa665d7ba096ffdb5c4dff9d8f83f5c9bdfebfde35a356f
@@ -39,6 +41,7 @@ mlp 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/mlp.j
 native 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/native.j 4fdd750a75cd6ad788ddea3eb134d94b6a5ada40142c6a09e6687fb4867bea58
 noise 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/noise.j e7c86a829aa32b7ce396d69b4e7603eb0a5eda7c0f55f3545c6ab2de5aa060a2
 npu 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/npu.j 588dee85ee0103f4ccdeda58ee767bd16275f72e2a4ddf5a9e64c30943623504
+obstacle 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/obstacle.j e4e30805dbb8d531f9f864563eebfcb99bf4a753569a48f4a7fe5f1e3b4c8691
 opengl3 0.3.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/opengl3.j 23252024beeaeb6edd6cea25523ebe48ab556b912c78580c8e2c3c56fd941c38
 os 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j a539ea63f3cfa8c2f2e9b9c34a7a82415e1c0e9db1ea57f5ed7ccb3fbe3206b7
 phys2d 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/phys2d.j 3ddfaa94efb848be428f49b04064c0f3411eed4d8b205db388cb066a4286cb2e

@@ -1,0 +1,13 @@
+// what am I running on?
+#import <stdlib>
+#import <cpuinfo>
+
+fnv main() {
+    Cpuinfo c = Cpuinfo::read();
+    if !c.ok { jout << "could not read /proc/cpuinfo\n"; return; }
+    jout << "arch:   " << c.arch << "\n";
+    jout << "vendor: " << c.vendor << "\n";
+    jout << "model:  " << c.model << "\n";
+    jout << "cores:  " << c.cores << "\n";
+    jout << "avx2:   " << Cpuinfo::has(c, "avx2") << "\n";
+}

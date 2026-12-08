@@ -1,5 +1,10 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-08 (not released): cpuinfo 0.1.0, detect 0.1.0, obstacle 0.1.0
+* **Added (cpuinfo):** `Cpuinfo::read()` / `parse(text)`: architecture, vendor, model, processors, features, ARM core numbers and `Cpuinfo::arm_name` (Cortex-A53 .. X2; the codes are those of the Linux file `cputype.h`). Tested on x86-64 (WSL) and on an ARM64 phone (Cortex-A55 read from the real file).
+* **Added (detect):** `Detect::motion`, `Detect::blob`, `Detect::edges` on plain pixel arrays; speed not measured, no real camera picture tried.
+* **Added (obstacle):** `Obstacle` (median of the last readings, hysteresis, bad readings counted), `us_to_cm`, `steer`; the median makes the answer lag by design; not tried on hardware.
+
 ## 2026-12-08 (not released): csv 0.1.0, semver 0.1.0, five examples
 * **Added (examples):** `examples/tilemap.jex`, `phys2d.jex`, `retrieve.jex`, `qr.jex`, `pool.jex` (written on an x86-64 PC, run on ARM64 with the same output; the QR code was not scanned).
 * **Added (csv):** `csv_parse(text)` (many lines, quoted fields with commas, doubled quotes and new lines, `\r\n`), `csv_parse_line`, `csv_write_line`. The standard library has `Csv::split_line` / `join_line` for one line; this library adds the many-lines reader. Written by a contributor (on an x86-64 PC) and read and run by the maintainers; tests in `tests/csv_test.jex` (20 cases).

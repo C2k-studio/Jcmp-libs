@@ -1,0 +1,48 @@
+#import <stdlib>
+#import <cpuinfo>
+
+i64 pass = 0;
+i64 total = 0;
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+fnv yes(String name, bool got) {
+    String g = "no";
+    if got { g = "yes"; }
+    check(name, g, "yes");
+}
+
+fnv main() {
+    // shortened from WSL2 on a Ryzen 7 7445HS
+    String x86 = "processor\t: 0\nvendor_id\t: AuthenticAMD\nmodel\t\t: 124\nmodel name\t: AMD Ryzen 7 7445HS w/ Radeon 740M Graphics\nflags\t\t: fpu sse sse2 lm avx2\n\nprocessor\t: 1\nflags\t\t: fpu\n";
+    // written by hand in the ARM64 format, not copied from a phone
+    String arm = "processor\t: 0\nFeatures\t: fp asimd crc32\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU part\t: 0xd05\n\nprocessor\t: 1\nCPU part\t: 0xd0b\nSerial\t\t: 0000\n";
+    Cpuinfo a = Cpuinfo::parse(x86);
+    check("x86 arch", a.arch, "x86_64");
+    check("x86 vendor", a.vendor, "AuthenticAMD");
+    check("x86 model", a.model, "AMD Ryzen 7 7445HS w/ Radeon 740M Graphics");
+    check("x86 cores", stg(a.cores), "2");
+    check("x86 features", stg(a.features.len), "5");
+    yes("x86 has avx2", Cpuinfo::has(a, "avx2"));
+    yes("x86 no part of a word", !Cpuinfo::has(a, "avx"));
+    Cpuinfo b = Cpuinfo::parse(arm);
+    check("arm arch", b.arch, "aarch64");
+    check("arm vendor", b.vendor, "ARM");
+    check("arm cores", stg(b.cores), "2");
+    check("arm implementer", stg(b.implementer), "65");
+    check("arm first part", stg(b.part), "3333");
+    check("arm name", Cpuinfo::arm_name(b.implementer, b.part), "Cortex-A55");
+    check("X2", Cpuinfo::arm_name(65, 3400), "Cortex-X2");
+    check("other maker", Cpuinfo::arm_name(81, 3333), "unknown");
+    yes("arm has asimd", Cpuinfo::has(b, "asimd"));
+    Cpuinfo e = Cpuinfo::parse("");
+    yes("empty not ok", !e.ok);
+    check("empty arch", e.arch, "");
+    Cpuinfo g = Cpuinfo::parse("garbage\n:::\nCPU part : zz\n");
+    yes("broken not ok", !g.ok);
+    check("broken part", stg(g.part), "0");
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

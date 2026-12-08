@@ -1,0 +1,13 @@
+// a wall comes near
+#import <stdlib>
+#import <obstacle>
+
+fnv main() {
+    Obstacle o = Obstacle::make(20, 50, 3, 5);
+    for i in 0..8 {
+        i64 cm = 100 - i * 13;
+        o.feed(cm);
+        jout << cm << " cm -> " << o.state() << "\n";
+    }
+    jout << "turn: " << Obstacle::steer(30, 80) << "\n";
+}

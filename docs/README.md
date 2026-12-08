@@ -22,8 +22,10 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.0 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
+| [`<cpuinfo>`](cpuinfo.md) | 0.1.0 | what CPU the program runs on |
 | [`<csv>`](csv.md) | 0.1.0 | comma-separated text: read and write |
 | [`<deflate>`](deflate.md) | 0.1.1 | CRC-32, DEFLATE and gzip |
+| [`<detect>`](detect.md) | 0.1.0 | motion, a colour and edges in a picture of plain pixels |
 | [`<dialog>`](dialog.md) | 0.1.0 | conversations with choices, written in a plain text file |
 | [`<digest>`](digest.md) | 0.1.0 | MD5 and SHA-1 (old hashes: for file checks, ETags, git object names, the WebSocket handshake; NOT for passwords or secrets) |
 | [`<discord>`](discord.md) | 0.2.3 | a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen) |
@@ -49,6 +51,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<native>`](native.md) | 0.1.4 | call the libraries of the system |
 | [`<noise>`](noise.md) | 0.1.0 | smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone) |
 | [`<npu>`](npu.md) | 0.3.0 | the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet) |
+| [`<obstacle>`](obstacle.md) | 0.1.0 | go, slow or stop from distance readings (a robot car, no hardware) |
 | [`<opengl3>`](opengl3.md) | 0.3.3 | OpenGL ES 3.1 / 2.0 on the real driver |
 | [`<os>`](os.md) | 0.2.0 | the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap |
 | [`<phys2d>`](phys2d.md) | 0.1.2 | a body that falls and walks in a world of tiles, and a camera that follows it |

@@ -1,0 +1,56 @@
+#import <stdlib>
+#import <detect>
+
+i64 pass = 0;
+i64 total = 0;
+fnv check(String name, i64 got, i64 want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; }
+}
+// a black 16 x 16 with a 4 x 4 square of one colour at (left, top)
+i64[] square(i64 left, i64 top, i64 colour) {
+    i64[] p = arr(256);
+    for y in 0..16 {
+        for x in 0..16 {
+            i64 c = 0;
+            if x >= left && x < left + 4 && y >= top && y < top + 4 { c = colour; }
+            p.push(c);
+        }
+    }
+    return p;
+}
+
+fnv main() {
+    i64[] a = square(2, 3, 16777215);
+    i64[] b = square(8, 3, 16777215);
+    Found m = Detect::motion(a, b, 16, 16, 30);
+    check("motion count", m.count, 32);
+    check("motion x0", m.x0, 2);
+    check("motion x1", m.x1, 11);
+    check("motion y0", m.y0, 3);
+    check("motion y1", m.y1, 6);
+    Found same = Detect::motion(a, a, 16, 16, 30);
+    check("no motion", same.count, 0);
+    check("threshold 255", Detect::motion(a, b, 16, 16, 255).count, 0);
+    i64[] red = square(5, 9, 16711680);
+    Found c = Detect::blob(red, 16, 16, 255, 0, 0, 10);
+    check("blob count", c.count, 16);
+    check("blob x0", c.x0, 5);
+    check("blob y1", c.y1, 12);
+    check("blob cx", c.cx, 6);
+    check("blob cy", c.cy, 10);
+    check("blob none", Detect::blob(red, 16, 16, 0, 255, 0, 10).count, 0);
+    i64[] line = arr(256);
+    for y in 0..16 { for x in 0..16 { i64 v = 0; if x == 8 { v = 16777215; } line.push(v); } }
+    i64[] e = Detect::edges(line, 16, 16);
+    check("edge size", e.len, 256);
+    check("edge left of line", e[5 * 16 + 7], 255);
+    check("edge right of line", e[5 * 16 + 9], 255);
+    check("edge on line", e[5 * 16 + 8], 0);
+    check("edge flat", e[5 * 16 + 3], 0);
+    check("edge border", e[7], 0);
+    check("short picture", Detect::blob(red, 100, 100, 255, 0, 0, 10).count, 0);
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}
