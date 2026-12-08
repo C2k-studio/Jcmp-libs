@@ -33,6 +33,41 @@ Camera c = Camera::make(320, 180);   c.follow(b.x, b.y, 0.15);   c.limit(2000 * 
 The body is moved one axis at a time and put against the tile it meets (no passing through at speeds below one tile in a step).
 ```
 
+## Example
+
+File `examples/phys2d.jex`; build and run it:
+
+```
+jexcmp examples/phys2d.jex -o phys2d && ./phys2d
+```
+
+```jex
+// a body falls onto a floor, then jumps
+#import <stdlib>
+#import <tilemap>
+#import <phys2d>
+
+fnv main() {
+    TileMap m = TileMap::make(20, 20, 1);
+    m.fill(0, 0, 10, 20, 1, 1);                       // the floor: its top is at 160 dots
+    Body b = Body::make(40.0, 0.0, 8.0, 16.0);
+    for i in 0..120 { b.step(m, 0, 16, 99, 1.0 / 60.0, 900.0); }
+    jout << "on ground: " << b.on_ground << "\n";
+    jout << "feet at:   " << (i64)(b.y + b.h + 0.5) << "\n";
+    b.jump(300.0);
+    for i in 0..10 { b.step(m, 0, 16, 99, 1.0 / 60.0, 900.0); }
+    jout << "after jump, on ground: " << b.on_ground << "\n";
+}
+```
+
+What it prints:
+
+```
+on ground: true
+feet at:   160
+after jump, on ground: false
+```
+
 ## Reference
 
 `Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.

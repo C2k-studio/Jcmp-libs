@@ -1,0 +1,74 @@
+#import <stdlib>
+#import <csv>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+
+// fields shown as <a><b>, rows ended by ;
+String show(String[] f) {
+    String out = "";
+    for i in 0..f.len { out += "<" + f[i] + ">"; }
+    return out;
+}
+String show_all(String text) {
+    String[][] rows = csv_parse(text);
+    String out = "";
+    for r in 0..rows.len {
+        for i in 0..rows[r].len {
+            // out += "<" + rows[r][i] + ">" is rejected: "a row of an array of arrays cannot be replaced"
+            String cell = rows[r][i] + "";
+            out += "<" + cell + ">";
+        }
+        out += ";";
+    }
+    return out;
+}
+fnv line(String name, String input, String want) { check(name, show(csv_parse_line(input)), want); }
+fnv round(String name, String text) {
+    String[] f = csv_parse_line(text);
+    String w = csv_write_line(f);
+    check(name, show(csv_parse_line(w)), show(f));
+}
+
+fnv main() {
+    line("simple", "a,b,c", "<a><b><c>");
+    line("empty field", "a,,c", "<a><><c>");
+    line("trailing comma", "a,", "<a><>");
+    line("empty line", "", "<>");
+    line("quoted comma", "\"a,b\",c", "<a,b><c>");
+    line("doubled quote", "\"say \"\"hi\"\"\"", "<say \"hi\">");
+    line("newline in quotes", "\"a\nb\",c", "<a\nb><c>");
+    line("only spaces", "   ,x", "<   ><x>");
+    line("quoted empty", "\"\"", "<>");
+    check("two rows", show_all("a,b\nc,d\n"), "<a><b>;<c><d>;");
+    check("crlf", show_all("a,b\r\nc,d\r\n"), "<a><b>;<c><d>;");
+    check("no last newline", show_all("a\nb"), "<a>;<b>;");
+    check("empty text", show_all(""), "");
+    check("blank middle row", show_all("a\n\nb\n"), "<a>;<>;<b>;");
+    check("newline in field, rows", show_all("\"x\ny\"\nz\n"), "<x\ny>;<z>;");
+
+    String long = "";
+    for i in 0..5000 { long.push('q'); }
+    String[] one = csv_parse_line(long);
+    check("very long field", one[0], long);
+
+    String[] f = arr(4);
+    f.push("plain");
+    f.push("a,b");
+    f.push("q\"q");
+    f.push("l\nl");
+    f.push("");
+    check("write quoting", csv_write_line(f), "plain,\"a,b\",\"q\"\"q\",\"l\nl\",");
+    check("round trip list", show(csv_parse_line(csv_write_line(f))), show(f));
+    round("round trip quotes", "\"\"\"\",b");
+    round("round trip spaces", " a , b ");
+
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

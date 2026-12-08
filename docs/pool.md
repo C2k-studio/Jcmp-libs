@@ -36,6 +36,46 @@ return 0;
 Same use as Arena (the core library) but over a range that you give: it asks nobody for memory.
 ```
 
+## Example
+
+File `examples/pool.jex`; build and run it:
+
+```
+jexcmp examples/pool.jex -o pool && ./pool
+```
+
+```jex
+// take blocks from a range, then give all back at once (here the range is a global array, so it runs on a PC)
+#import <stdlib>
+#import <pool>
+
+i64 room[64];
+
+fnv main() {
+    Pool p;
+    p.init((i64)@room[0], 512);
+    i64^ a = (i64^)p.take(40);
+    i64^ b = (i64^)p.take(3);
+    a[0] = 11;
+    b[0] = 22;
+    jout << "values: " << a[0] << " " << b[0] << "\n";
+    jout << "left:   " << p.left() << "\n";
+    void^ big = p.take(1000);
+    if big == null { jout << "too big: null\n"; }
+    p.reset();
+    jout << "after reset: " << p.left() << "\n";
+}
+```
+
+What it prints:
+
+```
+values: 11 22
+left:   464
+too big: null
+after reset: 512
+```
+
 ## Reference
 
 `Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.

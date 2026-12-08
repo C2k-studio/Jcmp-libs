@@ -1,0 +1,13 @@
+// search three short texts
+#import <stdlib>
+#import <retrieve>
+
+fnv main() {
+    Retrieve r = Retrieve::make();
+    r.add("files.md", "How to open a file and read the text in it.");
+    r.add("loops.md", "A loop repeats a block while a condition holds.");
+    r.add("net.md", "A socket connects two programs over a network.");
+    r.build();
+    Hits h = r.search("open a file", 1);
+    for i in 0..h.n { jout << h.names[i] << ": " << h.texts[i] << "\n"; }
+}

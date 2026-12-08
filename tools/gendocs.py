@@ -10,6 +10,8 @@ TMP = os.environ.get("TMPDIR", "/tmp")
 DYN = {"native", "opengl3", "vulkan"}
 ABOUT = {
  "simd": ("vectors of 2 or 4 numbers in one register (NEON)", "Several numbers are worked on by one instruction. The lanes are named x y z w."),
+ "csv": ("comma-separated text: read and write", "`csv_parse` reads a whole text into rows of fields (quoted fields may hold commas, doubled quotes and new lines), `csv_parse_line` one line, `csv_write_line` writes a line back, quoting a field only when it needs it. The standard library has `Csv` for one line; this one also reads many lines."),
+ "semver": ("version numbers such as 1.2.3-beta.1", "Reads, compares and writes version numbers by the rules of semantic versioning 2.0.0 (the order of pre-release parts included); a bad text gives `ok = false`."),
  "quat": ("rotations in 3D (quaternions)", "A quaternion turns a vector about an axis without the problems of angles."),
  "complex": ("complex numbers", "A number `re + im i` with the operators `+ - * /` and `abs`."),
  "stats": ("numbers about a list of numbers", "Sum, mean, minimum, maximum, variance, deviation and median of a `double[]`."),
@@ -57,6 +59,9 @@ D = {
  # gamej
  "Key.up": "the code of the arrow up (for `held` and `hit`)", "Key.down": "the code of the arrow down", "Key.right": "the code of the arrow right", "Key.left": "the code of the arrow left", "Key.space": "the code of the space key", "Key.enter": "the code of Enter", "Key.esc": "the code of Esc (it also ends the game)",
  # popupcanvas
+ "Semver.parse": "read a version text (a leading v is allowed; build metadata is checked and dropped); `ok` is false when the text is bad",
+ "Semver.compare": "-1, 0 or 1 by semantic versioning 2.0.0 (a pre-release is lower than the same version without one)",
+ "Semver.text": "the version as text again (1.2.3-beta.1)",
  "PopupCanvas.available": "true in the terminal of exshell (the app answers the messages of the window there)",
  "PopupCanvas.open": "open the window (at most 1920 x 1080 dots) and put the terminal in raw mode; `ok` is false, with the reason in `why`, when this is not exshell",
  "PopupCanvas.present": "the picture drawn in `sc` goes to the window",

@@ -8,7 +8,7 @@
 6. `tools/add.sh NAME VERSION` writes the line in `index.txt` (the SHA-256 is computed). When you change a library, raise the version and run it again.
 7. `sh tools/check.sh` must say that the index is good; commit and open a pull request. The same check runs on GitHub.
 
-A library that lives in your own repository: give the address of the raw file as the third argument of `tools/add.sh`. The checksum in the index is what `jget` checks, so a file that
+A library that lives in your own repository: give the address of the raw file as the third argument of `tools/add.sh`. The checksum in the index is what `jex` checks, so a file that
 is changed afterwards is refused (the index must be updated by a new pull request).
 
 ## Document your library

@@ -1,0 +1,13 @@
+// is there a newer version?
+#import <stdlib>
+#import <semver>
+
+fnv main() {
+    Semver have = Semver::parse("1.4.0-beta.2");
+    Semver found = Semver::parse("v1.4.0");
+    if !have.ok || !found.ok { jout << "bad version\n"; return; }
+    jout << "have  " << Semver::text(have) << "\n";
+    jout << "found " << Semver::text(found) << "\n";
+    if Semver::compare(found, have) > 0 { jout << "an update is available\n"; }
+    else { jout << "up to date\n"; }
+}

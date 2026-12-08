@@ -22,6 +22,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.0 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
+| [`<csv>`](csv.md) | 0.1.0 | comma-separated text: read and write |
 | [`<deflate>`](deflate.md) | 0.1.1 | CRC-32, DEFLATE and gzip |
 | [`<dialog>`](dialog.md) | 0.1.0 | conversations with choices, written in a plain text file |
 | [`<digest>`](digest.md) | 0.1.0 | MD5 and SHA-1 (old hashes: for file checks, ETags, git object names, the WebSocket handshake; NOT for passwords or secrets) |
@@ -62,6 +63,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<rng>`](rng.md) | 0.1.0 | random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI) |
 | [`<savedata>`](savedata.md) | 0.1.0 | save and load a game: names with values in a text file that can be read by eye |
 | [`<screen>`](screen.md) | 0.9.188 | a picture of colour dots in the terminal |
+| [`<semver>`](semver.md) | 0.1.0 | version numbers such as 1.2.3-beta.1 |
 | [`<shaders>`](shaders.md) | 0.1.2 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
 | [`<softcanvas>`](softcanvas.md) | 0.1.0 | a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface |

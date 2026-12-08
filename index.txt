@@ -11,13 +11,14 @@ canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 complex 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/complex.j 7ae9a3fc6f62b4bdd4357eb12a22d5cf510cb666f42603d1c540f38c56e07820
 compute 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/compute.j fa15baf51f0f90b6f5ac3999cc2b08218fd718504c7aa994ee593143bf36dd7d
 console 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/console.j cf4d5895ba3a2a9a7e77cac04430f433eb1656cc9591a966fd146b1c2632f842
+csv 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/csv.j fe394f61e92588c607b208e829548d500808aede1894b5c3a6b6d5b9b765f09e
 deflate 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/deflate.j 6e80dd756f411c181e9fd5808586ed2a330d2ba5ee29a27e4270ade306e6313a
 dialog 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dialog.j 92e548b0856968056913a294cf883d94898067c260858a26b1d5264a95a3b8f3
 digest 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/digest.j ff17fec61b7176a2b9a9b0383f551df3cedd704b378393e0d0d1e75ca5c611e6
 discord 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/discord.j 53e474aaa15269f55aa665d7ba096ffdb5c4dff9d8f83f5c9bdfebfde35a356f
 draw2d 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/draw2d.j 98bd23515612f41f918fdd2215f45acd94b1483a9887088355d3b0b5d5a7fa01
 ease 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ease.j 1726dced7ee72c3621d65d8db9cd82b2fa0bba56d0388ae078d6de27e3138a2b
-example 1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j d6aaef01171e02275f71bc0991748f768e0974a006b9ad4f3cd4d1d1e1bee341
+example 1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j 765d6af348f86711ac2b647d387c1fb59cf14c1f90cc84a5e632c64149048eb3
 exapi 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j 486576acdf7220cf06583c28304932b176b554e0422d7a434e2f822ba95b6a3d
 gamej 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
 gamelib 0.3.6 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamelib.j 9e8f59bb004652180f69dacac707db9dfd6bc65eb81c0fb25563a5ba613c8287
@@ -52,6 +53,7 @@ ring 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ring
 rng 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/rng.j ddebc734697a21cd71e9bc53befd8b3c6c9a81002c8d84c81a312304dc909eee
 savedata 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/savedata.j ec4e848a6dd358735497dd020d231ba21e3b7d0bb7ac7195e8e50adcc1ff6b46
 screen 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/screen.j b34f5aac628a3b399bd4841b77a758753f3b736584bcab44a1a90a2d04e4d65d
+semver 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/semver.j c64803bc1bf58f56b2e812b48234eaf5693e03e6b22ee52d0ff81f4febd896f7
 shaders 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/shaders.j 38d365cd622ebb9d3272b23c2ed52f937ba1c42c598f861963af8e9a450e1bc9
 simd 0.10.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/simd.j a4d6ac36957cf47ddb493f5b8ea5836644d283fad2f1db1b16e67cdd2f9e25ef
 softcanvas 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/softcanvas.j 47ae74b3931ce999da277637de0d654836a3ba107e29c602fc87df0bb6882e0b

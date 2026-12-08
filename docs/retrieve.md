@@ -58,6 +58,36 @@ Words are lower-case letters and digits (and _); Thai and other text without spa
 A word that is in every passage counts for nothing; a word that is in few passages counts a lot (BM25 with k1 = 1.5, b = 0.75).
 ```
 
+## Example
+
+File `examples/retrieve.jex`; build and run it:
+
+```
+jexcmp examples/retrieve.jex -o retrieve && ./retrieve
+```
+
+```jex
+// search three short texts
+#import <stdlib>
+#import <retrieve>
+
+fnv main() {
+    Retrieve r = Retrieve::make();
+    r.add("files.md", "How to open a file and read the text in it.");
+    r.add("loops.md", "A loop repeats a block while a condition holds.");
+    r.add("net.md", "A socket connects two programs over a network.");
+    r.build();
+    Hits h = r.search("open a file", 1);
+    for i in 0..h.n { jout << h.names[i] << ": " << h.texts[i] << "\n"; }
+}
+```
+
+What it prints:
+
+```
+files.md: How to open a file and read the text in it.
+```
+
 ## Reference
 
 `Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.

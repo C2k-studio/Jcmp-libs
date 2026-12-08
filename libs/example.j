@@ -1,4 +1,4 @@
-// example -- a tiny library that shows the format of a library for jget (this file is the whole library).
+// example -- a tiny library that shows the format of a library for jex (this file is the whole library).
 //   library: example      version: 1.1      needs: jexcmp 0.9.183 or newer      license: free to use, copy and change
 // Install:   jex install example        Use:   #import <example>      then   cout << example_greeting("J2K") << nl;
 //

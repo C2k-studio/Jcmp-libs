@@ -1,0 +1,16 @@
+// a small world: draw a floor, look at what changed
+#import <stdlib>
+#import <tilemap>
+
+fnv main() {
+    TileMap m = TileMap::make(64, 32, 1);
+    m.fill(0, 0, 10, 20, 2, 5);
+    jout << "tile (3,10): " << m.get(0, 3, 10) << "\n";
+    jout << "tile (3,9):  " << m.get(0, 3, 9) << "\n";
+    jout << "outside:     " << m.get(0, 100, 100) << "\n";
+    jout << "chunks used: " << m.used_chunks() << "\n";
+    m.clean();
+    m.set(0, 40, 20, 7);
+    jout << "dirty (40,20): " << m.dirty(0, 40, 20) << "\n";
+    jout << "dirty (3,10):  " << m.dirty(0, 3, 10) << "\n";
+}

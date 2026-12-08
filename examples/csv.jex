@@ -1,0 +1,15 @@
+// read a small table, then write one line back
+#import <stdlib>
+#import <csv>
+
+fnv main() {
+    String[][] rows = csv_parse("name,note\nant,\"small, busy\"\nbee,\"says \"\"bzz\"\"\"\n");
+    for r in 0..rows.len {
+        for i in 0..rows[r].len { jout << "[" << rows[r][i] << "]"; }
+        jout << "\n";
+    }
+    String[] f = arr(2);
+    f.push("cat");
+    f.push("soft, warm");
+    jout << csv_write_line(f) << "\n";
+}

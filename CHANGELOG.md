@@ -1,5 +1,10 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-08 (not released): csv 0.1.0, semver 0.1.0, five examples
+* **Added (examples):** `examples/tilemap.jex`, `phys2d.jex`, `retrieve.jex`, `qr.jex`, `pool.jex` (written on an x86-64 PC, run on ARM64 with the same output; the QR code was not scanned).
+* **Added (csv):** `csv_parse(text)` (many lines, quoted fields with commas, doubled quotes and new lines, `\r\n`), `csv_parse_line`, `csv_write_line`. The standard library has `Csv::split_line` / `join_line` for one line; this library adds the many-lines reader. Written by a contributor (on an x86-64 PC) and read and run by the maintainers; tests in `tests/csv_test.jex` (20 cases).
+* **Added (semver):** `Semver::parse`, `Semver::compare`, `Semver::text` by the rules of semantic versioning 2.0.0; tests in `tests/semver_test.jex` (27 cases).
+
 ## 2026-12-08: os 0.2.0, popupcanvas 0.1.4
 * **Added (os):** `Console::get()`: the next byte from the input line of a `#target` machine (it waits; -1 when the target has no `input` line). Needs `input ADDRESS;` in the `#target` block and a compiler that defines `TARGET_INPUT` (the next jexcmp after 1.2.46). Test t723 in the compiler repository, `examples/get.jex` in simu86.
 * **Added (popupcanvas):** `win.set_back(n)` and `e.is_back()`: a program with a menu of its own tells the app how many steps back it has; while it is above 0 the back key of the phone reaches the program as an event instead of folding the window (exshell 0.1.157.167 or newer).

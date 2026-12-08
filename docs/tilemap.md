@@ -29,6 +29,44 @@ The tiles are kept in chunks of 16 x 16 for each layer (a chunk that was never c
 The numbers mean what the game says; 0 is empty. Outside the world every tile is 0 and set() does nothing.
 ```
 
+## Example
+
+File `examples/tilemap.jex`; build and run it:
+
+```
+jexcmp examples/tilemap.jex -o tilemap && ./tilemap
+```
+
+```jex
+// a small world: draw a floor, look at what changed
+#import <stdlib>
+#import <tilemap>
+
+fnv main() {
+    TileMap m = TileMap::make(64, 32, 1);
+    m.fill(0, 0, 10, 20, 2, 5);
+    jout << "tile (3,10): " << m.get(0, 3, 10) << "\n";
+    jout << "tile (3,9):  " << m.get(0, 3, 9) << "\n";
+    jout << "outside:     " << m.get(0, 100, 100) << "\n";
+    jout << "chunks used: " << m.used_chunks() << "\n";
+    m.clean();
+    m.set(0, 40, 20, 7);
+    jout << "dirty (40,20): " << m.dirty(0, 40, 20) << "\n";
+    jout << "dirty (3,10):  " << m.dirty(0, 3, 10) << "\n";
+}
+```
+
+What it prints:
+
+```
+tile (3,10): 5
+tile (3,9):  0
+outside:     0
+chunks used: 2
+dirty (40,20): true
+dirty (3,10):  false
+```
+
 ## Reference
 
 `Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.

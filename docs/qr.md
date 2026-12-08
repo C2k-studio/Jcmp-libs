@@ -29,6 +29,59 @@ any turning, a tilt that a flat sheet gives (a straight-on view with a little ti
 Not yet: mirrored codes, white on black, Kanji mode, the strong perspective of a code seen from the side.
 ```
 
+## Example
+
+File `examples/qr.jex`; build and run it:
+
+```
+jexcmp examples/qr.jex -o qr && ./qr
+```
+
+```jex
+// make a QR code and print it with two characters for each dot
+#import <stdlib>
+#import <qr>
+
+fnv main() {
+    i64 n = Qr::make("hello jex", 1);
+    if n == 0 { jout << Qr::error() << "\n"; return; }
+    jout << "size: " << n << "\n";
+    for y in 0..n {
+        for x in 0..n {
+            if Qr::dark(x, y) == 1 { jout << "##"; } else { jout << "  "; }
+        }
+        jout << "\n";
+    }
+}
+```
+
+What it prints:
+
+```
+size: 21
+##############  ##    ##    ##############
+##          ##        ####  ##          ##
+##  ######  ##    ##    ##  ##  ######  ##
+##  ######  ##  ######  ##  ##  ######  ##
+##  ######  ##  ######  ##  ##  ######  ##
+##          ##  ##    ##    ##          ##
+##############  ##  ##  ##  ##############
+                ##    ####                
+##      ##  ######  ####  ##########    ##
+##    ##      ##  ########  ##  ########  
+######    ####  ##    ##  ##    ##    ##  
+  ##  ######  ####        ##  ##          
+####  ##########    ##  ##      ##    ##  
+                ######  ####    ####  ##  
+##############  ####    ##      ####  ##  
+##          ##        ####    ####    ##  
+##  ######  ##  ##  ####  ####        ##  
+##  ######  ##      ######      ####  ####
+##  ######  ##      ####    ########      
+##          ##    ####    ####            
+##############  ##      ##########      ##
+```
+
 ## Reference
 
 `Type::name(...)` is a static function (it belongs to the type); `x.name(...)` works on a value of the type.
