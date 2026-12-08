@@ -39,11 +39,11 @@ native 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/na
 noise 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/noise.j e7c86a829aa32b7ce396d69b4e7603eb0a5eda7c0f55f3545c6ab2de5aa060a2
 npu 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/npu.j 588dee85ee0103f4ccdeda58ee767bd16275f72e2a4ddf5a9e64c30943623504
 opengl3 0.3.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/opengl3.j 23252024beeaeb6edd6cea25523ebe48ab556b912c78580c8e2c3c56fd941c38
-os 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j 49fa41a67a7b28dfa7f7d58453bac85046f6a474c4b9681dd364c33fd11281e4
+os 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j a539ea63f3cfa8c2f2e9b9c34a7a82415e1c0e9db1ea57f5ed7ccb3fbe3206b7
 phys2d 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/phys2d.j 3ddfaa94efb848be428f49b04064c0f3411eed4d8b205db388cb066a4286cb2e
 png 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/png.j 059b0a5a1ec100eb50a18beaef7832f8e8a5a557432b4ae7d4e26f9dde8c9591
 pool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pool.j d29834835a010c1357d038a587e7d461bceac192f32f0e902c2a5b69256522e9
-popupcanvas 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/popupcanvas.j b54dd725526e4d99421a35f6b23276633bb0bb82fe955b9617f7456bcb535659
+popupcanvas 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/popupcanvas.j 119957b1d4c145bba88dd6ab63d49582ee49dcf113750363a2812a407b2b24ed
 profile 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/profile.j e5fcb94ac81c36eb9c4cd009e7c0f1c69b52d11bad3131e15b8e0f385cae318d
 qr 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/qr.j 87be3a2a284ebdd74484a200698605bb189ced2cc3848bc5f49ae580768ef976
 quat 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/quat.j 931833e05a78eb76632f80fc724b3c813e85a794f5329a7d787b751a7592014c

@@ -1,4 +1,4 @@
-# `<qr>` — reads QR codes from a picture (the dots in, the text out) and makes them (the text in, the dots out)
+# `<qr>` — reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make)
 
 Version 0.2.0 · source: [`libs/qr.j`](../libs/qr.j) · license MPL-2.0
 
@@ -21,7 +21,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-qr 0.1.1 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out.   #import <qr>   (license: MPL-2.0)
+qr 0.2.0 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
 bool ok; String text = Qr::scan(im.px, im.w, im.h, @ok);        // im.px: 4 bytes for each dot, red green blue alpha (the Image of <png>)
 ok = false: no code was found or it could not be read (Qr::error() says which)
 Versions 1 to 40, the four levels of error correction (Reed-Solomon, mistakes are repaired), the modes numeric, alphanumeric and bytes (UTF-8 text),
@@ -38,6 +38,9 @@ Not yet: mirrored codes, white on black, Kanji mode, the strong perspective of a
 | call | gives | what it does |
 |---|---|---|
 | `Qr::error()` | `String` |  |
+| `Qr::make(String text, i64 level)` | `i64` | makes the code of a text: the size n (21 to 177) or 0 (Qr::error() says why); level 0 L, 1 M, 2 Q, 3 H (about 7, 15, 25, 30 percent can be lost) |
+| `Qr::mask()` | `i64` | after make: the mask (0 to 7) that was chosen |
+| `Qr::dark(i64 x, i64 y)` | `i64` | after make: 1 when the dot (x, y) is dark |
 | `Qr::scan(String px, i64 w, i64 h, bool^ ok)` | `String` |  |
 
 ### Functions (not in a type)
@@ -71,16 +74,16 @@ Not yet: mirrored codes, white on black, Kanji mode, the strong perspective of a
 | `qr_try_aligned(char^ bin, i64 w, i64 h, i64 n, i64 ax, i64 ay, i64 bx, i64 by, i64 cx, i64 cy, bool^ ok)` | `String` | the second try: the alignment pattern near the bottom right gives a fourth point, and so the tilt of the code |
 | `qr_timing_ok(i64 n)` | `bool` | the timing patterns (the row and the column 6 alternate dark and light) are a check of the size of the grid |
 | `qr_dist(i64 x1, i64 y1, i64 x2, i64 y2)` | `i64` |  |
+| `qr_bits_add(i64 v, i64 nb)` | `void` |  |
+| `qr_al_index(i64 c)` | `i64` |  |
+| `qr_capacity(i64 ver, i64 level)` | `i64` | the data bytes of a version and a level (0 L, 1 M, 2 Q, 3 H) |
+| `qr_fv_set(i64 n, i64 x, i64 y, i64 v)` | `void` |  |
+| `qr_draw_patterns(i64 n, i64 ver)` | `void` |  |
+| `qr_put_format(i64 n, i64 level, i64 mask)` | `void` | the 15 bits of the format into the code in qr_try (the two copies) |
+| `qr_line_at(i64 n, i64 dir, i64 a, i64 i)` | `i64` |  |
+| `qr_penalty(i64 n)` | `i64` |  |
+| `qr_make(String text, i64 level)` | `i64` | the text in, the dots out: the size n (21 to 177), or 0 and Qr::error(). level 0 L, 1 M, 2 Q, 3 H |
 
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
-
-## Making a code (0.2.0)
-```
-#import <qr>
-i64 n = Qr::make("https://example.org", 1);      // level 0 L, 1 M, 2 Q, 3 H; n is the size (21 to 177), 0 when it fails (Qr::error())
-for y in 0..n { for x in 0..n { i64 d = Qr::dark(x, y); } }   // 1 = a dark dot (draw it, with a quiet zone of 4 dots round it)
-i64 m = Qr::mask();                              // the mask (0 to 7) that was chosen
-```
-The shortest mode is chosen (digits, capital letters and a few signs, or bytes: UTF-8), then the smallest version that holds the text. The dots are the same as those of the python module `qrcode` for the same version, strength and mask (checked by the test of the tool `qrcode`). The tool `qrcode` draws them in the terminal or in a PNG picture.

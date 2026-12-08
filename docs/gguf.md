@@ -1,6 +1,6 @@
 # `<gguf>` — a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32
 
-Version 0.2.2 · source: [`libs/gguf.j`](../libs/gguf.j) · license MPL-2.0
+Version 0.2.4 · source: [`libs/gguf.j`](../libs/gguf.j) · license MPL-2.0
 
 ## Install and use
 
@@ -47,7 +47,7 @@ switch Gg::open("model.gguf") {
 ## About (the header of the library)
 
 ```
-gguf 0.2.2 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
+gguf 0.2.4 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
 switch Gg::open("model.gguf") {
 Result::Ok(f): {
 jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";

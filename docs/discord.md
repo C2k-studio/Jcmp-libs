@@ -1,6 +1,6 @@
 # `<discord>` — a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen)
 
-Version 0.2.2 · source: [`libs/discord.j`](../libs/discord.j) · license MPL-2.0
+Version 0.2.3 · source: [`libs/discord.j`](../libs/discord.j) · license MPL-2.0
 
 ## Install and use
 
@@ -53,7 +53,7 @@ switch Gw::connect(token, Gw::intents()) {            // intents: servers, serve
 ## About (the header of the library)
 
 ```
-discord 0.2.2 -- a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen).   #import <discord>   (needs <web>, <websocket>; license: MPL-2.0)
+discord 0.2.3 -- a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen).   #import <discord>   (needs <web>, <websocket>; license: MPL-2.0)
 Discord bot = Discord::bot("TOKEN-of-the-bot");
 bot.send(channel, "hello")?;                              // channel: the number of the channel (as text: Discord numbers are big)
 DcMessages ms = bot.messages(channel, last_id, 20)?;       // the messages after last_id ("" = the newest ones), oldest first

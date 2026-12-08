@@ -1,6 +1,6 @@
 # `<exapi>` — exapi
 
-Version 0.2.0 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
 
 ## Install and use
 
@@ -68,7 +68,7 @@ A call that the app refuses gives `false` (or `""`); `Ex::request` tells why in 
 ## About (the header of the library)
 
 ```
-exapi 0.1.1: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+exapi 0.1.2: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 Needs jexcmp 1.2.41.4 or newer, and the app exshell 0.1.89 or newer.
 The app listens on a socket in its own folder (the variable EXSHELL_API): only the programs of exshell can reach it, in a screen program and in
 the background alike. Outside exshell every call answers that there is no app (Ex::inside() is false).

@@ -1,4 +1,4 @@
-// popupcanvas 0.1.3 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+// popupcanvas 0.1.4 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
 // (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 //
 //   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not exshell (win.why says it)
@@ -44,6 +44,7 @@ struct PopupEvent {
     bool is_closed(self) { return self.kind == 8; }
     bool is_quit(self) { return self.kind == 9; }
     bool is_message(self) { return self.kind == 7; }
+    bool is_back(self) { return self.kind == 7 && self.msg == "back"; }          // the back key of the phone (see set_back)
 }
 
 PopupEvent popupcanvas_event(i64 kind) {
@@ -120,6 +121,14 @@ struct PopupCanvas {
         p.ok = true;
         p.alive = true;
         return p;
+    }
+
+    // how many steps back the program can take in its own menu: while it is more than 0 the back key of the phone does not fold the window, it
+    // comes as an event (is_back()); take one step back in your menu and call set_back(the new number) again. 0 (the start): the key folds the window.
+    void set_back(self, i64 n) {
+        if !self.ok { return; }
+        jout << "\e]7777;gfx;back;" << n << "\a";
+        __flush();
     }
 
     // the picture of sc goes to the window

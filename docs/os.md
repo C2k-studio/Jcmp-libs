@@ -1,6 +1,6 @@
 # `<os>` — the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap
 
-Version 0.1.0 · source: [`libs/os.j`](../libs/os.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/os.j`](../libs/os.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-os 0.1.0 -- the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap.   #import <os>   using Console;
+os 0.2.0 -- the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap.   #import <os>   using Console;
 
 #target virt { entry 0x40000000; ram 0x40100000 1M; stack 64K; heap 256K; console 0x09000000; exit 0x09100000; }     (the #target line comes first in the file)
 #import <os>
@@ -47,6 +47,7 @@ blocks in a row from a range and takes them all back, Heap is alloc and free fro
 | call | gives | what it does |
 |---|---|---|
 | `Console::put(char c)` | `fnv` |  |
+| `Console::get()` | `i64` | the next byte from the input line (waits until one comes); -1 when the target has no input line |
 | `Console::print(char^ s)` | `fnv` |  |
 | `Console::line(char^ s)` | `fnv` |  |
 | `Console::num(i64 n)` | `fnv` | a whole number in decimal (a minus sign for a negative one) |

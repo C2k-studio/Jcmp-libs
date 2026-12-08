@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-08: os 0.2.0, popupcanvas 0.1.4
+* **Added (os):** `Console::get()`: the next byte from the input line of a `#target` machine (it waits; -1 when the target has no `input` line). Needs `input ADDRESS;` in the `#target` block and a compiler that defines `TARGET_INPUT` (the next jexcmp after 1.2.46). Test t723 in the compiler repository, `examples/get.jex` in simu86.
+* **Added (popupcanvas):** `win.set_back(n)` and `e.is_back()`: a program with a menu of its own tells the app how many steps back it has; while it is above 0 the back key of the phone reaches the program as an event instead of folding the window (exshell 0.1.157.167 or newer).
+
 ## 2026-12-06: popupcanvas 0.1.3
 * **Added:** an event of kind 7: another message of the app (`e.msg`, `e.is_message()`), for example the reply to a question the program asked (used by the window of the song in jvp4).
 

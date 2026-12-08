@@ -1,6 +1,6 @@
 # `<mlp>` — train a small network in a few lines (on top of <xtorch>)
 
-Version 0.1.2 · source: [`libs/mlp.j`](../libs/mlp.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/mlp.j`](../libs/mlp.j) · license MPL-2.0
 
 ## Install and use
 
@@ -24,7 +24,7 @@ It uses: [`<xtorch>`](xtorch.md) (installed with the same command above).
 ## About (the header of the library)
 
 ```
-mlp 0.1.2 -- train a small network in a few lines (on top of <xtorch>).   #import <mlp>
+mlp 0.1.3 -- train a small network in a few lines (on top of <xtorch>).   #import <mlp>
 int[] sizes = arr(3);  sizes.push(2); sizes.push(16); sizes.push(1);
 Mlp net = Mlp::make(sizes, Mlp::TANH(), 1);                  // layers 2 -> 16 -> 1; the activation between them; the seed
 net.fit(x, y, 300, 0.01);                                   // x: Tensor32 (rows of inputs), y: Tensor32 (rows of outputs); 300 epochs, learning rate

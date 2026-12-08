@@ -1,6 +1,6 @@
 # `<native>` — call the libraries of the system
 
-Version 0.1.3 · source: [`libs/native.j`](../libs/native.j) · license MPL-2.0
+Version 0.1.4 · source: [`libs/native.j`](../libs/native.j) · license MPL-2.0
 
 ## Install and use
 
@@ -18,12 +18,12 @@ In your program:
 
 Build: `jexcmp -dyn program.jex -o program`  (it must be a dynamic program: `-dyn`).
 
-`dlopen`, `dlsym` and calls of C functions from Jex; the program must be built with `jexcmp -dyn`.
+`dlopen`, `dlsym` and calls of C functions from J2K; the program must be built with `jexcmp -dyn`.
 
 ## About (the header of the library)
 
 ```
-native 0.1.3 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from Jex.   #import <native>   (needs jexcmp 1.1.1 or newer; license: MPL-2.0)
+native 0.1.4 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from Jex.   #import <native>   (needs jexcmp 1.1.1 or newer; license: MPL-2.0)
 i64 lib = Native::open("libvulkan.so");              // 0 when it is not there (a handle or an address needs i64: int has 32 bits)
 i64 fn = Native::sym(lib, "vkEnumerateInstanceVersion");
 i64 rc = Native::call1(fn, (i64)@version);                     // call1 .. call9: integer and pointer arguments, the result in x0

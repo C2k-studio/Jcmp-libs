@@ -21,11 +21,12 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-utf8 0.1.0 -- text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen.   #import <utf8>   (license: MPL-2.0)
+utf8 0.2.0 -- text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen.   #import <utf8>   (license: MPL-2.0)
 int n = Utf8::len("สวัสดี");              // 6 characters (the .len of a str is 18 bytes)
 int c = Utf8::at(s, 1);                   // the code point of the second character (U+0E27 is 3623)
 str t = Utf8::slice(s, 1, 4);             // the characters 1, 2 and 3 (not the bytes)
 str u = Utf8::upper("straße ñ é");        // letters of ASCII, Latin-1, Greek and Cyrillic (other letters stay as they are)
+int n2 = Utf8::count(s);  int[] cs = Utf8::chars(s);  str one = Utf8::text_at(s, 2);  int k = Utf8::cols(s, pos);   // count, all the code points, one character as a text, its columns
 int w = Utf8::text_width(s);              // the columns on a terminal: a Thai mark that sits over a letter takes 0, a Chinese character 2
 A text that is not valid UTF-8 is read byte by byte (every bad byte is one character, U+FFFD); nothing stops or fails.
 The functions work on a str and give new texts; positions are byte positions where the name says `pos`, character numbers everywhere else.
@@ -82,6 +83,10 @@ valid      true
 | `Utf8::next(str s, int pos)` | `int` | the byte position of the next character |
 | `Utf8::encode(int cp)` | `str` | a code point as text |
 | `Utf8::len(str s)` | `int` | the number of characters |
+| `Utf8::count(str s)` | `int` | the same as len: how many characters (the name of option ก of the language: count, chars, at) |
+| `Utf8::chars(str s)` | `int[]` | all the characters as code points, in order: for c in Utf8::chars(s) { ... } |
+| `Utf8::text_at(str s, int index)` | `str` | the character number index as a text of its own (the bytes of that one character), or "" when there is none |
+| `Utf8::cols(str s, int pos)` | `int` | the columns of the character that starts at the byte position pos (0, 1 or 2): the one table for fcode, jsh, less and the others |
 | `Utf8::valid(str s)` | `bool` | is it good UTF-8 |
 | `Utf8::pos_of(str s, int index)` | `int` | the byte position of character number index |
 | `Utf8::at(str s, int index)` | `int` | the code point of character number index |
@@ -100,6 +105,3 @@ valid      true
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
-
-## Count, chars, text_at, cols (0.2.0)
-`Utf8::count(s)` is the number of characters (the same as `len`); `Utf8::chars(s)` is a list of all the code points; `Utf8::text_at(s, i)` is the character number `i` as a text of its own (`at` gives its code); `Utf8::cols(s, pos)` is the columns of the character at a byte position (0 for a Thai mark, 2 for a wide letter, 1 otherwise). One table of widths for every tool (`fcode`, `jsh`, `less` can use it instead of a copy).
