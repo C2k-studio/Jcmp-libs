@@ -1,0 +1,82 @@
+#import <stdlib>
+#import <html>
+
+i64 pass = 0;
+i64 total = 0;
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+// the tree as one line: tag(children) 'text' !comment
+String show(Html^ d, i64 n) {
+    String out = "";
+    if d^.kind[n] == 2 { out += "'" + d^.data[n] + "'"; return out; }
+    if d^.kind[n] == 3 { out += "!" + d^.data[n]; return out; }
+    out += d^.tag[n];
+    out += "(";
+    i64[] c = Html::children(d, n);
+    for i in 0..c.len {
+        if i > 0 { out.push(' '); }
+        String one = show(d, c[i]);
+        out += one;
+    }
+    out += ")";
+    return out;
+}
+fnv tree(String name, String page, String want) {
+    Html d = Html::parse(page);
+    String got = show(@d, 0);
+    check(name, got, want);
+}
+
+fnv main() {
+    tree("empty", "", "()");
+    tree("text only", "hi", "('hi')");
+    tree("nested", "<div><b>x</b>y</div>", "(div(b('x') 'y'))");
+    tree("any case", "<DiV>a</dIv>b", "(div('a') 'b')");
+    tree("void", "a<br>b<img>c<hr/>", "('a' br() 'b' img() 'c' hr())");
+    tree("other voids", "<input><meta><link>z", "(input() meta() link() 'z')");
+    tree("comment", "a<!-- no <b> -->c", "('a' ! no <b>  'c')");
+    tree("open comment", "<!--x", "(!x)");
+    tree("doctype", "<!DOCTYPE html><p>a</p>", "(p('a'))");
+    tree("p closes p", "<p>one<p>two", "(p('one') p('two'))");
+    tree("li closes li", "<ul><li>a<li>b</ul>", "(ul(li('a') li('b')))");
+    tree("nested list", "<ul><li>a<ul><li>b</ul><li>c</ul>", "(ul(li('a' ul(li('b'))) li('c')))");
+    tree("stray end", "a</div>b", "('a' 'b')");
+    tree("crossed", "<b><i>x</b>y</i>", "(b(i('x')) 'y')");
+    tree("script raw", "<script>a<b>&amp;</SCRIPT>t", "(script('a<b>&amp;') 't')");
+    tree("style raw", "<style>p>a{}</style>", "(style('p>a{}'))");
+    tree("script no end", "<script>x", "(script('x'))");
+    tree("lt at end", "a<", "('a<')");
+    tree("lt in text", "1 < 2", "('1 < 2')");
+    tree("broken tag", "<div", "(div())");
+    tree("empty end", "a</>b", "('a' 'b')");
+    tree("after html", "<html></html>tail", "(html() 'tail')");
+    tree("entities", "&amp;&lt;&gt;&quot;&#65;&#x41;", "('&<>\"AA')");
+    tree("unknown entity", "&nope; & &#; &#xZ; &#0;", "('&nope; & &#; &#xZ; &#0;')");
+    tree("thai entity", "&#3585;", "('ก')");
+    tree("real page", "<!doctype html><html><head><title>T</title></head><body><h1>Hi</h1></body></html>", "(html(head(title('T')) body(h1('Hi'))))");
+
+    Html d = Html::parse("<a HREF=\"x?a=1&amp;b=2\" id='k' data-n=7 hidden class=\"q\" class=z>go <b>now</b></a>");
+    i64 a = d.first[0];
+    check("double quoted", Html::attr(@d, a, "href"), "x?a=1&b=2");
+    check("single quoted", Html::attr(@d, a, "id"), "k");
+    check("no quotes", Html::attr(@d, a, "data-n"), "7");
+    check("first of two", Html::attr(@d, a, "class"), "q");
+    check("no value", stg(Html::has_attr(@d, a, "hidden")), "true");
+    check("missing", stg(Html::has_attr(@d, a, "nope")), "false");
+    check("text under", Html::text(@d, a), "go now");
+    check("bad node", Html::text(@d, 999), "");
+
+    String deep = "";
+    for i in 0..5000 { deep += "<div>"; }
+    deep += "end";
+    Html z = Html::parse(deep);
+    check("depth limit told", stg(z.too_deep), "true");
+    check("depth keeps all", stg(z.kind.len), "5002");
+    check("depth keeps text", Html::text(@z, 0), "end");
+
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

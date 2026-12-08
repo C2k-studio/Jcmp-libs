@@ -63,7 +63,7 @@ What it prints:
 ```
 arch:   aarch64
 vendor: ARM
-model:  AArch64 Processor rev 0 (aarch64)
+model:  AArch64 Processor rev 1 (aarch64)
 cores:  8
 avx2:   false
 ```

@@ -1,0 +1,14 @@
+// list the links of a small page
+#import <stdlib>
+#import <html>
+
+fnv main() {
+    Html d = Html::parse("<h1>Menu</h1><ul><li><a href=a.html>Home</a><li><a href=b.html>Tea &amp; cake</a></ul>");
+    for n in 0..d.kind.len {
+        if d.kind[n] == 1 && d.tag[n] == "a" {
+            String where = Html::attr(@d, n, "href");
+            String label = Html::text(@d, n);
+            jout << label << " -> " << where << "\n";
+        }
+    }
+}

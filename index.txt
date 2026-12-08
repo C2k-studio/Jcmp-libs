@@ -31,6 +31,7 @@ glcanvas 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 glob 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/glob.j 60fbbc545d0b75695838f169a4a903b72172b942e18034922f13173bf7067a79
 gpu 0.2.6 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gpu.j c4bd2c602a13956aa90f7bc275c3e230f512d38f03b2497aef46851b9e9a2994
 heap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/heap.j 9c2948bf01c988cafd51649f2c96e5585c087924e8015be5c4178db00321c4c8
+html 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/html.j a9a24d7976f2ae83c00fe2f1b57241b16f29a71e85c5ab897d0399ceda44dcc9
 ini 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ini.j c1437aa7e1fd487160123e9e696275c0ae7283c27b34ee94d06e184817487537
 jai 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jai.j 4994fd130a2422b84bc67c853ccae2bd3300ac33e7fd62a3e1d48a528b4a29e4
 jobs 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jobs.j 8585acad3dec129822b367b3cc0b8321001768bc669f40a56d3d58de0d1b71de

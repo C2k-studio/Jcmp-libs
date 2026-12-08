@@ -42,6 +42,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<glob>`](glob.md) | 0.2.0 | does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)? |
 | [`<gpu>`](gpu.md) | 0.2.6 | the graphics chip through the Jaric app |
 | [`<heap>`](heap.md) | 0.1.0 | alloc and free on a machine without an OS: blocks of any size from the heap range of a #target, and free one at a time (first fit, neighbours are joined) |
+| [`<html>`](html.md) | 0.1.0 | an HTML subset read into a tree (the first stage of the mipo engine) |
 | [`<ini>`](ini.md) | 0.1.0 | settings files with [sections] and name = value lines |
 | [`<jobs>`](jobs.md) | 0.1.2 | run many small jobs on several threads |
 | [`<keymap>`](keymap.md) | 0.1.0 | say what a key does by a name, so the player can change the keys |

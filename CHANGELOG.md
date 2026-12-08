@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-08 (not released): html 0.1.0
+* **Added (html):** `Html::parse` reads an HTML subset into a tree (the first stage of the mipo engine); forgiving about broken markup; functions take a pointer (`Html::attr(@d, n, "href")`), the struct has `free(self)` and is clean under `-d`. Tests: 37 cases, a random-input run, nesting of 100000, 20000 paragraphs (0.12 s).
+
 ## 2026-12-08 (not released): cpuinfo 0.1.0, detect 0.1.0, obstacle 0.1.0
 * **Added (cpuinfo):** `Cpuinfo::read()` / `parse(text)`: architecture, vendor, model, processors, features, ARM core numbers and `Cpuinfo::arm_name` (Cortex-A53 .. X2; the codes are those of the Linux file `cputype.h`). Tested on x86-64 (WSL) and on an ARM64 phone (Cortex-A55 read from the real file).
 * **Added (detect):** `Detect::motion`, `Detect::blob`, `Detect::edges` on plain pixel arrays; speed not measured, no real camera picture tried.
