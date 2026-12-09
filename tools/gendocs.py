@@ -12,6 +12,7 @@ ABOUT = {
  "simd": ("vectors of 2 or 4 numbers in one register (NEON)", "Several numbers are worked on by one instruction. The lanes are named x y z w."),
  "csv": ("comma-separated text: read and write", "`csv_parse` reads a whole text into rows of fields (quoted fields may hold commas, doubled quotes and new lines), `csv_parse_line` one line, `csv_write_line` writes a line back, quoting a field only when it needs it. The standard library has `Csv` for one line; this one also reads many lines."),
  "semver": ("version numbers such as 1.2.3-beta.1", "Reads, compares and writes version numbers by the rules of semantic versioning 2.0.0 (the order of pre-release parts included); a bad text gives `ok = false`."),
+ "datetime": ("ISO 8601 dates with fixed UTC offsets", "Parses, formats, and calculates dates with a fixed offset from UTC using the standard Date calendar. No time-zone database or daylight-saving rules."),
  "cpuinfo": ("what CPU the program runs on", "Reads `/proc/cpuinfo` (Linux, WSL, Android) into a struct: the architecture, the vendor, the model, the number of processors, the features, and for ARM the core numbers with a name for the common cores. `Cpuinfo::parse(text)` works on any text, so it can be tested anywhere."),
  "detect": ("motion, a colour and edges in a picture of plain pixels", "Works on pictures as `i64[]` of `0xRRGGBB` values: what changed between two pictures, where a colour is (count, box, centre) and the Sobel strength of the edges. No camera is needed: any picture a program has can be looked at."),
  "obstacle": ("go, slow or stop from distance readings (a robot car, no hardware)", "Turns distance readings into a decision: the median of the last few readings, with a hysteresis so the answer does not flicker, bad readings ignored and counted, the echo time of an HC-SR04 to centimetres, and the freer side to steer to."),
@@ -32,6 +33,16 @@ ABOUT = {
 }
 
 D = {
+ # datetime
+ "Dt.parse": "parse a strict ISO 8601 timestamp with Z or a fixed numeric offset",
+ "Dt.from_unix": "make a date and time from Unix seconds at a fixed offset",
+ "DateTime.to_unix": "convert the date and offset to Unix seconds",
+ "DateTime.format_iso": "write the canonical ISO 8601 timestamp",
+ "DateTime.format": "format using the supported strftime-like codes",
+ "Dt.add_days": "move by calendar days at the same fixed offset",
+ "Dt.add_seconds": "move by elapsed seconds at the same fixed offset",
+ "DateTime.weekday": "weekday, 0 Sunday through 6 Saturday",
+ "DateTime.is_leap": "whether a year is a Gregorian leap year",
  # canvas
  "Canvas.make": "a canvas of w x h characters (a character is about twice as high as wide)",
  "Canvas.free": "give the memory of the canvas back",

@@ -13,6 +13,7 @@ compute 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/c
 console 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/console.j cf4d5895ba3a2a9a7e77cac04430f433eb1656cc9591a966fd146b1c2632f842
 cpuinfo 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cpuinfo.j d64131291acf40075fc068cd8ba5ca16d91ba41f6cadfa02c76e0a6b3f52f510
 csv 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/csv.j fe394f61e92588c607b208e829548d500808aede1894b5c3a6b6d5b9b765f09e
+datetime 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/datetime.j 5894aaf43b0bbd1683510574b5cc0260f18c1736a749ecd373d87d23f38806b2
 deflate 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/deflate.j 6e80dd756f411c181e9fd5808586ed2a330d2ba5ee29a27e4270ade306e6313a
 detect 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/detect.j fb637062b60de9149ec69043d01d73bcaeb9ab9be19870159b1e4a073eebe4d4
 dialog 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dialog.j 92e548b0856968056913a294cf883d94898067c260858a26b1d5264a95a3b8f3

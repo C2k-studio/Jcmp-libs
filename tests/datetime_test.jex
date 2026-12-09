@@ -1,0 +1,63 @@
+#import <stdlib>
+#import <datetime>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, bool ok) {
+    total += 1;
+    if ok { pass += 1; }
+    else { jout << "FAIL " << name << "\n"; }
+}
+fnv parses(String name, String text, bool want) {
+    switch Dt::parse(text) {
+        Result::Ok(d): { check(name, want); }
+        Result::Err(e): { check(name, !want); }
+    }
+}
+fnv main() {
+    DateTime d = Dt::parse("1970-01-02T07:00:00+07:00").unwrap();
+    check("Unix epoch offset", d.to_unix().unwrap() == 86400);
+    check("ISO offset", d.format_iso() == "1970-01-02T07:00:00+07:00");
+    // unwrap() of a Result<String, Error> leaks its text under `jexcmp -d` (a compiler / library bug that is being analysed): the test reads the text through switch
+    switch d.format("%Y-%m-%d %H:%M:%S %z %a") {
+        Result::Ok(s): { check("format fields", s == "1970-01-02 07:00:00 +0700 Fri"); }
+        Result::Err(e): { check("format fields", false); }
+    }
+    switch d.format("%%") {
+        Result::Ok(s): { check("format percent", s == "%"); }
+        Result::Err(e): { check("format percent", false); }
+    }
+    check("weekday", d.weekday() == 5);
+    check("leap 2000", DateTime::is_leap(2000));
+    check("not leap 1900", !DateTime::is_leap(1900));
+    DateTime next_minute = Dt::add_seconds(d, 60).unwrap();
+    check("add seconds", next_minute.format_iso() == "1970-01-02T07:01:00+07:00");
+    DateTime next_day = Dt::add_days(d, 1).unwrap();
+    check("add days", next_day.format_iso() == "1970-01-03T07:00:00+07:00");
+    DateTime from_epoch = Dt::from_unix(86400, 420).unwrap();
+    check("from Unix", from_epoch.format_iso() == "1970-01-02T07:00:00+07:00");
+    DateTime before_epoch = Dt::from_unix(-1, 0).unwrap();
+    check("negative Unix", before_epoch.format_iso() == "1969-12-31T23:59:59Z");
+    DateTime leap_day = Dt::parse("2024-02-29T00:00:00Z").unwrap();
+    DateTime after_leap_day = Dt::add_days(leap_day, 1).unwrap();
+    check("leap day", after_leap_day.format_iso() == "2024-03-01T00:00:00Z");
+    parses("bad leap day", "2023-02-29T00:00:00Z", false);
+    parses("bad month", "2024-13-01T00:00:00Z", false);
+    parses("bad hour", "2024-01-01T24:00:00Z", false);
+    parses("bad minute", "2024-01-01T00:60:00Z", false);
+    parses("bad zone", "2024-01-01T00:00:00+24:00", false);
+    parses("bad separator", "2024/01/01T00:00:00Z", false);
+    parses("short", "2024-01-01", false);
+    parses("valid Z", "2024-01-01T00:00:00Z", true);
+    switch d.format("%Q") {
+        Result::Ok(s): { check("unsupported code", false); }
+        Result::Err(e): { check("unsupported code", true); }
+    }
+    switch Dt::from_unix(86400, 1440) {
+        Result::Ok(v): { check("offset range", false); }
+        Result::Err(e): { check("offset range", true); }
+    }
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

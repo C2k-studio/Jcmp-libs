@@ -1,0 +1,8 @@
+// Parse a date with a fixed UTC offset and show its Unix time.
+#import <stdlib>
+#import <datetime>
+
+fnv main() {
+    DateTime d = Dt::parse("1970-01-02T07:00:00+07:00").unwrap();
+    jout << d.to_unix().unwrap() << " " << d.format_iso() << "\n";
+}
