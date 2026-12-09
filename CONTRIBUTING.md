@@ -1,5 +1,7 @@
 # Adding a library
 
+Read `docs/LIBRARY-STYLE.md` first: how a library is called (a struct named like the library, static functions, one name for one idea) and how it is taught (the header, `docs/NAME.md`, a lesson). `python3 tools/stylecheck.py` checks it; a new library must have no problem.
+
 1. **One file.** The library is one Jex source file, `libs/NAME.j`. `NAME` is letters, digits and `_` only (it becomes the file name and the word in `#import <NAME>`).
 2. **Start with a comment**: what it is, the version, the version of jcmp it needs, the license, how to use it (see `libs/example.j`).
 3. **Names**: begin the names of your functions, structs and globals with the name of the library (`example_greeting`), so that two libraries do not clash.

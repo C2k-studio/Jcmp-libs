@@ -1,0 +1,36 @@
+# How a library is called and taught: one style for every library
+
+This is the style of the **calls** and of the **teaching** of a library. It does not change the language: it says which of the things the language already allows we use, so that a newcomer who learned one library can guess the next one. (The standard of the file and of the proof, `docs/LIBRARY-STANDARD.md` of the compiler, still holds; this page adds the call style and the lesson.)
+
+## 1. One way to call
+* **A struct named like the library holds the functions as `static`:** `#import <ansi>` gives `Ansi::red("x")`, `#import <semver>` gives `Semver::parse("1.2.3")`. The name is the library name in `CamelCase`.
+* **A thing that has a state** is a struct made by `make` (or `open` for a file / a connection) and used with methods: `Table t = Table::make(); t.add_row(...)`. It has `free(self)` when it holds a `String` or an array (such a struct is moved, not copied).
+* **No prefixed free functions** (`csv_parse(...)`, `qr_encode(...)`) in a new library, and a library of today that has them is moved to the style above in a new minor version, the old names kept for two releases as thin wrappers that say `deprecated` in their comment.
+* **If the name collides** with a struct of the standard library (`Csv` exists there), the library does not take that name: it gets a different library name that says what it adds, or it is not a library (use the standard one).
+* **Arguments:** the thing you work on first, then the options; a lone `bool` flag argument is a bad sign (two functions are clearer); a long list of arguments is a struct of options.
+
+## 2. One name for one idea
+| Idea | The name | Notes |
+|---|---|---|
+| text to a value | `parse` | gives `Result<T, Error>` when the text can be wrong |
+| value to text | `format` (or `to_text`) | |
+| make a thing | `make` | `Name::make(...)`; a file or connection: `open` |
+| finish a thing | `close` (resources) / `free` (memory) | |
+| read / write a file or a stream | `read`, `write`; the whole file: `read_all`, `write_all` | |
+| add / remove at the end | `push`, `pop` | |
+| look up | `get` (gives `Option<T>` or `Result`), `has` (bool), `find` (a position, -1 when none) | |
+| a question with a yes or no | `is_...`, `has_...`, `can_...` | |
+| a count | the field `len`, or `count` for a computed number | `size` is bytes |
+| a conversion | `from_...` (to this type), `to_...` (from this type) | |
+| a failure that can happen to a good program | `Result<T, Error>` | a file that is not there, a bad text |
+| a failure that is the caller's mistake | a `panic` with a clear message | a wrong index, a null |
+
+## 3. One shape of teaching
+Every library has **three things to read**, in this order, and none is left out:
+1. **The header of the file** (the first 6 lines): what it is in one line, `#import <NAME>`, and 3 to 5 calls with their answers in comments. A newcomer must be able to use the library from these lines alone.
+2. **`docs/NAME.md`** with these headings, in this order: *What it is* (two lines), *The first minute* (a program that runs, with its output), *The calls you need* (a table: call, what it gives, one example), *Mistakes that people make* (at least three, each with the wrong code, what happens, the right code), *Memory* (who owns what, what to free), *Cost* (what is slow, what allocates), *See also*.
+3. **A lesson** `lessons/NAME.md` (short, one idea at a time, the code line by line, with the Thai explanation for the owner's own learning where he wants it): the order is *why you want it*, *the smallest program*, *change one thing and watch*, *a small project that uses it*.
+`examples/NAME.jex` runs and prints; `tests/NAME_test.jex` prints `PASS n/n`; the doc examples compile (the doc check).
+
+## 4. The check
+`python3 tools/stylecheck.py` lists, for every library, what is not yet in this style (the first line, the struct, prefixed functions, the example, the test, the doc, the headings of the doc, the lesson). `tools/stylecheck-baseline.txt` is the list of today; a library may leave the list, never enter it; a new library must have no line.
