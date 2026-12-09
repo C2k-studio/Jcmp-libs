@@ -7,6 +7,7 @@ This is the style of the **calls** and of the **teaching** of a library. It does
 * **A thing that has a state** is a struct made by `make` (or `open` for a file / a connection) and used with methods: `Table t = Table::make(); t.add_row(...)`. It has `free(self)` when it holds a `String` or an array (such a struct is moved, not copied).
 * **No prefixed free functions** (`csv_parse(...)`, `qr_encode(...)`) in a new library, and a library of today that has them is moved to the style above in a new minor version, the old names kept for two releases as thin wrappers that say `deprecated` in their comment.
 * **If the name collides** with a struct of the standard library (`Csv` exists there), the library does not take that name: it gets a different library name that says what it adds, or it is not a library (use the standard one).
+* **A value that can fail to be made** (a parse, a conversion): **a struct cannot give a `Result` of itself from its own functions** (the compiler expands `Result<T, Error>` before `T` is complete: `error: a type was expected`). Use two structs: the value (`WebSocket`, `DateTime`) with its methods, and a second struct that holds the functions that give the value in a `Result` (`Ws::connect`, `Dt::parse`). Say it in one line in the header. (A language limit; it is on the list of things for the owner.)
 * **Arguments:** the thing you work on first, then the options; a lone `bool` flag argument is a bad sign (two functions are clearer); a long list of arguments is a struct of options.
 
 ## 2. One name for one idea
