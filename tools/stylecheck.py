@@ -30,15 +30,18 @@ def check(name):
         out.append("no-example")
     if not os.path.exists(os.path.join(root, "tests", name + "_test.jex")):
         out.append("no-test")
+    small = len(lines) <= 150
     d = os.path.join(root, "docs", name + ".md")
-    if not os.path.exists(d):
+    if small:
+        pass
+    elif not os.path.exists(d):
         out.append("no-doc")
     else:
         t = open(d, encoding="utf-8").read()
         miss = [h for h in HEADINGS if not re.search(r"^#+ .*%s" % re.escape(h), t, re.M | re.I)]
         if miss:
             out.append("doc-headings(%d missing)" % len(miss))
-    if not os.path.exists(os.path.join(root, "lessons", name + ".md")):
+    if not small and not os.path.exists(os.path.join(root, "lessons", name + ".md")):
         out.append("no-lesson")
     return out
 

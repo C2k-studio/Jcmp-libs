@@ -13,7 +13,8 @@ This is the style of the **calls** and of the **teaching** of a library. It does
 | Idea | The name | Notes |
 |---|---|---|
 | text to a value | `parse` | gives `Result<T, Error>` when the text can be wrong |
-| value to text | `format` (or `to_text`) | |
+| value to text | `format` (`to_text` is also accepted) | only one library uses `format` today |
+| a file to a value | `load` (14 libraries use it); the other way `save` | `read` / `write` are for streams and raw bytes |
 | make a thing | `make` | `Name::make(...)`; a file or connection: `open` |
 | finish a thing | `close` (resources) / `free` (memory) | |
 | read / write a file or a stream | `read`, `write`; the whole file: `read_all`, `write_all` | |
@@ -26,7 +27,7 @@ This is the style of the **calls** and of the **teaching** of a library. It does
 | a failure that is the caller's mistake | a `panic` with a clear message | a wrong index, a null |
 
 ## 3. One shape of teaching
-Every library has **three things to read**, in this order, and none is left out:
+**A small library (up to about 150 lines) has the light form:** the header, one example (`examples/NAME.jex`) and a test (`tests/NAME_test.jex`); `docs/NAME.md` and a lesson are not required for it. A library over about 150 lines has **three things to read**, in this order, and none is left out:
 1. **The header of the file** (the first 6 lines): what it is in one line, `#import <NAME>`, and 3 to 5 calls with their answers in comments. A newcomer must be able to use the library from these lines alone.
 2. **`docs/NAME.md`** with these headings, in this order: *What it is* (two lines), *The first minute* (a program that runs, with its output), *The calls you need* (a table: call, what it gives, one example), *Mistakes that people make* (at least three, each with the wrong code, what happens, the right code), *Memory* (who owns what, what to free), *Cost* (what is slow, what allocates), *See also*.
 3. **A lesson** `lessons/NAME.md` (short, one idea at a time, the code line by line, with the Thai explanation for the owner's own learning where he wants it): the order is *why you want it*, *the smallest program*, *change one thing and watch*, *a small project that uses it*.
