@@ -1,9 +1,10 @@
-// websocket 0.2.0 -- a WebSocket client (RFC 6455) over ws and wss.   #import <websocket>   (needs <net>; license: MPL-2.0)
+// websocket 0.3.0 -- a WebSocket client (RFC 6455) over ws and wss.   #import <websocket>   (needs <net>; license: MPL-2.0)
 //   WebSocket ws = Ws::connect("wss://gateway.discord.gg/?v=10&encoding=json", "")?;
 //   ws.send_text("{\"op\":1}");
 //   WsMessage m = ws.recv()?;           // m.kind: 1 text, 2 binary, 8 closed (m.text = the reason); pings are answered by recv itself
 //   WsMessage w = ws.recv_wait(500);    // waits at most 500 ms: kind 0 when nothing came (to send a heartbeat in between)
-//   ws.close();
+//   ws.set_timeout(30000);              // a silent server: recv gives kind 8 with the reason "timeout" after 30 seconds (the default is to wait for ever)
+//   ws.close();                         // sends close, waits up to 1 second for the answer, closes the socket; free(ws) does it too if you forget
 // recv waits for the next whole message (fragments are put together). It is blocking: use a thread (<tasks>) when the program has other work.
 // The answer "Sec-WebSocket-Accept" is not checked (no SHA-1 yet); the status 101 is.
 
@@ -12,6 +13,7 @@
 struct WsMessage {
     i64 kind;                          // 1 text, 2 binary, 8 the connection was closed
     String text;                       // the bytes of the message
+    void free(self) { self.text.free(); }
 }
 
 struct WebSocket {
@@ -26,6 +28,13 @@ struct WebSocket {
     i64 h;
     bool open;
     String buf;                        // bytes read but not used yet
+    i64 timeout_s;                     // 0: wait for ever; else the seconds that the socket waits for a byte (set_timeout)
+    String why;                        // why the connection was lost, for the message of kind 8
+    void free(self) {                  // the connection is closed when you forget to, and the buffers go
+        if self.open { self.close(); }
+        self.buf.free();
+        self.why.free();
+    }
 
     // more bytes in buf until it has n; false when the connection is gone
     bool need(self, i64 n) {
@@ -33,9 +42,13 @@ struct WebSocket {
             String piece = "";
             switch Net::http_chan_recv(self.secure, self.h, 8192) {
                 Result::Ok(t): { piece = t; }
-                Result::Err(e): { self.open = false; return false; }
+                Result::Err(e): {
+                    self.open = false;
+                    if self.timeout_s > 0 { self.why = "timeout: the server was silent for " + stg(self.timeout_s) + " s"; } else { self.why = "connection lost"; }
+                    return false;
+                }
             }
-            if piece.len == 0 { self.open = false; return false; }
+            if piece.len == 0 { self.open = false; self.why = "connection closed by the server"; return false; }
             self.buf = self.buf + piece;
         }
         return true;
@@ -59,20 +72,29 @@ struct WebSocket {
         for i in 0..n { f.push((char)((data[i] xor mk[i % 4]) & 255)); }
         switch Net::http_chan_send(self.secure, self.h, f) {
             Result::Ok(x): { return true; }
-            Result::Err(e): { self.open = false; return false; }
+            Result::Err(e): { self.open = false; self.why = "send failed"; return false; }
         }
         return false;
     }
 
     bool send_text(self, String text) { return self.send_frame(1, text); }
     bool send_binary(self, String data) { return self.send_frame(2, data); }
+    bool ping(self, String data) { return self.send_frame(9, data); }                 // the answer (pong) is skipped by recv; a server that does not answer shows up as a timeout
+
+    // ms of silence after which recv gives up (the socket waits in whole seconds, so 1500 ms is 2 s); 0 waits for ever. The connection is treated as lost then.
+    void set_timeout(self, i64 ms) {
+        i64 sec = 0;
+        if ms > 0 { sec = (ms + 999) / 1000; }
+        self.timeout_s = sec;
+        if self.open { Sys::set_receive_timeout(self.fd(), sec); }
+    }
 
     // the next message; ping is answered, pong is skipped; a close frame (or a lost connection) gives kind 8
     WsMessage recv(self) {
         String msg = "";
         i64 kind = 0;
         while true {
-            if !self.need(2) { return WebSocket::msg(8, "connection lost"); }
+            if !self.need(2) { return WebSocket::msg(8, self.why + ""); }
             i64 b0 = self.buf[0] & 255;
             i64 b1 = self.buf[1] & 255;
             i64 op = b0 & 15;
@@ -80,16 +102,16 @@ struct WebSocket {
             i64 len = b1 & 127;
             i64 p = 2;
             if len == 126 {
-                if !self.need(4) { return WebSocket::msg(8, "connection lost"); }
+                if !self.need(4) { return WebSocket::msg(8, self.why + ""); }
                 len = ((self.buf[2] & 255) << 8) | (self.buf[3] & 255);
                 p = 4;
             } else if len == 127 {
-                if !self.need(10) { return WebSocket::msg(8, "connection lost"); }
+                if !self.need(10) { return WebSocket::msg(8, self.why + ""); }
                 len = 0;
                 for k in 2..10 { len = (len << 8) | (self.buf[k] & 255); }
                 p = 10;
             }
-            if !self.need(p + len) { return WebSocket::msg(8, "connection lost"); }
+            if !self.need(p + len) { return WebSocket::msg(8, self.why + ""); }
             String payload = self.buf.slice(p, p + len) + "";
             String left = self.buf.slice(p + len, self.buf.len) + "";
             self.buf = left;
@@ -138,9 +160,26 @@ struct WebSocket {
     }
 
     void close(self) {
-        if self.open { self.send_frame(8, ""); }
+        if self.open {
+            self.send_frame(8, "");
+            // the clean end: wait (at most 1 second) for the close of the server before the socket goes
+            Sys::set_receive_timeout(self.fd(), 1);
+            self.timeout_s = 1;
+            while self.need(2) {
+                i64 op = self.buf[0] & 15;
+                i64 len = self.buf[1] & 127;
+                i64 p = 2;
+                if len == 126 { if !self.need(4) { break; } len = ((self.buf[2] & 255) << 8) | (self.buf[3] & 255); p = 4; }
+                else if len == 127 { break; }
+                if !self.need(p + len) { break; }
+                String left = self.buf.slice(p + len, self.buf.len) + "";
+                self.buf = left;
+                if op == 8 { break; }
+            }
+        }
+        if self.h != 0 { Net::http_chan_close(self.secure, self.h); }
         self.open = false;
-        Net::http_chan_close(self.secure, self.h);
+        self.h = 0;
     }
 }
 
@@ -218,6 +257,8 @@ struct Ws {
         ws.h = h;
         ws.open = true;
         ws.buf = got.slice(he + 4, got.len) + "";
+        ws.timeout_s = 0;
+        ws.why = "connection lost";
         return Result<WebSocket, Error>::Ok(ws);
     }
 

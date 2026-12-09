@@ -1,0 +1,61 @@
+#import <stdlib>
+#import <websocket>
+// tests of the library websocket against the fake server tools/ws_fake.py; run them with  sh tests/websocket_test.sh   (the port is the first argument)
+i64 pass = 0;
+i64 total = 0;
+fnv check(String name, bool ok) {
+    total += 1;
+    if ok { pass += 1; }
+    else { jout << "FAIL " << name << "\n"; }
+}
+fnv main() {
+    String[] a = Env::args();
+    String base = "ws://127.0.0.1:" + a[1];
+    // echo and the clean close
+    switch Ws::connect(base + "/echo", "") {
+        Result::Ok(ws): {
+            check("send text", ws.send_text("hello"));
+            WsMessage m = ws.recv();
+            check("echo upper", m.kind == 1 && m.text == "HELLO");
+            check("ping sent", ws.ping("p"));
+            check("send again", ws.send_text("again"));
+            WsMessage m2 = ws.recv();
+            check("pong skipped, next text", m2.kind == 1 && m2.text == "AGAIN");
+            ws.close();
+            check("closed after close", !ws.open);
+        }
+        Result::Err(e): { check("connect echo", false); }
+    }
+    // a silent server: recv ends by itself with the reason "timeout"
+    switch Ws::connect(base + "/silent", "") {
+        Result::Ok(ws): {
+            ws.set_timeout(1000);
+            WsMessage m = ws.recv();
+            check("silent: kind 8", m.kind == 8);
+            check("silent: reason says timeout", m.text.starts_with("timeout"));
+            check("silent: connection not open", !ws.open);
+        }
+        Result::Err(e): { check("connect silent", false); }
+    }
+    // a lost connection: kind 8 with its reason, no hang
+    switch Ws::connect(base + "/dropcl", "") {
+        Result::Ok(ws): {
+            WsMessage m = ws.recv();
+            check("dropped: kind 8", m.kind == 8);
+            check("dropped: reason", m.text.len > 0);
+        }
+        Result::Err(e): { check("connect dropcl", false); }
+    }
+    // forgetting close(): the end of the scope closes the connection (no leak under -d)
+    switch Ws::connect(base + "/echo", "") {
+        Result::Ok(ws): { check("send before scope end", ws.send_text("x")); }
+        Result::Err(e): { check("connect scope", false); }
+    }
+    // an address that is not a WebSocket address
+    switch Ws::connect("http://127.0.0.1:1/", "") {
+        Result::Ok(w): { check("bad scheme", false); }
+        Result::Err(e): { check("bad scheme error", true); }
+    }
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}
