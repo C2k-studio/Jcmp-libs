@@ -1,0 +1,58 @@
+#import <stdlib>
+#import <test>
+
+// With the argument "wrong" or "quiet" this program is a test that must fail; without one it runs itself that way and reads the text.
+i64 wrong(bool quiet) {
+    Test w = Test::make("wrong", quiet);
+    w.section("good ones");
+    w.eq(1, 1, "same");
+    w.section("bad ones");
+    w.ok(false, "no");
+    w.eq(2 + 2, 5, "sum");
+    w.eq_text("cat", "dog", "pet");
+    w.eq_double(0.5, 0.75, 0.1, "far");
+    double zero = 0.0;
+    w.eq_double(zero / zero, 1.0, 1000.0, "nan");
+    return w.end();
+}
+
+// runs this program again with one argument; its output and then its exit code
+String again(String me, String mode) {
+    String[] a = arr(4);
+    a.push("-c");
+    a.push("\"$0\" \"$1\"; echo exit=$?");
+    a.push(me + "");
+    a.push(mode + "");
+    switch Proc::output("sh", a) {
+        Result::Ok(text): return text + "";
+        Result::Err(e): return "cannot run sh";
+    }
+}
+
+fn main() {
+    String[] args = Env::args();
+    if args.len > 1 {
+        String mode = args[1] + "";
+        return (int)wrong(mode == "quiet");
+    }
+
+    Test t = Test::make("test");
+    t.section("cases that pass");
+    t.ok(t.ok(true, "ok true"), "ok gives true back");
+    t.eq(0 - 7, 0 - 7, "eq negative");
+    t.eq_text("", "", "eq_text empty");
+    String ab = "ab";
+    t.eq_text(ab + "c", "abc", "eq_text built");
+    t.eq_double(1.0, 1.0005, 0.001, "eq_double inside eps");
+    t.eq_double(2.5, 2.0, 0.5, "eq_double exactly eps");
+    double zero = 0.0;
+    t.eq_double(1.0 / zero, 1.0 / zero, 0.0, "eq_double infinity");
+
+    t.section("a program that must fail");
+    String me = args[0] + "";
+    String loud = again(me, "wrong");
+    t.eq_text(loud, "# wrong\n== good ones\nok   same\n== bad ones\nFAIL no got [false] want [true]\nFAIL sum got [4] want [5]\nFAIL pet got [cat] want [dog]\nFAIL far got [0.500000000] want [0.750000000]\nFAIL nan got [nan] want [1.000000000]\nFAIL 5 of 6\nexit=1\n", "its text and exit code");
+    String hush = again(me, "quiet");
+    t.eq_text(hush, "# wrong\n== bad ones\nFAIL no got [false] want [true]\nFAIL sum got [4] want [5]\nFAIL pet got [cat] want [dog]\nFAIL far got [0.500000000] want [0.750000000]\nFAIL nan got [nan] want [1.000000000]\nFAIL 5 of 6\nexit=1\n", "quiet: only the failures");
+    return (int)t.end();
+}

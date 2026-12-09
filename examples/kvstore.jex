@@ -1,0 +1,20 @@
+// remember how many times this program ran (writes /tmp/kvstore_example.kv)
+#import <stdlib>
+#import <kvstore>
+
+fnv main() {
+    Kv kv = Kv::open("/tmp/kvstore_example.kv");
+    if !kv.ok { jout << "cannot open the store\n"; return; }
+    Option<String> old = kv.get("runs");
+    i64 runs = 1;
+    switch old {
+        Option::Some(text): { runs = text.to_int() + 1; }
+        Option::None: { }
+    }
+    kv.put("runs", stg(runs));
+    kv.put("theme", "dark");
+    jout << "runs: " << runs << "\n";
+    String[] keys = kv.keys();
+    for i in 0..keys.len { jout << "key: " << keys[i] << "\n"; }
+    kv.compact();
+}

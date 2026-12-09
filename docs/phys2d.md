@@ -123,3 +123,7 @@ after jump, on ground: false
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+**Changed in 0.2.0:** `step` and `blocked` take the map by pointer: `b.step(@m, ...)`.

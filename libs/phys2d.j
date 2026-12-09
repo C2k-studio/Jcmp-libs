@@ -1,4 +1,4 @@
-// phys2d 0.1.2 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// phys2d 0.2.0 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (step and blocked take the map by pointer: b.step(@m, ...))   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 //   Body b = Body::make(50.0, 0.0, 8.0, 16.0);        // x, y, width, height in dots (the top left corner)
 //   b.vx = 120.0;  b.jump(300.0);                       // speed in dots a second; jump() gives an upward speed when the body stands on something
 //   b.step(world, 0, 16, 99, 1.0 / 60.0, 900.0);       // the tile layer 0; tiles are 16 dots; the numbers 1..99 are solid; dt in seconds; gravity in dots a second a second
@@ -40,17 +40,17 @@ struct Body {
     }
 
     // is there a solid tile in the world where the box (bx, by, bw, bh) is
-    static bool blocked(TileMap m, i64 layer, i64 ts, i64 solid_max, double bx, double by, double bw, double bh) {
+    static bool blocked(TileMap^ m, i64 layer, i64 ts, i64 solid_max, double bx, double by, double bw, double bh) {
         i64 x0 = p2d_floor(bx / (double)ts);
         i64 y0 = p2d_floor(by / (double)ts);
         i64 x1 = p2d_floor((bx + bw - 0.001) / (double)ts);
         i64 y1 = p2d_floor((by + bh - 0.001) / (double)ts);
         for ty in y0..(y1 + 1) {
             for tx in x0..(x1 + 1) {
-                i64 t = m.get(layer, tx, ty);
+                i64 t = m^.get(layer, tx, ty);
                 if t >= 1 && t <= solid_max { return true; }
-                if tx < 0 || tx >= m.w { return true; }                  // the edges of the world are walls and the floor
-                if ty >= m.h { return true; }
+                if tx < 0 || tx >= m^.w { return true; }                  // the edges of the world are walls and the floor
+                if ty >= m^.h { return true; }
             }
         }
         return false;
@@ -60,7 +60,7 @@ struct Body {
         if self.on_ground { self.vy = 0.0 - speed; }
     }
 
-    void step(self, TileMap m, i64 layer, i64 ts, i64 solid_max, double dt, double gravity) {
+    void step(self, TileMap^ m, i64 layer, i64 ts, i64 solid_max, double dt, double gravity) {
         self.vy = self.vy + gravity * dt;
         self.hit_x = false;
         self.hit_y = false;

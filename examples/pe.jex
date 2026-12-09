@@ -1,0 +1,15 @@
+// list the sections and imports of a Windows program:  pe_example FILE.exe
+#import <stdlib>
+#import <pe>
+
+fn main() {
+    if Sys::argc() < 2 { jout << "usage: pe_example FILE.exe\n"; return 2; }
+    String f = pe_load(Sys::arg(1));
+    PeFile p;
+    pe_parse(f, @p);
+    if !p.ok { jout << "not a 64-bit Windows program\n"; return 1; }
+    jout << "entry " << p.entry << " base " << p.base << "\n";
+    for i = 0 < p.sections.len; i++ { jout << "section " << p.sections[i] << "\n"; }
+    for i = 0 < p.imports.len; i++ { jout << "import " << p.imports[i] << "\n"; }
+    return 0;
+}

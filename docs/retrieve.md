@@ -130,3 +130,7 @@ files.md: How to open a file and read the text in it.
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+`Retrieve` and `Hits` free themselves; they are moved, not copied.

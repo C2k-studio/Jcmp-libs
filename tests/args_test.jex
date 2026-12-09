@@ -1,0 +1,42 @@
+#import <stdlib>
+#import <args>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+
+fnv main() {
+    String[] argv = arr(16);
+    argv.push("tool"); argv.push("-n"); argv.push("abc"); argv.push("-m"); argv.push("42"); argv.push("-k=-7");
+    argv.push("-e="); argv.push("-v"); argv.push("a.txt"); argv.push("-last");
+    Args a = Args::parse(argv);
+    check("is_number abc", stg(a.is_number("-n")), "false");
+    check("is_number 42", stg(a.is_number("-m")), "true");
+    check("is_number =-7", stg(a.is_number("-k")), "true");
+    check("is_number empty", stg(a.is_number("-e")), "false");
+    check("is_number missing", stg(a.is_number("-zz")), "false");
+    check("is_number no value", stg(a.is_number("-last")), "false");
+    check("number 42", stg(a.number("-m", 1)), "42");
+    check("number -7", stg(a.number("-k", 1)), "-7");
+    check("number empty", stg(a.number("-e", 5)), "5");
+    check("number missing", stg(a.number("-zz", 9)), "9");
+    check("value abc", a.value("-n", ""), "abc");
+    check("flag -v", stg(a.flag("-v")), "true");
+    check("words", stg(a.words.len), "1");
+    check("word 0", a.words[0] + "", "a.txt");
+
+    String what = "no throw";
+    try { i64 x = a.number("-n", 10); what = stg(x); } catch (e) { what = "threw"; }
+    check("number abc still throws", what, "threw");
+
+    Args m = a;
+    check("moved args", stg(m.words.len), "1");
+
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

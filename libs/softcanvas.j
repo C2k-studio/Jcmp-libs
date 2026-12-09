@@ -1,4 +1,4 @@
-// softcanvas 0.1.0 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
+// softcanvas 0.2.0 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 // (save_ppm) and for apps that need a bitmap. Edges are smooth (coverage of a pixel), colours are 0xAARRGGBB and are blended over what is there.
 // load() and image() work too (a PNG file; for the pictures of <font>).
 //   SoftCanvas sc;  sc.make(400, 800);  Ui u;  u.start();  ...  u.begin(@sc, 400.0, 800.0); ... u.end();   sc.save_ppm("shot.ppm");
@@ -17,7 +17,11 @@ struct SoftCanvas impl Canvas2d {
 
     void init(self) { self.w = 0; self.h = 0; }
 
+    // the compiler calls this at the end of the block: a SoftCanvas is moved, not copied (pass a pointer)
+    void free(self) { self.px.free(); self.iw.free(); self.ih.free(); self.ipx.free(); }
+
     void make(self, i64 width, i64 height) {
+        self.free();
         self.w = width;
         self.h = height;
         self.px = arr(width * height);

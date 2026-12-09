@@ -101,3 +101,7 @@ dirty (3,10):  false
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+`TileMap` frees itself; it is moved, not copied (pass a pointer).

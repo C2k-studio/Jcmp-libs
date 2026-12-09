@@ -1,4 +1,4 @@
-// qr 0.2.0 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
+// qr 0.2.1 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
 //   bool ok; String text = Qr::scan(im.px, im.w, im.h, @ok);        // im.px: 4 bytes for each dot, red green blue alpha (the Image of <png>)
 //   ok = false: no code was found or it could not be read (Qr::error() says which)
 // Versions 1 to 40, the four levels of error correction (Reed-Solomon, mistakes are repaired), the modes numeric, alphanumeric and bytes (UTF-8 text),
@@ -983,6 +983,9 @@ i64 qr_make(String text, i64 level) {
 
 struct Qr {
     static String error() { return qr_err; }
+
+    // gives back the memory of the tables (call it when you are done; the next make or scan builds them again)
+    static void free() { qr_rs_rows.free(); qr_al_rows.free(); qr_err.free(); qr_gf_done = 0; }
 
     // makes the code of a text: the size n (21 to 177) or 0 (Qr::error() says why); level 0 L, 1 M, 2 Q, 3 H (about 7, 15, 25, 30 percent can be lost)
     static i64 make(String text, i64 level) { return qr_make(text, level); }

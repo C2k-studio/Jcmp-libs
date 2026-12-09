@@ -12,4 +12,5 @@ fnv main() {
         }
         jout << "\n";
     }
+    Qr::free();
 }

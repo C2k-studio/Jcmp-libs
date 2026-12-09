@@ -1,0 +1,34 @@
+#import <stdlib>
+#import <table>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+
+fnv main() {
+    Table t = Table::make("name", "price", "", "", "", "");
+    t.row("turnip", "35", "", "", "", "");
+    t.row("potato", "8", "", "", "", "");
+    t.right(1);
+    check("normal", t.render(), "name    price\n------  -----\nturnip     35\npotato      8\n");
+
+    Table gap = Table::make("a", "", "c", "", "", "");
+    check("empty title in the middle", gap.render(), "a    c\n-    -\n");
+
+    Table none = Table::make("", "", "", "", "", "");
+    check("all titles empty", none.render(), "");
+    none.row("x", "y", "", "", "", "");
+    none.right(0);
+    check("all titles empty, with a row", none.render(), "");
+
+    Table moved = t;
+    check("moved table", moved.render(), "name    price\n------  -----\nturnip     35\npotato      8\n");
+
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

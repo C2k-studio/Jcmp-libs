@@ -1,0 +1,17 @@
+// a small test of two functions
+#import <stdlib>
+#import <test>
+
+i64 twice(i64 n) { return n * 2; }
+
+fn main() {
+    Test t = Test::make("twice");
+    t.section("numbers");
+    t.eq(twice(21), 42, "twice 21");
+    t.ok(twice(0) == 0, "twice 0");
+    t.section("other kinds");
+    String ab = "ab";
+    t.eq_text(ab + "cd", "abcd", "joined text");
+    t.eq_double(1.0 / 3.0, 0.333, 0.001, "a third");
+    return (int)t.end();
+}

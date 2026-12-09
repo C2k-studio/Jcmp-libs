@@ -1,4 +1,4 @@
-// retrieve 0.1.0 -- search in your own texts (BM25): the documents, the READMEs, the examples.   #import <retrieve>
+// retrieve 0.2.0 -- search in your own texts (BM25): the documents, the READMEs, the examples.   #import <retrieve>
 //   Retrieve r = Retrieve::make();
 //   r.add("LANGUAGE.md", text_of_the_file);           // cut into passages at blank lines and at lines that start with #
 //   r.build();                                        // once, after the last add
@@ -12,6 +12,7 @@ struct Hits {
     String[] texts;
     double[] scores;
     i64 n;
+    void free(self) { self.names.free(); self.texts.free(); self.scores.free(); }
 }
 
 struct Retrieve {
@@ -24,6 +25,8 @@ struct Retrieve {
     i64 nterms;
     double avglen;
     bool built;
+
+    void free(self) { self.pname.free(); self.ptext.free(); self.pstart.free(); self.tok.free(); self.df.free(); self.ids.free(); }
 
     static Retrieve make() {
         Retrieve r;
@@ -125,6 +128,7 @@ struct Retrieve {
     void build(self) {
         self.pstart.push(self.tok.len);
         i64 np = self.pname.len;
+        self.df.free();
         self.df = arr(self.nterms + 1);
         for t in 0..self.nterms + 1 { self.df.push(0); }
         for p in 0..np {

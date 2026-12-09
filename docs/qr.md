@@ -140,3 +140,7 @@ size: 21
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+Call `Qr::free()` when you are done to give back the tables.

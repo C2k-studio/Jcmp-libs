@@ -1,8 +1,10 @@
-// table 0.1.0 -- print rows of text in tidy columns (for tools and for the console of a game).   #import <table>   (license: MPL-2.0)
+// table 0.1.1 -- print rows of text in tidy columns (for tools and for the console of a game).   #import <table>   (license: MPL-2.0)
 //   Table t = Table::make("name", "price", "left");   // up to 6 column titles; or Table::make1 .. for fewer: leave the rest ""
 //   t.row("turnip", "35", "7");   t.row("potato", "80", "2");
 //   t.right(1);                                       // align column 1 to the right (numbers)
 //   jout << t.render();                               // columns as wide as their longest text, two spaces apart, a line under the titles
+//   With every title "" the table has no columns: row() adds nothing and render() gives "".
+//   A Table frees its memory at the end of its block; so it is moved, not copied (pass a Table^ to a function that only reads it).
 #import <stdlib>
 #import <utf8>
 
@@ -24,6 +26,8 @@ struct Table {
         return t;
     }
 
+    void free(self) { self.cells.free(); self.align_right.free(); }
+
     void right(self, i64 col) { if col >= 0 && col < 6 { self.align_right[col] = true; } }
 
     void row(self, String a, String b, String c, String d, String e, String f) {
@@ -33,6 +37,7 @@ struct Table {
     }
 
     String render(self) {
+        if self.cols == 0 { return ""; }
         i64 rows = self.cells.len / self.cols;
         i64[] width = arr(6);
         for c in 0..self.cols { width.push(0); }

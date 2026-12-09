@@ -1,0 +1,200 @@
+#import <stdlib>
+#import <kvstore>
+
+i64 pass = 0;
+i64 total = 0;
+
+// both sides always run (a new String cannot be made on the right of &&)
+bool both(bool a, bool b) { return a && b; }
+// never prints a value: only the name of the check
+fnv check(String name, bool good) {
+    total += 1;
+    if good { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << "\n"; }
+}
+bool same(String got, String want) {
+    if got.len != want.len { return false; }
+    for i in 0..got.len { if got[i] != want[i] { return false; } }
+    return true;
+}
+// switch, not .or(): in a -d build .or() on an Option<String> reports a leaked block
+bool is(Kv^ kv, String key, String want) {
+    Option<String> v = kv^.get(key);
+    switch v {
+        Option::Some(got): { return same(got, want); }
+        Option::None: { return false; }
+    }
+    return false;
+}
+bool missing(Kv^ kv, String key) {
+    Option<String> v = kv^.get(key);
+    return v.is_none();
+}
+// the first n bytes of src into dst, with the byte at "flip" changed (-1: none), then "zeros" zero bytes
+fnv damage(String src, String dst, i64 n, i64 flip, i64 zeros) {
+    Result<String, Error> r = Fs::read_bytes(src);
+    String all = "";
+    switch r {
+        Result::Ok(bytes): { all.append(bytes); }
+        Result::Err(e): { return; }
+    }
+    String out = "";
+    for i in 0..n {
+        char c = all[i];
+        if i == flip { c = (char)((c xor 1) & 255); }
+        out.push(c);
+    }
+    for i in 0..zeros { out.push((char)0); }
+    Fs::write_bytes(dst, out);
+}
+i64 filesize(String path) {
+    Result<i64, Error> r = Fs::size(path);
+    return r.or(0 - 1);
+}
+
+fnv basics(String path) {
+    Kv kv = Kv::open(path);
+    check("open makes the file", both(kv.ok, both(Fs::exists(path), kv.count() == 0)));
+    check("put", both(kv.put("a", "one"), kv.put("b", "two")));
+    check("get", both(is(@kv, "a", "one"), is(@kv, "b", "two")));
+    check("get missing", missing(@kv, "zz"));
+    check("overwrite", both(kv.put("a", "uno"), both(is(@kv, "a", "uno"), kv.count() == 2)));
+    check("empty value is found", both(kv.put("e", ""), is(@kv, "e", "")));
+    check("remove", both(kv.remove("b"), both(missing(@kv, "b"), !kv.remove("b"))));
+    String bin = "line1\nline2\r\n";
+    bin.push((char)0);
+    bin.push((char)255);
+    bin.push((char)0);
+    check("newlines and zero bytes", both(bin.len == 16, both(kv.put("bin", bin), is(@kv, "bin", bin))));
+    check("Thai key", both(kv.put("ชื่อ", "ค่า"), is(@kv, "ชื่อ", "ค่า")));
+    String[] k = kv.keys();
+    check("keys sorted", both(k.len == 4, both(k[0] == "a", both(k[1] == "bin", both(k[2] == "e", k[3] == "ชื่อ")))));
+    String long = "";
+    for i in 0..1025 { long.push('k'); }
+    String zk = "a";
+    zk.push((char)0);
+    check("bad keys refused", both(!kv.put("", "x"), both(!kv.put(long, "x"), !kv.put(zk, "x"))));
+    String big = "";
+    for i in 0..1048576 { big.push('v'); }
+    check("1 MiB value", both(kv.put("big", big), is(@kv, "big", big)));
+    big.push('v');
+    check("over 1 MiB refused", both(!kv.put("big2", big), missing(@kv, "big2")));
+    kv.remove("big");
+    kv.close();
+    check("closed", both(!kv.ok, both(!kv.put("a", "x"), both(missing(@kv, "a"), kv.count() == 0))));
+
+    Kv again = Kv::open(path);
+    check("reopen", both(again.ok, both(again.count() == 4, both(again.damaged == 0, again.dropped == 0))));
+    check("reopen values", both(is(@again, "a", "uno"), both(is(@again, "bin", bin), both(is(@again, "e", ""), missing(@again, "b")))));
+    i64 before = again.size();
+    check("compact", both(again.compact(), both(again.size() < before, filesize(path) == again.size())));
+    check("after compact", both(again.count() == 4, both(is(@again, "a", "uno"), is(@again, "bin", bin))));
+    check("put after compact", both(again.put("n", "new"), is(@again, "n", "new")));
+    again.close();
+    Kv third = Kv::open(path);
+    check("reopen after compact", both(third.ok, both(third.count() == 5, both(is(@third, "n", "new"), !Fs::exists(path + ".tmp")))));
+    Kv moved = third;
+    check("moved, not copied", both(moved.ok, both(moved.count() == 5, !third.ok)));
+}
+
+fnv broken(String good, String cut) {
+    // records: header 16 + key 2 + value 4 = 22 bytes; they begin at 8, 30, 52
+    Kv kv = Kv::open(good);
+    kv.put("k1", "aaaa");
+    kv.put("k2", "bbbb");
+    kv.put("k3", "cccc");
+    check("three records", kv.size() == 74);
+    kv.close();
+
+    damage(good, cut, 70, 0 - 1, 0);
+    Kv t = Kv::open(cut);
+    check("truncated body dropped", both(t.ok, both(t.count() == 2, both(t.dropped == 18, filesize(cut) == 52))));
+    check("write after repair", t.put("k4", "dddd"));
+    t.close();
+    Kv t2 = Kv::open(cut);
+    check("and it reads back", both(t2.ok, both(t2.count() == 3, both(is(@t2, "k4", "dddd"), t2.dropped == 0))));
+
+    damage(good, cut, 60, 0 - 1, 0);
+    Kv h = Kv::open(cut);
+    check("truncated header dropped", both(h.ok, both(h.count() == 2, h.dropped == 8)));
+
+    damage(good, cut, 52, 0 - 1, 40);
+    Kv z = Kv::open(cut);
+    check("zero tail dropped", both(z.ok, both(z.count() == 2, z.dropped == 40)));
+
+    damage(good, cut, 74, 73, 0);
+    Kv l = Kv::open(cut);
+    check("bad last record dropped", both(l.ok, both(l.count() == 2, l.dropped == 22)));
+
+    damage(good, cut, 74, 49, 0);
+    Kv m = Kv::open(cut);
+    check("bad middle record skipped", both(m.ok, both(m.count() == 2, both(m.damaged == 1, both(missing(@m, "k2"), is(@m, "k3", "cccc"))))));
+    check("compact removes it", m.compact());
+    m.close();
+    Kv m2 = Kv::open(cut);
+    check("clean after compact", both(m2.ok, both(m2.damaged == 0, m2.count() == 2)));
+
+    damage(good, cut, 74, 30, 0);
+    Kv x = Kv::open(cut);
+    check("bad header refused, file untouched", both(!x.ok, filesize(cut) == 74));
+
+    Fs::write_text(cut, "this is not a store\n");
+    Kv n = Kv::open(cut);
+    check("other file refused, untouched", both(!n.ok, filesize(cut) == 20));
+
+    damage(good, cut, 3, 0 - 1, 0);
+    Kv s = Kv::open(cut);
+    check("half magic starts again", both(s.ok, both(s.count() == 0, filesize(cut) == 8)));
+}
+
+fnv many(String path) {
+    i64 t0 = Time::mono_ns();
+    Kv kv = Kv::open(path);
+    bool good = true;
+    for i in 0..10000 {
+        String key = "key" + stg(i);
+        String value = "value " + stg(i);
+        if !kv.put(key, value) { good = false; }
+    }
+    i64 t1 = Time::mono_ns();
+    check("10000 puts", both(good, kv.count() == 10000));
+    kv.close();
+    Kv r = Kv::open(path);
+    i64 t2 = Time::mono_ns();
+    check("10000 reopen", both(r.ok, r.count() == 10000));
+    good = true;
+    for i in 0..10000 {
+        String key = "key" + stg(i);
+        String value = "value " + stg(i);
+        if !is(@r, key, value) { good = false; }
+    }
+    i64 t3 = Time::mono_ns();
+    check("10000 gets", good);
+    check("10000 compact", both(r.compact(), r.count() == 10000));
+    i64 t4 = Time::mono_ns();
+    check("get after big compact", is(@r, "key9999", "value 9999"));
+    jout << "time ms: put " << (t1 - t0) / 1000000 << ", reopen " << (t2 - t1) / 1000000
+         << ", get " << (t3 - t2) / 1000000 << ", compact " << (t4 - t3) / 1000000 << "\n";
+}
+
+fnv main() {
+    String dir = "/tmp/kvstore_test_" + stg(Time::mono_ns());
+    Result<i64, Error> made = Dir::make(dir);
+    if made.is_err() { jout << "FAIL cannot make the temp folder\n"; return; }
+    String a = dir + "/a.kv";
+    String b = dir + "/b.kv";
+    String c = dir + "/c.kv";
+    String d = dir + "/d.kv";
+    basics(a);
+    broken(b, c);
+    many(d);
+    Fs::remove(a);
+    Fs::remove(b);
+    Fs::remove(c);
+    Fs::remove(d);
+    Result<i64, Error> gone = Dir::remove(dir);
+    check("temp folder left empty and removed", gone.is_ok());
+
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}

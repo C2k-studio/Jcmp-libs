@@ -1,0 +1,54 @@
+#import <stdlib>
+#import <url>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+
+// "ok port" or "bad port" and the host
+fnv port(String s, String want) {
+    String got = "";
+    try {
+        Url u = Url::parse(s);
+        if u.ok { got = "ok " + stg(u.port) + " " + u.host; }
+        else { got = "bad " + stg(u.port) + " " + u.host; }
+    } catch (e) { got = "threw"; }
+    check(s, got, want);
+}
+
+fnv main() {
+    port("http://h:abc/", "bad -1 h");
+    port("http://h:80x/", "bad -1 h");
+    port("http://h:-1/", "bad -1 h");
+    port("http://h:+80/", "bad -1 h");
+    port("http://h: 80/", "bad -1 h");
+    port("http://h:65536/", "bad -1 h");
+    port("http://h:99999999999999999999/", "bad -1 h");
+    port("http://h:8080/", "ok 8080 h");
+    port("http://h:0/", "ok 0 h");
+    port("http://h:65535", "ok 65535 h");
+    port("http://h:/", "ok -1 h");
+    port("http://h/", "ok -1 h");
+    port("http://user:pw@h:81/", "ok 81 h");
+    port("/only/a/path", "ok -1 ");
+
+    Url u = Url::parse("https://example.com:8080/a/b?x=1&y=two%20words#top");
+    check("scheme", u.scheme + "", "https");
+    check("path", u.path + "", "/a/b");
+    check("query", u.query + "", "x=1&y=two%20words");
+    check("fragment", u.fragment + "", "top");
+    check("param", u.param("y"), "two words");
+    check("param missing", u.param("z"), "");
+    check("encode", Url::encode("a b&c"), "a%20b%26c");
+    check("decode", Url::decode("a%20b+c"), "a b c");
+    Url m = u;
+    check("moved url", m.host + "", "example.com");
+
+    if pass == total { jout << "PASS " << pass << "/" << total << "\n"; }
+    else { jout << "FAIL " << pass << "/" << total << "\n"; }
+}
