@@ -9,6 +9,7 @@ env = dict(os.environ, J2K_PATH=libs)
 TMP = os.environ.get("TMPDIR", "/tmp")
 DYN = {"native", "opengl3", "vulkan"}
 ABOUT = {
+ "cli": ("which word was meant when a command line has a wrong word", "The wrong-word part of the command line standard: `Cli::cost` and `Cli::nearest` find the word that was meant (at most 2 letters away), `Cli::wrong` prints the message of one level (command, subcommand, flag, value) with the marks under the word, the near word and the valid ones, and returns the exit code 2."),
  "simd": ("vectors of 2 or 4 numbers in one register (NEON)", "Several numbers are worked on by one instruction. The lanes are named x y z w."),
  "csv": ("comma-separated text: read and write", "`csv_parse` reads a whole text into rows of fields (quoted fields may hold commas, doubled quotes and new lines), `csv_parse_line` one line, `csv_write_line` writes a line back, quoting a field only when it needs it. The standard library has `Csv` for one line; this one also reads many lines."),
  "semver": ("version numbers such as 1.2.3-beta.1", "Reads, compares and writes version numbers by the rules of semantic versioning 2.0.0 (the order of pre-release parts included); a bad text gives `ok = false`."),

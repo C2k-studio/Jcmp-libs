@@ -1,0 +1,9 @@
+// a wrong word in a command line: which one was meant
+#import <stdlib>
+#import <cli>
+
+fnv main() {
+    jout << "near: " << Cli::nearest("lsit", "list add login remove") << "\n";
+    i64 code = Cli::wrong("demo", Cli::FLAG(), "demo distro add", "--frm", "--from --yes --help", "demo help distro");
+    jout << "exit code: " << code << "\n";
+}

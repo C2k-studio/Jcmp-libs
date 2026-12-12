@@ -1,0 +1,32 @@
+#import <stdlib>
+#import <cli>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv checkn(String name, i64 got, i64 want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; }
+}
+
+fnv check(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+
+i64 main() {
+    checkn("cost swap", Cli::cost("lsit", "list"), 1);
+    checkn("cost far", Cli::cost("abc", "xyz"), 3);
+    check("near", Cli::nearest("lsit", "list add login remove"), "list");
+    check("near prefix", Cli::nearest("rem", "list add login remove"), "remove");
+    check("near none", Cli::nearest("zzzzz", "list add"), "");
+    check("short word 1 away only", Cli::nearest("ad", "list add"), "add");
+    check("flag", Cli::nearest("--frm", "--from --yes --help"), "--from");
+    i64 r = Cli::wrong("simucli", Cli::SUB(), "simucli distro", "lsit", "list add login remove", "simucli help distro");
+    checkn("exit 2", r, 2);
+    jout << pass << "/" << total << " passed\n";
+    if pass != total { return 1; }
+    return 0;
+}
