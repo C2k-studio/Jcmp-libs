@@ -1,7 +1,8 @@
-// cli 0.1.0 -- the wrong-word part of the command line standard: which word was meant, and which level is wrong.   #import <cli>   (license: MPL-2.0)
+// cli 0.2.0 -- the wrong-word part of the command line standard: which word was meant, and which level is wrong.   #import <cli>   (license: MPL-2.0)
 //   Cli::cost("lsit", "list")              // letters to add, drop, change or swap to get one word from the other (99 when a word has more than 40 letters)
 //   Cli::nearest("lsit", "list add login") // the word of the list that was probably meant, "" when none is near (2 letters away; 1 for words up to 3 letters)
 //   Cli::wrong("simucli", Cli::SUB(), "simucli distro", "lsit", "list add login", "simucli help distro")   // prints the message to jerr, returns 2
+//   Cli::wrap(text, 38)                    // the text with every line cut at a space so that it is at most 38 columns (the indent of a line is kept for its next lines)
 // The levels: Cli::COMMAND(), Cli::SUB(), Cli::FLAG(), Cli::VALUE(). The message names the level, marks the word with ^ and lists what is valid there.
 #import <stdlib>
 
@@ -10,6 +11,60 @@ struct Cli {
     static i64 SUB() { return 1; }
     static i64 FLAG() { return 2; }
     static i64 VALUE() { return 3; }
+
+    // the columns that a letter takes: 0 for a combining mark (Thai above / below marks), else 1 (a wide letter counts 1: the width of the CJK is not looked at)
+    static i64 cols(String s) {
+        i64 n = 0;
+        i64 i = 0;
+        while i < s.len {
+            i64 c = s[i] & 255;
+            if c >= 128 && c < 192 { i += 1; continue; }              // the follow bytes of a letter
+            if c == 224 && i + 2 < s.len {                            // E0 B8/B9 xx: the Thai block
+                i64 b1 = s[i + 1] & 255;
+                i64 b2 = s[i + 2] & 255;
+                bool mark = false;
+                if b1 == 184 && (b2 == 177 || (b2 >= 180 && b2 <= 186)) { mark = true; }      // U+0E31, U+0E34 .. U+0E3A
+                if b1 == 185 && b2 >= 135 && b2 <= 142 { mark = true; }                       // U+0E47 .. U+0E4E
+                if !mark { n += 1; }
+                i += 1;
+                continue;
+            }
+            n += 1;
+            i += 1;
+        }
+        return n;
+    }
+
+    // the text with each line cut at a space so that no line is longer than width columns (a word longer than width stays whole); the spaces that
+    // start a line are kept for the lines that come from it
+    static String wrap(String text, i64 width) {
+        String out = "";
+        String[] lines = text.split("\n");
+        for li in 0..lines.len {
+            String line = lines[li] + "";
+            i64 ind = 0;
+            while ind < line.len && line[ind] == ' ' { ind += 1; }
+            if Cli::cols(line) <= width || ind >= line.len {
+                out = out + line;
+                if li + 1 < lines.len { out = out + "\n"; }
+                continue;
+            }
+            String pad = line.slice(0, ind) + "";
+            String[] words = line.slice(ind, line.len).split(" ");
+            String cur = pad + "";
+            bool fresh = true;
+            for wi in 0..words.len {
+                String w = words[wi] + "";
+                if w.len == 0 { continue; }
+                if fresh { cur = cur + w; fresh = false; }
+                else if Cli::cols(cur) + 1 + Cli::cols(w) <= width { cur = cur + " " + w; }
+                else { out = out + cur + "\n"; cur = pad + w; }
+            }
+            out = out + cur;
+            if li + 1 < lines.len { out = out + "\n"; }
+        }
+        return out;
+    }
 
     static i64 cost(String a, String b) {
         i64 d[1681];

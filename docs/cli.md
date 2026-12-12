@@ -1,6 +1,6 @@
 # `<cli>` — which word was meant when a command line has a wrong word
 
-Version 0.1.0 · source: [`libs/cli.j`](../libs/cli.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/cli.j`](../libs/cli.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,10 +23,11 @@ The wrong-word part of the command line standard: `Cli::cost` and `Cli::nearest`
 ## About (the header of the library)
 
 ```
-cli 0.1.0 -- the wrong-word part of the command line standard: which word was meant, and which level is wrong.   #import <cli>   (license: MPL-2.0)
+cli 0.2.0 -- the wrong-word part of the command line standard: which word was meant, and which level is wrong.   #import <cli>   (license: MPL-2.0)
 Cli::cost("lsit", "list")              // letters to add, drop, change or swap to get one word from the other (99 when a word has more than 40 letters)
 Cli::nearest("lsit", "list add login") // the word of the list that was probably meant, "" when none is near (2 letters away; 1 for words up to 3 letters)
 Cli::wrong("simucli", Cli::SUB(), "simucli distro", "lsit", "list add login", "simucli help distro")   // prints the message to jerr, returns 2
+Cli::wrap(text, 38)                    // the text with every line cut at a space so that it is at most 38 columns (the indent of a line is kept for its next lines)
 The levels: Cli::COMMAND(), Cli::SUB(), Cli::FLAG(), Cli::VALUE(). The message names the level, marks the word with ^ and lists what is valid there.
 ```
 
@@ -69,6 +70,8 @@ exit code: 2
 | `Cli::SUB()` | `i64` |  |
 | `Cli::FLAG()` | `i64` |  |
 | `Cli::VALUE()` | `i64` |  |
+| `Cli::cols(String s)` | `i64` | the columns that a letter takes: 0 for a combining mark (Thai above / below marks), else 1 (a wide letter counts 1: the width of the CJK is not looked at) |
+| `Cli::wrap(String text, i64 width)` | `String` | the text with each line cut at a space so that no line is longer than width columns (a word longer than width stays whole); the spaces that start a line are kept for the lines that come from it |
 | `Cli::cost(String a, String b)` | `i64` |  |
 | `Cli::nearest(String w, String words)` | `String` | words are separated by one space |
 | `Cli::wrong(String tool, i64 level, String before, String word, String words, String help)` | `i64` | tool: the program; level: Cli::COMMAND ...; before: the words before the wrong one ("simucli distro", for a flag the command path); word: the wrong word; words: the valid ones at this level; help: the line "see: ..." |

@@ -26,6 +26,13 @@ i64 main() {
     check("flag", Cli::nearest("--frm", "--from --yes --help"), "--from");
     i64 r = Cli::wrong("simucli", Cli::SUB(), "simucli distro", "lsit", "list add login remove", "simucli help distro");
     checkn("exit 2", r, 2);
+    check("wrap short", Cli::wrap("one two", 38), "one two");
+    check("wrap cut", Cli::wrap("aaa bbb ccc ddd", 7), "aaa bbb\nccc ddd");
+    check("wrap indent", Cli::wrap("  aaa bbb ccc", 9), "  aaa bbb\n  ccc");
+    check("wrap long word", Cli::wrap("abcdefghij kl", 5), "abcdefghij\nkl");
+    check("wrap lines kept", Cli::wrap("a\n\nb", 5), "a\n\nb");
+    checkn("cols ascii", Cli::cols("abcd"), 4);
+    checkn("cols thai marks", Cli::cols("ที่"), 1);
     jout << pass << "/" << total << " passed\n";
     if pass != total { return 1; }
     return 0;

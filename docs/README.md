@@ -19,7 +19,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<bigint>`](bigint.md) | 0.1.0 | whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number |
 | [`<canvas>`](canvas.md) | 0.9.189 | drawing with characters, with a depth buffer |
 | [`<canvas2d>`](canvas2d.md) | 0.2.0 | one interface for drawing 2D, so that a game is written once and runs on every graphics backend |
-| [`<cli>`](cli.md) | 0.1.0 | which word was meant when a command line has a wrong word |
+| [`<cli>`](cli.md) | 0.2.0 | which word was meant when a command line has a wrong word |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.0 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
@@ -63,7 +63,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<png>`](png.md) | 0.1.2 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.0 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
 | [`<popupcanvas>`](popupcanvas.md) | 0.1.4 | the screen window of exshell as a canvas |
-| [`<profile>`](profile.md) | 0.2.1 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
+| [`<profile>`](profile.md) | 0.2.2 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.2.1 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make) |
 | [`<quat>`](quat.md) | 0.9.188 | rotations in 3D (quaternions) |
 | [`<retrieve>`](retrieve.md) | 0.2.0 | search in your own texts (BM25): the documents, the READMEs, the examples |
