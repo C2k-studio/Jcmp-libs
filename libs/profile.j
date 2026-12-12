@@ -1,4 +1,4 @@
-// profile 0.2.1 -- timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us).   #import <profile>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// profile 0.2.2 -- timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us).   #import <profile>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 //   Profile p = Profile::make();
 //   int t = p.start();   ...work...   p.stop("physics", t);      // adds the time of this run to the timer "physics"
 //   int id = p.timer("physics");  ...  p.stop_id(id, t);         // the same with no search by name (the fastest: for a function that runs a million times)
@@ -46,7 +46,7 @@ struct Profile {
     i64 start(self) { return self.now(); }
 
     // the nanoseconds of some ticks
-    i64 ns_of(self, i64 ticks) { return (i64)((double)ticks * 1000000000.0 / (double)self.freq); }
+    i64 ns_of(self, i64 ticks) { return (i64)((double)ticks * 1000000000.0 / (double)self.freq + 0.5); }
 
     i64 index(self, String name) {
         for i in 0..self.names.len {
@@ -90,7 +90,7 @@ struct Profile {
 
     // adds a time that was measured somewhere else, in ns
     void add_ns(self, String name, i64 d) {
-        self.add_ticks(name, (i64)((double)d * (double)self.freq / 1000000000.0));
+        self.add_ticks(name, (i64)((double)d * (double)self.freq / 1000000000.0 + 0.5));
     }
 
     void frame(self) { self.frames += 1; }
@@ -104,7 +104,7 @@ struct Profile {
     i64 total_us(self, String name) {
         i64 i = self.index(name);
         if i < 0 { return 0; }
-        return self.ns_of(self.total_ns[i]) / 1000;
+        return (self.ns_of(self.total_ns[i]) + 500) / 1000;
     }
 
     i64 average_us(self, String name) {
