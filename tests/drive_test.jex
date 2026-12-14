@@ -1,0 +1,44 @@
+#import <stdlib>
+#import <drive>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, bool got, bool want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << "\n"; }
+}
+fnv checks(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << " got [" << got << "] want [" << want << "]\n"; }
+}
+
+int main() {
+    check("is_path h:/docs", Drive::is_path("h:/docs"), true);
+    check("is_path :/x", Drive::is_path(":/x"), true);
+    check("is_path 0:/", Drive::is_path("0:/"), true);
+    check("a URL is not a drive path", Drive::is_path("https://x.org/a"), false);
+    check("a plain path is not a drive path", Drive::is_path("/usr/bin"), false);
+    check("a word is not a drive path", Drive::is_path("hello"), false);
+    check("reserved h", Drive::reserved("h"), true);
+    check("reserved n", Drive::reserved("n"), true);
+    check("reserved 3", Drive::reserved("3"), true);
+    check("reserved f (old name of h)", Drive::reserved("f"), true);
+    check("music is free", Drive::reserved("music"), false);
+    check("name_ok music", Drive::name_ok("music"), true);
+    check("name_ok refuses h", Drive::name_ok("h"), false);
+    check("name_ok refuses 3", Drive::name_ok("3"), false);
+    check("name_ok refuses a long name", Drive::name_ok("abcdefghijklmn"), false);
+    check("name_ok refuses a dot", Drive::name_ok("a.b"), false);
+    String home = Drive::home();
+    checks("h:/docs is under home", Drive::real("h:/docs"), home + "/docs");
+    checks(":/x is under home", Drive::real(":/x"), home + "/x");
+    checks("f:/ is home (old name)", Drive::real("f:/"), home);
+    checks("r:/etc is /etc", Drive::real("r:/etc"), "/etc");
+    checks("an unknown drive is empty", Drive::real("zzz:/a"), "");
+    jout << pass << "/" << total << " passed\n";
+    if pass == total { return 0; }
+    return 1;
+}

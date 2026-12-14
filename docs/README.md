@@ -20,6 +20,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<canvas>`](canvas.md) | 0.9.189 | drawing with characters, with a depth buffer |
 | [`<canvas2d>`](canvas2d.md) | 0.2.0 | one interface for drawing 2D, so that a game is written once and runs on every graphics backend |
 | [`<cli>`](cli.md) | 0.2.0 | which word was meant when a command line has a wrong word |
+| [`<drive>`](drive.md) | 0.1.0 | the drives of Chemora OS: `h:/docs` to a real path, the reserved names, the name of a new drive |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.0 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
