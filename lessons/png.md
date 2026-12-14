@@ -70,7 +70,7 @@ int main() {
 ## Things to know
 * A big picture is a big `String` (4 bytes a dot): a 4000 x 3000 photo takes 48 MB.
 * To show the picture in the app use `<gpu>` / `<canvas>`; to read a photo of a QR code use `<qr>`.
-* Writing PNG is in the tool `imgj` (`ex install imgj`), which also reads JPEG.
+* Writing PNG is in the tool `imgj` (`cnf install imgj`), which also reads JPEG.
 
 ## Exercises
 1. Make a gray copy of the picture as numbers and print the darkest dot.

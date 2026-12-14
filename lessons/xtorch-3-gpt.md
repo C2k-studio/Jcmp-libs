@@ -1,6 +1,6 @@
 # Lesson: `<xtorch>` 3 - a language model that you train
 
-**Use:** `#import <xtorch>`   The tool: `xtorch gpt train FILE|FOLDER` (`ex install xtorch`)
+**Use:** `#import <xtorch>`   The tool: `xtorch gpt train FILE|FOLDER` (`cnf install xtorch`)
 
 A language model reads text and learns which letter (or word) comes next. `Gpt` is a small GPT: a table of vectors for the tokens and for the positions, blocks of **attention** (every place looks at the places before it and takes what it needs) and a layer that scores the next token. It works **byte by byte** (256 tokens), so Thai, English and code need no tokenizer.
 

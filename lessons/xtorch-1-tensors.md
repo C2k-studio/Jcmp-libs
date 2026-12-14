@@ -1,6 +1,6 @@
 # Lesson: `<xtorch>` 1 - tensors and gradients
 
-**Install:** `jex install xtorch`   **Use:** `#import <xtorch>`   **Version:** 0.7.0   (the tool `xtorch` is built on it: `ex install xtorch`)
+**Install:** `jex install xtorch`   **Use:** `#import <xtorch>`   **Version:** 0.7.0   (the tool `xtorch` is built on it: `cnf install xtorch`)
 
 A neural network is a pile of multiplications whose numbers are changed until the answers are right. To change them the right way you need the **gradient**: how much the error changes when a number changes. `<xtorch>` has a table of numbers (`Tensor32`) and a recorder of the calculation (`Graph`) that finds all the gradients by going backwards.
 

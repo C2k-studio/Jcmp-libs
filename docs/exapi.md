@@ -31,7 +31,7 @@ jex install exapi
 
 fn main() {
     if !Ex::inside() { jout << "run me in exshell" << nl; return 1; }
-    Ex::system("ex update -n");              // like system() of C
+    Ex::system("cnf update -n");              // like system() of C
     Ex::notify("done", "the build passed");
     Ex::copy("hello");
     Ex::vibrate(200);
@@ -57,11 +57,11 @@ fn main() {
 | `Ex::battery()`, `Ex::charging()` | the battery | percent (-1 unknown), bool |
 | `Ex::torch(on)`, `Ex::vibrate(ms)` | the phone | bool |
 | `Ex::tab(command)` | a new session | bool |
-| `Ex::set(key, value)`, `Ex::get(key)`, `Ex::awake(on)` | settings (`ex setting list`) | bool, String |
+| `Ex::set(key, value)`, `Ex::get(key)`, `Ex::awake(on)` | settings (`cnf setting list`) | bool, String |
 | `Ex::exit_app()` | close the app | bool |
 | `Ex::system(command)`, `Ex::output(command)` | run in the shell | exit code, what it printed |
 | `Ex::send("tool args")` | find an installed tool and run it | `ExResult`: `ok`, `missing`, `text`, `hint` |
-| `Ex::request(words)` | any word of the app (`ex api`) | `ExResult` |
+| `Ex::request(words)` | any word of the app (`cnf api`) | `ExResult` |
 
 A call that the app refuses gives `false` (or `""`); `Ex::request` tells why in `text`. No app can shut a phone down or restart it without root.
 

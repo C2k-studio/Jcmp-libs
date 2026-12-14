@@ -38,7 +38,7 @@ int main() {
 ```
 
 ## Step 2: from the camera
-The tool `cam` (`ex install cam`) makes pictures and reads codes: `cam qr` scans from the camera. In your own program take the frame the camera gives (RGBA bytes) and give it to `Qr::scan` the same way.
+The tool `cam` (`cnf install cam`) makes pictures and reads codes: `cam qr` scans from the camera. In your own program take the frame the camera gives (RGBA bytes) and give it to `Qr::scan` the same way.
 
 ## Things to know
 * A big photo takes longer: the program looks for the three square marks first; a photo of 1000 x 1000 dots is read in a fraction of a second.
