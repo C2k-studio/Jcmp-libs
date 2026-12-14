@@ -1,0 +1,49 @@
+#import <stdlib>
+#import <cgate>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, bool got, bool want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << "\n"; }
+}
+fnv checks(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; }
+    else { jout << "FAIL " << name << ": got \"" << got << "\" want \"" << want << "\"\n"; }
+}
+
+i64 main() {
+    checks("name_of: the last part", Cgate::name_of("https://x.org/a/b/file.tar.gz?x=1#top"), "file.tar.gz");
+    checks("name_of: none gives index.html", Cgate::name_of("https://x.org/"), "index.html");
+    checks("name_of: no path", Cgate::name_of("https://x.org"), "index.html");
+    checks("raw: a github page becomes its raw file", Cgate::raw("https://github.com/a/b/blob/main/c/d.txt"), "https://raw.githubusercontent.com/a/b/main/c/d.txt");
+    checks("raw: another address stays", Cgate::raw("https://x.org/f"), "https://x.org/f");
+    // a small web server on this machine serves a file; the first mirror is a closed port
+    String tmp = Env::get("TMPDIR").or("/tmp");
+    String dir = tmp + "/cgate_test_" + stg(Time::now_ms());
+    Dir::make_all(dir);
+    Fs::write_text(dir + "/src.txt", "hello\n");
+    String[] sa = arr(4);
+    sa.push("-c");
+    sa.push("cd " + dir + " && (python3 -m http.server 18765 --bind 127.0.0.1 >/dev/null 2>&1 &)");
+    Proc::run("sh", sa);
+    Time::sleep_ms(1500);
+    String good = "http://127.0.0.1:18765/src.txt";
+    check("get: the first mirror is bad, the second works", Cgate::get("http://127.0.0.1:1/src.txt|" + good, dir + "/out.txt", true), true);
+    checks("get: the file is there", Fs::read_text(dir + "/out.txt").or("?"), "hello\n");
+    checks("text: the answer as a String", Cgate::text(good).or("?"), "hello\n");
+    Fs::write_text(dir + "/src.txt", "changed\n");
+    check("fresh: a young file is not fetched again", Cgate::fresh(good, dir + "/out.txt", 3600), true);
+    checks("fresh: it still holds the old text", Fs::read_text(dir + "/out.txt").or("?"), "hello\n");
+    check("fresh: a limit of 0 fetches again", Cgate::fresh(good, dir + "/out.txt", 0), true);
+    checks("fresh: the new text", Fs::read_text(dir + "/out.txt").or("?"), "changed\n");
+    check("get: nothing works", Cgate::get("http://127.0.0.1:1/a|http://127.0.0.1:2/b", dir + "/x.txt", true), false);
+    String[] kill = arr(2);
+    kill.push("-f"); kill.push("http.server 18765");
+    Proc::run("pkill", kill);
+    jout << pass << " / " << total << " passed\n";
+    return 0;
+}
