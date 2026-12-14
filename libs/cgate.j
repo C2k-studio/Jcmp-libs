@@ -13,6 +13,7 @@
 // server with an older TLS go to curl, or wget when there is no curl. Not in this version: parallel downloads, a kept connection (planned).
 #import <stdlib>
 String g_cgate_last_ok;
+i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
 i64 g_cgate_has_ok;                       // 1 when g_cgate_last_ok holds an address (a global String starts as null)
 struct Cgate {
     static bool is_tty() { return Sys::isatty(2) == 0; }
@@ -107,7 +108,15 @@ struct Cgate {
         for i in 0..list.len { String m = list[i].trim(); if m.len > 0 && m != first { out.push(m + ""); } }
         return out;
     }
+    // quiet = false on a screen: the bar of get_many is drawn for this one file (a child does the download, this process draws)
     static bool get(String spec, String to, bool quiet) {
+        if !quiet && to != "-" && Sys::isatty(2) == 0 && g_cgate_in_child == 0 {
+            String[] one = arr(1);
+            String[] dest = arr(1);
+            one.push(spec);
+            dest.push(to);
+            return Cgate::get_many(one, dest, 1, false) == 0;
+        }
         String[] list = Cgate::order(Cgate::raw(spec));
         for i in 0..list.len {
             if Cgate::one(list[i], to, quiet) { g_cgate_last_ok = list[i] + ""; g_cgate_has_ok = 1; return true; }
@@ -273,6 +282,7 @@ struct Cgate {
                 }
                 i64 p = Sys::fork();
                 if p == 0 {
+                    g_cgate_in_child = 1;
                     bool ok = Cgate::get(specs[next], tos[next], true);
                     if ok { Sys::exit(0); }
                     Sys::exit(1);
