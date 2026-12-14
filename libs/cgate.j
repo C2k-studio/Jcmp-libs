@@ -1,4 +1,4 @@
-// cgate 0.2.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.2.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -6,6 +6,7 @@
 //   Cgate::get_many(specs, tos, jobs, quiet)  // several files at once (jobs at a time), one bar for each and one for the whole; returns the number that failed
 //   Cgate::bar(...) / size_text / speed_text / eta_text   // the pieces of the bar, so a tool can draw the same look
 //   Cgate::check_many(urls, jobs)     // ask several addresses at once (a HEAD request): the code and the size of each, fast; returns how many are not good
+//   Cgate::label(text)                // the name that the bar of the next single download shows (once)
 //   Cgate::name_of(url)               // the file name for an address: the last part of the path, without ? and #; index.html when there is none
 // get_many and check_many work with child processes (fork), so one bad server cannot stop the others.
 // One process: the first mirror that answers is remembered for the next calls (Cgate::last_ok), so the nearest one is asked first.
@@ -14,6 +15,8 @@
 #import <stdlib>
 String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
+i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
+String g_cgate_label;
 i64 g_cgate_has_ok;                       // 1 when g_cgate_last_ok holds an address (a global String starts as null)
 struct Cgate {
     static bool is_tty() { return Sys::isatty(2) == 0; }
@@ -189,6 +192,8 @@ struct Cgate {
         }
         return b + "]";
     }
+    // the name that the bar of the next download shows instead of the name of the file (once)
+    static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
     static String pad(String s, i64 n) {
         String r = s;
         while r.len < n { r.append(" "); }
@@ -332,7 +337,9 @@ struct Cgate {
                 bool known = true;
                 i64 sum_speed = 0;
                 for i in 0..n {
-                    String name = Cgate::pad(Cgate::base_name(tos[i]), namew);
+                    String shown = Cgate::base_name(tos[i]);
+                    if g_cgate_has_label == 1 && n == 1 { shown = g_cgate_label + ""; }
+                    String name = Cgate::pad(shown, namew);
                     String line = "";
                     i64 pct = 0;
                     if total[i] > 0 { pct = got[i] * 100 / total[i]; if pct > 100 { pct = 100; } }
@@ -362,6 +369,7 @@ struct Cgate {
                 }
             }
         }
+        g_cgate_has_label = 0;
         return failed;
     }
     // several addresses asked at once with a HEAD request (nothing is downloaded): prints  CODE  SIZE  ADDRESS  for each; returns how many are not 2xx
