@@ -1,9 +1,13 @@
-// cgate 0.1.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.2.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
 //   Cgate::raw(url)                   // a github.com/USER/REPO/blob/REF/PATH page becomes its raw file address
+//   Cgate::get_many(specs, tos, jobs, quiet)  // several files at once (jobs at a time), one bar for each and one for the whole; returns the number that failed
+//   Cgate::bar(...) / size_text / speed_text / eta_text   // the pieces of the bar, so a tool can draw the same look
+//   Cgate::check_many(urls, jobs)     // ask several addresses at once (a HEAD request): the code and the size of each, fast; returns how many are not good
 //   Cgate::name_of(url)               // the file name for an address: the last part of the path, without ? and #; index.html when there is none
+// get_many and check_many work with child processes (fork), so one bad server cannot stop the others.
 // One process: the first mirror that answers is remembered for the next calls (Cgate::last_ok), so the nearest one is asked first.
 // http:// and https:// are fetched by the language itself (TLS 1.3 with the check of the certificate); other addresses (file://, ftp://) and a
 // server with an older TLS go to curl, or wget when there is no curl. Not in this version: parallel downloads, a kept connection (planned).
@@ -134,5 +138,265 @@ struct Cgate {
         i64 m = Cgate::mtime(to);
         if m > 0 && Time::now_ms() / 1000 - m < max_age { return true; }
         return Cgate::get(spec, to, true);
+    }
+
+    // ---------------------------------------------------------------- the look of a download
+    static String size_text(i64 n) {
+        if n < 0 { return "?"; }
+        if n < 1000 { return stg(n) + " B"; }
+        if n < 1000000 { i64 t = (n * 10 + 500) / 1000; return stg(t / 10) + "." + stg(t % 10) + " kB"; }
+        if n < 1000000000 { i64 t = (n / 1000 * 10 + 500) / 1000; return stg(t / 10) + "." + stg(t % 10) + " MB"; }
+        i64 t = (n / 1000000 * 10 + 500) / 1000;
+        return stg(t / 10) + "." + stg(t % 10) + " GB";
+    }
+    static String speed_text(i64 bps) {
+        if bps <= 0 { return "-"; }
+        return Cgate::size_text(bps) + "/s";
+    }
+    static String eta_text(i64 s) {
+        if s < 0 { return "--:--"; }
+        i64 m = s / 60;
+        i64 r = s % 60;
+        String a = stg(m);
+        String b = stg(r);
+        if m < 10 { a = "0" + a; }
+        if r < 10 { b = "0" + b; }
+        return a + ":" + b;
+    }
+    // [=====>    ] of `width` letters inside the brackets; with no total a moving mark
+    static String bar(i64 done, i64 total, i64 width, i64 tick) {
+        String b = "[";
+        if total > 0 {
+            i64 fill = done * width / total;
+            if fill > width { fill = width; }
+            for i in 0..width {
+                if i < fill - 1 || (i == fill - 1 && done >= total) { b.append("="); }
+                else if i == fill - 1 { b.append(">"); }
+                else { b.append(" "); }
+            }
+        } else {
+            i64 at = tick % width;
+            for i in 0..width { if i == at { b.append("<"); } else if i == at + 1 { b.append(">"); } else { b.append(" "); } }
+        }
+        return b + "]";
+    }
+    static String pad(String s, i64 n) {
+        String r = s;
+        while r.len < n { r.append(" "); }
+        if r.len > n { r = r.slice(0, n); }
+        return r;
+    }
+    static String padl(String s, i64 n) {
+        String r = s;
+        while r.len < n { r = " " + r; }
+        return r;
+    }
+    static i64 columns() {
+        char ws[8];
+        if Sys::window_size(2, @ws) >= 0 {
+            i64 c = (ws[2] & 255) | ((ws[3] & 255) << 8);
+            if c >= 20 { return c; }
+        }
+        return 70;
+    }
+    static i64 file_size(String path) {
+        char st[128];
+        if Sys::stat(path.c(), @st) != 0 { return 0; }
+        i64 t = 0;
+        for i in 0..8 { t = t | ((st[48 + i] & 255) << (8 * i)); }
+        return t;
+    }
+    // the size and the code of an address by a HEAD request: "CODE SIZE" (size -1 when the server does not say)
+    static String lower(String s) {
+        String r = "";
+        for i in 0..s.len { char c = s[i]; if c >= 'A' && c <= 'Z' { c = c + 32; } r.push(c); }
+        return r;
+    }
+    static String base_name(String path) {
+        i64 last = 0 - 1;
+        for i in 0..path.len { if path[i] == '/' { last = i; } }
+        return path.slice(last + 1, path.len);
+    }
+    static String head(String url) {
+        switch Net::http_exchange("HEAD", url, "", "", 1, 0) {
+            Result::Ok(text): {
+                i64 code = 0;
+                if text.len >= 12 { code = text.slice(9, 12).to_int(); }
+                String low = Cgate::lower(text.slice(0, text.find("\r\n\r\n") + 1));
+                i64 size = 0 - 1;
+                i64 cl = low.find("content-length:");
+                if cl >= 0 {
+                    i64 q = cl + 15;
+                    while q < low.len && low[q] == ' ' { q += 1; }
+                    size = 0;
+                    while q < low.len && low[q] >= '0' && low[q] <= '9' { size = size * 10 + (low[q] - '0'); q += 1; }
+                }
+                return stg(code) + " " + stg(size);
+            }
+            Result::Err(e): { return "0 -1"; }
+        }
+        return "0 -1";
+    }
+    // ---------------------------------------------------------------- several at once
+    // specs[i] is fetched to tos[i], `jobs` at a time, each in its own process (a child does Cgate::get, so mirrors and the other tries still work).
+    // On a terminal one line for each file (name, bar, %, size, speed, time left) and one for the whole; without one, a line when a file is done.
+    // quiet: no lines. Returns how many failed.
+    static i64 get_many(String[] specs, String[] tos, i64 jobs, bool quiet) {
+        i64 n = specs.len;
+        if n == 0 { return 0; }
+        if jobs < 1 { jobs = 1; }
+        bool tty = !quiet && Sys::isatty(2) == 0;
+        i64[] pid = arr(n);
+        i64[] state = arr(n);       // 0 waiting, 1 running, 2 done, 3 failed
+        i64[] total = arr(n);
+        i64[] got = arr(n);
+        i64[] speed = arr(n);
+        i64[] t0 = arr(n);
+        for i in 0..n { pid.push(0); state.push(0); total.push(0 - 1); got.push(0); speed.push(0); t0.push(0); }
+        i64 cols = Cgate::columns();
+        i64 next = 0;
+        i64 running = 0;
+        i64 finished = 0;
+        i64 failed = 0;
+        i64 tick = 0;
+        i64 start = Time::now_ms();
+        i64 last = start;
+        i64 drawn = 0;
+        while finished < n {
+            while running < jobs && next < n {
+                String[] mirrors = Cgate::raw(specs[next]).split("|");
+                String first = mirrors[0].trim() + "";
+                if tty && (first.starts_with("http://") || first.starts_with("https://")) {
+                    String hd = Cgate::head(first);
+                    String[] w = hd.split(" ");
+                    if w.len == 2 { total[next] = w[1].to_int(); }
+                }
+                i64 p = Sys::fork();
+                if p == 0 {
+                    bool ok = Cgate::get(specs[next], tos[next], true);
+                    if ok { Sys::exit(0); }
+                    Sys::exit(1);
+                }
+                if p < 0 { state[next] = 3; failed += 1; finished += 1; next += 1; continue; }
+                pid[next] = p;
+                state[next] = 1;
+                t0[next] = Time::now_ms();
+                running += 1;
+                next += 1;
+            }
+            Sys::sleep_ms(120);
+            tick += 1;
+            i64 now = Time::now_ms();
+            i64 dt = now - last;
+            if dt < 1 { dt = 1; }
+            for i in 0..n {
+                if state[i] != 1 { continue; }
+                i64 st = 0;
+                i64 r = Sys::try_wait(pid[i], @st);
+                i64 size = Cgate::file_size(tos[i] + ".part");
+                if r == pid[i] {
+                    running -= 1;
+                    finished += 1;
+                    if st == 0 { state[i] = 2; size = Cgate::file_size(tos[i]); if total[i] < 0 { total[i] = size; } }
+                    else { state[i] = 3; failed += 1; }
+                    if !tty && !quiet {
+                        if state[i] == 2 { jerr << Cgate::base_name(tos[i]) << "  " << Cgate::size_text(size) << "  ok\n"; }
+                        else { jerr << Cgate::base_name(tos[i]) << "  FAILED\n"; }
+                    }
+                }
+                i64 gain = size - got[i];
+                if gain < 0 { gain = 0; }
+                speed[i] = (speed[i] * 6 + (gain * 1000 / dt) * 4) / 10;
+                got[i] = size;
+            }
+            last = now;
+            if tty {
+                if drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A"; }
+                drawn = 0;
+                i64 namew = 14;
+                i64 barw = cols - namew - 44;
+                if barw < 6 { barw = 6; }
+                if barw > 40 { barw = 40; }
+                i64 sum_done = 0;
+                i64 sum_total = 0;
+                bool known = true;
+                i64 sum_speed = 0;
+                for i in 0..n {
+                    String name = Cgate::pad(Cgate::base_name(tos[i]), namew);
+                    String line = "";
+                    i64 pct = 0;
+                    if total[i] > 0 { pct = got[i] * 100 / total[i]; if pct > 100 { pct = 100; } }
+                    sum_done += got[i];
+                    if total[i] > 0 { sum_total += total[i]; } else { known = false; }
+                    sum_speed += speed[i];
+                    if state[i] == 0 { line = name + " waiting"; }
+                    else if state[i] == 3 { line = name + " FAILED"; }
+                    else {
+                        String b = Cgate::bar(got[i], total[i], barw, tick);
+                        String pc = "   ";
+                        String of = Cgate::size_text(got[i]);
+                        if total[i] > 0 { pc = Cgate::padl(stg(pct) + "%", 4); of = Cgate::size_text(got[i]) + " / " + Cgate::size_text(total[i]); }
+                        String eta = "";
+                        if state[i] == 1 && total[i] > 0 && speed[i] > 0 { eta = "  " + Cgate::eta_text((total[i] - got[i]) / speed[i]); }
+                        if state[i] == 2 { eta = "  done"; }
+                        line = name + " " + b + " " + pc + "  " + of + "  " + Cgate::speed_text(speed[i]) + eta;
+                    }
+                    jerr << "\x1b[2K" << line << "\n";
+                    drawn += 1;
+                }
+                if n > 1 {
+                    String b = Cgate::bar(sum_done, sum_total, barw, tick);
+                    if !known { b = Cgate::bar(sum_done, 0 - 1, barw, tick); }
+                    jerr << "\x1b[2K" << Cgate::pad("total", namew) << " " << b << "  " << stg(finished) << "/" << stg(n) << " files  " << Cgate::size_text(sum_done) << "  " << Cgate::speed_text(sum_speed) << "\n";
+                    drawn += 1;
+                }
+            }
+        }
+        return failed;
+    }
+    // several addresses asked at once with a HEAD request (nothing is downloaded): prints  CODE  SIZE  ADDRESS  for each; returns how many are not 2xx
+    static i64 check_many(String[] urls, i64 jobs, bool quiet) {
+        i64 n = urls.len;
+        if n == 0 { return 0; }
+        if jobs < 1 { jobs = 1; }
+        String tmp = Env::get("TMPDIR").or("/tmp");
+        String base = tmp + "/.cgate_check_" + stg(Time::now_ms());
+        i64[] pid = arr(n);
+        i64[] done = arr(n);
+        for i in 0..n { pid.push(0); done.push(0); }
+        i64 next = 0;
+        i64 running = 0;
+        i64 finished = 0;
+        i64 bad = 0;
+        while finished < n {
+            while running < jobs && next < n {
+                i64 p = Sys::fork();
+                if p == 0 {
+                    String r = Cgate::head(urls[next]);
+                    Fs::write_text(base + "_" + stg(next), r);
+                    Sys::exit(0);
+                }
+                if p < 0 { done[next] = 1; finished += 1; bad += 1; next += 1; continue; }
+                pid[next] = p;
+                running += 1;
+                next += 1;
+            }
+            Sys::sleep_ms(20);
+            for i in 0..n {
+                if pid[i] == 0 || done[i] == 1 { continue; }
+                i64 st = 0;
+                if Sys::try_wait(pid[i], @st) == pid[i] { done[i] = 1; running -= 1; finished += 1; }
+            }
+        }
+        for i in 0..n {
+            String r = "0 -1";
+            String f = base + "_" + stg(i);
+            if Fs::exists(f) { switch Fs::read_text(f) { Result::Ok(t): { r = t.trim() + ""; } Result::Err(e): { } } Fs::remove(f); }
+            String[] w = r.split(" ");
+            i64 code = w[0].to_int();
+            if code < 200 || code > 299 { bad += 1; }
+            if !quiet { jout << Cgate::padl(w[0], 4) << "  " << Cgate::padl(Cgate::size_text(w[1].to_int()), 9) << "  " << urls[i] << "\n"; }
+        }
+        return bad;
     }
 }

@@ -1,6 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
-## 2026-12-14 (not released): cgate 0.1.0
+## 2026-12-14: cgate 0.2.0 (the index still says 0.1.0 on GitHub until pushed)
+* **Added (cgate 0.2.0):** `Cgate::get_many` (parallel downloads with the bars of a terminal), `Cgate::check_many` (HEAD requests at once), `bar`, `size_text`, `speed_text`, `eta_text`, `head`; 22 tests.
+
+## 2026-12-14: cgate 0.1.0
 * **Added (cgate):** libcgate (`#import <cgate>`): `Cgate::get`, `text`, `fresh`, `raw`, `name_of`; mirrors with the last good one first; a cached index fetched only when old. Test `tests/cgate_test.jex`, docs/cgate.md.
 
 ## 2026-12-08 (not released): html 0.1.0

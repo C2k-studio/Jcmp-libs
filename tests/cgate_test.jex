@@ -41,6 +41,26 @@ i64 main() {
     check("fresh: a limit of 0 fetches again", Cgate::fresh(good, dir + "/out.txt", 0), true);
     checks("fresh: the new text", Fs::read_text(dir + "/out.txt").or("?"), "changed\n");
     check("get: nothing works", Cgate::get("http://127.0.0.1:1/a|http://127.0.0.1:2/b", dir + "/x.txt", true), false);
+    // several at once: three files, two at a time; one address that does not exist fails and the others still arrive
+    for i in 0..3 { Fs::write_text(dir + "/f" + stg(i) + ".txt", "file " + stg(i) + "\n"); }
+    String[] specs = arr(4);
+    String[] tos = arr(4);
+    for i in 0..3 { specs.push("http://127.0.0.1:18765/f" + stg(i) + ".txt"); tos.push(dir + "/g" + stg(i) + ".txt"); }
+    check("get_many: three files, none failed", Cgate::get_many(specs, tos, 2, true) == 0, true);
+    checks("get_many: the last file", Fs::read_text(dir + "/g2.txt").or("?"), "file 2\n");
+    specs.push("http://127.0.0.1:18765/missing.txt");
+    tos.push(dir + "/g3.txt");
+    check("get_many: one missing, one failed", Cgate::get_many(specs, tos, 4, true) == 1, true);
+    String[] urls = arr(4);
+    urls.push(good);
+    urls.push("http://127.0.0.1:18765/missing.txt");
+    urls.push("http://127.0.0.1:18765/f1.txt");
+    check("check_many: one of three is not good", Cgate::check_many(urls, 3, true) == 1, true);
+    checks("size_text: kB", Cgate::size_text(416000), "416.0 kB");
+    checks("size_text: MB", Cgate::size_text(1234567), "1.2 MB");
+    checks("eta_text", Cgate::eta_text(75), "01:15");
+    checks("bar: half", Cgate::bar(50, 100, 10, 0), "[====>     ]");
+    checks("bar: full", Cgate::bar(100, 100, 10, 0), "[==========]");
     String[] kill = arr(2);
     kill.push("-f"); kill.push("http.server 18765");
     Proc::run("pkill", kill);

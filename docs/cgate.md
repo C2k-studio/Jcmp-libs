@@ -1,4 +1,4 @@
-# cgate (libcgate) 0.1.0: the way to the network
+# cgate (libcgate) 0.2.0: the way to the network
 
 `#import <cgate>`. The library under the tool `cgate` (was `jurl`); `cnf` and other tools use it too, so there is one copy of the code.
 
@@ -12,4 +12,8 @@
 
 `http://` and `https://` are fetched by the language itself (TLS 1.3, the certificate is checked, a refusal is final). Other addresses (`file://`, `ftp://`) and servers with an older TLS go to `curl`, or `wget` when there is no curl.
 
-Not yet (planned, round 2 item 5): parallel downloads, a kept connection. Test: `tests/cgate_test.jex` (starts a small web server with python3).
+| `Cgate::get_many(specs, tos, jobs, quiet)` | several files at once, `jobs` at a time, each in its own process. On a screen one line for each file (name, bar, percent, size, speed, time left) and one for the whole; without a screen a line when a file is done. Returns how many failed. |
+| `Cgate::check_many(urls, jobs, quiet)` | a HEAD request to each address, all at once: code, size, address. Returns how many are not 2xx. |
+| `Cgate::bar`, `size_text`, `speed_text`, `eta_text`, `head` | the pieces, so another tool draws the same look. |
+
+Not yet: a kept connection (one TLS connection for several files of one server). Test: `tests/cgate_test.jex` (starts a small web server with python3).
