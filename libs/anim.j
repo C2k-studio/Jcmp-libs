@@ -1,0 +1,165 @@
+// anim 0.1.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (10 styles),
+// bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
+// the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
+// tests/anim_vectors.txt is read by both tests.
+//   Anim::ease(p)  Anim::progress(t, delay, travel)  Anim::delay(i, n, max, seed)  Anim::start_offset(i, axis, seed)  Anim::glyph(ch, p, t, seed)
+//   Anim::typewriter(text, t, ms)   Anim::scramble(text, t, settle, seed)   Anim::spinner(style, t)   Anim::spinner_styles()
+//   Anim::bar(value, max, width)    Anim::countup(from, to, t, dur)         Anim::radar(t, turn_ms, w, h, blips)
+#import <stdlib>
+struct Anim {
+    static String signs() { return "01#@%&$*+=<>/|?~:;"; }
+
+    // fast at the start, soft at the end: 0..1000 -> 0..1000
+    static i64 ease(i64 p) {
+        if p <= 0 { return 0; }
+        if p >= 1000 { return 1000; }
+        i64 q = 1000 - p;
+        return 1000 - (q * q * q) / 1000000;
+    }
+
+    // the part of the way done at time t (ms) for a letter that starts at `delay` and flies `travel` ms: 0..1000
+    static i64 progress(i64 t, i64 delay, i64 travel) {
+        if travel <= 0 { return 1000; }
+        i64 p = (t - delay) * 1000 / travel;
+        if p < 0 { return 0; }
+        if p > 1000 { return 1000; }
+        return p;
+    }
+
+    static i64 delay(i64 i, i64 n, i64 max, i64 seed) {
+        i64 h = (i * 2654435761 + seed * 40503) & 4294967295;
+        return (h % 1000) * max / 1000;
+    }
+
+    // -1000..1000 and never within 350 of the place: a letter starts far away
+    static i64 start_offset(i64 i, i64 axis, i64 seed) {
+        i64 h = ((i + 7) * 2246822519 + axis * 3266489917 + seed * 668265263) & 4294967295;
+        i64 f = h % 2000 - 1000;
+        if f >= 0 { return 350 + f * 9 / 10; }
+        return f * 9 / 10 - 350;
+    }
+
+    static String sign_at(i64 step) {
+        i64 v = step * 2654435761;
+        if v < 0 { v = 0 - v; }
+        i64 k = (v / 256) % 18;
+        return Anim::signs().slice(k, k + 1);
+    }
+
+    // what a letter shows on its way: a sign that changes every 60 ms, its own letter from 880 thousandths; a space is a space
+    static String glyph(String target, i64 p, i64 t, i64 seed) {
+        if target == " " { return " "; }
+        if p >= 880 { return target; }
+        return Anim::sign_at(t / 60 + seed * 31);
+    }
+
+    // the part of a text that is typed after t ms (a letter of several bytes is never cut in the middle)
+    static String typewriter(String text, i64 t, i64 ms) {
+        if ms <= 0 { return text; }
+        i64 n = t / ms;
+        if n < 0 { n = 0; }
+        if n > text.len { n = text.len; }
+        while n > 0 && n < text.len && (text[n] & 192) == 128 { n -= 1; }
+        return text.slice(0, n);
+    }
+
+    // the letters before t/settle of the text are settled, the others are signs that change every 60 ms (spaces stay): a code that "decodes"
+    static String scramble(String text, i64 t, i64 settle, i64 seed) {
+        if settle <= 0 || t >= settle { return text; }
+        i64 len = text.len;
+        i64 done = t * len / settle;
+        String out = "";
+        i64 i = 0;
+        while i < len {
+            i64 j = i + 1;
+            while j < len && (text[j] & 192) == 128 { j += 1; }
+            String ch = text.slice(i, j);
+            if i < done || ch == " " { out = out + ch; } else { out = out + Anim::sign_at(t / 60 + i * 7 + seed); }
+            i = j;
+        }
+        return out;
+    }
+
+    static String spinner_styles() { return "braille line arc dots pulse grow arrows clock box bounce"; }
+
+    // one frame (the frame changes every 80 ms); an unknown style is braille
+    static String spinner(String style, i64 t) {
+        String f = "⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏";
+        if style == "line" { f = "- \\ | /"; }
+        else if style == "arc" { f = "◜ ◠ ◝ ◞ ◡ ◟"; }
+        else if style == "dots" { f = ".  .. ... .. ."; }
+        else if style == "pulse" { f = "▁ ▃ ▅ ▇ ▅ ▃"; }
+        else if style == "grow" { f = "▏ ▎ ▍ ▌ ▋ ▊ ▉ █ ▉ ▊ ▋ ▌ ▍ ▎"; }
+        else if style == "arrows" { f = "← ↖ ↑ ↗ → ↘ ↓ ↙"; }
+        else if style == "clock" { f = "◴ ◷ ◶ ◵"; }
+        else if style == "box" { f = "▖ ▘ ▝ ▗"; }
+        else if style == "bounce" { f = "⠁ ⠂ ⠄ ⠂"; }
+        String[] w = f.split(" ");
+        i64 k = (t / 80) % w.len;
+        if k < 0 { k = 0; }
+        return w[k] + "";
+    }
+
+    // a bar `width` cells wide: whole blocks, then one cell cut in eighths, then room (spaces)
+    static String bar(i64 value, i64 max, i64 width) {
+        if max <= 0 || width <= 0 { return ""; }
+        i64 e = value * width * 8 / max;
+        if e < 0 { e = 0; }
+        if e > width * 8 { e = width * 8; }
+        i64 full = e / 8;
+        i64 part = e % 8;
+        String[] eighth = "▏ ▎ ▍ ▌ ▋ ▊ ▉".split(" ");
+        String out = "";
+        for i in 0..full { out = out + "█"; }
+        i64 used = full;
+        if part > 0 { out = out + eighth[part - 1]; used += 1; }
+        while used < width { out = out + " "; used += 1; }
+        return out;
+    }
+
+    // the number between from and to after t ms of dur (soft at the end)
+    static i64 countup(i64 from, i64 to, i64 t, i64 dur) {
+        if dur <= 0 || t >= dur { return to; }
+        if t <= 0 { return from; }
+        return from + (to - from) * Anim::ease(t * 1000 / dur) / 1000;
+    }
+
+    // A radar of w x h cells (a cell is twice as high as wide: w should be about 2 h): lines of text joined by "\n". The sweep turns once in turn_ms; the cells
+    // just behind it are lit (and fade over a quarter turn), the rings and the cross are dim, the centre is "+". blips: "dx dy" in cells from the centre, one per
+    // item, separated by ";" ("5 -2;-3 1"): a blip is "o" and becomes "*" while the sweep has just passed it.
+    static String radar(i64 t, i64 turn_ms, i64 w, i64 h, String blips) {
+        if w < 7 || h < 5 || turn_ms <= 0 { return ""; }
+        i64 sweep = (t % turn_ms) * 360 / turn_ms;
+        i64 cx = w / 2;
+        i64 cy = h / 2;
+        String[] lit = ". : + #".split(" ");
+        String out = "";
+        for y in 0..h {
+            String row = "";
+            for x in 0..w {
+                i64 dx = x - cx;
+                i64 dy = y - cy;
+                double fx = (double)dx / (double)cx;
+                double fy = (double)dy / (double)cy;
+                double r = Math::sqrt(fx * fx + fy * fy);
+                String c = " ";
+                if r <= 1.02 {
+                    if dx == 0 && dy == 0 { c = "+"; }
+                    else {
+                        double a = Math::atan2((double)dx, 0.0 - (double)dy) * 180.0 / 3.14159265;       // 0 = up, clockwise
+                        if a < 0.0 { a = a + 360.0; }
+                        i64 behind = (sweep - (i64)a + 360) % 360;
+                        if behind < 90 { c = lit[3 - behind / 23] + ""; }
+                        else if (r > 0.45 && r < 0.55) || (r > 0.92) { c = "·"; }
+                        else if dx == 0 || dy == 0 { c = "·"; }
+                    }
+                }
+                row = row + c;
+            }
+            out = out + row;
+            if y + 1 < h { out = out + "\n"; }
+        }
+        return out;
+    }
+}

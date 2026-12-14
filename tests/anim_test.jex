@@ -1,0 +1,93 @@
+#import <stdlib>
+#import <anim>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv check(String name, bool got, bool want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << "\n"; }
+}
+fnv checks(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << ": got \"" << got << "\" want \"" << want << "\"\n"; }
+}
+fnv checki(String name, i64 got, i64 want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << ": got " << got << " want " << want << "\n"; }
+}
+
+i64 main() {
+    checki("ease 0", Anim::ease(0), 0);
+    checki("ease 1000", Anim::ease(1000), 1000);
+    check("ease is fast at the start", Anim::ease(200) > 400, true);
+    bool up = true;
+    i64 last = 0 - 1;
+    for p in 0..1001 { i64 e = Anim::ease(p); if e < last { up = false; } last = e; }
+    check("ease never goes back", up, true);
+    checki("progress before the delay", Anim::progress(100, 500, 1000), 0);
+    checki("progress after the travel", Anim::progress(2000, 500, 1000), 1000);
+    checki("progress at the middle", Anim::progress(1000, 500, 1000), 500);
+    checks("a letter that arrived shows itself", Anim::glyph("M", 900, 1234, 7), "M");
+    checks("a space stays", Anim::glyph(" ", 100, 99, 3), " ");
+    checks("the same time and seed: the same sign", Anim::glyph("M", 300, 500, 5), Anim::glyph("M", 300, 510, 5));
+    check("a sign of the set", Anim::signs().contains(Anim::glyph("M", 300, 500, 5)), true);
+    bool inRange = true;
+    for i in 0..400 { i64 d = Anim::delay(i, 400, 2800, 5); if d < 0 || d > 2800 { inRange = false; } }
+    check("every delay is inside the time", inRange, true);
+    bool far = true;
+    for i in 0..400 { for ax in 0..2 { i64 o = Anim::start_offset(i, ax, 5); if o > 0 - 350 && o < 350 { far = false; } } }
+    check("every letter starts far from its place", far, true);
+    checks("typewriter at 0", Anim::typewriter("hello", 0, 100), "");
+    checks("typewriter at 250 ms (100 ms a letter)", Anim::typewriter("hello", 250, 100), "he");
+    checks("typewriter at the end", Anim::typewriter("hello", 9999, 100), "hello");
+    checks("typewriter never cuts a Thai letter in the middle", Anim::typewriter("กา", 100, 100), "");
+    checks("scramble at the end is the text", Anim::scramble("secret code", 1000, 1000, 3), "secret code");
+    checki("scramble keeps the length in letters (ascii)", Anim::scramble("secret code", 300, 1000, 3).len, 11);
+    checks("scramble keeps the space", Anim::scramble("ab cd", 100, 1000, 3).slice(2, 3), " ");
+    check("scramble at the start is not the text", Anim::scramble("secret code", 0, 1000, 3) != "secret code", true);
+    checks("scramble settles from the left", Anim::scramble("abcdefghij", 500, 1000, 3).slice(0, 5), "abcde");
+    checks("spinner line, frame 0", Anim::spinner("line", 0), "-");
+    checks("spinner line, 80 ms later", Anim::spinner("line", 80), "\\");
+    checks("an unknown spinner is braille", Anim::spinner("nosuch", 0), "⠋");
+    check("ten styles", Anim::spinner_styles().split(" ").len == 10, true);
+    checks("bar: empty", Anim::bar(0, 100, 4), "    ");
+    checks("bar: full", Anim::bar(100, 100, 4), "████");
+    checks("bar: half", Anim::bar(50, 100, 4), "██  ");
+    checks("bar: the end is cut in eighths", Anim::bar(3, 16, 4), "▊   ");
+    check("bar: not empty", Anim::bar(37, 100, 10).len > 0, true);
+    checki("countup at the start", Anim::countup(0, 1000, 0, 1000), 0);
+    checki("countup at the end", Anim::countup(0, 1000, 1000, 1000), 1000);
+    check("countup in the middle is over half (soft at the end)", Anim::countup(0, 1000, 500, 1000) > 500, true);
+    String r = Anim::radar(0, 2400, 21, 11, "");
+    checki("radar: 11 lines", r.split("\n").len, 11);
+    String[] rows = r.split("\n");
+    check("radar: the centre", rows[5].contains("+"), true);
+    check("radar: the sweep lights a cell at the start (up)", r.contains("#"), true);
+    check("radar: a quarter turn later the lit cells are elsewhere", Anim::radar(600, 2400, 21, 11, "") != r, true);
+    checks("radar: too small gives nothing", Anim::radar(0, 2400, 3, 3, ""), "");
+    // the vectors that the Java of the app must also give
+    Result<String, Error> vr = Fs::read_text("anim_vectors.txt");
+    if vr.is_ok() {
+        String[] vl = vr.take().split("\n");
+        i64 bad = 0;
+        i64 seen = 0;
+        for k in 0..vl.len {
+            String line = vl[k] + "";
+            if line.len == 0 || line.starts_with("#") { continue; }
+            String[] w = line.split(" ");
+            seen += 1;
+            bool ok = true;
+            if w[0] == "glyph" { ok = Anim::glyph(w[1] + "", w[2].to_int(), w[3].to_int(), w[4].to_int()) == w[5]; }
+            else if w[0] == "delay" { ok = Anim::delay(w[1].to_int(), w[2].to_int(), w[3].to_int(), w[4].to_int()) == w[5].to_int(); }
+            else if w[0] == "offset" { ok = Anim::start_offset(w[1].to_int(), w[2].to_int(), w[3].to_int()) == w[4].to_int(); }
+            else if w[0] == "ease" { ok = Anim::ease(w[1].to_int()) == w[2].to_int(); }
+            else if w[0] == "progress" { ok = Anim::progress(w[1].to_int(), w[2].to_int(), w[3].to_int()) == w[4].to_int(); }
+            if !ok { bad += 1; jout << "FAIL vector: " << line << "\n"; }
+        }
+        total += 1;
+        if bad == 0 && seen > 50 { pass += 1; jout << "ok   the vectors (" << seen << ") are the same\n"; } else { jout << "FAIL the vectors\n"; }
+    }
+    jout << pass << " / " << total << " passed\n";
+    return 0;
+}

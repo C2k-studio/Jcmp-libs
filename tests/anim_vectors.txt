@@ -1,0 +1,88 @@
+# the vectors of the animation arithmetic: read by tests/anim_test.jex (Anim, Jex) and by AssembleTest (Assemble, Java in CMF-repo): both must give these numbers
+# glyph CHAR P T SEED SIGN | delay I N MAX SEED MS | offset I AXIS SEED MILLI | ease P MILLI | progress T DELAY TRAVEL MILLI
+glyph M 0 0 0 0
+glyph M 37 137 1 1
+glyph M 74 274 2 @
+glyph M 111 411 3 &
+glyph M 148 548 4 ?
+glyph M 185 685 5 :
+glyph M 222 822 6 0
+glyph M 259 959 7 #
+glyph M 296 1096 8 >
+glyph M 333 1233 0 =
+glyph M 370 1370 1 >
+glyph M 407 1507 2 @
+glyph M 444 1644 3 %
+glyph M 481 1781 4 $
+glyph M 518 1918 5 +
+glyph M 555 2055 6 0
+glyph M 592 2192 7 1
+glyph M 629 2329 8 @
+glyph M 666 2466 0 =
+glyph M 703 2603 1 >
+glyph M 740 2740 2 /
+glyph M 777 2877 3 ?
+glyph M 814 3014 4 $
+glyph M 851 3151 5 +
+delay 0 400 2800 5 1442
+delay 17 400 2800 5 1377
+delay 34 400 2800 5 484
+delay 51 400 2800 5 420
+delay 68 400 2800 5 2326
+delay 85 400 2800 5 2262
+delay 102 400 2800 5 1369
+delay 119 400 2800 5 1304
+delay 136 400 2800 5 411
+delay 153 400 2800 5 347
+delay 170 400 2800 5 2254
+delay 187 400 2800 5 2189
+delay 204 400 2800 5 1296
+delay 221 400 2800 5 1232
+delay 238 400 2800 5 338
+delay 255 400 2800 5 274
+delay 272 400 2800 5 2181
+delay 289 400 2800 5 2116
+delay 306 400 2800 5 1223
+delay 323 400 2800 5 1159
+delay 340 400 2800 5 266
+delay 357 400 2800 5 201
+delay 374 400 2800 5 2108
+delay 391 400 2800 5 2044
+offset 0 0 5 -562
+offset 23 1 5 1043
+offset 46 0 5 830
+offset 69 1 5 -764
+offset 92 0 5 -976
+offset 115 1 5 629
+offset 138 0 5 416
+offset 161 1 5 -1178
+offset 184 0 5 1109
+offset 207 1 5 -485
+offset 230 0 5 -697
+offset 253 1 5 908
+offset 276 0 5 695
+offset 299 1 5 -899
+offset 322 0 5 -1111
+offset 345 1 5 494
+ease 0 0
+ease 100 271
+ease 200 488
+ease 300 657
+ease 400 784
+ease 500 875
+ease 600 936
+ease 700 973
+ease 800 992
+ease 900 999
+ease 1000 1000
+progress 0 500 1500 0
+progress 300 500 1500 0
+progress 600 500 1500 66
+progress 900 500 1500 266
+progress 1200 500 1500 466
+progress 1500 500 1500 666
+progress 1800 500 1500 866
+progress 2100 500 1500 1000
+progress 2400 500 1500 1000
+progress 2700 500 1500 1000
+progress 3000 500 1500 1000
