@@ -50,7 +50,10 @@ i64 main() {
     checks("spinner line, frame 0", Anim::spinner("line", 0), "-");
     checks("spinner line, 80 ms later", Anim::spinner("line", 80), "\\");
     checks("an unknown spinner is braille", Anim::spinner("nosuch", 0), "⠋");
-    check("ten styles", Anim::spinner_styles().split(" ").len == 10, true);
+    check("twelve styles", Anim::spinner_styles().split(" ").len == 12, true);
+    checks("spinner circle, frame 1", Anim::spinner("circle", 80), "◓");
+    checks("spinner moon, frame 4", Anim::spinner("moon", 320), "🌕");
+    checks("spinner dots, frame 0", Anim::spinner("dots", 0), "⣾");
     checks("bar: empty", Anim::bar(0, 100, 4), "    ");
     checks("bar: full", Anim::bar(100, 100, 4), "████");
     checks("bar: half", Anim::bar(50, 100, 4), "██  ");

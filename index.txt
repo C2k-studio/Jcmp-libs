@@ -87,4 +87,4 @@ web 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/web.j
 websocket 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/websocket.j 781ca667abf0fbe48983437872d903fd6b39fe431736e91b7760491fba5a1b9f
 xtorch 0.7.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorch.j 9161c25d0afe4b71ed8b7f55a2edd525325633eb343f1222880e3ee530f0276f
 xtorchgpu 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorchgpu.j bd958662f9e6290accb6ac52b7f00b2e9860d2215537711b5c17d80fd35aca1d
-anim 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 75bc7e8d5f2c393a97d2db10ca03dcdaf95ec14289ac117f6ea2039fec80a079
+anim 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j bc81e6d59890310f2a868d3b48aa852571e6ebaf40605fc2296611ca325dad72

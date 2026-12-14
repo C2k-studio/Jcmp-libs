@@ -1,5 +1,5 @@
-// anim 0.1.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
-// Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (10 styles),
+// anim 0.1.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
 // tests/anim_vectors.txt is read by both tests.
@@ -81,14 +81,16 @@ struct Anim {
         return out;
     }
 
-    static String spinner_styles() { return "braille line arc dots pulse grow arrows clock box bounce"; }
+    static String spinner_styles() { return "braille dots line circle moon pulse arc grow arrows clock box bounce"; }
 
     // one frame (the frame changes every 80 ms); an unknown style is braille
     static String spinner(String style, i64 t) {
         String f = "⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏";
         if style == "line" { f = "- \\ | /"; }
         else if style == "arc" { f = "◜ ◠ ◝ ◞ ◡ ◟"; }
-        else if style == "dots" { f = ".  .. ... .. ."; }
+        else if style == "dots" { f = "⣾ ⣽ ⣻ ⢿ ⡿ ⣟ ⣯ ⣷"; }
+        else if style == "circle" { f = "◐ ◓ ◑ ◒"; }
+        else if style == "moon" { f = "🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘"; }
         else if style == "pulse" { f = "▁ ▃ ▅ ▇ ▅ ▃"; }
         else if style == "grow" { f = "▏ ▎ ▍ ▌ ▋ ▊ ▉ █ ▉ ▊ ▋ ▌ ▍ ▎"; }
         else if style == "arrows" { f = "← ↖ ↑ ↗ → ↘ ↓ ↙"; }
