@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-14 (not released): cgate 0.1.0
+* **Added (cgate):** libcgate (`#import <cgate>`): `Cgate::get`, `text`, `fresh`, `raw`, `name_of`; mirrors with the last good one first; a cached index fetched only when old. Test `tests/cgate_test.jex`, docs/cgate.md.
+
 ## 2026-12-08 (not released): html 0.1.0
 * **Added (html):** `Html::parse` reads an HTML subset into a tree (the first stage of the mipo engine); forgiving about broken markup; functions take a pointer (`Html::attr(@d, n, "href")`), the struct has `free(self)` and is clean under `-d`. Tests: 37 cases, a random-input run, nesting of 100000, 20000 paragraphs (0.12 s).
 
