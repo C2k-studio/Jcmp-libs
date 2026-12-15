@@ -20,7 +20,7 @@ Build: `jexcmp program.jex -o program`
 
 ## Guide
 
-Ask the app of exshell to do things: notify, clipboard, open files, play sound, read the battery, run tools. Needs the app exshell 0.1.89 or newer.
+Ask the app of cmf to do things: notify, clipboard, open files, play sound, read the battery, run tools. Needs the app cmf 0.1.89 or newer.
 
 ```
 jex install exapi
@@ -30,7 +30,7 @@ jex install exapi
 #import <exapi>
 
 fn main() {
-    if !Ex::inside() { jout << "run me in exshell" << nl; return 1; }
+    if !Ex::inside() { jout << "run me in cmf" << nl; return 1; }
     Ex::system("cnf update -n");              // like system() of C
     Ex::notify("done", "the build passed");
     Ex::copy("hello");
@@ -46,10 +46,10 @@ fn main() {
 
 | Call | What it does | It gives |
 |---|---|---|
-| `Ex::inside()` | is this exshell | bool |
+| `Ex::inside()` | is this cmf | bool |
 | `Ex::version()` | the version of the app | String |
 | `Ex::toast(text)`, `Ex::notify(title, text)` | tell the person | bool |
-| `Ex::copy(text)`, `Ex::paste()` | the clipboard (only while exshell is in front) | bool, String |
+| `Ex::copy(text)`, `Ex::paste()` | the clipboard (only while cmf is in front) | bool, String |
 | `Ex::open(x)`, `Ex::share(file)`, `Ex::share_text(text)` | other apps | bool |
 | `Ex::pick("image")` or `("file")` | the person chooses | the path of a copy, `""` for nothing |
 | `Ex::apps()`, `Ex::launch(name)`, `Ex::call(number)`, `Ex::apk(file)` | apps, dialler, installer | String, bool |
@@ -68,10 +68,10 @@ A call that the app refuses gives `false` (or `""`); `Ex::request` tells why in 
 ## About (the header of the library)
 
 ```
-exapi 0.1.2: what the app exshell can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
-Needs jexcmp 1.2.41.4 or newer, and the app exshell 0.1.89 or newer.
-The app listens on a socket in its own folder (the variable EXSHELL_API): only the programs of exshell can reach it, in a screen program and in
-the background alike. Outside exshell every call answers that there is no app (Ex::inside() is false).
+exapi 0.1.2: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
+The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
+the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
 
 Ex::toast(text)  Ex::notify(title, text)  Ex::copy(text)  Ex::paste()  Ex::vibrate(ms)  Ex::torch(on)  Ex::battery()  Ex::charging()
 Ex::open(file or link)  Ex::share(file)  Ex::share_text(text)  Ex::pick("image" or "file")  Ex::apk(file)  Ex::apps()  Ex::launch(name)
@@ -98,7 +98,7 @@ License: MPL-2.0
 
 | call | gives | what it does |
 |---|---|---|
-| `Ex::inside()` | `bool` | is this program running in exshell (is the app there to be asked) |
+| `Ex::inside()` | `bool` | is this program running in cmf (is the app there to be asked) |
 | `Ex::request(String[] words)` | `ExResult` | one request to the app: the words, and what came back. The protocol: the words parted by a zero byte, then the end of the sending side; the answer is one letter (0 done, 1 not done) and a text. |
 | `Ex::ask1(String a)` | `ExResult` | a request of one, two or three words |
 | `Ex::ask2(String a, String b)` | `ExResult` |  |
@@ -125,7 +125,7 @@ License: MPL-2.0
 | `Ex::resume()` | `bool` |  |
 | `Ex::stop()` | `bool` |  |
 | `Ex::tab(String command)` | `bool` |  |
-| `Ex::popup(String command)` | `bool` | a new session in a floating window over the terminal (exshell 0.1.113 or newer); the command may be empty |
+| `Ex::popup(String command)` | `bool` | a new session in a floating window over the terminal (cmf 0.1.113 or newer); the command may be empty |
 | `Ex::set(String key, String value)` | `bool` |  |
 | `Ex::get(String key)` | `String` |  |
 | `Ex::awake(bool on)` | `bool` |  |

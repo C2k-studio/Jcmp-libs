@@ -1,6 +1,6 @@
-# exapi: the app exshell from your program
+# exapi: the app cmf from your program
 
-Ask the app of exshell to do things: notify, clipboard, open files, play sound, read the battery, run tools. Needs the app exshell 0.1.89 or newer.
+Ask the app of cmf to do things: notify, clipboard, open files, play sound, read the battery, run tools. Needs the app cmf 0.1.89 or newer.
 
 ```
 jex install exapi
@@ -10,7 +10,7 @@ jex install exapi
 #import <exapi>
 
 fn main() {
-    if !Ex::inside() { jout << "run me in exshell" << nl; return 1; }
+    if !Ex::inside() { jout << "run me in cmf" << nl; return 1; }
     Ex::system("cnf update -n");              // like system() of C
     Ex::notify("done", "the build passed");
     Ex::copy("hello");
@@ -26,10 +26,10 @@ fn main() {
 
 | Call | What it does | It gives |
 |---|---|---|
-| `Ex::inside()` | is this exshell | bool |
+| `Ex::inside()` | is this cmf | bool |
 | `Ex::version()` | the version of the app | String |
 | `Ex::toast(text)`, `Ex::notify(title, text)` | tell the person | bool |
-| `Ex::copy(text)`, `Ex::paste()` | the clipboard (only while exshell is in front) | bool, String |
+| `Ex::copy(text)`, `Ex::paste()` | the clipboard (only while cmf is in front) | bool, String |
 | `Ex::open(x)`, `Ex::share(file)`, `Ex::share_text(text)` | other apps | bool |
 | `Ex::pick("image")` or `("file")` | the person chooses | the path of a copy, `""` for nothing |
 | `Ex::apps()`, `Ex::launch(name)`, `Ex::call(number)`, `Ex::apk(file)` | apps, dialler, installer | String, bool |

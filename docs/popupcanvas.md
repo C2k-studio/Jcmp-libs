@@ -1,4 +1,4 @@
-# `<popupcanvas>` — the screen window of exshell as a canvas
+# `<popupcanvas>` — the screen window of cmf as a canvas
 
 Version 0.1.4 · source: [`libs/popupcanvas.j`](../libs/popupcanvas.j) · license MPL-2.0
 
@@ -27,10 +27,10 @@ Draw with any code written for `<canvas2d>` and `<draw2d>` (rectangles, lines, c
 ## About (the header of the library)
 
 ```
-popupcanvas 0.1.4 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+popupcanvas 0.1.4 -- the screen window of cmf as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
 (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 
-PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not exshell (win.why says it)
+PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not cmf (win.why says it)
 Canvas2d^ c = @win.sc;                                  // what you draw into: the same calls as every Canvas2d (rect line circle image ...)
 while win.alive {
 c^.clear(Color::rgb(10, 20, 40));
@@ -128,8 +128,8 @@ i64 main() {
 
 | call | gives | what it does |
 |---|---|---|
-| `PopupCanvas::available()` | `bool` | true in the terminal of exshell (the app answers the messages of the window there) |
-| `PopupCanvas::open(i64 width, i64 height)` | `PopupCanvas` | open the window (at most 1920 x 1080 dots) and put the terminal in raw mode; `ok` is false, with the reason in `why`, when this is not exshell |
+| `PopupCanvas::available()` | `bool` | true in the terminal of cmf (the app answers the messages of the window there) |
+| `PopupCanvas::open(i64 width, i64 height)` | `PopupCanvas` | open the window (at most 1920 x 1080 dots) and put the terminal in raw mode; `ok` is false, with the reason in `why`, when this is not cmf |
 | `x.set_back(i64 n)` | `void` | tell the app how many steps back the program can take in its own menu: while it is above 0 the back key of the phone comes as an event (`is_back`) instead of folding the window; call it again with the new number |
 | `x.present()` | `void` | the picture drawn in `sc` goes to the window |
 | `x.poll(i64 ms)` | `PopupEvent` | the next touch, key or end, waiting at most `ms` milliseconds (-1: until it happens); kind 0 means nothing came |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gamelib in a pretend exshell (a pseudo terminal): where does the picture of a game go?
+"""gamelib in a pretend cmf (a pseudo terminal): where does the picture of a game go?
 Usage: gamelib_popup_test.py GAME   (a program built from examples that opens a Game and ends on Esc)"""
 import os, pty, select, sys, time
 
@@ -40,12 +40,12 @@ game = os.path.abspath(sys.argv[1])
 base = {'TMPDIR': os.environ.get('TMPDIR', '/tmp'), 'HOME': os.environ.get('HOME', '/tmp')}
 window, whole = b'\x1b]7777;gfx;open;', b'\x1b[?1049h'
 
-o = run([game], dict(base, EXSHELL='1'))
-check('in exshell the picture is in a window', window in o, o)
-check('in exshell the terminal behind stays', whole not in o, o)
-o = run([game, '-popup'], dict(base, EXSHELL='1'))
+o = run([game], dict(base, CMF='1'))
+check('in cmf the picture is in a window', window in o, o)
+check('in cmf the terminal behind stays', whole not in o, o)
+o = run([game, '-popup'], dict(base, CMF='1'))
 check('-popup is still understood', window in o and whole not in o, o)
-o = run([game], dict(base, EXSHELL='1', GAMEJ_TERM='1'))
+o = run([game], dict(base, CMF='1', GAMEJ_TERM='1'))
 check('GAMEJ_TERM=1 draws in the terminal', window not in o and whole in o, o)
 o = run([game], base)
 check('another terminal is the screen', window not in o and whole in o, o)

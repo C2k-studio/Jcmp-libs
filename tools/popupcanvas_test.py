@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""popupcanvas in a pretend exshell (a pseudo terminal): the window opens with the right size, every present() puts W x H x 4 bytes in the
+"""popupcanvas in a pretend cmf (a pseudo terminal): the window opens with the right size, every present() puts W x H x 4 bytes in the
 file, a touch reaches the program, a key ends it and the window is closed, the cross of the window ends it without a second close,
-and outside exshell the program says so and ends.
+and outside cmf the program says so and ends.
 Usage: popupcanvas_test.py DEMO     (a program built from examples/popupcanvas.jex: 320 x 200, an ellipse that follows the finger, ends on q)"""
 import os, pty, re, select, sys, tempfile, time
 
@@ -12,7 +12,7 @@ def run(demo, work, plan, env_extra, timeout=30):
     pid, fd = pty.fork()
     if pid == 0:
         os.environ['TMPDIR'] = work
-        os.environ.pop('EXSHELL', None)
+        os.environ.pop('CMF', None)
         os.environ.update(env_extra)
         os.execv(demo, [demo])
     def say(m): os.write(fd, b'\x1b]7777;' + m.encode() + b'\x07')
@@ -70,8 +70,8 @@ def check(name, ok, info=''):
 
 demo = os.path.abspath(sys.argv[1])
 with tempfile.TemporaryDirectory() as work:
-    # 1. in exshell: open, a picture of the right size, a touch moves the ellipse, a key ends it, the window is closed
-    log, pics, text, rc = run(demo, work, [[('touch;D;250;150;0')], 'q'], {'EXSHELL': '1'})
+    # 1. in cmf: open, a picture of the right size, a touch moves the ellipse, a key ends it, the window is closed
+    log, pics, text, rc = run(demo, work, [[('touch;D;250;150;0')], 'q'], {'CMF': '1'})
     check('the window opens with its size', 'open %d %d' % (W, H) in log, log)
     check('every picture has W x H x 4 bytes', len(pics) >= 2 and all(len(p) == W * H * 4 for p in pics), [len(p) for p in pics])
     check('the first picture has the ellipse in the middle (the colour of the ellipse, blue green red alpha)', pixel(pics[0], 160, 100) == (60, 200, 255, 255), pixel(pics[0], 160, 100))
@@ -81,11 +81,11 @@ with tempfile.TemporaryDirectory() as work:
     check('the window was closed by the program (q)', log.count('close') == 1, log)
     check('the picture file is gone', not [f for f in os.listdir(work) if f.startswith('popupcanvas-fb-')], os.listdir(work))
     # 2. the cross of the window: the app says gfx-closed, the program ends and does not send a second close
-    log, pics, text, rc = run(demo, work, [['gfx-closed']], {'EXSHELL': '1'})
+    log, pics, text, rc = run(demo, work, [['gfx-closed']], {'CMF': '1'})
     check('the cross ends the program', rc == 0, (rc, text))
     check('no close is sent after the app closed the window', log.count('close') == 0, log)
-    # 3. outside exshell: no window, a clear message, a failure
+    # 3. outside cmf: no window, a clear message, a failure
     log, pics, text, rc = run(demo, work, [], {})
-    check('outside exshell nothing is opened', not log, log)
-    check('outside exshell the program says why and fails', rc == 1 and 'not the terminal of exshell' in text, (rc, text))
+    check('outside cmf nothing is opened', not log, log)
+    check('outside cmf the program says why and fails', rc == 1 and 'not the terminal of cmf' in text, (rc, text))
 print('popupcanvas tests passed')

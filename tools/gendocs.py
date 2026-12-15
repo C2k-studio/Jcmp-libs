@@ -30,7 +30,7 @@ ABOUT = {
  "native": ("call the libraries of the system", "`dlopen`, `dlsym` and calls of C functions from J2K; the program must be built with `jexcmp -dyn`."),
  "opengl3": ("OpenGL ES 3.1 / 2.0 on the real driver", "Off-screen drawing with shaders (GLSL), triangles, reading pixels and compute shaders on the graphics chip; build with `jexcmp -dyn`."),
  "vulkan": ("Vulkan on the real driver (first step)", "An instance and the first chip: name, version, memory and queues; the rest of Vulkan is built with `native`; build with `jexcmp -dyn`."),
- "popupcanvas": ("the screen window of exshell as a canvas", "Draw with any code written for `<canvas2d>` and `<draw2d>` (rectangles, lines, circles, ellipses, text, pictures) into a window of the app; `present()` shows the picture, `poll()` brings the touches and the keys. The drawing is done by `<softcanvas>`; this library only opens the window, sends the picture and reads what the person does."),
+ "popupcanvas": ("the screen window of cmf as a canvas", "Draw with any code written for `<canvas2d>` and `<draw2d>` (rectangles, lines, circles, ellipses, text, pictures) into a window of the app; `present()` shows the picture, `poll()` brings the touches and the keys. The drawing is done by `<softcanvas>`; this library only opens the window, sends the picture and reads what the person does."),
 }
 
 D = {
@@ -78,8 +78,8 @@ D = {
  "Semver.parse": "read a version text (a leading v is allowed; build metadata is checked and dropped); `ok` is false when the text is bad",
  "Semver.compare": "-1, 0 or 1 by semantic versioning 2.0.0 (a pre-release is lower than the same version without one)",
  "Semver.text": "the version as text again (1.2.3-beta.1)",
- "PopupCanvas.available": "true in the terminal of exshell (the app answers the messages of the window there)",
- "PopupCanvas.open": "open the window (at most 1920 x 1080 dots) and put the terminal in raw mode; `ok` is false, with the reason in `why`, when this is not exshell",
+ "PopupCanvas.available": "true in the terminal of cmf (the app answers the messages of the window there)",
+ "PopupCanvas.open": "open the window (at most 1920 x 1080 dots) and put the terminal in raw mode; `ok` is false, with the reason in `why`, when this is not cmf",
  "PopupCanvas.present": "the picture drawn in `sc` goes to the window",
  "PopupCanvas.poll": "the next touch, key or end, waiting at most `ms` milliseconds (-1: until it happens); kind 0 means nothing came",
  "PopupCanvas.set_back": "tell the app how many steps back the program can take in its own menu: while it is above 0 the back key of the phone comes as an event (`is_back`) instead of folding the window; call it again with the new number",

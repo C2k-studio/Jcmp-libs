@@ -39,7 +39,7 @@ Sound in the Jaric app: g.sound("file.mp3").
 In the Jaric app the game draws on a SURFACE (a picture of g.w x g.h pixels, 160 x 90, drawn by the graphics chip and scaled to the screen) and
 a touch comes as g.touching() / g.tapped() with g.touch_x, g.touch_y (in pixels). Elsewhere the terminal is the screen. GAMEJ_TERM=1 forces the terminal.
 The back key of the app ends a game that has a surface.
-In exshell (app 0.1.112 or newer) the picture floats in a window over the terminal by itself, and the terminal behind stays as it is
+In cmf (app 0.1.112 or newer) the picture floats in a window over the terminal by itself, and the terminal behind stays as it is
 (move the window, push it into an edge to hide it, the button on the top bar shows it again; its cross ends the game). -popup, the word
 of older versions, is still taken. GAMEJ_TERM=1 draws in the terminal instead.
 ```

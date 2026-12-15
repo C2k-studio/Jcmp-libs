@@ -63,7 +63,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<phys2d>`](phys2d.md) | 0.2.0 | a body that falls and walks in a world of tiles, and a camera that follows it |
 | [`<png>`](png.md) | 0.1.2 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.0 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
-| [`<popupcanvas>`](popupcanvas.md) | 0.1.4 | the screen window of exshell as a canvas |
+| [`<popupcanvas>`](popupcanvas.md) | 0.1.4 | the screen window of cmf as a canvas |
 | [`<profile>`](profile.md) | 0.2.2 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.2.1 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make) |
 | [`<quat>`](quat.md) | 0.9.188 | rotations in 3D (quaternions) |

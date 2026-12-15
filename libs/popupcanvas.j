@@ -1,7 +1,7 @@
-// popupcanvas 0.1.4 -- the screen window of exshell as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+// popupcanvas 0.1.4 -- the screen window of cmf as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
 // (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 //
-//   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not exshell (win.why says it)
+//   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not cmf (win.why says it)
 //   Canvas2d^ c = @win.sc;                                  // what you draw into: the same calls as every Canvas2d (rect line circle image ...)
 //   while win.alive {
 //       c^.clear(Color::rgb(10, 20, 40));
@@ -86,9 +86,9 @@ struct PopupCanvas {
     char^ buf;
     bool raw;
 
-    // true inside the terminal of exshell (the app answers the messages of the window there)
+    // true inside the terminal of cmf (the app answers the messages of the window there)
     static bool available() {
-        Option<String> e = Env::get("EXSHELL");
+        Option<String> e = Env::get("CMF");
         if e.is_none() { return false; }
         return Sys::isatty(0) == 0;
     }
@@ -98,7 +98,7 @@ struct PopupCanvas {
         p.w = width; p.h = height;
         p.ok = false; p.alive = false; p.gone = false; p.why = ""; p.path = ""; p.fd = 0 - 1; p.raw = false;
         if width < 1 || height < 1 || width > 1920 || height > 1080 { p.why = "the window is from 1 x 1 to 1920 x 1080 dots"; return p; }
-        if !PopupCanvas::available() { p.why = "this is not the terminal of exshell (there is no screen window here)"; return p; }
+        if !PopupCanvas::available() { p.why = "this is not the terminal of cmf (there is no screen window here)"; return p; }
         String tmp = "/data/local/tmp";
         Option<String> t = Env::get("TMPDIR");
         if t.is_some() { tmp = t.unwrap(); }
