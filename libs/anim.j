@@ -1,4 +1,4 @@
-// anim 0.6.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.6.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -562,37 +562,71 @@ struct Anim {
 
     // ECG: a heartbeat line that runs across (a beat every 1.2 s)
     static String ecg(i64 t, i64 w, i64 h) {
-        if w < 12 || h < 3 { return ""; }
+        if w < 12 || h < 5 { return ""; }
         String[] rows = Anim::canvas(w, h);
         i64 mid = h / 2;
-        i64 beat = 24;                                            // columns of one beat
-        i64 shift = (t / 50) % beat;
+        i64 beat = 26;                                            // columns of one beat
+        i64 shift = (t / 45) % beat;
+        // the shape of one beat as the height of each column over the line (+ up, - down): a flat line, a small bump (P), the spike (QRS), a small dip, a rounder bump (T)
+        String shape = "0 0 0 1 1 1 0 0 0 0 -1 4 -4 1 0 0 0 1 2 2 2 1 0 0 0 0";
+        String[] sh = shape.split(" ");
+        i64 prev = 0;
         for c in 0..w {
-            i64 p = (c + shift) % beat;                            // the place in the beat
-            i64 y = mid;
-            if p == 6 { y = mid - 1; } else if p == 8 { y = 0; } else if p == 9 { y = h - 1; } else if p == 11 { y = mid + 1; } else if p == 15 || p == 16 { y = mid - 1; }
-            rows[y] = Anim::put(rows[y] + "", c, "█");
-            if p == 7 { rows[mid - 1] = Anim::put(rows[mid - 1] + "", c, "▀"); }
+            i64 p = (c + shift) % beat;
+            i64 v = 0;
+            switch Num::parse_int(sh[p] + "") { Result::Ok(x): { v = x; } Result::Err(e): { } }
+            i64 scale = 1;
+            i64 y = mid - v * (h / 2) / 4;
+            if y < 0 { y = 0; }
+            if y >= h { y = h - 1; }
+            rows[y] = Anim::put(rows[y] + "", c, "●");
+            // connect to the column before it so that the spike is a line, not dots
+            i64 lo = y;
+            i64 hi = prev;
+            if lo > hi { lo = prev; hi = y; }
+            for k in lo + 1..hi { rows[k] = Anim::put(rows[k] + "", c, "│"); }
+            prev = y;
         }
         return Anim::join(rows, h);
     }
 
-    // ORBIT: a planet in the middle and moons that go round it on ellipses
+    // ORBIT: a planet in the middle and moons that go round it on ellipses (the path of each is dotted)
     static String orbit(i64 t, i64 w, i64 h) {
-        if w < 16 || h < 5 { return ""; }
+        if w < 20 || h < 7 { return ""; }
         String[] rows = Anim::canvas(w, h);
         i64 cx = w / 2;
         i64 cy = h / 2;
-        rows[cy] = Anim::put(rows[cy] + "", cx - 1, "(O)");
+        // the paths: dotted ellipses
         for k in 0..3 {
-            i64 rx = 4 + k * 3;
+            i64 rx = 5 + k * 4;
             if rx > cx - 2 { rx = cx - 2; }
             i64 ry = 1 + k;
             if ry > cy { ry = cy; }
-            i64 deg = (t / (12 + k * 5) + k * 120) % 360;
-            i64 x = cx + rx * Anim::cos1000(deg) / 1000;
-            i64 y = cy + ry * Anim::sin1000(deg) / 1000;
-            if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, "●○◦".slice(k * 3, k * 3 + 3) + ""); }
+            for d in 0..72 {
+                i64 a = d * 5;
+                i64 x = cx + rx * Anim::cos1000(a) / 1000;
+                i64 y = cy + ry * Anim::sin1000(a) / 1000;
+                if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, "·"); }
+            }
+        }
+        rows[cy] = Anim::put(rows[cy] + "", cx - 2, "◖██◗");              // the planet with a ring over it
+        rows[cy - 1] = Anim::put(rows[cy - 1] + "", cx - 1, "▄▄");
+        rows[cy + 1] = Anim::put(rows[cy + 1] + "", cx - 1, "▀▀");
+        // the moons (each with a tail of three dots behind it)
+        for k in 0..3 {
+            i64 rx = 5 + k * 4;
+            if rx > cx - 2 { rx = cx - 2; }
+            i64 ry = 1 + k;
+            if ry > cy { ry = cy; }
+            i64 speed = 9 + k * 5;
+            for tail in 0..4 {
+                i64 deg = ((t / speed + k * 120) % 360 + 360 - tail * 14) % 360;
+                i64 x = cx + rx * Anim::cos1000(deg) / 1000;
+                i64 y = cy + ry * Anim::sin1000(deg) / 1000;
+                String m = "●";
+                if tail == 1 { m = "•"; } else if tail == 2 { m = "∙"; } else if tail == 3 { m = "·"; }
+                if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, m); }
+            }
         }
         return Anim::join(rows, h);
     }
@@ -718,23 +752,25 @@ struct Anim {
 
     // FIREWORKS: bursts that open and fall (three at different times)
     static String fireworks(i64 t, i64 w, i64 h) {
-        if w < 14 || h < 5 { return ""; }
+        if w < 16 || h < 6 { return ""; }
         String[] rows = Anim::canvas(w, h);
         for k in 0..3 {
-            i64 age = (t / 80 + k * 9) % 27;
-            i64 cx = 4 + Anim::noise(k, (t / 80 + k * 9) / 27) % (w - 8);
-            i64 cy = 1 + Anim::noise(k, 77) % (h / 2);
-            if age < 6 {
-                i64 y = h - 1 - age * (h - 1 - cy) / 6;
-                rows[y] = Anim::put(rows[y] + "", cx, "|");
+            i64 round = (t / 70 + k * 12) / 36;
+            i64 age = (t / 70 + k * 12) % 36;
+            i64 cx = 5 + Anim::noise(k, round) % (w - 10);
+            i64 cy = 1 + Anim::noise(k + 7, round) % (h / 2);
+            if age < 8 {                                              // the rocket goes up with a trail
+                i64 y = h - 1 - age * (h - 1 - cy) / 8;
+                rows[y] = Anim::put(rows[y] + "", cx, "┃");
+                if y + 1 < h { rows[y + 1] = Anim::put(rows[y + 1] + "", cx, "╎"); }
             } else {
-                i64 r = age - 6;
-                String ch = "*";
-                if r > 8 { ch = "·"; } else if r > 4 { ch = "+"; }
-                for deg in 0..8 {
-                    i64 a = deg * 45;
-                    i64 x = cx + r * Anim::cos1000(a) / 700;
-                    i64 y = cy + r * Anim::sin1000(a) / 1400 + r / 4;
+                i64 r = age - 8;                                      // the burst: 16 sparks that go out and then fall
+                String ch = "✦";
+                if r > 14 { ch = "·"; } else if r > 9 { ch = "∙"; } else if r > 5 { ch = "*"; }
+                for deg in 0..16 {
+                    i64 a = deg * 22 + 11;
+                    i64 x = cx + r * Anim::cos1000(a) / 650;
+                    i64 y = cy + r * Anim::sin1000(a) / 1500 + r * r / 40;       // gravity: the sparks fall
                     if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, ch); }
                 }
             }

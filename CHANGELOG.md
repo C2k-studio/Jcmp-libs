@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.6.2
+* **Changed: three scenes look better**: `ecg` is a real heartbeat (a bump, the spike, a dip, a round bump, joined by lines), `orbit` has dotted paths, a planet with a ring and moons with tails, `fireworks` has rockets with a trail and bursts of sixteen sparks that fall.
+
 ## 2026-12-15: exapi 0.1.3
 * **Added: `Ex::wifi()`** (the WiFi networks around: the command `wifi` of the app cmf 0.1.185).
 
