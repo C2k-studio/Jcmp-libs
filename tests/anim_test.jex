@@ -124,6 +124,13 @@ i64 main() {
     bool wht_flash = whtp.contains("\x1b[1;97m");
     check("a red blip has the red colour", red_ok || red_flash, true);
     check("a white blip has the white colour", wht_ok || wht_flash, true);
+    String fitted = Anim::scanup_fit(0, 23, 11, "", "looking at a very long name of a tool that is much too long", 12, 77, "found  a very long line of the log that is also too long for a small screen\nx", 40);
+    String[] fl = fitted.split("\n");
+    bool narrow_ok = true;
+    for i in 12..fl.len - 1 { if Anim::letters(fl[i] + "") > 39 { narrow_ok = false; } }
+    check("scanup_fit: no line of the status or the log is wider than the screen (40)", narrow_ok, true);
+    checki("scanup_fit: the same number of lines as scanup", fl.len, Anim::scanup(0, 23, 11, "", "s", 12, 77, "a\nb").split("\n").len);
+    checks("fit: Thai letters are not cut in the middle", Anim::fit("กขค", 2), "กข");
     checki("sin 90", Anim::sin1000(90), 1000);
     checki("cos 180", Anim::cos1000(180), -1000);
     check("the plain radar has no colour", Anim::radar(400, 1600, 23, 11, "3 1").contains("\x1b["), false);

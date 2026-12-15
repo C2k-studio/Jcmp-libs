@@ -1,4 +1,4 @@
-// anim 0.4.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.4.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -214,6 +214,48 @@ struct Anim {
         i64 from = n - 6;
         if from < 0 { from = 0; }
         for i in from..n { out = out + "  " + ls[i] + "\n"; }
+        return out;
+    }
+
+    // how many letters a plain text has (a letter may be more than one byte)
+    static i64 letters(String t) {
+        i64 n = 0;
+        for i in 0..t.len { if ((t[i] & 255) & 192) != 128 { n += 1; } }
+        return n;
+    }
+
+    // the first `n` letters of a text (a letter is never cut in the middle); ANSI codes are not looked at: use it on plain text only
+    static String fit(String t, i64 n) {
+        if n < 1 { return ""; }
+        i64 seen = 0;
+        for i in 0..t.len {
+            i64 b = t[i] & 255;
+            if (b & 192) != 128 {
+                if seen == n { return t.slice(0, i) + ""; }
+                seen += 1;
+            }
+        }
+        return t;
+    }
+
+    // the same picture as scanup, but NO LINE IS WIDER THAN THE SCREEN (a line that wraps makes the picture one line taller than the tool thinks: every frame then lands
+    // lower and the frames pile up on the screen): the status is cut, the bar takes what is left, the log lines are cut. cols = the width of the terminal.
+    static String scanup_fit(i64 t, i64 w, i64 h, String blips, String status, i64 done, i64 total, String log, i64 cols) {
+        i64 room = cols - 1;
+        String out = Anim::radar_color(t, 1600, w, h, blips) + "\n";
+        String st = Anim::fit(status, room / 2);
+        String counts = " " + stg(done) + "/" + stg(total);
+        i64 barw = room - 4 - st.len - counts.len - 2;                  // "  " + spinner + " " + status + "  " + bar + counts
+        if barw > 20 { barw = 20; }
+        String bar = "";
+        if barw >= 4 { bar = "  " + Anim::bar(done, total, barw); }
+        out = out + Anim::fit("  " + Anim::spinner("braille", t) + " " + st + bar + counts, room) + "\n";
+        String[] ls = log.split("\n");
+        i64 n = ls.len;
+        if log.len == 0 { n = 0; }
+        i64 from = n - 6;
+        if from < 0 { from = 0; }
+        for i in from..n { out = out + Anim::fit("  " + ls[i], room) + "\n"; }
         return out;
     }
 
