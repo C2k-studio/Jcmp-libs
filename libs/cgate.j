@@ -1,4 +1,4 @@
-// cgate 0.4.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.4.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -445,6 +445,7 @@ struct Cgate {
                     jerr << "\x1b[2K" << Cgate::pad("total", namew) << " " << b << "  " << stg(finished) << "/" << stg(n) << " files  " << Cgate::size_text(sum_done) << "  " << Cgate::speed_text(sum_speed) << "\n";
                     drawn += 1;
                 }
+                jerr << "\x1b[J";                                          // what is left of a longer picture before (a block of four lines became a line): cleared
             }
         }
         if g_cgate_scene == 1 && tty && drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)

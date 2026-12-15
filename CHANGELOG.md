@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: cgate 0.4.1, animsfx 0.1.1
+* **Fixed (cgate 0.4.1): the leftover lines of a block of four lines** (after the block became a single line at the end of a download the old lines stayed under it and were overwritten by the next text); every frame ends with a clear of what is below. **animsfx 0.1.1: `radar_ping` is a real ping** (a bright tone with an overtone, 420 ms ring, and two echoes that come back weaker and lower; 1 s).
+
 ## 2026-12-15: anim 0.4.1
 * **Added: the blip colours `r` (red: stuck, obsolete or with a bug) and `w` (white: normal)**; g green is new, y yellow an older version to update, n grey absent.
 

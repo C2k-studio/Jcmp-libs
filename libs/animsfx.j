@@ -1,4 +1,4 @@
-// animsfx 0.1.0 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
+// animsfx 0.1.1 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
 // (16 bit, mono, 22050 Hz).   #import <animsfx>
 //   Sfx::names()                 the names, one string: "radar_ping radar_sweep sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"
 //   Sfx::wav(name)               the bytes of the WAV file of a sound ("" for a name that is not known)
@@ -56,7 +56,7 @@ struct Sfx {
     }
 
     static i64 length_ms(String name) {
-        if name == "radar_ping" { return 600; }
+        if name == "radar_ping" { return 1000; }
         if name == "radar_sweep" { return 900; }
         if name == "sonar_ping" { return 1100; }
         if name == "scanner_sweep" { return 700; }
@@ -77,8 +77,11 @@ struct Sfx {
         s = arr(ms * 22050 / 1000 + 1);
         for i in 0..ms * 22050 / 1000 { s.push(0.0); }
         if name == "radar_ping" {
-            Sfx::tone(s, 0, 160, 1300.0, 9000, 14.0);
-            Sfx::tone(s, 240, 200, 1300.0, 3500, 12.0);                       // a weak echo
+            // the ping of a radar that finds a signal: a bright tone with a short drop in pitch, then the echoes that come back one after another, each weaker and lower
+            Sfx::tone(s, 0, 420, 1250.0, 9000, 7.5);
+            Sfx::tone(s, 0, 420, 2500.0, 1800, 9.0);                           // the bright overtone
+            Sfx::tone(s, 300, 400, 1200.0, 4200, 8.0);
+            Sfx::tone(s, 610, 380, 1150.0, 2000, 8.0);
         } else if name == "radar_sweep" {
             Sfx::sweep(s, 0, 900, 350.0, 1100.0, 7000, 0.35);
         } else if name == "sonar_ping" {
