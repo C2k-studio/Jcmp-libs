@@ -1,4 +1,4 @@
-// anim 0.5.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.6.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -530,5 +530,236 @@ struct Anim {
         for c in 0..tank { if c < fill { tk = tk + "█"; } else { tk = tk + "░"; } }
         tk = tk + "]";
         return "server " + p + "▶ " + tk + " " + stg(pct) + "%";
+    }
+
+    // ---------------------------------------------------------------- MORE SCENES (owner, 2026-12-15: "anim should have all kinds of animations"): every one is a pure function of the
+    // time t (ms) and returns h lines of w letters joined by "\n"; the same t gives the same picture. Anim::scene(name, ...) calls them by name.
+    static String scenes() { return "radar satellite wave stream audio data ecg orbit starfield ripple helix rocket signal hourglass bounce fireworks battery"; }
+
+    // an empty canvas of h rows of w spaces
+    static String[] canvas(i64 w, i64 h) {
+        String[] rows = arr(h + 1);
+        String blank = "";
+        for c in 0..w { blank = blank + " "; }
+        for r in 0..h { rows.push(blank + ""); }
+        return rows;
+    }
+
+    static String join(String[] rows, i64 h) {
+        String out = "";
+        for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
+        return out;
+    }
+
+    // ECG: a heartbeat line that runs across (a beat every 1.2 s)
+    static String ecg(i64 t, i64 w, i64 h) {
+        if w < 12 || h < 3 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        i64 mid = h / 2;
+        i64 beat = 24;                                            // columns of one beat
+        i64 shift = (t / 50) % beat;
+        for c in 0..w {
+            i64 p = (c + shift) % beat;                            // the place in the beat
+            i64 y = mid;
+            if p == 6 { y = mid - 1; } else if p == 8 { y = 0; } else if p == 9 { y = h - 1; } else if p == 11 { y = mid + 1; } else if p == 15 || p == 16 { y = mid - 1; }
+            rows[y] = Anim::put(rows[y] + "", c, "█");
+            if p == 7 { rows[mid - 1] = Anim::put(rows[mid - 1] + "", c, "▀"); }
+        }
+        return Anim::join(rows, h);
+    }
+
+    // ORBIT: a planet in the middle and moons that go round it on ellipses
+    static String orbit(i64 t, i64 w, i64 h) {
+        if w < 16 || h < 5 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        i64 cx = w / 2;
+        i64 cy = h / 2;
+        rows[cy] = Anim::put(rows[cy] + "", cx - 1, "(O)");
+        for k in 0..3 {
+            i64 rx = 4 + k * 3;
+            if rx > cx - 2 { rx = cx - 2; }
+            i64 ry = 1 + k;
+            if ry > cy { ry = cy; }
+            i64 deg = (t / (12 + k * 5) + k * 120) % 360;
+            i64 x = cx + rx * Anim::cos1000(deg) / 1000;
+            i64 y = cy + ry * Anim::sin1000(deg) / 1000;
+            if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, "●○◦".slice(k * 3, k * 3 + 3) + ""); }
+        }
+        return Anim::join(rows, h);
+    }
+
+    // STARFIELD: stars fly past from the right to the left, the near ones fast and big
+    static String starfield(i64 t, i64 w, i64 h) {
+        if w < 10 || h < 3 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        for k in 0..w / 2 {
+            i64 y = Anim::noise(k, 5) % h;
+            i64 speed = 1 + Anim::noise(k, 9) % 3;
+            i64 x = (Anim::noise(k, 13) % w - (t / 60) * speed) % w;
+            if x < 0 { x = x + w; }
+            String star = "·";
+            if speed == 2 { star = "+"; } else if speed == 3 { star = "*"; }
+            rows[y] = Anim::put(rows[y] + "", x, star);
+        }
+        return Anim::join(rows, h);
+    }
+
+    // RIPPLE: rings that spread from the middle and fade (three at a time)
+    static String ripple(i64 t, i64 w, i64 h) {
+        if w < 12 || h < 5 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        i64 cx = w / 2;
+        i64 cy = h / 2;
+        for k in 0..3 {
+            i64 age = (t / 70 + k * 6) % 18;                         // the radius grows with the age
+            i64 rx = age;
+            i64 ry = age / 2;
+            String ch = "o";
+            if age > 12 { ch = "·"; } else if age > 7 { ch = "°"; }
+            for deg in 0..24 {
+                i64 a = deg * 15;
+                i64 x = cx + rx * Anim::cos1000(a) / 1000;
+                i64 y = cy + ry * Anim::sin1000(a) / 1000;
+                if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, ch); }
+            }
+        }
+        return Anim::join(rows, h);
+    }
+
+    // HELIX: a double helix (two strands that cross) that turns along the line
+    static String helix(i64 t, i64 w, i64 h) {
+        if w < 10 || h < 3 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        i64 mid = h / 2;
+        for c in 0..w {
+            i64 deg = (c * 30 + t / 6) % 360;
+            i64 y1 = mid + (h / 2 - 0) * Anim::sin1000(deg) / 1000;
+            i64 y2 = mid - (h / 2 - 0) * Anim::sin1000(deg) / 1000;
+            if y1 < 0 { y1 = 0; } if y1 >= h { y1 = h - 1; }
+            if y2 < 0 { y2 = 0; } if y2 >= h { y2 = h - 1; }
+            rows[y1] = Anim::put(rows[y1] + "", c, "●");
+            rows[y2] = Anim::put(rows[y2] + "", c, "○");
+            if c % 4 == 0 && y1 != y2 {                                // the rungs
+                i64 lo = y1; i64 hi = y2;
+                if lo > hi { lo = y2; hi = y1; }
+                for y in lo + 1..hi { rows[y] = Anim::put(rows[y] + "", c, "│"); }
+            }
+        }
+        return Anim::join(rows, h);
+    }
+
+    // ROCKET: a rocket climbs as the percent grows (an upload), with a flame; the sky has stars, the ground a line
+    static String rocket(i64 t, i64 w, i64 h, i64 pct) {
+        if w < 8 || h < 6 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        for k in 0..6 { rows[Anim::noise(k, 3) % (h - 2)] = Anim::put(rows[Anim::noise(k, 3) % (h - 2)] + "", Anim::noise(k, 17) % w, "·"); }
+        i64 x = w / 2;
+        i64 y = (h - 4) - pct * (h - 4) / 100;                       // the top of the rocket
+        rows[y] = Anim::put(rows[y] + "", x, "▲");
+        if y + 1 < h { rows[y + 1] = Anim::put(rows[y + 1] + "", x - 1, "▐█▌"); }
+        if y + 2 < h { rows[y + 2] = Anim::put(rows[y + 2] + "", x - 1, "/█\\"); }
+        String flame = "▼";
+        if (t / 100) % 2 == 0 { flame = "▽"; }
+        if y + 3 < h { rows[y + 3] = Anim::put(rows[y + 3] + "", x, flame); }
+        String ground = "";
+        for c in 0..w { ground = ground + "▔"; }
+        rows[h - 1] = ground;
+        return Anim::join(rows, h);
+    }
+
+    // SIGNAL: the bars of a signal fill one after the other (connecting):  ▂▄▆█  one line
+    static String signal(i64 t, i64 w) {
+        String[] bars = "▂ ▄ ▆ █".split(" ");
+        i64 on = (t / 250) % 5;
+        String s = "";
+        for k in 0..4 { if k < on { s = s + bars[k]; } else { s = s + "·"; } }
+        return s;
+    }
+
+    // HOURGLASS: four frames (the sand runs, then it turns), 5 lines of 7 letters
+    static String hourglass(i64 t) {
+        i64 f = (t / 400) % 4;
+        String top = "▀▀▀▀▀▀▀";
+        if f == 0 { return " ═════ \n  ▓▓▓  \n   ▒   \n  ░░░  \n ═════ "; }
+        if f == 1 { return " ═════ \n  ░▓░  \n   ▒   \n  ▒▒▒  \n ═════ "; }
+        if f == 2 { return " ═════ \n   ░   \n   ▒   \n ▓▓▓▓▓ \n ═════ "; }
+        return " ═════ \n ▓▓▓▓▓ \n   ▒   \n   ░   \n ═════ ";
+    }
+
+    // BOUNCE: a ball bounces along a line (w letters wide, 3 lines)
+    static String bounce(i64 t, i64 w) {
+        if w < 8 { return ""; }
+        String[] rows = Anim::canvas(w, 3);
+        i64 span = w - 2;
+        i64 ph = (t / 45) % (span * 2);
+        i64 x = ph;
+        if ph >= span { x = span * 2 - ph - 1; }
+        i64 hop = (t / 90) % 6;
+        i64 up = hop;
+        if hop > 3 { up = 6 - hop; }
+        i64 y = 2 - up / 2;
+        if y < 0 { y = 0; }
+        rows[y] = Anim::put(rows[y] + "", x, "●");
+        String ground = "";
+        for c in 0..w { ground = ground + "▔"; }
+        rows[2] = Anim::put(rows[2] + "", 0, ground);
+        if y == 2 { rows[2] = Anim::put(rows[2] + "", x, "●"); }
+        return Anim::join(rows, 3);
+    }
+
+    // FIREWORKS: bursts that open and fall (three at different times)
+    static String fireworks(i64 t, i64 w, i64 h) {
+        if w < 14 || h < 5 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        for k in 0..3 {
+            i64 age = (t / 80 + k * 9) % 27;
+            i64 cx = 4 + Anim::noise(k, (t / 80 + k * 9) / 27) % (w - 8);
+            i64 cy = 1 + Anim::noise(k, 77) % (h / 2);
+            if age < 6 {
+                i64 y = h - 1 - age * (h - 1 - cy) / 6;
+                rows[y] = Anim::put(rows[y] + "", cx, "|");
+            } else {
+                i64 r = age - 6;
+                String ch = "*";
+                if r > 8 { ch = "·"; } else if r > 4 { ch = "+"; }
+                for deg in 0..8 {
+                    i64 a = deg * 45;
+                    i64 x = cx + r * Anim::cos1000(a) / 700;
+                    i64 y = cy + r * Anim::sin1000(a) / 1400 + r / 4;
+                    if y >= 0 && y < h { rows[y] = Anim::put(rows[y] + "", x, ch); }
+                }
+            }
+        }
+        return Anim::join(rows, h);
+    }
+
+    // BATTERY: a battery that fills with the percent:  [██████░░░░]▮ 60%
+    static String battery(i64 pct) {
+        i64 fill = pct * 10 / 100;
+        String b = "[";
+        for c in 0..10 { if c < fill { b = b + "█"; } else { b = b + "░"; } }
+        return b + "]▮ " + stg(pct) + "%";
+    }
+
+    // a scene by its name (the names are in Anim::scenes()); pct and rate matter to the ones that show a download
+    static String scene(String name, i64 t, i64 w, i64 h, i64 pct, i64 rate) {
+        if name == "radar" { return Anim::radar_color(t, 1600, 23, 11, ""); }
+        if name == "satellite" { return Anim::satellite(t, w, h, pct, rate); }
+        if name == "wave" { return Anim::wave(t, w, h, pct, 100); }
+        if name == "stream" { return Anim::stream(t, w, pct, rate); }
+        if name == "audio" { return Anim::audio(t, w, h); }
+        if name == "data" { return Anim::data(t, w, h); }
+        if name == "ecg" { return Anim::ecg(t, w, h); }
+        if name == "orbit" { return Anim::orbit(t, w, h); }
+        if name == "starfield" { return Anim::starfield(t, w, h); }
+        if name == "ripple" { return Anim::ripple(t, w, h); }
+        if name == "helix" { return Anim::helix(t, w, h); }
+        if name == "rocket" { return Anim::rocket(t, w, h, pct); }
+        if name == "signal" { return Anim::signal(t, w); }
+        if name == "hourglass" { return Anim::hourglass(t); }
+        if name == "bounce" { return Anim::bounce(t, w); }
+        if name == "fireworks" { return Anim::fireworks(t, w, h); }
+        if name == "battery" { return Anim::battery(pct); }
+        return "";
     }
 }

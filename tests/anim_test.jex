@@ -144,6 +144,28 @@ i64 main() {
     check("stream: the server, the pipe, the tank", stm.starts_with("server ") && stm.contains("▶") && stm.contains("40%"), true);
     check("stream: it moves", Anim::stream(0, 50, 40, 1) != Anim::stream(400, 50, 40, 1), true);
     check("stream: not wider than the screen (50)", Anim::letters(stm) <= 50, true);
+    String[] scn = Anim::scenes().split(" ");
+    check("scenes: seventeen names", scn.len == 17, true);
+    for i in 0..scn.len {
+        String sn = scn[i] + "";
+        if sn == "radar" || sn == "battery" || sn == "signal" || sn == "hourglass" { continue; }
+        String p1 = Anim::scene(sn, 1700, 36, 7, 55, 2);
+        String p2 = Anim::scene(sn, 1700, 36, 7, 55, 2);
+        String p3 = Anim::scene(sn, 3450, 36, 7, 55, 2);
+        if sn == "stream" || sn == "rocket" { p3 = Anim::scene(sn, 3450, 36, 7, 80, 3); }
+        check("scene " + sn + ": it is drawn", p1.len > 0, true);
+        check("scene " + sn + ": the same time, the same picture", p1 == p2, true);
+        check("scene " + sn + ": it moves", p1 != p3, true);
+        bool fit = true;
+        String[] pl = p1.split("\n");
+        for k in 0..pl.len { if Anim::letters(pl[k] + "") > 36 { fit = false; } }
+        check("scene " + sn + ": no line wider than 36", fit, true);
+    }
+    check("battery shows the percent", Anim::battery(55) == "[█████░░░░░]▮ 55%", true);
+    checki("hourglass: 5 lines", Anim::hourglass(0).split("\n").len, 5);
+    check("signal fills up with time", Anim::signal(0, 4) != Anim::signal(1100, 4), true);
+    check("rocket climbs with the percent", Anim::rocket(0, 30, 8, 10) != Anim::rocket(0, 30, 8, 90), true);
+    check("an unknown scene gives nothing", Anim::scene("nosuch", 0, 30, 6, 0, 0) == "", true);
     checki("sin 90", Anim::sin1000(90), 1000);
     checki("cos 180", Anim::cos1000(180), -1000);
     check("the plain radar has no colour", Anim::radar(400, 1600, 23, 11, "3 1").contains("\x1b["), false);

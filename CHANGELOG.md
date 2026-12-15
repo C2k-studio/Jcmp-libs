@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.6.0
+* **Added: the scenes `ecg orbit starfield ripple helix rocket signal hourglass bounce fireworks battery` and `Anim::scene(name, ...)` / `Anim::scenes()`** (seventeen names with the ones before). Tests 139.
+
 ## 2026-12-15: anim 0.5.0, cgate 0.5.0
 * **Added: the looks of a download: `Anim::satellite`, `Anim::stream` (and `Anim::wave`)** and **`Cgate::look(name)`** (satellite, wave, stream, radar, none) that draws the chosen one over the bars of `get_many`; the line of the total is cut to the screen.
 

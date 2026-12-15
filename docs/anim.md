@@ -39,3 +39,20 @@ All of them are pure (the same time gives the same picture) and return lines joi
 | **stream** | `Anim::stream(t, w, pct, rate)` | `server ▓═══▓═══▓═══▶ [█████░░░] 64%`: blocks of data flow through a pipe into a tank |
 | **radar** | `Cgate::look("radar")` | the radar of the scan, a dot for each file (the combo) |
 `Cgate::look("satellite" \| "wave" \| "stream" \| "radar" \| "none")` chooses what `Cgate::get_many` draws over its bars (the percent and the speed are those of all the files); every line is cut to the width of the screen. In `cnf` the variable `CNF_LOOK` chooses (satellite by default).
+
+## More scenes (owner, 2026-12-15: "anim should have all kinds of animations")
+`Anim::scenes()` lists the names, `Anim::scene(name, t, w, h, pct, rate)` draws one by its name (pure: the same t, the same picture; no line wider than w):
+| Name | What it is |
+|---|---|
+| `ecg` | a heartbeat line that runs across |
+| `orbit` | a planet and moons that go round it |
+| `starfield` | stars fly past (the near ones fast and big) |
+| `ripple` | rings that spread from the middle |
+| `helix` | a double helix that turns |
+| `rocket` | a rocket that climbs as the percent grows (an upload) |
+| `signal` | the bars of a signal that fill up (connecting) |
+| `hourglass` | the sand runs, then it turns |
+| `bounce` | a ball that bounces along a line |
+| `fireworks` | bursts that open and fall |
+| `battery` | `[█████░░░░░]▮ 55%` |
+and the ones before: `radar`, `satellite`, `wave`, `stream`, `audio`, `data`.
