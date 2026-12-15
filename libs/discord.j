@@ -1,4 +1,4 @@
-// discord 0.2.3 -- a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen).   #import <discord>   (needs <web>, <websocket>; license: MPL-2.0)
+// discord 0.2.4 -- a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen).   #import <discord>   (needs <web>, <websocket>; license: MPL-2.0)
 //   Discord bot = Discord::bot("TOKEN-of-the-bot");
 //   bot.send(channel, "hello")?;                              // channel: the number of the channel (as text: Discord numbers are big)
 //   DcMessages ms = bot.messages(channel, last_id, 20)?;       // the messages after last_id ("" = the newest ones), oldest first
@@ -273,21 +273,24 @@ struct Gw {
 
     static Result<DiscordGateway, Error> connect_at(String url, String token, i64 intents) {
         Result<WebSocket, Error> r = Ws::connect(url, "");
-        switch r {
-            Result::Ok(w): {
-                DiscordGateway g;
-                g.ws = w;
-                g.token = token + "";
-                g.intents = intents;
-                g.interval = 0;
-                g.next_beat = 0;
-                g.seq = 0 - 1;
-                g.identified = false;
-                return Result<DiscordGateway, Error>::Ok(g);
+        String why = "";
+        if r.is_err() {
+            switch r {
+                Result::Err(e): { why = e.message + ""; }
+                Result::Ok(w0): { }
             }
-            Result::Err(e): { return Result<DiscordGateway, Error>::Err(Error::make(e.kind, e.message)); }
+            if why.len == 0 { why = "connect failed"; }
+            return Result<DiscordGateway, Error>::Err(Error::make(ErrorKind::Io, why));
         }
-        return Result<DiscordGateway, Error>::Err(Error::make(ErrorKind::Io, "connect failed"));
+        DiscordGateway g;
+        g.ws = r.take();                                  // a value that frees itself moves out of the result by take()
+        g.token = token + "";
+        g.intents = intents;
+        g.interval = 0;
+        g.next_beat = 0;
+        g.seq = 0 - 1;
+        g.identified = false;
+        return Result<DiscordGateway, Error>::Ok(g);
     }
 
     static Result<DiscordGateway, Error> connect(String token, i64 intents) {

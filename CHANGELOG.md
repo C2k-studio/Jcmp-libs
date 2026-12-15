@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: discord 0.2.4
+* **Fixed: `discord` did not compile with the compiler 1.2.49.5** (`g.ws = w` moved a WebSocket out of a `switch`; it is `r.take()` now). The other libraries were compiled one by one with the current compiler: all pass (console, os, heap, glapp need a `#target` / their own functions: they are for the machine without an OS and the game, not for a stub).
+
 ## 2026-12-15: cgate 0.3.0, anim 0.3.1
 * **Added: the scene "combo"** (`Cgate::scene(true)`: the radar over the bars of `get_many`) and `Anim::dot(name, colour)` (where a dot goes); the four names (radar, bars, spin, combo) are in `docs/anim.md`.
 
