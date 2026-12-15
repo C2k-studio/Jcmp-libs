@@ -1,4 +1,4 @@
-// cgate 0.4.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.5.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -17,7 +17,7 @@
 String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
 i64 g_cgate_style;                        // 0 blocks for one or two downloads, 1 always lines (Cgate::style)
-i64 g_cgate_scene;                        // 1: get_many draws the radar over its bars (the scene "combo"); set by Cgate::scene
+i64 g_cgate_scene;                        // what get_many draws over its bars: 0 nothing, 1 the radar (the scene "combo"), 2 satellite, 3 wave, 4 stream (Cgate::look); set by Cgate::scene
 i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
 String g_cgate_label;
 i64 g_cgate_has_ok;                       // 1 when g_cgate_last_ok holds an address (a global String starts as null)
@@ -239,6 +239,15 @@ struct Cgate {
     // the look: 0 the block of four lines for one or two downloads (the default), 1 always a line for each file
     static void style(i64 v) { g_cgate_style = v; }
     static void scene(bool on) { if on { g_cgate_scene = 1; } else { g_cgate_scene = 0; } }
+    // the look of a download (owner, 2026-12-15): "satellite" (a communication satellite sends the data down), "wave" (a wave that rises with the percent), "stream" (blocks of data
+    // flow through a pipe into a tank), "radar" (the combo) or "none" (only the bars)
+    static void look(String name) {
+        g_cgate_scene = 0;
+        if name == "radar" { g_cgate_scene = 1; }
+        else if name == "satellite" { g_cgate_scene = 2; }
+        else if name == "wave" { g_cgate_scene = 3; }
+        else if name == "stream" { g_cgate_scene = 4; }
+    }
     static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
     static String pad(String s, i64 n) {
         String r = s;
@@ -322,6 +331,8 @@ struct Cgate {
         i64 start = Time::now_ms();
         i64 last = start;
         i64 drawn = 0;
+        i64 scene_pct = 0;                                      // the percent and the speed of ALL the files, for the look of the download (satellite, wave, stream)
+        i64 scene_speed = 0;
         while finished < n {
             while running < jobs && next < n {
                 String[] mirrors = Cgate::raw(specs[next]).split("|");
@@ -387,6 +398,19 @@ struct Cgate {
                     String pic = Anim::radar_color(Time::now_ms() - start, 1600, 23, 11, blips);
                     String[] pl = pic.split("\n");
                     for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
+                } else if g_cgate_scene >= 2 && cols >= 30 {                          // satellite, wave or stream: over the bars, with the percent and the speed of all the files
+                    i64 tnow = Time::now_ms() - start;
+                    i64 rate = 0;
+                    if scene_speed >= 100000 { rate = 1; }
+                    if scene_speed >= 1000000 { rate = 2; }
+                    if scene_speed >= 5000000 { rate = 3; }
+                    i64 sw = cols - 1;
+                    String pic = "";
+                    if g_cgate_scene == 2 { if sw > 34 { sw = 34; } pic = Anim::satellite(tnow, sw, 6, scene_pct, rate); }
+                    else if g_cgate_scene == 3 { if sw > 40 { sw = 40; } pic = Anim::wave(tnow, sw, 5, scene_pct, 100); }
+                    else { if sw > 60 { sw = 60; } pic = Anim::stream(tnow, sw, scene_pct, rate); }
+                    String[] pl = pic.split("\n");
+                    for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
                 }
                 i64 namew = 14;
                 if cols < 70 { namew = 10; }
@@ -442,13 +466,16 @@ struct Cgate {
                 if n > 1 {
                     String b = Cgate::bar(sum_done, sum_total, barw, tick);
                     if !known { b = Cgate::bar(sum_done, 0 - 1, barw, tick); }
-                    jerr << "\x1b[2K" << Cgate::pad("total", namew) << " " << b << "  " << stg(finished) << "/" << stg(n) << " files  " << Cgate::size_text(sum_done) << "  " << Cgate::speed_text(sum_speed) << "\n";
+                    String tline = Cgate::pad("total", namew) + " " + b + "  " + stg(finished) + "/" + stg(n) + " files  " + Cgate::size_text(sum_done) + "  " + Cgate::speed_text(sum_speed);
+                    jerr << "\x1b[2K" << Cgate::cut_letters(tline, cols - 1) << "\n";                // a line never wider than the screen
                     drawn += 1;
                 }
+                if sum_total > 0 { scene_pct = sum_done * 100 / sum_total; if scene_pct > 100 { scene_pct = 100; } }
+                scene_speed = sum_speed;
                 jerr << "\x1b[J";                                          // what is left of a longer picture before (a block of four lines became a line): cleared
             }
         }
-        if g_cgate_scene == 1 && tty && drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)
+        if g_cgate_scene >= 1 && tty && drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)
         g_cgate_has_label = 0;
         return failed;
     }

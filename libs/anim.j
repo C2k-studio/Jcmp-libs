@@ -1,4 +1,4 @@
-// anim 0.4.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.5.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -428,5 +428,107 @@ struct Anim {
             out = out + s;
         }
         return out;
+    }
+
+    // ---------------------------------------------------------------- the looks of a DOWNLOAD (owner, 2026-12-15): satellite, wave (Anim::wave), stream
+    // SATELLITE: a communication satellite crosses the sky; from it the data comes down to a ground station in packets (↓): more packets the faster the download (rate 0..3);
+    // the ground station fills as the download goes (pct 0..100). w x h cells (h from 5), lines joined by "\n".
+    static String satellite(i64 t, i64 w, i64 h, i64 pct, i64 rate) {
+        if w < 16 || h < 5 { return ""; }
+        i64 gx = w / 2;                                           // the ground station
+        i64 span = w - 8;
+        i64 phase = (t / 140) % (span * 2);
+        i64 sx = phase;
+        if phase >= span { sx = span * 2 - phase - 1; }          // it goes to and fro
+        sx = sx + 3;
+        String[] rows = arr(h + 1);
+        for r in 0..h {
+            String row = "";
+            for c in 0..w { row = row + " "; }
+            rows.push(row);
+        }
+        // stars
+        for k in 0..6 {
+            i64 x = Anim::noise(k, 11) % w;
+            i64 y = Anim::noise(k, 29) % 2;
+            if (t / 300 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
+        }
+        rows[0] = Anim::put(rows[0] + "", sx - 2, "_[=]_");
+        // the beam: from under the satellite to the ground; packets run down it
+        i64 beam_h = h - 3;
+        for k in 1..beam_h + 1 {
+            i64 x = sx + (gx - sx) * k / (beam_h + 1);
+            rows[k] = Anim::put(rows[k] + "", x, "·");
+        }
+        i64 packets = 1 + rate;
+        for p in 0..packets {
+            i64 pos = (t / 90 + p * (beam_h + 1) / packets) % (beam_h + 1);
+            i64 k = pos + 1;
+            if k <= beam_h { i64 x = sx + (gx - sx) * k / (beam_h + 1); rows[k] = Anim::put(rows[k] + "", x, "↓"); }
+        }
+        // the ground station: a dish and a tank that fills with pct
+        rows[h - 2] = Anim::put(rows[h - 2] + "", gx - 4, "___/███\\___");
+        String tank = "[";
+        i64 tw = w - 10;
+        i64 fill = pct * tw / 100;
+        for c in 0..tw { if c < fill { tank = tank + "█"; } else { tank = tank + "░"; } }
+        tank = tank + "] " + stg(pct) + "%";
+        rows[h - 1] = tank;
+        String out = "";
+        for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
+        return out;
+    }
+
+    // puts `text` into the line `row` from column x (the line keeps its width in letters: one letter of text for one letter of row)
+    static String put(String row, i64 x, String text) {
+        String[] r = arr(row.len + 1);
+        // the row is a row of letters (some of them 3 bytes): work with letters
+        String out = "";
+        i64 n = Anim::letters(row);
+        String[] cells = arr(n + 1);
+        i64 at = 0;
+        i64 i = 0;
+        while i < row.len {
+            i64 b = row[i] & 255;
+            i64 len = 1;
+            if b >= 240 { len = 4; } else if b >= 224 { len = 3; } else if b >= 192 { len = 2; }
+            cells.push(row.slice(i, i + len) + "");
+            i += len;
+        }
+        i64 j = 0;
+        i64 tl = Anim::letters(text);
+        String[] tcells = arr(tl + 1);
+        i64 q = 0;
+        while q < text.len {
+            i64 b2 = text[q] & 255;
+            i64 len2 = 1;
+            if b2 >= 240 { len2 = 4; } else if b2 >= 224 { len2 = 3; } else if b2 >= 192 { len2 = 2; }
+            tcells.push(text.slice(q, q + len2) + "");
+            q += len2;
+        }
+        for k in 0..tcells.len {
+            i64 pos = x + k;
+            if pos >= 0 && pos < cells.len { cells[pos] = tcells[k]; }
+        }
+        for k in 0..cells.len { out = out + cells[k]; }
+        return out;
+    }
+
+    // STREAM: data blocks flow from the server through a pipe into a tank:   server ══▓▓══▓══▓▓══▶ [█████░░░] 64%   (a line of w letters; `rate` 0..3 = how many blocks)
+    static String stream(i64 t, i64 w, i64 pct, i64 rate) {
+        i64 tank = 12;
+        i64 pipe = w - 7 - 2 - (tank + 2) - 5;                        // "server " + pipe + "▶ " + [tank] + " 100%"
+        if pipe < 6 { pipe = 6; }
+        String p = "";
+        i64 blocks = 2 + rate * 2;
+        for c in 0..pipe {
+            i64 off = (c + t / 80) % (pipe / blocks + 1);
+            if off == 0 { p = p + "▓"; } else { p = p + "═"; }
+        }
+        String tk = "[";
+        i64 fill = pct * tank / 100;
+        for c in 0..tank { if c < fill { tk = tk + "█"; } else { tk = tk + "░"; } }
+        tk = tk + "]";
+        return "server " + p + "▶ " + tk + " " + stg(pct) + "%";
     }
 }

@@ -30,3 +30,12 @@ The time is in milliseconds, a part is in thousandths (0..1000). Nothing is writ
 | **Wave Loading** | `Anim::wave(t, w, h, done, total)` | a wave slides along; the part that is done is filled with `█` and water `▒` under it, the rest is `░` |
 
 All of them are pure (the same time gives the same picture) and return lines joined by `\n`. `Anim::size(n)` makes `12.5 MB`.
+
+## The looks of a DOWNLOAD (owner, 2026-12-15: "not only the radar: a communication satellite, or a wave")
+| Name | Function | What it draws |
+|---|---|---|
+| **satellite** (default) | `Anim::satellite(t, w, h, pct, rate)` | a communication satellite `_[=]_` crosses the sky; from it packets `↓` come down a beam to a ground station; more packets the faster the download (`rate` 0..3); the tank under the station fills with the percent |
+| **wave** | `Anim::wave(t, w, h, done, total)` | a wave slides along; the water `▒` rises under it as far as the download has come |
+| **stream** | `Anim::stream(t, w, pct, rate)` | `server ▓═══▓═══▓═══▶ [█████░░░] 64%`: blocks of data flow through a pipe into a tank |
+| **radar** | `Cgate::look("radar")` | the radar of the scan, a dot for each file (the combo) |
+`Cgate::look("satellite" \| "wave" \| "stream" \| "radar" \| "none")` chooses what `Cgate::get_many` draws over its bars (the percent and the speed are those of all the files); every line is cut to the width of the screen. In `cnf` the variable `CNF_LOOK` chooses (satellite by default).

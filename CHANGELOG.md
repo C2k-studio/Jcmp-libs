@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.5.0, cgate 0.5.0
+* **Added: the looks of a download: `Anim::satellite`, `Anim::stream` (and `Anim::wave`)** and **`Cgate::look(name)`** (satellite, wave, stream, radar, none) that draws the chosen one over the bars of `get_many`; the line of the total is cut to the screen.
+
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
