@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: busy 0.1.0
+* **Added: `busy`** (a spinner for a wait: `Busy::start(label)` / `Busy::done()`; the program splits in two on a terminal: one works, one draws; the same exit status; nothing on a pipe or with NO_COLOR). `tests/busy_test.py` (pty), `examples/busy_demo.jex`, `docs/busy.md`.
+
 ## 2026-12-15: anim 0.2.0
 * **Added: `Anim::radar_color`** (the radar in ANSI colour: the trail of the sweep in greens, the rings dim grey, the blips as green dots that flash bright when the sweep passes; a blip may have a colour word: `5 -2 y` yellow, `n` grey) and **the blips are drawn** (`radar` ignored them before); `Anim::sin1000`, `Anim::cos1000`. Tests 49.
 

@@ -1,0 +1,11 @@
+// busy_demo: a spinner while the program waits.   jexcmp busy_demo.jex -o busy_demo && ./busy_demo
+#import <stdlib>
+#import <busy>
+
+i64 main() {
+    Busy::start("waiting for the answer");
+    Time::sleep_ms(1500);
+    Busy::done();
+    jout << "the answer is 42\n";
+    return 3;
+}
