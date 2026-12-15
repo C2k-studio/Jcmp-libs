@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.4.0, cgate 0.4.0
+* **Added to anim: `download_block`, `multi`, `audio`, `data`, `wave`, `size`** (the looks of the owner list: Download Progress, Multi process, Audio Processing, Data Processing, Wave Loading). Tests 68. **cgate 0.4.0: the block of four lines** (File / bar / Downloaded / Speed) for one or two downloads, a line for each file for more (`Cgate::style(1)`: always lines).
+
 ## 2026-12-15: animsfx 0.1.0
 * **Added: `animsfx`** (the sounds of the animations, made in code: radar_ping radar_sweep sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected; `Sfx::wav / file / play / found`). Tests 45, `docs/animsfx.md`, `lessons/animsfx.md`, `examples/animsfx_demo.jex`.
 

@@ -1,4 +1,4 @@
-// anim 0.3.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.4.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -242,5 +242,147 @@ struct Anim {
             Result::Err(e): { return 0; }
         }
         return 0;
+    }
+
+    // ---------------------------------------------------------------- more looks (owner's list, 2026-12-15): download block, multi process, audio processing, data processing, wave loading
+    // the block of a download, four lines:  File: NAME / [████████░░░░] 80% / Downloaded: 800.0 MB / 1.0 GB / Speed: 12.5 MB/s   00:16 left
+    static String download_block(String name, i64 got, i64 total, i64 speed, i64 width) {
+        String b = "[";
+        String pc = "";
+        if total > 0 {
+            i64 fill = got * width / total;
+            if fill > width { fill = width; }
+            for i in 0..width { if i < fill { b = b + "█"; } else { b = b + "░"; } }
+            i64 pct = got * 100 / total;
+            if pct > 100 { pct = 100; }
+            pc = " " + stg(pct) + "%";
+        } else { for i in 0..width { b = b + "░"; } }
+        b = b + "]";
+        String of = Anim::size(got);
+        if total > 0 { of = Anim::size(got) + " / " + Anim::size(total); }
+        String left = "";
+        if total > 0 && speed > 0 && got < total {
+            i64 sec = (total - got) / speed;
+            String m = stg(sec / 60);
+            String r = stg(sec % 60);
+            if sec / 60 < 10 { m = "0" + m; }
+            if sec % 60 < 10 { r = "0" + r; }
+            left = "   " + m + ":" + r + " left";
+        }
+        String sp = "-";
+        if speed > 0 { sp = Anim::size(speed) + "/s"; }
+        return "File: " + name + "\n" + b + pc + "\nDownloaded: " + of + "\nSpeed: " + sp + left;
+    }
+
+    // 1.5 kB, 12.5 MB, 1.0 GB
+    static String size(i64 n) {
+        if n < 0 { return "?"; }
+        if n < 1000 { return stg(n) + " B"; }
+        if n < 1000000 { i64 t = (n * 10 + 500) / 1000; return stg(t / 10) + "." + stg(t % 10) + " kB"; }
+        if n < 1000000000 { i64 t = (n / 1000 * 10 + 500) / 1000; return stg(t / 10) + "." + stg(t % 10) + " MB"; }
+        i64 t = (n / 1000000 * 10 + 500) / 1000;
+        return stg(t / 10) + "." + stg(t % 10) + " GB";
+    }
+
+    // MULTI PROCESS: a line for each process:  NAME  [██████░░░░] 60%  state;  items: "name|percent|state" joined by "\n" (state: run, done, fail, wait)
+    static String multi(String items, i64 width) {
+        String[] ls = items.split("\n");
+        String out = "";
+        i64 namew = 0;
+        for i in 0..ls.len { String[] p = ls[i].split("|"); if p.len >= 1 && p[0].len > namew { namew = p[0].len; } }
+        for i in 0..ls.len {
+            String[] p = ls[i].split("|");
+            if p.len < 3 { continue; }
+            String nm = p[0] + "";
+            while nm.len < namew { nm = nm + " "; }
+            i64 pct = Anim::num(p[1] + "");
+            String mark = "·";
+            if (p[2] + "") == "run" { mark = "▶"; } else if (p[2] + "") == "done" { mark = "✓"; } else if (p[2] + "") == "fail" { mark = "✗"; }
+            String line = mark + " " + nm + " [";
+            i64 fill = pct * width / 100;
+            for k in 0..width { if k < fill { line = line + "█"; } else { line = line + "░"; } }
+            line = line + "] " + stg(pct) + "%";
+            if out.len > 0 { out = out + "\n"; }
+            out = out + line;
+        }
+        return out;
+    }
+
+    // a number from t that looks like a random one but is the same every time (0..999)
+    static i64 noise(i64 a, i64 b) {
+        i64 v = (a * 73856093 + b * 19349663 + 83492791) % 1000003;
+        if v < 0 { v = 0 - v; }
+        return v % 1000;
+    }
+
+    // AUDIO PROCESSING: an equaliser of w columns, h lines high, the bars jump with the time (a bar changes every 90 ms); lines joined by "\n"
+    static String audio(i64 t, i64 w, i64 h) {
+        String[] eighth = "▁ ▂ ▃ ▄ ▅ ▆ ▇ █".split(" ");
+        i64 step = t / 90;
+        String out = "";
+        for row in 0..h {
+            i64 line = h - 1 - row;
+            String s = "";
+            for c in 0..w {
+                i64 a = Anim::noise(c, step);
+                i64 b = Anim::noise(c, step + 1);
+                i64 frac = (t % 90) * 1000 / 90;
+                i64 level = (a * (1000 - frac) + b * frac) / 1000;          // the bar glides from one value to the next
+                level = level * (700 + 300 * (w - c) / w) / 1000;            // the low columns are taller (like music)
+                i64 units = level * h * 8 / 1000;
+                i64 base = line * 8;
+                if units >= base + 8 { s = s + "█"; }
+                else if units > base { s = s + eighth[units - base - 1]; }
+                else { s = s + " "; }
+            }
+            if row > 0 { out = out + "\n"; }
+            out = out + s;
+        }
+        return out;
+    }
+
+    // DATA PROCESSING: streams of data (0 1 and hex letters) run down w columns, h lines; the head of every stream is a bright #
+    static String data(i64 t, i64 w, i64 h) {
+        String digits = "0123456789ABCDEF";
+        i64 step = t / 70;
+        String out = "";
+        for row in 0..h {
+            String s = "";
+            for c in 0..w {
+                i64 speed = 1 + Anim::noise(c, 7) % 3;
+                i64 head = (step * speed / 2 + Anim::noise(c, 3)) % (h + 6);
+                i64 d = head - row;
+                if d == 0 { s = s + "#"; }
+                else if d > 0 && d < 5 { s = s + digits.slice(Anim::noise(c * 31 + row, step / 3) % 16, Anim::noise(c * 31 + row, step / 3) % 16 + 1); }
+                else { s = s + " "; }
+            }
+            if row > 0 { out = out + "\n"; }
+            out = out + s;
+        }
+        return out;
+    }
+
+    // WAVE LOADING: a wave of w columns, h lines high, slides along; the part that is done (done/total) is drawn with █, the rest with ░ (a line of the wave in the middle)
+    static String wave(i64 t, i64 w, i64 h, i64 done, i64 total) {
+        i64 reach = 0;
+        if total > 0 { reach = done * w / total; }
+        i64[] ys = arr(w + 1);
+        for c in 0..w {
+            double ph = (double)c / 5.0 + (double)t / 220.0;
+            double y = (Math::sin(ph) + 1.0) / 2.0;
+            ys.push((i64)(y * (double)(h - 1) + 0.5));
+        }
+        String out = "";
+        for row in 0..h {
+            String s = "";
+            for c in 0..w {
+                if ys[c] == row { if c < reach { s = s + "█"; } else { s = s + "░"; } }
+                else if ys[c] > row && c < reach { s = s + "▒"; }                       // the water under the wave, only where it is done
+                else { s = s + " "; }
+            }
+            if row > 0 { out = out + "\n"; }
+            out = out + s;
+        }
+        return out;
     }
 }

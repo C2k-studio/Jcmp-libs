@@ -1,4 +1,4 @@
-// cgate 0.3.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.4.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -16,6 +16,7 @@
 #import <anim>
 String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
+i64 g_cgate_style;                        // 0 blocks for one or two downloads, 1 always lines (Cgate::style)
 i64 g_cgate_scene;                        // 1: get_many draws the radar over its bars (the scene "combo"); set by Cgate::scene
 i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
 String g_cgate_label;
@@ -177,6 +178,33 @@ struct Cgate {
         if r < 10 { b = "0" + b; }
         return a + ":" + b;
     }
+    // the block of one download (owner, 2026-12-15): four lines
+    //   File: game.zip
+    //   [████████████░░░░] 80%
+    //   Downloaded: 800.0 MB / 1.0 GB
+    //   Speed: 12.5 MB/s   00:16 left
+    static String block(String name, i64 got, i64 total, i64 speed, i64 tick, i64 width) {
+        String b = "[";
+        String pc = "";
+        if total > 0 {
+            i64 fill = got * width / total;
+            if fill > width { fill = width; }
+            for i in 0..width { if i < fill { b.append("█"); } else { b.append("░"); } }
+            i64 pct = got * 100 / total;
+            if pct > 100 { pct = 100; }
+            pc = " " + stg(pct) + "%";
+        } else {
+            i64 at = tick % width;
+            for i in 0..width { if i == at || i == at + 1 { b.append("█"); } else { b.append("░"); } }
+        }
+        b.append("]");
+        String of = Cgate::size_text(got);
+        if total > 0 { of = Cgate::size_text(got) + " / " + Cgate::size_text(total); }
+        String left = "";
+        if total > 0 && speed > 0 && got < total { left = "   " + Cgate::eta_text((total - got) / speed) + " left"; }
+        return "File: " + name + "\n" + b + pc + "\nDownloaded: " + of + "\nSpeed: " + Cgate::speed_text(speed) + left;
+    }
+
     // [=====>    ] of `width` letters inside the brackets; with no total a moving mark
     static String bar(i64 done, i64 total, i64 width, i64 tick) {
         String b = "[";
@@ -196,6 +224,20 @@ struct Cgate {
     }
     // the name that the bar of the next download shows instead of the name of the file (once)
     // the scene "combo": the radar sweeps over the bars of get_many, a dot for each file (grey waiting, yellow coming, green done; a file whose name ends in .sums has none)
+    // the first `n` letters (a letter is never cut in the middle)
+    static String cut_letters(String t, i64 n) {
+        i64 seen = 0;
+        for i in 0..t.len {
+            i64 b = t[i] & 255;
+            if (b & 192) != 128 {
+                if seen == n { return t.slice(0, i) + ""; }
+                seen += 1;
+            }
+        }
+        return t;
+    }
+    // the look: 0 the block of four lines for one or two downloads (the default), 1 always a line for each file
+    static void style(i64 v) { g_cgate_style = v; }
     static void scene(bool on) { if on { g_cgate_scene = 1; } else { g_cgate_scene = 0; } }
     static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
     static String pad(String s, i64 n) {
@@ -355,9 +397,23 @@ struct Cgate {
                 i64 sum_total = 0;
                 bool known = true;
                 i64 sum_speed = 0;
+                i64 running_now = 0;
+                for i in 0..n { if state[i] == 1 { running_now += 1; } }
+                bool blocks = running_now <= 2 && cols >= 34 && g_cgate_style != 1;           // one or two downloads: the block of four lines for each; more: a line each
                 for i in 0..n {
                     String shown = Cgate::base_name(tos[i]);
                     if g_cgate_has_label == 1 && n == 1 { shown = g_cgate_label + ""; }
+                    if blocks && state[i] == 1 {
+                        i64 bw = cols - 12;
+                        if bw > 30 { bw = 30; }
+                        if bw < 8 { bw = 8; }
+                        sum_done += got[i];
+                        if total[i] > 0 { sum_total += total[i]; } else { known = false; }
+                        sum_speed += speed[i];
+                        String[] bl = Cgate::block(shown, got[i], total[i], speed[i], tick, bw).split("\n");
+                        for q in 0..bl.len { String one = bl[q] + ""; if one.len > cols - 1 && q != 1 { one = Cgate::cut_letters(one, cols - 1); } jerr << "\x1b[2K" << one << "\n"; drawn += 1; }
+                        continue;
+                    }
                     String name = Cgate::pad(shown, namew);
                     String line = "";
                     i64 pct = 0;

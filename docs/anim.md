@@ -19,3 +19,14 @@ The time is in milliseconds, a part is in thousandths (0..1000). Nothing is writ
 | **combo** | all of it together (update: look, ask, fetch, put in place) | the radar over the bars: the dots turn from grey to yellow to green as the files come | `Cgate::scene(true)` before `get_many` |
 
 `cnf update` is the combo: **radar** (looks, lists the older tools), the question, then **combo** (the radar over the **bars**), then the lines `installed X`.
+
+## More looks (owner's list, 2026-12-15)
+| Look | Function | What it draws |
+|---|---|---|
+| **Download progress** (4) | `Anim::download_block(name, got, total, speed, width)` | `File: game.zip` / `[████████████░░░░] 80%` / `Downloaded: 800.0 MB / 1.0 GB` / `Speed: 12.5 MB/s   00:16 left`. `Cgate::get_many` draws it for one or two downloads by itself (`Cgate::style(1)`: always a line for each file) |
+| **Multi process** (5) | `Anim::multi("name\|percent\|state\n...", width)` | a line for each process: `▶ beta  [██████░░░░░░] 50%`; states run (▶), done (✓), fail (✗), wait (·) |
+| **Audio Processing** | `Anim::audio(t, w, h)` | an equaliser: bars that jump and glide, the low columns taller |
+| **Data Processing** | `Anim::data(t, w, h)` | streams of data (0-9 A-F) run down the columns, the head of a stream is a bright `#` |
+| **Wave Loading** | `Anim::wave(t, w, h, done, total)` | a wave slides along; the part that is done is filled with `█` and water `▒` under it, the rest is `░` |
+
+All of them are pure (the same time gives the same picture) and return lines joined by `\n`. `Anim::size(n)` makes `12.5 MB`.
