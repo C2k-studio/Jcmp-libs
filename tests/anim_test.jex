@@ -166,6 +166,11 @@ i64 main() {
     check("signal fills up with time", Anim::signal(0, 4) != Anim::signal(1100, 4), true);
     check("rocket climbs with the percent", Anim::rocket(0, 30, 8, 10) != Anim::rocket(0, 30, 8, 90), true);
     check("an unknown scene gives nothing", Anim::scene("nosuch", 0, 30, 6, 0, 0) == "", true);
+    String rdy = Anim::satellite_ready(3000, 36, 7, "press y");
+    checki("satellite_ready: h lines", rdy.split("\n").len, 7);
+    check("satellite_ready: the panels are open and it says READY when the link is whole", rdy.contains("══╪[◉]╪══") && rdy.contains("READY: press y"), true);
+    check("satellite_ready: at the start it is still preparing", Anim::satellite_ready(0, 36, 7, "press y").contains("preparing the satellite"), true);
+    check("satellite_ready: it changes with the time", Anim::satellite_ready(500, 36, 7, "y") != Anim::satellite_ready(1500, 36, 7, "y"), true);
     checki("sin 90", Anim::sin1000(90), 1000);
     checki("cos 180", Anim::cos1000(180), -1000);
     check("the plain radar has no colour", Anim::radar(400, 1600, 23, 11, "3 1").contains("\x1b["), false);

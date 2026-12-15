@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.7.0, cgate 0.5.1
+* **Added: `Anim::satellite_ready`** (the page that prepares the satellite while a tool waits for a y: the panels unfold, the dish warms up and turns, the beam is laid dot by dot, then `READY: press y`). The satellite that sends is bigger (panels `══╪[◉]╪══`). **cgate 0.5.1: `Cgate::look(name)` takes any scene of the library anim by its name** (rocket, orbit, fireworks, ecg ...).
+
 ## 2026-12-15: anim 0.6.2
 * **Changed: three scenes look better**: `ecg` is a real heartbeat (a bump, the spike, a dip, a round bump, joined by lines), `orbit` has dotted paths, a planet with a ring and moons with tails, `fireworks` has rockets with a trail and bursts of sixteen sparks that fall.
 

@@ -1,4 +1,4 @@
-// anim 0.6.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.7.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -436,18 +436,18 @@ struct Anim {
     static String satellite(i64 t, i64 w, i64 h, i64 pct, i64 rate) {
         if w < 18 || h < 6 { return ""; }
         i64 gx = w / 2;                                           // the ground station
-        i64 span = w - 14;
+        i64 span = w - 16;
         i64 phase = (t / 160) % (span * 2);
         i64 sx = phase;
         if phase >= span { sx = span * 2 - phase - 1; }          // it goes to and fro
-        sx = sx + 7;                                             // the middle of the satellite
+        sx = sx + 8;                                             // the middle of the satellite
         String[] rows = Anim::canvas(w, h);
         for k in 0..7 {                                           // stars that twinkle
             i64 x = Anim::noise(k, 11) % w;
             i64 y = Anim::noise(k, 29) % 2;
             if (t / 350 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
         }
-        rows[0] = Anim::put(rows[0] + "", sx - 3, "═╪[◉]╪═");             // the satellite with its two solar panels
+        rows[0] = Anim::put(rows[0] + "", sx - 4, "══╪[◉]╪══");           // the satellite with its two solar panels
         String arc = "))";
         if (t / 200) % 3 == 1 { arc = ")))"; } else if (t / 200) % 3 == 2 { arc = "))))"; }
         rows[1] = Anim::put(rows[1] + "", sx - 1, "╲");                       // the beam leaves the dish of the satellite
@@ -806,5 +806,47 @@ struct Anim {
         if name == "fireworks" { return Anim::fireworks(t, w, h); }
         if name == "battery" { return Anim::battery(pct); }
         return "";
+    }
+
+    // SATELLITE READY (owner, 2026-12-15: "while it waits for the y, a page that prepares the satellite"): the satellite unfolds its panels, warms up its dish and aligns the beam with the ground
+    // station (the link grows from nothing to ready and then waits for the go); a dish turns under it. w x h (h from 6), lines joined by "\n"; `wait_for` is the words after "READY" (e.g. "press y").
+    static String satellite_ready(i64 t, i64 w, i64 h, String wait_for) {
+        if w < 20 || h < 6 { return ""; }
+        String[] rows = Anim::canvas(w, h);
+        i64 gx = w / 2;
+        i64 sx = w / 2 + 8;                                        // the satellite hangs a little to the right
+        for k in 0..7 {
+            i64 x = Anim::noise(k, 11) % w;
+            i64 y = Anim::noise(k, 29) % 2;
+            if (t / 350 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
+        }
+        // the panels unfold in three steps (about 2 s), then they stay open
+        i64 step = t / 600;
+        if step > 3 { step = 3; }
+        String sat = "[◉]";
+        if step == 1 { sat = "╪[◉]╪"; } else if step == 2 { sat = "═╪[◉]╪═"; } else if step >= 3 { sat = "══╪[◉]╪══"; }
+        rows[0] = Anim::put(rows[0] + "", sx - Anim::letters(sat) / 2, sat);
+        // the link: the beam is laid dot by dot from the satellite to the station, over about 3 s; when it is whole it pulses and says READY
+        i64 beam_h = h - 4;
+        i64 laid = (t / 300) % (beam_h + 6);
+        bool whole = false;
+        if t > 2400 { laid = beam_h + 1; whole = true; }
+        for k in 1..beam_h + 1 {
+            i64 x = sx + (gx - sx) * k / (beam_h + 1);
+            if k <= laid { rows[k] = Anim::put(rows[k] + "", x, "░"); }
+        }
+        if whole && (t / 400) % 2 == 0 { rows[1] = Anim::put(rows[1] + "", sx - 2, "))"); }
+        // the dish under the beam turns (four angles), the ground station
+        String[] dish = "▂▄█▄▂ ▃▅█▅▃ ▄▆█▆▄ ▃▅█▅▃".split(" ");
+        rows[h - 3] = Anim::put(rows[h - 3] + "", gx - 2, dish[(t / 250) % 4] + "");
+        rows[h - 2] = Anim::put(rows[h - 2] + "", gx - 6, "══╧═══╧══");
+        String state = "preparing the satellite";
+        if t > 800 { state = "unfolding the panels"; }
+        if t > 1600 { state = "aligning the dish"; }
+        if whole { state = "READY: " + wait_for; }
+        rows[h - 1] = Anim::fit(state + " ", w - 1);
+        String out = "";
+        for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
+        return out;
     }
 }

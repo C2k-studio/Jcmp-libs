@@ -1,4 +1,4 @@
-// cgate 0.5.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.5.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -17,6 +17,7 @@
 String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
 i64 g_cgate_style;                        // 0 blocks for one or two downloads, 1 always lines (Cgate::style)
+String g_cgate_look;                      // the name of the scene of the library anim when g_cgate_scene is 5
 i64 g_cgate_scene;                        // what get_many draws over its bars: 0 nothing, 1 the radar (the scene "combo"), 2 satellite, 3 wave, 4 stream (Cgate::look); set by Cgate::scene
 i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
 String g_cgate_label;
@@ -243,10 +244,15 @@ struct Cgate {
     // flow through a pipe into a tank), "radar" (the combo) or "none" (only the bars)
     static void look(String name) {
         g_cgate_scene = 0;
+        g_cgate_look = "";
         if name == "radar" { g_cgate_scene = 1; }
         else if name == "satellite" { g_cgate_scene = 2; }
         else if name == "wave" { g_cgate_scene = 3; }
         else if name == "stream" { g_cgate_scene = 4; }
+        else if name != "none" && name.len > 0 {
+            String known = Anim::scenes() + "";
+            if known.contains(name) { g_cgate_scene = 5; g_cgate_look = name + ""; }          // any other scene of the library anim, by its name
+        }
     }
     static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
     static String pad(String s, i64 n) {
@@ -408,7 +414,8 @@ struct Cgate {
                     String pic = "";
                     if g_cgate_scene == 2 { if sw > 34 { sw = 34; } pic = Anim::satellite(tnow, sw, 6, scene_pct, rate); }
                     else if g_cgate_scene == 3 { if sw > 40 { sw = 40; } pic = Anim::wave(tnow, sw, 5, scene_pct, 100); }
-                    else { if sw > 60 { sw = 60; } pic = Anim::stream(tnow, sw, scene_pct, rate); }
+                    else if g_cgate_scene == 4 { if sw > 60 { sw = 60; } pic = Anim::stream(tnow, sw, scene_pct, rate); }
+                    else { if sw > 40 { sw = 40; } pic = Anim::scene(g_cgate_look, tnow, sw, 7, scene_pct, rate); }          // a scene by its name (rocket, orbit, fireworks, ecg ...)
                     String[] pl = pic.split("\n");
                     for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
                 }
