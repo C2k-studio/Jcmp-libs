@@ -131,14 +131,14 @@ i64 main() {
     check("scanup_fit: no line of the status or the log is wider than the screen (40)", narrow_ok, true);
     checki("scanup_fit: the same number of lines as scanup", fl.len, Anim::scanup(0, 23, 11, "", "s", 12, 77, "a\nb").split("\n").len);
     checks("fit: Thai letters are not cut in the middle", Anim::fit("กขค", 2), "กข");
-    String sat = Anim::satellite(500, 30, 6, 64, 2);
-    checki("satellite: h lines", sat.split("\n").len, 6);
-    check("satellite: the satellite and the packets", sat.contains("_[=]_") && sat.contains("↓"), true);
+    String sat = Anim::satellite(500, 30, 7, 64, 2);
+    checki("satellite: h lines", sat.split("\n").len, 7);
+    check("satellite: the satellite and the packets (bits)", sat.contains("[◉]") && (sat.contains("01") || sat.contains("10")), true);
     check("satellite: the tank shows the percent", sat.contains("64%"), true);
-    check("satellite: it moves", Anim::satellite(0, 30, 6, 64, 2) != Anim::satellite(900, 30, 6, 64, 2), true);
+    check("satellite: it moves", Anim::satellite(0, 30, 7, 64, 2) != Anim::satellite(900, 30, 7, 64, 2), true);
     String[] satl = sat.split("\n");
     bool same_width = true;
-    for i in 0..satl.len { if Anim::letters(satl[i] + "") != 30 && i != 5 { same_width = false; } }
+    for i in 0..satl.len { if Anim::letters(satl[i] + "") != 30 && i != 6 { same_width = false; } }
     check("satellite: the sky and the beam lines are 30 letters wide", same_width, true);
     String stm = Anim::stream(300, 50, 40, 1);
     check("stream: the server, the pipe, the tank", stm.starts_with("server ") && stm.contains("▶") && stm.contains("40%"), true);

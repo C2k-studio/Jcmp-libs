@@ -1,4 +1,4 @@
-// anim 0.6.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.6.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -434,46 +434,55 @@ struct Anim {
     // SATELLITE: a communication satellite crosses the sky; from it the data comes down to a ground station in packets (↓): more packets the faster the download (rate 0..3);
     // the ground station fills as the download goes (pct 0..100). w x h cells (h from 5), lines joined by "\n".
     static String satellite(i64 t, i64 w, i64 h, i64 pct, i64 rate) {
-        if w < 16 || h < 5 { return ""; }
+        if w < 18 || h < 6 { return ""; }
         i64 gx = w / 2;                                           // the ground station
-        i64 span = w - 8;
-        i64 phase = (t / 140) % (span * 2);
+        i64 span = w - 14;
+        i64 phase = (t / 160) % (span * 2);
         i64 sx = phase;
         if phase >= span { sx = span * 2 - phase - 1; }          // it goes to and fro
-        sx = sx + 3;
-        String[] rows = arr(h + 1);
-        for r in 0..h {
-            String row = "";
-            for c in 0..w { row = row + " "; }
-            rows.push(row);
-        }
-        // stars
-        for k in 0..6 {
+        sx = sx + 7;                                             // the middle of the satellite
+        String[] rows = Anim::canvas(w, h);
+        for k in 0..7 {                                           // stars that twinkle
             i64 x = Anim::noise(k, 11) % w;
             i64 y = Anim::noise(k, 29) % 2;
-            if (t / 300 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
+            if (t / 350 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
         }
-        rows[0] = Anim::put(rows[0] + "", sx - 2, "_[=]_");
-        // the beam: from under the satellite to the ground; packets run down it
-        i64 beam_h = h - 3;
-        for k in 1..beam_h + 1 {
-            i64 x = sx + (gx - sx) * k / (beam_h + 1);
-            rows[k] = Anim::put(rows[k] + "", x, "·");
+        rows[0] = Anim::put(rows[0] + "", sx - 3, "═╪[◉]╪═");             // the satellite with its two solar panels
+        String arc = "))";
+        if (t / 200) % 3 == 1 { arc = ")))"; } else if (t / 200) % 3 == 2 { arc = "))))"; }
+        rows[1] = Anim::put(rows[1] + "", sx - 1, "╲");                       // the beam leaves the dish of the satellite
+        rows[1] = Anim::put(rows[1] + "", sx + 1, "╱");
+        i64 beam_h = h - 4;
+        // the beam: two edges that come together at the ground station, the data in the middle
+        for k in 2..beam_h + 2 {
+            i64 mid = sx + (gx - sx) * (k - 1) / (beam_h + 1);
+            i64 half = 1 + (beam_h + 1 - (k - 1)) / 3;
+            rows[k] = Anim::put(rows[k] + "", mid - half, "░");
+            rows[k] = Anim::put(rows[k] + "", mid + half, "░");
         }
-        i64 packets = 1 + rate;
+        // the packets run down the middle of the beam; more of them the faster the download; a bit string (01) in each
+        i64 packets = 2 + rate * 2;
+        String landed = "";
         for p in 0..packets {
-            i64 pos = (t / 90 + p * (beam_h + 1) / packets) % (beam_h + 1);
-            i64 k = pos + 1;
-            if k <= beam_h { i64 x = sx + (gx - sx) * k / (beam_h + 1); rows[k] = Anim::put(rows[k] + "", x, "↓"); }
+            i64 pos = (t / 80 + p * (beam_h + 1) / packets) % (beam_h + 1);
+            i64 k = pos + 2;
+            i64 mid = sx + (gx - sx) * (k - 1) / (beam_h + 1);
+            String bits = "01";
+            if (t / 160 + p) % 2 == 1 { bits = "10"; }
+            if k <= beam_h { rows[k] = Anim::put(rows[k] + "", mid - 1, bits); }
+            if pos >= beam_h - 1 { landed = "*"; }
         }
-        // the ground station: a dish and a tank that fills with pct
-        rows[h - 2] = Anim::put(rows[h - 2] + "", gx - 4, "___/███\\___");
+        // the ground station: a dish under the beam; a flash when a packet lands
+        rows[h - 3] = Anim::put(rows[h - 3] + "", gx - 3, "▂▄█▄▂");
+        if landed.len > 0 { rows[h - 4] = Anim::put(rows[h - 4] + "", gx, "✦"); }
+        rows[h - 2] = Anim::put(rows[h - 2] + "", gx - 6, "══╧═══╧══");
         String tank = "[";
         i64 tw = w - 10;
         i64 fill = pct * tw / 100;
         for c in 0..tw { if c < fill { tank = tank + "█"; } else { tank = tank + "░"; } }
         tank = tank + "] " + stg(pct) + "%";
         rows[h - 1] = tank;
+        if arc.len > 0 { rows[1] = Anim::put(rows[1] + "", sx + 3, arc); }
         String out = "";
         for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
         return out;

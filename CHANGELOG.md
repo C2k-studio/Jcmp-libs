@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.6.1
+* **Changed: the satellite sends the data better**: a satellite with solar panels `═╪[◉]╪═` and signal arcs, a beam whose edges come together at the ground station, bits (01 / 10) that run down it (more of them when the download is fast), a dish and a flash `✦` when a packet lands.
+
 ## 2026-12-15: anim 0.6.0
 * **Added: the scenes `ecg orbit starfield ripple helix rocket signal hourglass bounce fireworks battery` and `Anim::scene(name, ...)` / `Anim::scenes()`** (seventeen names with the ones before). Tests 139.
 

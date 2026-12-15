@@ -87,7 +87,7 @@ web 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/web.j
 websocket 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/websocket.j 781ca667abf0fbe48983437872d903fd6b39fe431736e91b7760491fba5a1b9f
 xtorch 0.7.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorch.j 9161c25d0afe4b71ed8b7f55a2edd525325633eb343f1222880e3ee530f0276f
 xtorchgpu 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorchgpu.j bd958662f9e6290accb6ac52b7f00b2e9860d2215537711b5c17d80fd35aca1d
-anim 0.6.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 4389bbc890436ff575d79c33dbb0d33b8326329aaeb64288b28a5715455d57f0
+anim 0.6.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 01fe0b4d955e1d9bc2877e92d8e5808caff49e2a8076de066033663d9eaf753c
 viz 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 0dd736b8fa7b350c404f064fee681df4700709c857a56f4d0de71d5c17f16af7
 menu 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/menu.j be599a7452a9c606a06be30b5fd71618090839e541541cd9453f3a94df346030
 busy 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 837174a12bc2ba0bd8ead22bc641fd9732ffe209c4d4a64bf718b7540a38d4f3
