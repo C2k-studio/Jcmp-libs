@@ -1,4 +1,4 @@
-// anim 0.7.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.8.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -8,6 +8,8 @@
 //   Anim::bar(value, max, width)    Anim::countup(from, to, t, dur)         Anim::radar(t, turn_ms, w, h, blips)
 // Limits: frames are drawn for a terminal of 8 colours or more with UTF-8; a line is never wider than the width given (cut, not wrapped); the time comes from the caller (nothing sleeps here).
 #import <stdlib>
+i64 g_anim_speed;                       // the speed in percent (0: not read yet)
+
 struct Anim {
     static String signs() { return "01#@%&$*+=<>/|?~:;"; }
 
@@ -139,7 +141,23 @@ struct Anim {
     // that flash bright when the sweep passes them
     static String radar_color(i64 t, i64 turn_ms, i64 w, i64 h, String blips) { return Anim::radar_grid(t, turn_ms, w, h, blips, true); }
 
+    // the speed of the animations in percent (the setting `speed` of the app cmf gives it in the environment ANIM_SPEED; 100 is normal, 200 twice as fast, from 25 to 400)
+    static i64 speed() {
+        if g_anim_speed == 0 {
+            g_anim_speed = 100;
+            String e = Env::get("ANIM_SPEED").or("");
+            i64 v = 0;
+            for k in 0..e.len { if e[k] >= '0' && e[k] <= '9' && v < 100000 { v = v * 10 + (e[k] - '0'); } }
+            if v >= 25 && v <= 400 { g_anim_speed = v; }
+        }
+        return g_anim_speed;
+    }
+
+    // the time of one turn of the radar in milliseconds at this speed (1600 at 100)
+    static i64 turn_ms() { return 1600 * 100 / Anim::speed(); }
+
     static String radar_grid(i64 t, i64 turn_ms, i64 w, i64 h, String blips, bool colour) {
+        turn_ms = turn_ms * 100 / Anim::speed();
         if w < 7 || h < 5 || turn_ms <= 0 { return ""; }
         i64 sweep = (t % turn_ms) * 360 / turn_ms;
         i64 cx = w / 2;

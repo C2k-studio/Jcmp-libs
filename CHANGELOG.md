@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-15: anim 0.8.0, busy 0.3.2
+* **Added: the speed of the animations is a setting** (`Anim::speed()` reads the environment `ANIM_SPEED`, in percent: 25 to 400, 100 is normal; the app cmf gives it from `cmf set speed N`). The radar turns by it, and `Anim::turn_ms()` is the time of one turn (the radar tick of busy follows it).
+
 ## 2026-12-15: animsfx 0.3.1
 * **Changed: `radar_tick` is twice as loud.** The volume of all the sounds of the tools is set in the app: `cmf set sound 0..100`.
 
