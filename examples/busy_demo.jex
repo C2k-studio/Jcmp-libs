@@ -1,10 +1,16 @@
-// busy_demo: a spinner while the program waits.   jexcmp busy_demo.jex -o busy_demo && ./busy_demo
+// busy_demo: a spinner while the program waits (twice: it can be used again).   jexcmp busy_demo.jex -o busy_demo && ./busy_demo [leave]
 #import <stdlib>
 #import <busy>
 
 i64 main() {
+    String[] a = Env::args();
     Busy::start("waiting for the answer");
-    Time::sleep_ms(1500);
+    Time::sleep_ms(1200);
+    if a.len > 1 && a[1] == "leave" { return 4; }                    // ends without done: the helper must go away by itself
+    Busy::done();
+    jout << "the first answer is 41\n";
+    Busy::start("and for the second");
+    Time::sleep_ms(800);
     Busy::done();
     jout << "the answer is 42\n";
     return 3;

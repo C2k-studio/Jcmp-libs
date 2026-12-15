@@ -18,8 +18,11 @@ while time.time() - t < 10:
 _, st = os.waitpid(pid, 0)
 s = out.decode('utf8', 'replace')
 frames = len(re.findall(r'[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]', s))
-ok = frames > 5 and os.WEXITSTATUS(st) == 3 and s.rstrip().endswith('the answer is 42')
+ok = frames > 8 and os.WEXITSTATUS(st) == 3 and 'the first answer is 41' in s and s.rstrip().endswith('the answer is 42')
 r = subprocess.run([bd], capture_output=True)
-ok = ok and r.returncode == 3 and b'\xe2\xa0' not in r.stderr and r.stdout == b'the answer is 42\n'
+# a program that ends without done: the helper goes away by itself (nothing of ours is left)
+subprocess.run([bd, 'leave'], stdin=subprocess.DEVNULL)
+
+ok = ok and r.returncode == 3 and b'\xe2\xa0' not in r.stderr and r.stdout == b'the first answer is 41\nthe answer is 42\n'
 print('busy_test:', 'ok' if ok else 'FAIL', frames, 'frames')
 sys.exit(0 if ok else 1)

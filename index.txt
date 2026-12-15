@@ -90,4 +90,4 @@ xtorchgpu 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs
 anim 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 7fe4fcf2dfe4e94284d5caeb6791b92ce45370825d2e27cd0c0c5262041abd51
 viz 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 0dd736b8fa7b350c404f064fee681df4700709c857a56f4d0de71d5c17f16af7
 menu 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/menu.j be599a7452a9c606a06be30b5fd71618090839e541541cd9453f3a94df346030
-busy 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 11dddafb117b21f21d5aeff2f35e4de38760b64122c0960af888aeee9edf3595
+busy 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 837174a12bc2ba0bd8ead22bc641fd9732ffe209c4d4a64bf718b7540a38d4f3

@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: busy 0.2.0
+* **Changed: `busy` 0.2.0: a helper draws, the program is not split** (0.1.0 split the program in two and could be used once; now `Busy::start` / `Busy::done` can be used again and again, and a program that ends without `done` leaves nothing behind). The test draws twice and checks that.
+
 ## 2026-12-15: busy 0.1.0
 * **Added: `busy`** (a spinner for a wait: `Busy::start(label)` / `Busy::done()`; the program splits in two on a terminal: one works, one draws; the same exit status; nothing on a pipe or with NO_COLOR). `tests/busy_test.py` (pty), `examples/busy_demo.jex`, `docs/busy.md`.
 
