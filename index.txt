@@ -2,7 +2,7 @@
 # One line for each library:  NAME VERSION URL SHA256
 # The index of libraries for jget (jex list | install NAME).
 # The libraries that come with the compiler (cpu, net, math ...) are not listed here: they need no install.
-anim 0.8.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j cd70f2062c8137ff947217b4072b76102a7589baa7d6cbebfb7db7f96b3dabf3
+anim 0.8.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j a8d37c932ad804f79efff0df34f728fc4873d573dcef63f8f886b1b6af6c7ba4
 animsfx 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j 89eb0855b5b29027968a4b20f44e4c6aad057c8201c26470f0882e8450926baa
 ansi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j a85c589513edf24527e9f65ce7b7cf32554f09bbb43cca67a0e7477c23d88ad2
 args 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 291c134b6f02a02b397e11c84db972c8ca2dd3a350e7f2b010de7e87663d35b9

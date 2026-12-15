@@ -128,6 +128,11 @@ i64 main() {
     String[] fl = fitted.split("\n");
     bool narrow_ok = true;
     for i in 12..fl.len - 1 { if Anim::letters(fl[i] + "") > 39 { narrow_ok = false; } }
+    // the status is not cut at half of the screen (owner: "cnf upgrade" showed "urg", "turn slowly: dots go to the signal" showed "turn slow")
+    String[] one = Anim::scanup_fit(0, 23, 11, "", "turn slowly: dots go to the signal", 0, 0, "", 60).split("\n");
+    check("scanup_fit: a status of 34 letters on a screen of 60 is whole", one[11].contains("turn slowly: dots go to the signal"), true);
+    String[] two = Anim::scanup_fit(0, 23, 11, "", "turn slowly: dots go to the signal", 0, 0, "", 44).split("\n");
+    check("scanup_fit: on a screen of 44 the status gets more than half (22) of it", two[11].contains("turn slowly: dots"), true);
     check("scanup_fit: no line of the status or the log is wider than the screen (40)", narrow_ok, true);
     checki("scanup_fit: the same number of lines as scanup", fl.len, Anim::scanup(0, 23, 11, "", "s", 12, 77, "a\nb").split("\n").len);
     checks("fit: Thai letters are not cut in the middle", Anim::fit("กขค", 2), "กข");
