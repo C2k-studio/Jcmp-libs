@@ -1,4 +1,4 @@
-// anim 0.7.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.7.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -467,14 +467,18 @@ struct Anim {
             i64 pos = (t / 80 + p * (beam_h + 1) / packets) % (beam_h + 1);
             i64 k = pos + 2;
             i64 mid = sx + (gx - sx) * (k - 1) / (beam_h + 1);
-            String bits = "01";
-            if (t / 160 + p) % 2 == 1 { bits = "10"; }
-            if k <= beam_h { rows[k] = Anim::put(rows[k] + "", mid - 1, bits); }
+            String bits = "▐01▌";
+            if (t / 160 + p) % 2 == 1 { bits = "▐10▌"; }
+            if k <= beam_h { rows[k] = Anim::put(rows[k] + "", mid - 2, bits); }           // a packet you can see: four letters wide, with the bits inside
             if pos >= beam_h - 1 { landed = "*"; }
         }
         // the ground station: a dish under the beam; a flash when a packet lands
         rows[h - 3] = Anim::put(rows[h - 3] + "", gx - 3, "▂▄█▄▂");
-        if landed.len > 0 { rows[h - 4] = Anim::put(rows[h - 4] + "", gx, "✦"); }
+        if landed.len > 0 { rows[h - 3] = Anim::put(rows[h - 3] + "", gx + 4, "◂RX ✦"); }              // the station takes the packet: RX
+        // the answer of the station (ACK) goes up along the right side of the beam, one arrow at a time
+        i64 ack = (t / 110) % (beam_h + 2);
+        i64 ak = h - 4 - ack;
+        if ak >= 1 && ak <= beam_h { i64 mid2 = sx + (gx - sx) * (ak - 1) / (beam_h + 1); rows[ak] = Anim::put(rows[ak] + "", mid2 + 4, "↑"); }
         rows[h - 2] = Anim::put(rows[h - 2] + "", gx - 6, "══╧═══╧══");
         String tank = "[";
         i64 tw = w - 10;

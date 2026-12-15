@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.7.1
+* **Changed: the satellite sends messages that can be seen and the station receives them**: a packet is four letters wide with its bits inside (`▐01▌`), the station says `◂RX ✦` when one lands, and its answer (ACK `↑`) rises beside the beam.
+
 ## 2026-12-15: anim 0.7.0, cgate 0.5.1
 * **Added: `Anim::satellite_ready`** (the page that prepares the satellite while a tool waits for a y: the panels unfold, the dish warms up and turns, the beam is laid dot by dot, then `READY: press y`). The satellite that sends is bigger (panels `══╪[◉]╪══`). **cgate 0.5.1: `Cgate::look(name)` takes any scene of the library anim by its name** (rocket, orbit, fireworks, ecg ...).
 
