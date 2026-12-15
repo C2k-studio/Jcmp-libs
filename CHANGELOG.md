@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: exapi 0.1.3
+* **Added: `Ex::wifi()`** (the WiFi networks around: the command `wifi` of the app cmf 0.1.185).
+
 ## 2026-12-15: anim 0.6.1
 * **Changed: the satellite sends the data better**: a satellite with solar panels `═╪[◉]╪═` and signal arcs, a beam whose edges come together at the ground station, bits (01 / 10) that run down it (more of them when the download is fast), a dish and a flash `✦` when a packet lands.
 

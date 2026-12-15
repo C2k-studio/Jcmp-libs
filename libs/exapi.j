@@ -1,4 +1,4 @@
-// exapi 0.1.2: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// exapi 0.1.3: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 // Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
 // the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
@@ -123,6 +123,8 @@ struct Ex {
     static String apps() { ExResult r = Ex::ask1("apps"); if !r.ok { return ""; } return r.text + ""; }
     static bool launch(String name) { ExResult r = Ex::ask2("launch", name); return r.ok; }
     static bool call(String number) { ExResult r = Ex::ask2("call", number); return r.ok; }          // opens the dialler; it does not call by itself
+    // the WiFi networks around, one line each: SSID|BSSID|level dBm|frequency MHz|capabilities (the app asks for the location the first time)
+    static ExResult wifi() { return Ex::ask1("wifi"); }
     static bool play(String file) { ExResult r = Ex::ask2("play", ex_path(file)); return r.ok; }
     static bool pause() { ExResult r = Ex::ask1("pause"); return r.ok; }
     static bool resume() { ExResult r = Ex::ask1("resume"); return r.ok; }
