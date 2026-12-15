@@ -3,7 +3,7 @@
 # The index of libraries for jget (jex list | install NAME).
 # The libraries that come with the compiler (cpu, net, math ...) are not listed here: they need no install.
 anim 0.7.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j a7158a3b6c9882aed16ac783c3aabedbacf7e7a114dd6d3362925b07aaf00633
-animsfx 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j 244b9eb656fe355534d865da0f3a8a421f9e54add5c7df9968805392eba858c6
+animsfx 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j 89eb0855b5b29027968a4b20f44e4c6aad057c8201c26470f0882e8450926baa
 ansi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j a85c589513edf24527e9f65ce7b7cf32554f09bbb43cca67a0e7477c23d88ad2
 args 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 291c134b6f02a02b397e11c84db972c8ca2dd3a350e7f2b010de7e87663d35b9
 astar 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/astar.j f5a37e0422da5d8b309da9c77f50daaac50f8dc6b621d4ae6d2cd4f394b3a41b

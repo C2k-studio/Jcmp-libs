@@ -1,4 +1,4 @@
-// animsfx 0.3.0 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
+// animsfx 0.3.1 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
 // (16 bit, mono, 22050 Hz).   #import <animsfx>
 //   Sfx::names()                 the names, one string: "radar_ping radar_sweep radar_tick sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"
 //   Sfx::wav(name)               the bytes of the WAV file of a sound ("" for a name that is not known)
@@ -90,7 +90,7 @@ struct Sfx {
             Sfx::sweep(s, 0, 900, 350.0, 1100.0, 7000, 0.35);
         } else if name == "radar_tick" {
             // one quiet, short blip (not a tone that rings on): a radar page that stays up plays this every turn of the sweep, softer than radar_ping
-            Sfx::tone(s, 0, 70, 1800.0, 7000, 18.0);
+            Sfx::tone(s, 0, 70, 1800.0, 14000, 18.0);
         } else if name == "sonar_ping" {
             Sfx::tone(s, 0, 500, 880.0, 9000, 5.0);
             Sfx::tone(s, 0, 500, 1760.0, 1800, 7.0);
