@@ -91,4 +91,4 @@ anim 0.7.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim
 viz 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 1baf64fd71df2a1abb358630aabc1948d87fe0fe190442b94ce3d2e5da301868
 menu 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/menu.j c12df3835a6ae004aef22e0e24f7dd05ca6419ff7616c6186acff9aed85f9935
 busy 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 78413b5fda15d0f7b4841c0bf7345034db13f5597b4f79155fc03f01cc25b466
-animsfx 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j bb1753b1db6720c190f8914863498aa4652d2b8a21fd3ac75a97a07796b8976c
+animsfx 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j 5577d75d1cf1cfef0f2f850751838e7b46cf27fee6ec4b1b3e9652602aedf6bd

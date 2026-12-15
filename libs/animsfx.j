@@ -1,4 +1,4 @@
-// animsfx 0.1.1 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
+// animsfx 0.2.0 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
 // (16 bit, mono, 22050 Hz).   #import <animsfx>
 //   Sfx::names()                 the names, one string: "radar_ping radar_sweep sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"
 //   Sfx::wav(name)               the bytes of the WAV file of a sound ("" for a name that is not known)
@@ -56,7 +56,7 @@ struct Sfx {
     }
 
     static i64 length_ms(String name) {
-        if name == "radar_ping" { return 1000; }
+        if name == "radar_ping" { return 1500; }
         if name == "radar_sweep" { return 900; }
         if name == "sonar_ping" { return 1100; }
         if name == "scanner_sweep" { return 700; }
@@ -78,10 +78,13 @@ struct Sfx {
         for i in 0..ms * 22050 / 1000 { s.push(0.0); }
         if name == "radar_ping" {
             // the ping of a radar that finds a signal: a bright tone with a short drop in pitch, then the echoes that come back one after another, each weaker and lower
-            Sfx::tone(s, 0, 420, 1250.0, 9000, 7.5);
-            Sfx::tone(s, 0, 420, 2500.0, 1800, 9.0);                           // the bright overtone
-            Sfx::tone(s, 300, 400, 1200.0, 4200, 8.0);
-            Sfx::tone(s, 610, 380, 1150.0, 2000, 8.0);
+            Sfx::tone(s, 0, 700, 1000.0, 8500, 4.5);                           // the body of the ping: a clear tone that rings and fades slowly
+            Sfx::tone(s, 0, 500, 500.0, 3500, 5.0);                            // an octave below: it makes the ping round
+            Sfx::tone(s, 0, 380, 2000.0, 2200, 8.0);                           // the bright overtone
+            Sfx::tone(s, 0, 220, 3000.0, 900, 14.0);                           // the click of the start
+            Sfx::tone(s, 330, 600, 980.0, 4200, 5.5);                          // the echoes come back, each weaker, lower and later
+            Sfx::tone(s, 700, 500, 940.0, 2200, 6.0);
+            Sfx::tone(s, 1060, 420, 900.0, 1100, 7.0);
         } else if name == "radar_sweep" {
             Sfx::sweep(s, 0, 900, 350.0, 1100.0, 7000, 0.35);
         } else if name == "sonar_ping" {

@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-15: animsfx 0.2.0
+* **Changed: `radar_ping` is richer** (a ringing body tone, an octave below, a bright overtone, a click at the start and three echoes; 1.5 s). Only this library changes: the app is not updated for a new sound.
+
 ## 2026-12-15: cgate 0.4.1, animsfx 0.1.1
 * **Fixed (cgate 0.4.1): the leftover lines of a block of four lines** (after the block became a single line at the end of a download the old lines stayed under it and were overwritten by the next text); every frame ends with a clear of what is below. **animsfx 0.1.1: `radar_ping` is a real ping** (a bright tone with an overtone, 420 ms ring, and two echoes that come back weaker and lower; 1 s).
 
