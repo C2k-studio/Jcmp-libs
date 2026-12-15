@@ -1,0 +1,13 @@
+// animsfx_demo: plays the ten sounds with their names (inside the app cmf you hear them; on a plain terminal only the bell).
+#import <stdlib>
+#import <animsfx>
+
+i64 main() {
+    String[] names = Sfx::names().split(" ");
+    for i in 0..names.len {
+        jout << names[i] << "\n";
+        Sfx::play(names[i] + "");
+        Time::sleep_ms(Sfx::length_ms(names[i] + "") + 300);
+    }
+    return 0;
+}

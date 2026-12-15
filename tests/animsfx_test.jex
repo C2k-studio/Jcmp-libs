@@ -1,0 +1,43 @@
+#import <stdlib>
+#import <animsfx>
+
+i64 pass = 0;
+i64 total = 0;
+fnv check(String name, bool got, bool want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << "\n"; }
+}
+
+i64 main() {
+    String[] names = Sfx::names().split(" ");
+    check("ten sounds", names.len == 10, true);
+    for i in 0..names.len {
+        String n = names[i] + "";
+        String w = Sfx::wav(n);
+        String h0 = w.slice(0, 4) + "";
+        String h1 = w.slice(8, 12) + "";
+        String h2 = w.slice(12, 16) + "";
+        String h3 = w.slice(36, 40) + "";
+        check(n + ": a WAV file (RIFF, WAVE, fmt, data)", h0 == "RIFF" && h1 == "WAVE" && h2 == "fmt " && h3 == "data", true);
+        i64 samples = Sfx::samples(n);
+        check(n + ": the size of the file follows from the samples", w.len == 44 + samples * 2, true);
+        check(n + ": between 0.3 and 1.2 seconds", samples > 22050 * 3 / 10 && samples < 22050 * 12 / 10, true);
+        i64 peak = 0;
+        i64 quiet_end = 1;
+        for k in 44..w.len - 1 {
+            if (k - 44) % 2 == 0 {
+                i64 v = (w[k] & 255) | ((w[k + 1] & 255) << 8);
+                if v >= 32768 { v = v - 65536; }
+                if v < 0 { v = 0 - v; }
+                if v > peak { peak = v; }
+            }
+        }
+        check(n + ": it is heard (a peak over 3000) and not too loud (under 31000)", peak > 3000 && peak < 31000, true);
+    }
+    check("two sounds are not the same", Sfx::wav("radar_ping") != Sfx::wav("sonar_ping"), true);
+    check("a name that is not known gives nothing", Sfx::wav("nosuch") == "", true);
+    check("the same name gives the same bytes", Sfx::wav("target_lock") == Sfx::wav("target_lock"), true);
+    check("no sound for a file that is not there", Sfx::found("/no/such/file/at/all") == false, true);
+    jout << pass << " / " << total << " passed\n";
+    return 0;
+}
