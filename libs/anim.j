@@ -1,4 +1,4 @@
-// anim 0.4.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.4.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -130,7 +130,7 @@ struct Anim {
     // A radar of w x h cells (a cell is twice as high as wide: w should be about 2 h): lines of text joined by "\n". The sweep turns once in turn_ms; the cells
     // just behind it are lit (and fade over a quarter turn), the rings and the cross are dim, the centre is "+". blips: "dx dy" in cells from the centre, one per
     // item, separated by ";" ("5 -2;-3 1"): a blip is "o" and becomes "*" while the sweep has just passed it. A blip may have a colour word after the place
-    // ("5 -2 y"): g green (the default), y yellow, n grey (used by radar_color only).
+    // ("5 -2 y"): g green (the default: new), y yellow (older, to update), n grey (absent), r red (stuck, obsolete or with a bug), w white (normal); used by radar_color only.
     static String radar(i64 t, i64 turn_ms, i64 w, i64 h, String blips) { return Anim::radar_grid(t, turn_ms, w, h, blips, false); }
 
     // the same radar in colour (ANSI): the trail of the sweep in greens (the newest is the brightest), the rings and the cross dim grey, the blips green dots
@@ -185,7 +185,9 @@ struct Anim {
                         code = "92";
                         if word == "y" { code = "93"; }
                         if word == "n" { code = "90"; }
-                        if passed < 60 { c = "*"; code = "1;97"; if word == "y" { code = "1;93"; } if word == "n" { code = "97"; } if word == "g" { code = "1;92"; } }
+                        if word == "r" { code = "91"; }
+                        if word == "w" { code = "97"; }
+                        if passed < 60 { c = "*"; code = "1;97"; if word == "y" { code = "1;93"; } if word == "n" { code = "97"; } if word == "g" { code = "1;92"; } if word == "r" { code = "1;91"; } if word == "w" { code = "1;97"; } }
                     }
                 }
                 if colour && code.len > 0 { row = row + "\x1b[" + code + "m" + c + "\x1b[0m"; } else { row = row + c; }

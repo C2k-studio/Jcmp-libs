@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.4.1
+* **Added: the blip colours `r` (red: stuck, obsolete or with a bug) and `w` (white: normal)**; g green is new, y yellow an older version to update, n grey absent.
+
 ## 2026-12-15: anim 0.4.0, cgate 0.4.0
 * **Added to anim: `download_block`, `multi`, `audio`, `data`, `wave`, `size`** (the looks of the owner list: Download Progress, Multi process, Audio Processing, Data Processing, Wave Loading). Tests 68. **cgate 0.4.0: the block of four lines** (File / bar / Downloaded / Speed) for one or two downloads, a line for each file for more (`Cgate::style(1)`: always lines).
 

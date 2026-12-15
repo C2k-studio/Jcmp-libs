@@ -116,6 +116,14 @@ i64 main() {
     check("wave: the part that is done is filled", Anim::wave(0, 30, 5, 30, 30).contains("▒"), true);
     check("wave: nothing done has no water", Anim::wave(0, 30, 5, 0, 30).contains("▒"), false);
     check("wave: it slides", Anim::wave(0, 30, 5, 10, 30) != Anim::wave(300, 30, 5, 10, 30), true);
+    String redp = Anim::radar_color(800, 1600, 23, 11, "5 -2 r");
+    String whtp = Anim::radar_color(0, 1600, 23, 11, "5 -2 w");
+    bool red_ok = redp.contains("\x1b[91m");
+    bool red_flash = redp.contains("\x1b[1;91m");
+    bool wht_ok = whtp.contains("\x1b[97m");
+    bool wht_flash = whtp.contains("\x1b[1;97m");
+    check("a red blip has the red colour", red_ok || red_flash, true);
+    check("a white blip has the white colour", wht_ok || wht_flash, true);
     checki("sin 90", Anim::sin1000(90), 1000);
     checki("cos 180", Anim::cos1000(180), -1000);
     check("the plain radar has no colour", Anim::radar(400, 1600, 23, 11, "3 1").contains("\x1b["), false);
