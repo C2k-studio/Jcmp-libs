@@ -1,4 +1,4 @@
-// cgate 0.2.2 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.3.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -13,8 +13,10 @@
 // http:// and https:// are fetched by the language itself (TLS 1.3 with the check of the certificate); other addresses (file://, ftp://) and a
 // server with an older TLS go to curl, or wget when there is no curl. Not in this version: parallel downloads, a kept connection (planned).
 #import <stdlib>
+#import <anim>
 String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
+i64 g_cgate_scene;                        // 1: get_many draws the radar over its bars (the scene "combo"); set by Cgate::scene
 i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
 String g_cgate_label;
 i64 g_cgate_has_ok;                       // 1 when g_cgate_last_ok holds an address (a global String starts as null)
@@ -193,6 +195,8 @@ struct Cgate {
         return b + "]";
     }
     // the name that the bar of the next download shows instead of the name of the file (once)
+    // the scene "combo": the radar sweeps over the bars of get_many, a dot for each file (grey waiting, yellow coming, green done; a file whose name ends in .sums has none)
+    static void scene(bool on) { if on { g_cgate_scene = 1; } else { g_cgate_scene = 0; } }
     static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
     static String pad(String s, i64 n) {
         String r = s;
@@ -328,6 +332,20 @@ struct Cgate {
             if tty {
                 if drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A"; }
                 drawn = 0;
+                if g_cgate_scene == 1 && cols >= 40 {
+                    String blips = "";
+                    for i in 0..n {
+                        String bn = Cgate::base_name(tos[i]);
+                        if bn.ends_with(".sums") { continue; }
+                        String cw = "n";
+                        if state[i] == 1 { cw = "y"; } else if state[i] == 2 { cw = "g"; }
+                        if blips.len > 0 { blips = blips + ";"; }
+                        blips = blips + Anim::dot(bn, cw);
+                    }
+                    String pic = Anim::radar_color(Time::now_ms() - start, 1600, 23, 11, blips);
+                    String[] pl = pic.split("\n");
+                    for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
+                }
                 i64 namew = 14;
                 if cols < 70 { namew = 10; }
                 i64 barw = cols - namew - 52;                           // the line is: name, bar, percent, "size / size", speed, "done": 52 more letters at most
@@ -373,6 +391,7 @@ struct Cgate {
                 }
             }
         }
+        if g_cgate_scene == 1 && tty && drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)
         g_cgate_has_label = 0;
         return failed;
     }

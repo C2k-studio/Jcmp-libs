@@ -9,3 +9,13 @@ The time is in milliseconds, a part is in thousandths (0..1000). Nothing is writ
 * The logo of the boot screen of cmf (assemble) has the same numbers in Java: `tests/anim_vectors.txt`.
 * `Anim::radar_color(t, turn_ms, w, h, blips)`: the radar in colour: the sweep in greens, the rings dim, the blips green dots that flash when the sweep passes (`"5 -2"` green, `"5 -2 y"` yellow, `"5 -2 n"` grey). `Anim::radar` is the same without colour. `Anim::sin1000(deg)`, `Anim::cos1000(deg)` place a blip by an angle.
 * **`Anim::scanup(t, w, h, blips, status, done, total, log)`: the animation named `scanup`** (the owner's name, 2026-12-15): the radar, under it a status line (a spinner, `status`, a bar `done/total`) and the last 6 lines of the log. `Anim::scanup_lines(h, log)` says how many lines it writes. It is for looking at things one by one **before** something is done to them: `cnf scanup`, `cnf update` (the tools are looked at, the older ones are listed, then the person is asked, then they are installed), a scan of a network. The tool draws the frame over the last one (`ESC [ N A`, `ESC [ J`) and takes it away at the end; the log lines stay on the screen.
+
+## The four names (owner, 2026-12-15: "mix the animations, and name them by the job so that they are easy to remember": set B)
+| Name | The job | What it is | Where it is in the code |
+|---|---|---|---|
+| **radar** | look at things before doing something to them (scan, list, search) | the radar sweeps, a dot for each thing (green: the newest / found, yellow: older, grey: absent), the status and the log under it. This is the animation first called `scanup` (the command `cnf scanup` keeps that name) | `Anim::scanup`, `Anim::radar_color` |
+| **bars** | fetch many files | a bar for each file (name, percent, size, speed), one for the whole | `Cgate::get_many` |
+| **spin** | a wait that cannot show progress | a spinner and what it waits for | `Busy::start` / `Busy::done`, `Anim::spinner` |
+| **combo** | all of it together (update: look, ask, fetch, put in place) | the radar over the bars: the dots turn from grey to yellow to green as the files come | `Cgate::scene(true)` before `get_many` |
+
+`cnf update` is the combo: **radar** (looks, lists the older tools), the question, then **combo** (the radar over the **bars**), then the lines `installed X`.

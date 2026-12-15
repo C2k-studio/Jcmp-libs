@@ -20,3 +20,6 @@ Not yet: a kept connection (one TLS connection for several files of one server).
 
 ## 0.2.2: a narrow screen
 The line of a file in `Cgate::get_many` fits the width of the terminal: the name is shorter on a screen less than 70 wide, and when the line is still too long the speed and then the total size are left out, so a line never wraps (a wrapped line broke the redraw).
+
+## 0.3.0: the scene "combo"
+`Cgate::scene(true)` before `Cgate::get_many`: the radar of the library `anim` sweeps over the bars of the files (a dot for each file: grey waiting, yellow coming, green done; a file whose name ends in `.sums` has none); at the end the scene goes away and the tool writes its own lines. Off with `Cgate::scene(false)`. Only on a terminal at least 40 wide.

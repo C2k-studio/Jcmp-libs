@@ -1,4 +1,4 @@
-// anim 0.3.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.3.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -223,6 +223,17 @@ struct Anim {
         i64 shown = n;
         if shown > 6 { shown = 6; }
         return h + 1 + shown;
+    }
+
+    // where a dot for `name` goes on the radar and its colour word: "dx dy g" (the place follows from the name: the same on every run)
+    static String dot(String name, String colour) {
+        i64 hv = 7;
+        for ci in 0..name.len { hv = (hv * 31 + (name[ci] & 255)) % 100000; }
+        i64 ring = 3 + hv % 8;
+        i64 ang = (hv / 8) % 360;
+        i64 bdx = (ring * Anim::sin1000(ang)) / 1000;
+        i64 bdy = 0 - (ring * 5 / 10 * Anim::cos1000(ang)) / 1000;
+        return stg(bdx) + " " + stg(bdy) + " " + colour;
     }
 
     static i64 num(String t) {

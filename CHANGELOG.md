@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: cgate 0.3.0, anim 0.3.1
+* **Added: the scene "combo"** (`Cgate::scene(true)`: the radar over the bars of `get_many`) and `Anim::dot(name, colour)` (where a dot goes); the four names (radar, bars, spin, combo) are in `docs/anim.md`.
+
 ## 2026-12-15: anim 0.3.0, cgate 0.2.2
 * **Added: `Anim::scanup` and `Anim::scanup_lines`** (the animation named scanup: the radar, a status line and the log under it; for looking at things before doing something to them). **cgate 0.2.2: the lines of `get_many` fit a narrow screen** (they wrapped on a phone).
 
