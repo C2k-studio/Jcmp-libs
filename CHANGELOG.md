@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-15: popupcanvas 0.1.4, websocket 0.2.0
+* **Fixed: the checksums of popupcanvas and websocket in index.txt did not match the files** (the same cause as gamelib: the rename changed the files); `tools/check.sh` now says the index is good.
+
 ## 2026-12-15: gamelib 0.3.7
 * **Fixed: the checksum of gamelib in index.txt did not match the file** (the rename exshell to cmf changed the file and the line stayed); the version is 0.3.7 so that the new checksum is a new version.
 
