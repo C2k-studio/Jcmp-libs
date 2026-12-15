@@ -91,6 +91,13 @@ i64 main() {
         total += 1;
         if bad == 0 && seen > 50 { pass += 1; jout << "ok   the vectors (" << seen << ") are the same\n"; } else { jout << "FAIL the vectors\n"; }
     }
+    check("a blip waits as o when the sweep is far", Anim::radar(0, 1600, 23, 11, "5 -2").contains("o"), true);
+    check("a blip flashes as * just after the sweep passed it", Anim::radar(311, 1600, 23, 11, "5 -2").contains("*"), true);
+    check("the colour radar has the colour of a blip", Anim::radar_color(800, 1600, 23, 11, "5 -2 y").contains("\x1b[93m"), true);
+    check("the colour radar has green trail cells", Anim::radar_color(400, 1600, 23, 11, "").contains("\x1b[1;92m"), true);
+    checki("sin 90", Anim::sin1000(90), 1000);
+    checki("cos 180", Anim::cos1000(180), -1000);
+    check("the plain radar has no colour", Anim::radar(400, 1600, 23, 11, "3 1").contains("\x1b["), false);
     jout << pass << " / " << total << " passed\n";
     return 0;
 }

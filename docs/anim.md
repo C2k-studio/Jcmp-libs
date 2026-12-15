@@ -7,3 +7,4 @@ The time is in milliseconds, a part is in thousandths (0..1000). Nothing is writ
 * `Anim::bar(value, max, width)`, `Anim::countup(from, to, t, dur)`, `Anim::ease(p)`.
 * `Anim::radar(t, turn_ms, w, h, blips)`: a sweep over a circle; blips are `"dx dy;dx dy"`. Used by `cnf scanup` and `airc scan`.
 * The logo of the boot screen of cmf (assemble) has the same numbers in Java: `tests/anim_vectors.txt`.
+* `Anim::radar_color(t, turn_ms, w, h, blips)`: the radar in colour: the sweep in greens, the rings dim, the blips green dots that flash when the sweep passes (`"5 -2"` green, `"5 -2 y"` yellow, `"5 -2 n"` grey). `Anim::radar` is the same without colour. `Anim::sin1000(deg)`, `Anim::cos1000(deg)` place a blip by an angle.

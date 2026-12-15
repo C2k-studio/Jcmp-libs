@@ -1,4 +1,4 @@
-// anim 0.1.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.2.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -129,13 +129,24 @@ struct Anim {
 
     // A radar of w x h cells (a cell is twice as high as wide: w should be about 2 h): lines of text joined by "\n". The sweep turns once in turn_ms; the cells
     // just behind it are lit (and fade over a quarter turn), the rings and the cross are dim, the centre is "+". blips: "dx dy" in cells from the centre, one per
-    // item, separated by ";" ("5 -2;-3 1"): a blip is "o" and becomes "*" while the sweep has just passed it.
-    static String radar(i64 t, i64 turn_ms, i64 w, i64 h, String blips) {
+    // item, separated by ";" ("5 -2;-3 1"): a blip is "o" and becomes "*" while the sweep has just passed it. A blip may have a colour word after the place
+    // ("5 -2 y"): g green (the default), y yellow, n grey (used by radar_color only).
+    static String radar(i64 t, i64 turn_ms, i64 w, i64 h, String blips) { return Anim::radar_grid(t, turn_ms, w, h, blips, false); }
+
+    // the same radar in colour (ANSI): the trail of the sweep in greens (the newest is the brightest), the rings and the cross dim grey, the blips green dots
+    // that flash bright when the sweep passes them
+    static String radar_color(i64 t, i64 turn_ms, i64 w, i64 h, String blips) { return Anim::radar_grid(t, turn_ms, w, h, blips, true); }
+
+    static String radar_grid(i64 t, i64 turn_ms, i64 w, i64 h, String blips, bool colour) {
         if w < 7 || h < 5 || turn_ms <= 0 { return ""; }
         i64 sweep = (t % turn_ms) * 360 / turn_ms;
         i64 cx = w / 2;
         i64 cy = h / 2;
         String[] lit = ". : + #".split(" ");
+        String[] lit_code = "2;32 32 92 1;92".split(" ");              // a trail cell from the oldest (dim) to the newest (bright green)
+        // the blips: place (dx dy) and colour word; found by the cell while drawing
+        String[] bl = arr(8);
+        if blips.trim().len > 0 { bl = blips.split(";"); }
         String out = "";
         for y in 0..h {
             String row = "";
@@ -146,22 +157,54 @@ struct Anim {
                 double fy = (double)dy / (double)cy;
                 double r = Math::sqrt(fx * fx + fy * fy);
                 String c = " ";
+                String code = "";
                 if r <= 1.02 {
-                    if dx == 0 && dy == 0 { c = "+"; }
+                    if dx == 0 && dy == 0 { c = "+"; code = "1;97"; }
                     else {
                         double a = Math::atan2((double)dx, 0.0 - (double)dy) * 180.0 / 3.14159265;       // 0 = up, clockwise
                         if a < 0.0 { a = a + 360.0; }
                         i64 behind = (sweep - (i64)a + 360) % 360;
-                        if behind < 90 { c = lit[3 - behind / 23] + ""; }
-                        else if (r > 0.45 && r < 0.55) || (r > 0.92) { c = "·"; }
-                        else if dx == 0 || dy == 0 { c = "·"; }
+                        if behind < 90 { c = lit[3 - behind / 23] + ""; code = lit_code[3 - behind / 23] + ""; }
+                        else if (r > 0.45 && r < 0.55) || (r > 0.92) { c = "·"; code = "90"; }
+                        else if dx == 0 || dy == 0 { c = "·"; code = "90"; }
                     }
                 }
-                row = row + c;
+                // a blip on this cell
+                for b in 0..bl.len {
+                    String[] p = (bl[b] + "").trim().split(" ");
+                    i64 bx = 0 - 1000;
+                    i64 by = 0 - 1000;
+                    if p.len >= 2 { bx = Anim::num(p[0] + ""); by = Anim::num(p[1] + ""); }
+                    if bx == dx && by == dy && r <= 1.02 {
+                        double a2 = Math::atan2((double)dx, 0.0 - (double)dy) * 180.0 / 3.14159265;
+                        if a2 < 0.0 { a2 = a2 + 360.0; }
+                        i64 passed = (sweep - (i64)a2 + 360) % 360;
+                        String word = "g";
+                        if p.len >= 3 { word = p[2] + ""; }
+                        c = "o";
+                        code = "92";
+                        if word == "y" { code = "93"; }
+                        if word == "n" { code = "90"; }
+                        if passed < 60 { c = "*"; code = "1;97"; if word == "y" { code = "1;93"; } if word == "n" { code = "97"; } if word == "g" { code = "1;92"; } }
+                    }
+                }
+                if colour && code.len > 0 { row = row + "\x1b[" + code + "m" + c + "\x1b[0m"; } else { row = row + c; }
             }
             out = out + row;
             if y + 1 < h { out = out + "\n"; }
         }
         return out;
+    }
+
+    // sine and cosine of an angle in degrees, in thousandths (-1000..1000): to place a blip by an angle and a distance
+    static i64 sin1000(i64 deg) { return (i64)(Math::sin((double)deg * 3.14159265 / 180.0) * 1000.0); }
+    static i64 cos1000(i64 deg) { return (i64)(Math::cos((double)deg * 3.14159265 / 180.0) * 1000.0); }
+
+    static i64 num(String t) {
+        switch Num::parse_int(t) {
+            Result::Ok(v): { return v; }
+            Result::Err(e): { return 0; }
+        }
+        return 0;
     }
 }
