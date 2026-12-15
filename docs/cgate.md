@@ -17,3 +17,6 @@
 | `Cgate::bar`, `size_text`, `speed_text`, `eta_text`, `head` | the pieces, so another tool draws the same look. |
 
 Not yet: a kept connection (one TLS connection for several files of one server). Test: `tests/cgate_test.jex` (starts a small web server with python3).
+
+## 0.2.2: a narrow screen
+The line of a file in `Cgate::get_many` fits the width of the terminal: the name is shorter on a screen less than 70 wide, and when the line is still too long the speed and then the total size are left out, so a line never wraps (a wrapped line broke the redraw).

@@ -95,6 +95,10 @@ i64 main() {
     check("a blip flashes as * just after the sweep passed it", Anim::radar(311, 1600, 23, 11, "5 -2").contains("*"), true);
     check("the colour radar has the colour of a blip", Anim::radar_color(800, 1600, 23, 11, "5 -2 y").contains("\x1b[93m"), true);
     check("the colour radar has green trail cells", Anim::radar_color(400, 1600, 23, 11, "").contains("\x1b[1;92m"), true);
+    checki("scanup: lines with no log", Anim::scanup_lines(11, ""), 12);
+    checki("scanup: lines with a long log (the last 6)", Anim::scanup_lines(11, "a\nb\nc\nd\ne\nf\ng\nh"), 18);
+    check("scanup: the picture has the status and the last log lines", Anim::scanup(0, 23, 11, "", "looking at nc", 3, 10, "x\ny").contains("looking at nc"), true);
+    checki("scanup: the picture has as many lines as it says", Anim::scanup(0, 23, 11, "", "s", 1, 2, "x\ny\nz").split("\n").len, 16);
     checki("sin 90", Anim::sin1000(90), 1000);
     checki("cos 180", Anim::cos1000(180), -1000);
     check("the plain radar has no colour", Anim::radar(400, 1600, 23, 11, "3 1").contains("\x1b["), false);

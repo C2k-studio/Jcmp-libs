@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.3.0, cgate 0.2.2
+* **Added: `Anim::scanup` and `Anim::scanup_lines`** (the animation named scanup: the radar, a status line and the log under it; for looking at things before doing something to them). **cgate 0.2.2: the lines of `get_many` fit a narrow screen** (they wrapped on a phone).
+
 ## 2026-12-15: busy 0.2.0
 * **Changed: `busy` 0.2.0: a helper draws, the program is not split** (0.1.0 split the program in two and could be used once; now `Busy::start` / `Busy::done` can be used again and again, and a program that ends without `done` leaves nothing behind). The test draws twice and checks that.
 

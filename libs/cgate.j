@@ -1,4 +1,4 @@
-// cgate 0.2.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.2.2 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -329,8 +329,9 @@ struct Cgate {
                 if drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A"; }
                 drawn = 0;
                 i64 namew = 14;
-                i64 barw = cols - namew - 44;
-                if barw < 6 { barw = 6; }
+                if cols < 70 { namew = 10; }
+                i64 barw = cols - namew - 52;                           // the line is: name, bar, percent, "size / size", speed, "done": 52 more letters at most
+                if barw < 4 { barw = 4; }
                 if barw > 40 { barw = 40; }
                 i64 sum_done = 0;
                 i64 sum_total = 0;
@@ -357,6 +358,9 @@ struct Cgate {
                         if state[i] == 1 && total[i] > 0 && speed[i] > 0 { eta = "  " + Cgate::eta_text((total[i] - got[i]) / speed[i]); }
                         if state[i] == 2 { eta = "  done"; }
                         line = name + " " + b + " " + pc + "  " + of + "  " + Cgate::speed_text(speed[i]) + eta;
+                        if line.len > cols - 1 { line = name + " " + b + " " + pc + "  " + Cgate::size_text(got[i]) + eta; }          // a narrow screen: less on the line, never a line that wraps
+                        if line.len > cols - 1 { line = name + " " + b + " " + pc + eta; }
+                        if line.len > cols - 1 { line = line.slice(0, cols - 1) + ""; }
                     }
                     jerr << "\x1b[2K" << line << "\n";
                     drawn += 1;

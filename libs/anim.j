@@ -1,4 +1,4 @@
-// anim 0.2.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.3.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -199,6 +199,31 @@ struct Anim {
     // sine and cosine of an angle in degrees, in thousandths (-1000..1000): to place a blip by an angle and a distance
     static i64 sin1000(i64 deg) { return (i64)(Math::sin((double)deg * 3.14159265 / 180.0) * 1000.0); }
     static i64 cos1000(i64 deg) { return (i64)(Math::cos((double)deg * 3.14159265 / 180.0) * 1000.0); }
+
+    // THE ANIMATION "scanup" (named by the owner, 2026-12-15): the radar sweeps (blips = a dot for each thing looked at), under it a status line (a spinner, `status`, a bar
+    // of done/total) and the last 6 lines of the log. Lines are joined by "\n"; the number of lines is Anim::scanup_lines(h, log). Used to look at things one by one before
+    // something is done to them (cnf scanup, cnf upgrade, a scan of a network).
+    static String scanup(i64 t, i64 w, i64 h, String blips, String status, i64 done, i64 total, String log) {
+        String out = Anim::radar_color(t, 1600, w, h, blips) + "\n";
+        out = out + "  " + Anim::spinner("braille", t) + " " + status + "  " + Anim::bar(done, total, 20) + " " + stg(done) + "/" + stg(total) + "\n";
+        String[] ls = log.split("\n");
+        i64 n = ls.len;
+        if log.len == 0 { n = 0; }
+        i64 from = n - 6;
+        if from < 0 { from = 0; }
+        for i in from..n { out = out + "  " + ls[i] + "\n"; }
+        return out;
+    }
+
+    // how many lines scanup() writes (all end with a newline)
+    static i64 scanup_lines(i64 h, String log) {
+        String[] ls = log.split("\n");
+        i64 n = ls.len;
+        if log.len == 0 { n = 0; }
+        i64 shown = n;
+        if shown > 6 { shown = 6; }
+        return h + 1 + shown;
+    }
 
     static i64 num(String t) {
         switch Num::parse_int(t) {
