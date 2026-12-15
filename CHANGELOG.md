@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: busy 0.3.0, menu 0.1.1, anim 0.7.2
+* **busy 0.3.0: `Busy::start_radar(label)`** (a PAGE: the radar sweeps over twelve lines with the label under it until `Busy::done()`; for the checks that wait for a server). **menu 0.1.1: the title, the help line and the typed words are cut to the width of the screen.** **anim 0.7.2: a blip may have a one-letter label drawn instead of the dot** (`"5 -2 g 3"`: the number of the network in a list).
+
 ## 2026-12-15: anim 0.7.1
 * **Changed: the satellite sends messages that can be seen and the station receives them**: a packet is four letters wide with its bits inside (`▐01▌`), the station says `◂RX ✦` when one lands, and its answer (ACK `↑`) rises beside the beam.
 

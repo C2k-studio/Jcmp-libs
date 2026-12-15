@@ -1,4 +1,4 @@
-// menu 0.1.0 -- interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings
+// menu 0.1.1 -- interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings
 // with a mark to turn on and off (Space).   #import <menu>
 // Items are a String of lines ("label" or "label<TAB>quiet words"); a question is answered by the number of the line (0 first) or -1 when the person leaves.
 //   Menu::choose(title, items)                 the list; draws under the cursor, over itself; the picture is removed when it ends
@@ -187,9 +187,9 @@ struct Menu {
             if sel < top { top = sel; }
             if sel >= top + h { top = sel - h + 1; }
             if drawn > 0 { jout << "\x1b[" << stg(drawn) << "A\r\x1b[J"; }
-            jout << title << "\n";
+            jout << Menu::cut(title, cols - 1) << "\n";
             i64 lines = 1;
-            if kind == 1 { jout << "> " << query << "\n"; lines += 1; }
+            if kind == 1 { jout << Menu::cut("> " + query, cols - 1) << "\n"; lines += 1; }
             String body = "";
             if kind == 2 {
                 for r in 0..h {
@@ -208,7 +208,7 @@ struct Menu {
             String help = "Up/Down  Enter choose  Esc leave";
             if kind == 1 { help = "type to find  Up/Down  Enter choose  Esc leave"; }
             if kind == 2 { help = "Up/Down  Space turns on/off  Enter keep  Esc leave"; }
-            jout << help << "\n";
+            jout << Menu::cut(help, cols - 1) << "\n";
             lines += 1;
             drawn = lines;
             i64 k = Menu::key(60000);
