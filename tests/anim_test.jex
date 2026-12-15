@@ -4,6 +4,19 @@
 i64 pass = 0;
 i64 total = 0;
 
+// the letters that are seen in a line: the ANSI colour codes (ESC [ ... m) are not letters
+i64 seen_letters(String line) {
+    i64 n = 0;
+    bool code = false;
+    for i in 0..line.len {
+        i64 b = line[i] & 255;
+        if code { if b == 109 { code = false; } continue; }
+        if b == 27 { code = true; continue; }
+        if (b & 192) != 128 { n += 1; }
+    }
+    return n;
+}
+
 fnv check(String name, bool got, bool want) {
     total += 1;
     if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << "\n"; }
@@ -133,6 +146,14 @@ i64 main() {
     check("scanup_fit: a status of 34 letters on a screen of 60 is whole", one[11].contains("turn slowly: dots go to the signal"), true);
     String[] two = Anim::scanup_fit(0, 23, 11, "", "turn slowly: dots go to the signal", 0, 0, "", 44).split("\n");
     check("scanup_fit: on a screen of 44 the status gets more than half (22) of it", two[11].contains("turn slowly: dots"), true);
+    // zoomed in a long way (10 to 14 columns): no line of the whole page, the radar too, is wider than the screen, and the page keeps its number of lines
+    for cw in 10..30 {
+        String[] pg = Anim::scanup_fit(0, 23, 11, "5 -2 w 3", "upgrade", 3, 9, "", cw).split("\n");
+        bool pg_ok = true;
+        for i in 0..pg.len { if seen_letters(pg[i] + "") > cw - 1 { pg_ok = false; } }
+        check("scanup_fit: on a screen of " + stg(cw) + " no line of the page is wider than the screen", pg_ok, true);
+        check("scanup_fit: on a screen of " + stg(cw) + " the page keeps its 12 lines", pg.len == 13, true);
+    }
     check("scanup_fit: no line of the status or the log is wider than the screen (40)", narrow_ok, true);
     checki("scanup_fit: the same number of lines as scanup", fl.len, Anim::scanup(0, 23, 11, "", "s", 12, 77, "a\nb").split("\n").len);
     checks("fit: Thai letters are not cut in the middle", Anim::fit("กขค", 2), "กข");

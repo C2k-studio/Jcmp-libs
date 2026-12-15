@@ -1,4 +1,4 @@
-// anim 0.8.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.8.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -274,7 +274,13 @@ struct Anim {
     // lower and the frames pile up on the screen): the status is cut, the bar takes what is left, the log lines are cut. cols = the width of the terminal.
     static String scanup_fit(i64 t, i64 w, i64 h, String blips, String status, i64 done, i64 total, String log, i64 cols) {
         i64 room = cols - 1;
-        String out = Anim::radar_color(t, 1600, w, h, blips) + "\n";
+        // the radar is never wider than the screen (zoomed in a long way the screen has 10 or 12 columns: a line of 23 would wrap, the page grows and the next frame writes over the wrong lines)
+        i64 rw = w;
+        if rw > cols - 2 { rw = cols - 2; }
+        if rw % 2 == 0 { rw -= 1; }
+        String out = "";
+        if rw >= 7 { out = Anim::radar_color(t, 1600, rw, h, blips) + "\n"; }
+        else { for k in 0..h { out = out + "\n"; } }                    // too narrow for a radar: the same number of lines, empty
         String counts = " " + stg(done) + "/" + stg(total);
         // the status takes the width it needs (it was cut at half of the screen: "turn slow", "upg"); the bar only gets what is left, and goes when nothing is left
         String st = Anim::fit(status, room - 4 - counts.len);

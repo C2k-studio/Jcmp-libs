@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-15: anim 0.8.2
+* **Fixed: the radar of the scan picture is never wider than the screen.** Zoomed in a long way the screen has 10 to 14 columns; the radar of 23 columns wrapped, the page grew, the next frame wrote over the wrong lines and the status was left as "ugr". The radar narrows to the screen (an empty block of the same height when even that is too narrow). 40 checks for screens of 10 to 29 columns.
+
 ## 2026-12-15: anim 0.8.1
 * **Fixed: the status of the picture of a scan was cut at half of the screen** (`cnf upgrade` showed "urg", "turn slowly: dots go to the signal" showed "turn slow"; on a wider screen, or zoomed out, more of it came back). The status now takes the width it needs and the bar gets what is left. Found from the two pictures of the owner (cmf1.jpg, cmf2.jpg).
 
