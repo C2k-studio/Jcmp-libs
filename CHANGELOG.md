@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-15: animsfx 0.3.0, busy 0.3.1
+* **Added: the sound `radar_tick`** (one quiet blip each turn of the sweep, for a radar page that stays up); **busy 0.3.1** plays it in the radar page of `Busy::start_radar`.
+
 ## 2026-12-15: animsfx 0.2.0
 * **Changed: `radar_ping` is richer** (a ringing body tone, an octave below, a bright overtone, a click at the start and three echoes; 1.5 s). Only this library changes: the app is not updated for a new sound.
 

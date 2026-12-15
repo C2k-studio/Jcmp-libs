@@ -10,7 +10,7 @@ fnv check(String name, bool got, bool want) {
 
 i64 main() {
     String[] names = Sfx::names().split(" ");
-    check("ten sounds", names.len == 10, true);
+    check("eleven sounds", names.len == 11, true);
     for i in 0..names.len {
         String n = names[i] + "";
         String w = Sfx::wav(n);
@@ -21,7 +21,9 @@ i64 main() {
         check(n + ": a WAV file (RIFF, WAVE, fmt, data)", h0 == "RIFF" && h1 == "WAVE" && h2 == "fmt " && h3 == "data", true);
         i64 samples = Sfx::samples(n);
         check(n + ": the size of the file follows from the samples", w.len == 44 + samples * 2, true);
-        check(n + ": between 0.3 and 1.6 seconds", samples > 22050 * 3 / 10 && samples < 22050 * 16 / 10, true);
+        i64 lo = 22050 * 3 / 10;
+        if n == "radar_tick" { lo = 22050 * 1 / 20; }                          // a quiet short blip, not a full sound
+        check(n + ": the length fits what it is for", samples > lo && samples < 22050 * 16 / 10, true);
         i64 peak = 0;
         i64 quiet_end = 1;
         for k in 44..w.len - 1 {

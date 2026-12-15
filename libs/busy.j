@@ -1,4 +1,4 @@
-// busy 0.3.0 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
+// busy 0.3.1 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
 //   Busy::start("looking up the name");     // a helper process draws the spinner and the label on the error output; this program goes on with its work
 //   ... the work that waits ...
 //   Busy::done();                            // the helper is stopped and the line is cleared; write the result after this line
@@ -6,6 +6,7 @@
 // nothing is started, when the error output is not a terminal, or with NO_COLOR: the program runs as it did. Do not write to the screen between start and done.
 #import <stdlib>
 #import <anim>
+#import <animsfx>
 
 i64 g_busy_pid;                         // the helper that draws (0: none)
 bool g_busy_set;
@@ -39,6 +40,7 @@ struct Busy {
             Sys::close(wfd);
             i64 t0 = Time::now_ms();
             bool shown_page = page;                              // the parent has drawn the first picture (so that Busy::done knows that it is there)
+            i64 tick_at = 0;                                      // the turn of the sweep (plus 1) that last played radar_tick
             while true {
                 char pfd[8];
                 i64^ q = (i64^)@pfd;
@@ -57,6 +59,8 @@ struct Busy {
                     if shown_page { jerr << "\x1b[12A"; }
                     jerr << pic.replace("\n", "\x1b[K\n");
                     shown_page = true;
+                    i64 turn = now / 1600 + 1;
+                    if turn != tick_at { tick_at = turn; if Ex::inside() { Sfx::play("radar_tick"); } }
                 } else { jerr << "\r" << Anim::spinner("braille", now) << " " << label << "\x1b[K"; }
             }
         }

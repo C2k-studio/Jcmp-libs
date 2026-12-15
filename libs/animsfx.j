@@ -1,6 +1,6 @@
-// animsfx 0.2.0 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
+// animsfx 0.3.0 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
 // (16 bit, mono, 22050 Hz).   #import <animsfx>
-//   Sfx::names()                 the names, one string: "radar_ping radar_sweep sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"
+//   Sfx::names()                 the names, one string: "radar_ping radar_sweep radar_tick sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"
 //   Sfx::wav(name)               the bytes of the WAV file of a sound ("" for a name that is not known)
 //   Sfx::samples(name)           how many samples it has (the length of the sound = samples / 22050 s)
 //   Sfx::file(name)              the path of the WAV file in the folder of the temporary files (made when it is not there); "" when it cannot be made
@@ -8,7 +8,7 @@
 //   Sfx::found(path)             "if the check finds a file there is a sound": plays signal_detected when the file is there (a real file), nothing when it is not
 // The sounds (the owner's list, 2026-12-15): Radar Ping (a ping of a radar that finds a signal), Radar Sweep (the sweep of a radar), Sonar Ping (a ping of a sonar under the water),
 // Scanner Sweep (a scanner that sweeps past), Target Lock (the lock on a target), Target Acquired (a target is found), Target Lost (a target is lost), Proximity Alert (a thing
-// comes near), Biometric Scan (a scan of a finger or a face), Signal Detected (a signal is found).
+// comes near), Biometric Scan (a scan of a finger or a face), Signal Detected (a signal is found), Radar Tick (one quiet blip of the sweep as it turns, for a radar page that stays up).
 #import <stdlib>
 #import <math>
 #import <exapi>
@@ -16,7 +16,7 @@
 i64 SFX_RATE = 22050;
 
 struct Sfx {
-    static String names() { return "radar_ping radar_sweep sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"; }
+    static String names() { return "radar_ping radar_sweep radar_tick sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"; }
 
     // ---- the parts (pure): a tone, a sweep and a silence put in a list of samples
     // adds a tone: `freq` Hz from `start` ms for `len` ms, amplitude `amp` (0..1000), a soft start of 4 ms and a decay that dies with the rate `decay` (per second, 0 = none)
@@ -57,6 +57,7 @@ struct Sfx {
 
     static i64 length_ms(String name) {
         if name == "radar_ping" { return 1500; }
+        if name == "radar_tick" { return 90; }
         if name == "radar_sweep" { return 900; }
         if name == "sonar_ping" { return 1100; }
         if name == "scanner_sweep" { return 700; }
@@ -87,6 +88,9 @@ struct Sfx {
             Sfx::tone(s, 1060, 420, 900.0, 1100, 7.0);
         } else if name == "radar_sweep" {
             Sfx::sweep(s, 0, 900, 350.0, 1100.0, 7000, 0.35);
+        } else if name == "radar_tick" {
+            // one quiet, short blip (not a tone that rings on): a radar page that stays up plays this every turn of the sweep, softer than radar_ping
+            Sfx::tone(s, 0, 70, 1800.0, 7000, 18.0);
         } else if name == "sonar_ping" {
             Sfx::tone(s, 0, 500, 880.0, 9000, 5.0);
             Sfx::tone(s, 0, 500, 1760.0, 1800, 7.0);
