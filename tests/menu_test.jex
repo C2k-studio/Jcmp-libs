@@ -1,0 +1,41 @@
+#import <stdlib>
+#import <menu>
+
+i64 pass = 0;
+i64 total = 0;
+
+fnv checks(String name, String got, String want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << ": got \"" << got << "\" want \"" << want << "\"\n"; }
+}
+fnv check(String name, bool got, bool want) {
+    total += 1;
+    if got == want { pass += 1; jout << "ok   " << name << "\n"; } else { jout << "FAIL " << name << "\n"; }
+}
+
+i64 main() {
+    check("score: no letters fit", Menu::score("xyz", "install") > 0, false);
+    check("score: the letters in order fit", Menu::score("ist", "install") > 0, true);
+    check("score: case does not matter", Menu::score("INS", "install") > 0, true);
+    check("score: a start beats a middle", Menu::score("in", "install") > Menu::score("in", "begin"), true);
+    check("score: letters together beat letters apart", Menu::score("ins", "install") > Menu::score("ins", "i-n-s"), true);
+    check("score: an empty query fits all", Menu::score("", "x") > 0, true);
+    String items = "install\tget a tool\nupdate\tnewer versions\nunstall\ttake a tool away\nlist";
+    checks("filter: only what fits", Menu::filter(items, "unst"), "2");
+    checks("filter: empty query keeps the order", Menu::filter(items, ""), "0 1 2 3");
+    checks("filter: nothing fits", Menu::filter(items, "qqq"), "");
+    checks("filter: the quiet words count too", Menu::filter(items, "away"), "2");
+    checks("render: the chosen line has the arrow", Menu::render("a\nb", "0 1", 1, 0, 5, 40), "  a\n› b");
+    checks("render: the quiet words", Menu::render("a\tone", "0", 0, 0, 5, 40), "› a   one");
+    checks("render: from top", Menu::render("a\nb\nc", "0 1 2", 0, 1, 1, 40), "  b");
+    checks("render: cut to the width", Menu::render("abcdefgh", "0", 0, 0, 5, 5), "› abc");
+    checks("render: the arrow is one letter wide", Menu::render("abcdefgh", "0", 0, 0, 5, 3), "› a");
+    checks("cut: Thai letters are not cut in the middle", Menu::cut("กขค", 2), "กข");
+    checks("filter: the best first", Menu::filter("big-in\ninstall", "in"), "1 0");
+    checks("mark line on", Menu::mark_line("sound", true, false), "  [x] sound");
+    checks("mark line chosen off", Menu::mark_line("sound", false, true), "› [ ] sound");
+    checks("label_of", Menu::label_of("a\tb"), "a");
+    checks("quiet_of", Menu::quiet_of("a\tb"), "b");
+    jout << pass << " / " << total << " passed\n";
+    return 0;
+}

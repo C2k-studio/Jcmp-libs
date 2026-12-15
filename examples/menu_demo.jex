@@ -1,0 +1,21 @@
+// menu_demo: the three menus of the library menu.   jexcmp menu_demo.jex -o menu_demo && ./menu_demo [list|palette|settings]
+#import <stdlib>
+#import <menu>
+
+i64 main() {
+    String[] a = Env::args();
+    String mode = "list";
+    if a.len > 1 { mode = a[1] + ""; }
+    String items = "install\tget a tool\nupdate\tnewer versions\nunstall\ttake a tool away\nlist\twhat is here";
+    if mode == "palette" {
+        i64 r = Menu::palette("Command palette", items);
+        jout << "answer " << r << "\n";
+    } else if mode == "settings" {
+        String m = Menu::settings("Settings", "sound\nlights\nanimations", "1 0 1");
+        jout << "marks [" << m << "]\n";
+    } else {
+        i64 r = Menu::choose("What now?", items);
+        jout << "answer " << r << "\n";
+    }
+    return 0;
+}

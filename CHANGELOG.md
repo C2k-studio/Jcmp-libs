@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-15: anim 0.1.1, viz 0.1.0, menu 0.1.0
+* **Added: `viz`** (spark, gauge, level, columns), **`menu`** (choose, palette, settings; docs/menu.md, lessons/menu.md), **`anim`** spinners circle and moon (12 styles), docs for anim and viz.
+
 ## 2026-12-14: cgate 0.2.0 (the index still says 0.1.0 on GitHub until pushed)
 * **Added (cgate 0.2.0):** `Cgate::get_many` (parallel downloads with the bars of a terminal), `Cgate::check_many` (HEAD requests at once), `bar`, `size_text`, `speed_text`, `eta_text`, `head`; 22 tests.
 
