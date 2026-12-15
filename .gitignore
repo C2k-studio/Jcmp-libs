@@ -2,3 +2,5 @@ spc.md
 lessons/*.gpt
 lessons/*.gpt.cfg
 lessons/*.mlp*
+i.tmp
+xor.jw
