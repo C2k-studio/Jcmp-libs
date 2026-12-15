@@ -5,6 +5,7 @@
 //   Menu::palette(title, items)                the same with a line to type in: the list is the items that match, the best first
 //   Menu::settings(title, items, marks)        marks: "1 0 1"; Space turns the mark of the line; returns the marks ("1 1 1") when Enter, "" when Esc
 // Pure (tested without a screen): Menu::score(query, text)  Menu::filter(items, query)  Menu::render(...)  Menu::mark_line(label, on, chosen)
+// Limits: needs a terminal in raw mode (Term::raw_on); with no terminal a question answers -1; lists of a few hundred lines (the whole list is drawn from the screen top).
 #import <stdlib>
 struct Menu {
     static String ascii() { return " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"; }

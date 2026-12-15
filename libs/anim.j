@@ -6,6 +6,7 @@
 //   Anim::ease(p)  Anim::progress(t, delay, travel)  Anim::delay(i, n, max, seed)  Anim::start_offset(i, axis, seed)  Anim::glyph(ch, p, t, seed)
 //   Anim::typewriter(text, t, ms)   Anim::scramble(text, t, settle, seed)   Anim::spinner(style, t)   Anim::spinner_styles()
 //   Anim::bar(value, max, width)    Anim::countup(from, to, t, dur)         Anim::radar(t, turn_ms, w, h, blips)
+// Limits: frames are drawn for a terminal of 8 colours or more with UTF-8; a line is never wider than the width given (cut, not wrapped); the time comes from the caller (nothing sleeps here).
 #import <stdlib>
 struct Anim {
     static String signs() { return "01#@%&$*+=<>/|?~:;"; }
@@ -130,7 +131,8 @@ struct Anim {
     // A radar of w x h cells (a cell is twice as high as wide: w should be about 2 h): lines of text joined by "\n". The sweep turns once in turn_ms; the cells
     // just behind it are lit (and fade over a quarter turn), the rings and the cross are dim, the centre is "+". blips: "dx dy" in cells from the centre, one per
     // item, separated by ";" ("5 -2;-3 1"): a blip is "o" and becomes "*" while the sweep has just passed it. A blip may have a colour word after the place
-    // ("5 -2 y"; a fourth word of one letter, "5 -2 y 3", is drawn instead of the dot: the number of the network in a list): g green (the default: new), y yellow (older, to update), n grey (absent), r red (stuck, obsolete or with a bug), w white (normal); used by radar_color only.
+    // ("5 -2 y"; a fourth word of one letter, "5 -2 y 3", is drawn instead of the dot: the number of the network in a list):
+    // g green (the default: new), y yellow (older, to update), n grey (absent), r red (stuck, obsolete or with a bug), w white (normal); used by radar_color only.
     static String radar(i64 t, i64 turn_ms, i64 w, i64 h, String blips) { return Anim::radar_grid(t, turn_ms, w, h, blips, false); }
 
     // the same radar in colour (ANSI): the trail of the sweep in greens (the newest is the brightest), the rings and the cross dim grey, the blips green dots
@@ -191,7 +193,15 @@ struct Anim {
                         if word == "n" { code = "90"; }
                         if word == "r" { code = "91"; }
                         if word == "w" { code = "97"; }
-                        if passed < 60 { if !labelled { c = "*"; } code = "1;97"; if word == "y" { code = "1;93"; } if word == "n" { code = "97"; } if word == "g" { code = "1;92"; } if word == "r" { code = "1;91"; } if word == "w" { code = "1;97"; } }
+                        if passed < 60 {
+                            if !labelled { c = "*"; }
+                            code = "1;97";
+                            if word == "y" { code = "1;93"; }
+                            if word == "n" { code = "97"; }
+                            if word == "g" { code = "1;92"; }
+                            if word == "r" { code = "1;91"; }
+                            if word == "w" { code = "1;97"; }
+                        }
                     }
                 }
                 if colour && code.len > 0 { row = row + "\x1b[" + code + "m" + c + "\x1b[0m"; } else { row = row + c; }

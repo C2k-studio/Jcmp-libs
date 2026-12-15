@@ -5,6 +5,7 @@
 //   Viz::level(value, max)             "ok" below 70%, "warn" below 90%, else "bad": the caller chooses the colour
 //   Viz::columns(series, h)            a small chart of h lines (columns of blocks, the newest at the right), lines joined by "\n"
 //   Viz::peak(series)  Viz::last(series)  Viz::average(series)
+// Limits: whole numbers only (no decimals); a series of thousands of values is cut to the newest `width`; the charts are text, with no colours of their own.
 #import <stdlib>
 struct Viz {
     static i64 count(String series) {
