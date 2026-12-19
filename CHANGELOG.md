@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-19: anim 0.8.3, busy 0.3.3
+* **Fixed: three scenes were wider than the width asked on a narrow screen** (radar fixed at 23, stream at 34, battery at 18: a line that is wider than the screen wraps and the frames pile up). Now every scene of the library is checked at the widths 12 to 40 (a test for each scene). **busy: the label of the spinner is cut to the screen.**
+
 ## 2026-12-15: anim 0.8.2
 * **Fixed: the radar of the scan picture is never wider than the screen.** Zoomed in a long way the screen has 10 to 14 columns; the radar of 23 columns wrapped, the page grew, the next frame wrote over the wrong lines and the status was left as "ugr". The radar narrows to the screen (an empty block of the same height when even that is too narrow). 40 checks for screens of 10 to 29 columns.
 

@@ -1,4 +1,4 @@
-// busy 0.3.2 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
+// busy 0.3.3 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
 //   Busy::start("looking up the name");     // a helper process draws the spinner and the label on the error output; this program goes on with its work
 //   ... the work that waits ...
 //   Busy::done();                            // the helper is stopped and the line is cleared; write the result after this line
@@ -61,7 +61,11 @@ struct Busy {
                     shown_page = true;
                     i64 turn = now / Anim::turn_ms() + 1;
                     if turn != tick_at { tick_at = turn; if Ex::inside() { Sfx::play("radar_tick"); } }
-                } else { jerr << "\r" << Anim::spinner("braille", now) << " " << label << "\x1b[K"; }
+                } else {
+                    i64 sc = Term::cols();
+                    if sc < 12 { sc = 60; }
+                    jerr << "\r" << Anim::spinner("braille", now) << " " << Anim::fit(label, sc - 3) << "\x1b[K";          // the label is cut to the screen (a longer line wraps and the spinner leaves lines behind)
+                }
             }
         }
         Sys::close(rfd);

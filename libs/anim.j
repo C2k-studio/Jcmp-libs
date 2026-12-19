@@ -1,4 +1,4 @@
-// anim 0.8.2 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.8.3 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -568,6 +568,14 @@ struct Anim {
 
     // STREAM: data blocks flow from the server through a pipe into a tank:   server ══▓▓══▓══▓▓══▶ [█████░░░] 64%   (a line of w letters; `rate` 0..3 = how many blocks)
     static String stream(i64 t, i64 w, i64 pct, i64 rate) {
+        if w < 36 {                                                    // a short screen: no server and no pipe, only the tank and the percent
+            i64 tk = w - 8;
+            if tk < 3 { tk = 3; }
+            String sh = "[";
+            i64 fill_s = pct * tk / 100;
+            for c in 0..tk { if c < fill_s { sh = sh + "█"; } else { sh = sh + "░"; } }
+            return sh + "] " + stg(pct) + "%";
+        }
         i64 tank = 12;
         i64 pipe = w - 7 - 2 - (tank + 2) - 5;                        // "server " + pipe + "▶ " + [tank] + " 100%"
         if pipe < 6 { pipe = 6; }
@@ -822,16 +830,28 @@ struct Anim {
     }
 
     // BATTERY: a battery that fills with the percent:  [██████░░░░]▮ 60%
-    static String battery(i64 pct) {
-        i64 fill = pct * 10 / 100;
+    static String battery(i64 pct) { return Anim::battery_w(pct, 40); }
+
+    // the same for a screen of w letters (the cells shrink from 10 to 3 when the screen is narrow)
+    static String battery_w(i64 pct, i64 w) {
+        i64 cells = 10;
+        if w - 8 < cells { cells = w - 8; }
+        if cells < 3 { cells = 3; }
+        i64 fill = pct * cells / 100;
         String b = "[";
-        for c in 0..10 { if c < fill { b = b + "█"; } else { b = b + "░"; } }
+        for c in 0..cells { if c < fill { b = b + "█"; } else { b = b + "░"; } }
         return b + "]▮ " + stg(pct) + "%";
     }
 
     // a scene by its name (the names are in Anim::scenes()); pct and rate matter to the ones that show a download
     static String scene(String name, i64 t, i64 w, i64 h, i64 pct, i64 rate) {
-        if name == "radar" { return Anim::radar_color(t, 1600, 23, 11, ""); }
+        if name == "radar" {
+            i64 rw = 23;
+            if rw > w { rw = w; }
+            if rw % 2 == 0 { rw -= 1; }
+            if rw < 7 { return ""; }
+            return Anim::radar_color(t, 1600, rw, 11, "");
+        }
         if name == "satellite" { return Anim::satellite(t, w, h, pct, rate); }
         if name == "wave" { return Anim::wave(t, w, h, pct, 100); }
         if name == "stream" { return Anim::stream(t, w, pct, rate); }
@@ -847,7 +867,7 @@ struct Anim {
         if name == "hourglass" { return Anim::hourglass(t); }
         if name == "bounce" { return Anim::bounce(t, w); }
         if name == "fireworks" { return Anim::fireworks(t, w, h); }
-        if name == "battery" { return Anim::battery(pct); }
+        if name == "battery" { return Anim::battery_w(pct, w); }
         return "";
     }
 

@@ -154,6 +154,19 @@ i64 main() {
         check("scanup_fit: on a screen of " + stg(cw) + " no line of the page is wider than the screen", pg_ok, true);
         check("scanup_fit: on a screen of " + stg(cw) + " the page keeps its 12 lines", pg.len == 13, true);
     }
+    // every scene of the library: no line is wider than the width that was asked (a wider line wraps on the screen and the frames pile up)
+    String[] sc = Anim::scenes().split(" ");
+    for si in 0..sc.len {
+        i64 worst = 0;
+        i64 worst_w = 0;
+        for sw in 12..41 {
+            for st in 0..6 {
+                String[] sl = Anim::scene(sc[si] + "", st * 700, sw, 9, st * 20, 100).split("\n");
+                for li in 0..sl.len { i64 sn = seen_letters(sl[li] + ""); if sn > sw && sn - sw > worst { worst = sn - sw; worst_w = sw; } }
+            }
+        }
+        check("scene " + sc[si] + ": no line wider than the width asked (worst " + stg(worst) + " too wide at " + stg(worst_w) + ")", worst == 0, true);
+    }
     check("scanup_fit: no line of the status or the log is wider than the screen (40)", narrow_ok, true);
     checki("scanup_fit: the same number of lines as scanup", fl.len, Anim::scanup(0, 23, 11, "", "s", 12, 77, "a\nb").split("\n").len);
     checks("fit: Thai letters are not cut in the middle", Anim::fit("กขค", 2), "กข");
