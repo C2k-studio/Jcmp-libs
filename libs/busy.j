@@ -1,4 +1,4 @@
-// busy 0.3.3 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
+// busy 0.3.4 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
 //   Busy::start("looking up the name");     // a helper process draws the spinner and the label on the error output; this program goes on with its work
 //   ... the work that waits ...
 //   Busy::done();                            // the helper is stopped and the line is cleared; write the result after this line
@@ -57,7 +57,7 @@ struct Busy {
                     if c < 24 { c = 70; }
                     String pic = Anim::scanup_fit(now, 23, 11, "", label, 0, 0, "", c);
                     if shown_page { jerr << "\x1b[12A"; }
-                    jerr << pic.replace("\n", "\x1b[K\n");
+                    jerr << Anim::glow_off() << pic.replace("\n", "\x1b[K\n");
                     shown_page = true;
                     i64 turn = now / Anim::turn_ms() + 1;
                     if turn != tick_at { tick_at = turn; if Ex::inside() { Sfx::play("radar_tick"); } }
@@ -85,7 +85,7 @@ struct Busy {
         Sys::close(g_busy_wfd);
         g_busy_pid = 0;
         g_busy_wfd = 0 - 1;
-        if g_busy_lines > 0 { jerr << "\x1b[12A\x1b[J"; g_busy_lines = 0; }          // the page goes
+        if g_busy_lines > 0 { jerr << Anim::glow_on() << "\x1b[12A\x1b[J"; g_busy_lines = 0; }          // the page goes
         else { jerr << "\r\x1b[K"; }
     }
 }

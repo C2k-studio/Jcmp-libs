@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-19: anim 0.9.0, busy 0.3.4
+* **Added: `Anim::glow_off()` / `Anim::glow_on()`** for the app cmf: while a picture is drawn over itself (the radar, a loader) the glow on new letters made it hazy and white; the program says `OSC 7777;glow;off` at every frame (the app takes it back after 2.5 s) and `glow;on` when the picture is gone. Outside the app nothing is written. busy 0.3.4 says it for its radar page.
+
 ## 2026-12-19: cgate 0.5.2
 * **Changed: a spinner turns in front of the file that is coming** (the bars of `Cgate::get_many` and `Cgate::get` on a screen). The picture over the bars is `none` by default in the tools (the satellite is not the default of a download any more; it is still there: `Cgate::look("satellite")`).
 

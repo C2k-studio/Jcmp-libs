@@ -1,4 +1,4 @@
-// anim 0.8.3 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.9.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:
@@ -140,6 +140,16 @@ struct Anim {
     // the same radar in colour (ANSI): the trail of the sweep in greens (the newest is the brightest), the rings and the cross dim grey, the blips green dots
     // that flash bright when the sweep passes them
     static String radar_color(i64 t, i64 turn_ms, i64 w, i64 h, String blips) { return Anim::radar_grid(t, turn_ms, w, h, blips, true); }
+
+    // for the app cmf: no glow on the new letters while a picture is drawn over itself (the radar, a loader): the glow makes it hazy and white. Write it at every frame (the app takes the
+    // request back after 2.5 s, so a program that dies leaves the glow back) and glow_on() when the picture is gone. Outside the app: "" (nothing is written).
+    static String glow_off() { return Anim::glow_osc("off"); }
+    static String glow_on() { return Anim::glow_osc("on"); }
+    static String glow_osc(String word) {
+        String api = Env::get("CMF_API").or("");
+        if api.len == 0 { return ""; }
+        return "\x1b]7777;glow;" + word + "\x07";
+    }
 
     // the speed of the animations in percent (the setting `speed` of the app cmf gives it in the environment ANIM_SPEED; 100 is normal, 200 twice as fast, from 25 to 400)
     static i64 speed() {

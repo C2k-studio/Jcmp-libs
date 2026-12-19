@@ -2,13 +2,13 @@
 # One line for each library:  NAME VERSION URL SHA256
 # The index of libraries for jget (jex list | install NAME).
 # The libraries that come with the compiler (cpu, net, math ...) are not listed here: they need no install.
-anim 0.8.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 0962a6e5ad8cd4d08d7b09e972f1a2f7718a445f5173694e6d59e9163d4e459b
+anim 0.9.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 3400571592175452627b67f1a864ca181e082cc6d5afa7086fd138f770e08fa1
 animsfx 0.4.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j b1a72b791357c8c11099bd6ceed0ce83c3002e46f174b74b5a361bc434a06c07
 ansi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j a85c589513edf24527e9f65ce7b7cf32554f09bbb43cca67a0e7477c23d88ad2
 args 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 291c134b6f02a02b397e11c84db972c8ca2dd3a350e7f2b010de7e87663d35b9
 astar 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/astar.j f5a37e0422da5d8b309da9c77f50daaac50f8dc6b621d4ae6d2cd4f394b3a41b
 bigint 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/bigint.j 41457042cb537d88f0ba942b5a41945d909b4a01e0e1ef4233e3682e38744f76
-busy 0.3.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j c2827ac030aae1961bcd3164f64650aeb4b6dd74cbd89f45b28e347b4cb76483
+busy 0.3.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 6975542806efcfea133f7c2065a93284f18fcb31a8bf82fc6a13512cc97699df
 canvas 0.9.189 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas.j 2474a05b98fc649016b3990f16d4664ce87acd70cdea2e56c7be773252fd066c
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603
 cgate 0.5.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cgate.j 80a5d3a64d60db2d2d5af36808ac5b17383bc10d8b1258c6ae4f428b6034f8ff
