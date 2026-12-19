@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-19: cgate 0.6.0
+* **Changed: the bar of a download is a sliding marker `[   <>   ]`** (owner: plain, "a little depth"): `<>` goes to one end and back, a shaded trail (`▒` `░`, dim cyan) behind it on a screen with colour; the NUMBER (percent, size, speed, time left) says how far it is; a finished file is a full green bar. Without colour (a pipe, NO_COLOR) only `<>`. `Cgate::slide`, `Cgate::full`, `Cgate::bar_look`, `Cgate::vlen` and `Cgate::cut_visible` (a line with colour codes is measured and cut by the letters that are seen). The old `Cgate::bar` stays for tools that draw their own.
+
 ## 2026-12-19: index fixes
 * **Fixed: `index.txt` said `ui 0.1.0` while the file is 0.2.0** (now 0.2.0), **and still listed `jai`, which was renamed `mlp`** (the file is gone: a `cnf install jai` could only fail). Found by `cnf-pkg/tools/check_consistency.py`.
 

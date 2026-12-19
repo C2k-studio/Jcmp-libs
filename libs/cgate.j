@@ -1,4 +1,4 @@
-// cgate 0.5.2 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.6.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -179,26 +179,93 @@ struct Cgate {
         if r < 10 { b = "0" + b; }
         return a + ":" + b;
     }
+    // the letters that are SEEN in a line: the colour codes (ESC [ ... m) are not letters
+    static i64 vlen(String t) {
+        i64 n = 0;
+        bool code = false;
+        for i in 0..t.len {
+            i64 b = t[i] & 255;
+            if code { if b == 109 { code = false; } continue; }
+            if b == 27 { code = true; continue; }
+            if (b & 192) != 128 { n += 1; }
+        }
+        return n;
+    }
+    // the first n seen letters of a line with colour codes (the codes before the cut are kept, and the colour is closed)
+    static String cut_visible(String t, i64 n) {
+        i64 seen = 0;
+        bool code = false;
+        for i in 0..t.len {
+            i64 b = t[i] & 255;
+            if code { if b == 109 { code = false; } continue; }
+            if b == 27 { code = true; continue; }
+            if (b & 192) != 128 {
+                if seen == n { return t.slice(0, i) + "\x1b[0m"; }
+                seen += 1;
+            }
+        }
+        return t;
+    }
+
+    // true when the bars may have colours: a person at a screen, and no NO_COLOR
+    static bool coloured() {
+        String nc = Env::get("NO_COLOR").or("");
+        return Sys::isatty(2) == 0 && nc.len == 0;
+    }
+
+    // THE BAR (owner, 2026-12-19: "plain: [<>] that slides to and fro; a little depth"): the marker <> slides from one end to the other and back inside the brackets, a short trail of shading behind it
+    // (dim, then lighter) gives it depth; the NUMBER says how far the download is (the bar never lies about it). `colour`: the marker is bright cyan, the trail dim cyan; without colour only <>.
+    static String slide(i64 width, i64 tick, bool colour) {
+        if width < 4 { width = 4; }
+        i64 span = width - 2;                                 // the places of the left cell of <>
+        i64 period = span * 2;
+        i64 q = tick % period;
+        i64 p = q;
+        bool right = true;
+        if q > span { p = period - q; right = false; }
+        String b = "[";
+        for i in 0..width {
+            if i == p { if colour { b.append("\x1b[1;96m<"); } else { b.append("<"); } }
+            else if i == p + 1 { if colour { b.append(">\x1b[0m"); } else { b.append(">"); } }
+            else if colour && right && i == p - 1 { b.append("\x1b[36m▒\x1b[0m"); }
+            else if colour && right && i == p - 2 { b.append("\x1b[2;36m░\x1b[0m"); }
+            else if colour && !right && i == p + 2 { b.append("\x1b[36m▒\x1b[0m"); }
+            else if colour && !right && i == p + 3 { b.append("\x1b[2;36m░\x1b[0m"); }
+            else { b.append(" "); }
+        }
+        b.append("]");
+        return b;
+    }
+
+    // a finished download: the whole bar, green
+    static String full(i64 width, bool colour) {
+        String b = "[";
+        for i in 0..width { b.append("█"); }
+        b.append("]");
+        if colour { return "\x1b[92m" + b + "\x1b[0m"; }
+        return b;
+    }
+
+    // the look of the bar of a download: sliding while it comes, full when it is done
+    static String bar_look(i64 done, i64 total, i64 width, i64 tick) {
+        bool col = Cgate::coloured();
+        if total > 0 && done >= total { return Cgate::full(width, col); }
+        return Cgate::slide(width, tick, col);
+    }
+
     // the block of one download (owner, 2026-12-15): four lines
     //   File: game.zip
     //   [████████████░░░░] 80%
     //   Downloaded: 800.0 MB / 1.0 GB
     //   Speed: 12.5 MB/s   00:16 left
     static String block(String name, i64 got, i64 total, i64 speed, i64 tick, i64 width) {
-        String b = "[";
+        String b = Cgate::bar_look(got, total, width, tick);
         String pc = "";
         if total > 0 {
-            i64 fill = got * width / total;
-            if fill > width { fill = width; }
-            for i in 0..width { if i < fill { b.append("█"); } else { b.append("░"); } }
             i64 pct = got * 100 / total;
             if pct > 100 { pct = 100; }
             pc = " " + stg(pct) + "%";
-        } else {
-            i64 at = tick % width;
-            for i in 0..width { if i == at || i == at + 1 { b.append("█"); } else { b.append("░"); } }
         }
-        b.append("]");
         String of = Cgate::size_text(got);
         if total > 0 { of = Cgate::size_text(got) + " / " + Cgate::size_text(total); }
         String left = "";
@@ -460,7 +527,7 @@ struct Cgate {
                     if state[i] == 0 { line = name + " waiting"; }
                     else if state[i] == 3 { line = name + " FAILED"; }
                     else {
-                        String b = Cgate::bar(got[i], total[i], barw, tick);
+                        String b = Cgate::bar_look(got[i], total[i], barw, tick);
                         String pc = "   ";
                         String of = Cgate::size_text(got[i]);
                         if total[i] > 0 { pc = Cgate::padl(stg(pct) + "%", 4); of = Cgate::size_text(got[i]) + " / " + Cgate::size_text(total[i]); }
@@ -468,19 +535,19 @@ struct Cgate {
                         if state[i] == 1 && total[i] > 0 && speed[i] > 0 { eta = "  " + Cgate::eta_text((total[i] - got[i]) / speed[i]); }
                         if state[i] == 2 { eta = "  done"; }
                         line = name + " " + b + " " + pc + "  " + of + "  " + Cgate::speed_text(speed[i]) + eta;
-                        if line.len > cols - 1 { line = name + " " + b + " " + pc + "  " + Cgate::size_text(got[i]) + eta; }          // a narrow screen: less on the line, never a line that wraps
-                        if line.len > cols - 1 { line = name + " " + b + " " + pc + eta; }
-                        if line.len > cols - 1 { line = line.slice(0, cols - 1) + ""; }
+                        if Cgate::vlen(line) > cols - 1 { line = name + " " + b + " " + pc + "  " + Cgate::size_text(got[i]) + eta; }          // a narrow screen: less on the line, never a line that wraps
+                        if Cgate::vlen(line) > cols - 1 { line = name + " " + b + " " + pc + eta; }
+                        if Cgate::vlen(line) > cols - 1 { line = Cgate::cut_visible(line, cols - 1); }
                     }
-                    if state[i] == 1 { line = Anim::spinner("braille", tick * 90) + " " + line; if line.len > cols + 1 { line = Cgate::cut_letters(line, cols - 1); } }
+                    if state[i] == 1 { line = Anim::spinner("braille", tick * 90) + " " + line; if Cgate::vlen(line) > cols - 1 { line = Cgate::cut_visible(line, cols - 1); } }
                     jerr << "\x1b[2K" << line << "\n";
                     drawn += 1;
                 }
                 if n > 1 {
-                    String b = Cgate::bar(sum_done, sum_total, barw, tick);
-                    if !known { b = Cgate::bar(sum_done, 0 - 1, barw, tick); }
+                    String b = Cgate::bar_look(sum_done, sum_total, barw, tick);
+                    if !known { b = Cgate::bar_look(sum_done, 0 - 1, barw, tick); }
                     String tline = Cgate::pad("total", namew) + " " + b + "  " + stg(finished) + "/" + stg(n) + " files  " + Cgate::size_text(sum_done) + "  " + Cgate::speed_text(sum_speed);
-                    jerr << "\x1b[2K" << Cgate::cut_letters(tline, cols - 1) << "\n";                // a line never wider than the screen
+                    jerr << "\x1b[2K" << Cgate::cut_visible(tline, cols - 1) << "\n";                // a line never wider than the screen
                     drawn += 1;
                 }
                 if sum_total > 0 { scene_pct = sum_done * 100 / sum_total; if scene_pct > 100 { scene_pct = 100; } }
