@@ -85,7 +85,7 @@ ui 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ui.j 5
 url 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/url.j 0d68d3808cb294813c17b53456e9a1cc9779e5f49d2cdb0ccd18250a95a88465
 utf8 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 977b161e4436f39a8cc9a668872e433b7f1ed6c6dabd239e8f74e0fb935af521
 uuid 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/uuid.j 35bcb8b9c1e94827bfc215548b9b6127b0b4d05f04888fb987060bf984a48c26
-viz 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 1baf64fd71df2a1abb358630aabc1948d87fe0fe190442b94ce3d2e5da301868
+viz 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j f5dfc9502ca5de100ae44aed3fc0341d2834ba46717c1997c66eda17e1872b58
 vulkan 0.3.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vulkan.j 12fe7106ec0a71191e0029f2a7ee829abe34365b638759f04f7a9a7a19724e8a
 web 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/web.j c44fa7e8e7a2848afb368ea8b86de833da1d88c8ec6cdd5a6f9cbed433bae88f
 websocket 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/websocket.j 1d09402edac71182dfae8f84b7c35b5f6f86103430d2e4ddca88c99634b5da19

@@ -275,3 +275,6 @@
 * Documents: `docs/NAME.md` for every library (each function with a short text and a running example), `examples/*.jk`, `tools/gendocs.py`.
 * **New in the index since 1.2.0.0 of the compiler:** `native` (call the libraries of the system: dlopen/dlsym from memory), `opengl3` (OpenGL ES 2.0/3.1 with compute shaders), `vulkan` (Vulkan 1.1: device info), `gpu` (the graphics chip through the Jaric app), `gamej` (Jaric Engine), `deflate` (gzip, CRC-32, zip), `neuron` (Tensor, Dense, Network; `.jw` text files). They need `jcmp -dyn` where they call the system (native, opengl3, vulkan).
 * Not here: the *program* `neuron` (train and run language models, the assistant `xr`) is a tool of Jcmp-Tools: `jget tool neuron`. This repository has the *library* `<neuron>` for your own J2K programs.
+
+## 0.1.1
+* Added `Viz::spark_to(series, width, top)` and `Viz::columns_to(series, h, least)`: a chart with a fixed ceiling, so that a steady value stays steady (used by task).
