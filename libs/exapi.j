@@ -1,9 +1,9 @@
-// exapi 0.1.5: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// exapi 0.1.6: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 // Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
 // the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
 //
-//   Ex::toast(text)  Ex::notify(title, text)  Ex::copy(text)  Ex::paste()  Ex::vibrate(ms)  Ex::torch(on)  Ex::battery()  Ex::charging()
+//   Ex::toast(text)  Ex::notify(title, text)  Ex::copy(text)  Ex::paste()  Ex::vibrate(ms)  Ex::torch(on)  Ex::battery()  Ex::charging()  Ex::sysinfo()
 //   Ex::open(file or link)  Ex::share(file)  Ex::share_text(text)  Ex::pick("image" or "file")  Ex::apk(file)  Ex::apps()  Ex::launch(name)
 //   Ex::call(number)  Ex::play(file)  Ex::pause()  Ex::resume()  Ex::stop()  Ex::tab(command)  Ex::set(key, value)  Ex::get(key)
 //   Ex::awake(on)  Ex::exit_app()  Ex::version()  Ex::system(command)  Ex::output(command)  Ex::send("TOOL ARGS")  Ex::request(words)
@@ -132,6 +132,8 @@ struct Ex {
     // the battery in percent, -1 when it is not known
     static i64 battery() { ExResult r = Ex::ask1("battery"); if !r.ok { return -1; } String[] w = r.text.split(" "); if w.len == 0 { return -1; } return w[0].to_int(); }
     static bool charging() { ExResult r = Ex::ask1("battery"); return r.ok && r.text.ends_with(" charging"); }
+    // what a shell may not read on Android: "key value" lines: battery_pct plugged battery_temp_c10 voltage_mv health thermal_status power_save uptime_ms awake_ms disk PATH TOTAL FREE (empty outside the app, or in an old app)
+    static String sysinfo() { ExResult r = Ex::ask1("sysinfo"); if !r.ok { return ""; } return r.text + ""; }
     static bool open(String what) { ExResult r = Ex::ask2("open", ex_path(what)); return r.ok; }
     static bool share(String file) { ExResult r = Ex::ask2("share", ex_path(file)); return r.ok; }
     static bool share_text(String text) { ExResult r = Ex::ask2("send", text); return r.ok; }

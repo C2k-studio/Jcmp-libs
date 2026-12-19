@@ -28,7 +28,7 @@ draw2d 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dr
 drive 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/drive.j a7a115119779c904a38771055d4a8acb6a61906b56efd68ee9f30d87f68bc9bf
 ease 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ease.j 1726dced7ee72c3621d65d8db9cd82b2fa0bba56d0388ae078d6de27e3138a2b
 example 1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j 765d6af348f86711ac2b647d387c1fb59cf14c1f90cc84a5e632c64149048eb3
-exapi 0.1.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j 5741def099285ea881f73803aba9dfd0ad7cad1d080160d2a5cc8af6ee6a0db8
+exapi 0.1.6 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j 43d6e85c4ed0e82c6f0161735a40b0c5fa99455acb35c387c05d64b237ccb09f
 gamej 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
 gamelib 0.3.7 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamelib.j 9b4802c2b9fbd837d52972cca1726b6077a89cece283971ee248e13bbd5fe83e
 geom 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/geom.j d54ede10e3102025acb9529ecca2a6f7df4cf7cc303947715beae231fa8e3d62
