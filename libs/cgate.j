@@ -1,4 +1,4 @@
-// cgate 0.6.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.6.2 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -223,14 +223,16 @@ struct Cgate {
         i64 p = q;
         bool right = true;
         if q > span { p = period - q; right = false; }
+        // the trail is made of # (owner, 2026-12-19: "# that follows is better than grey"): five of them behind the marker, each cell its own colour from bright cyan to purple, never grey
+        String[] shade = "1;96 36 94 34 35".split(" ");
         String b = "[";
         for i in 0..width {
+            i64 d = 0;                                        // the distance behind the marker (1 = the next to it); 0: not in the trail
+            if right && i < p && p - i <= 5 { d = p - i; }
+            if !right && i > p + 1 && i - (p + 1) <= 5 { d = i - (p + 1); }
             if i == p { if colour { b.append("\x1b[1;96m<"); } else { b.append("<"); } }
             else if i == p + 1 { if colour { b.append(">\x1b[0m"); } else { b.append(">"); } }
-            else if colour && right && i == p - 1 { b.append("\x1b[36m▒\x1b[0m"); }
-            else if colour && right && i == p - 2 { b.append("\x1b[2;36m░\x1b[0m"); }
-            else if colour && !right && i == p + 2 { b.append("\x1b[36m▒\x1b[0m"); }
-            else if colour && !right && i == p + 3 { b.append("\x1b[2;36m░\x1b[0m"); }
+            else if d > 0 { if colour { b.append("\x1b[" + shade[d - 1] + "m#\x1b[0m"); } else { b.append("#"); } }
             else { b.append(" "); }
         }
         b.append("]");
@@ -240,7 +242,7 @@ struct Cgate {
     // a finished download: the whole bar, green
     static String full(i64 width, bool colour) {
         String b = "[";
-        for i in 0..width { b.append("█"); }
+        for i in 0..width { b.append("#"); }
         b.append("]");
         if colour { return "\x1b[92m" + b + "\x1b[0m"; }
         return b;

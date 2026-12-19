@@ -61,14 +61,14 @@ i64 main() {
     checks("eta_text", Cgate::eta_text(75), "01:15");
     // the sliding bar [<>] (owner, 2026-12-19): the marker goes to the right end and back; plain: only <>; coloured: bright marker and a shaded trail; the width never changes
     checks("slide: at the start", Cgate::slide(10, 0, false), "[<>        ]");
-    checks("slide: one step", Cgate::slide(10, 1, false), "[ <>       ]");
-    checks("slide: at the right end", Cgate::slide(10, 8, false), "[        <>]");
-    checks("slide: on its way back", Cgate::slide(10, 9, false), "[       <> ]");
+    checks("slide: one step (one # behind)", Cgate::slide(10, 1, false), "[#<>       ]");
+    checks("slide: at the right end (five # behind)", Cgate::slide(10, 8, false), "[   #####<>]");
+    checks("slide: on its way back (the trail is on the right)", Cgate::slide(10, 9, false), "[       <>#]");
     checks("slide: the same place again after a whole turn", Cgate::slide(10, 16, false), "[<>        ]");
-    checks("full: all blocks", Cgate::full(5, false), "[█████]");
+    checks("full: all #", Cgate::full(5, false), "[#####]");
     String sc = Cgate::slide(12, 5, true);
     check("slide: the coloured marker is bright cyan", sc.contains("\x1b[1;96m<"), true);
-    check("slide: the coloured trail is shaded behind the marker", sc.contains("▒") && sc.contains("░"), true);
+    check("slide: the coloured trail is # in colours, not grey", sc.contains("#") && !sc.contains("\x1b[2;") && !sc.contains("\x1b[90m"), true);
     check("slide: the seen width of the coloured bar is the width + 2", Cgate::vlen(sc) == 14, true);
     checks("cut_visible: the colour is closed after the cut", Cgate::cut_visible("\x1b[92mabcdef\x1b[0m", 3), "\x1b[92mabc\x1b[0m");
     checks("bar: half", Cgate::bar(50, 100, 10, 0), "[====>     ]");

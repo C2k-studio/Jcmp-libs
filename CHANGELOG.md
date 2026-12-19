@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-19: cgate 0.6.2
+* **The trail of the sliding bar is `#`** (owner: "# that follows is better than grey"): five `#` behind `<>`, each in its own colour from bright cyan to purple (never grey); a finished file is a full green `[##########]`.
+
 ## 2026-12-19: cgate 0.6.1
 * **The picture over the bars (the radar combo) asks the app cmf for no glow** while it is drawn (`Anim::glow_off`, back when it is gone).
 
