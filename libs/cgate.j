@@ -1,4 +1,4 @@
-// cgate 0.6.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.6.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -457,6 +457,7 @@ struct Cgate {
             last = now;
             if tty {
                 if drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A"; }
+                if g_cgate_scene >= 1 { jerr << Anim::glow_off(); }                      // a picture over the bars: no glow of new letters in the app cmf
                 drawn = 0;
                 if g_cgate_scene == 1 && cols >= 40 {
                     String blips = "";
@@ -555,7 +556,7 @@ struct Cgate {
                 jerr << "\x1b[J";                                          // what is left of a longer picture before (a block of four lines became a line): cleared
             }
         }
-        if g_cgate_scene >= 1 && tty && drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)
+        if g_cgate_scene >= 1 && tty && drawn > 0 { jerr << Anim::glow_on() << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)
         g_cgate_has_label = 0;
         return failed;
     }
