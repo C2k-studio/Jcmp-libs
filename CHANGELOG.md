@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-19: cgate 0.5.2
+* **Changed: a spinner turns in front of the file that is coming** (the bars of `Cgate::get_many` and `Cgate::get` on a screen). The picture over the bars is `none` by default in the tools (the satellite is not the default of a download any more; it is still there: `Cgate::look("satellite")`).
+
 ## 2026-12-19: exapi 0.1.4, animsfx 0.4.0
 * **animsfx 0.4.0: a sound is heard outside the app cmf too** (Termux and other terminals): the first player found in PATH plays the WAV in a process of its own (paplay, aplay, afplay, play, mpv, ffplay, termux-media-player); with none, the bell. `Sfx::real()` says whether a sound can really be heard. **exapi 0.1.4: the hints say `cnf`** (they said the old name `ex`). A tool must not keep its own copy of exapi.j: it clashes with the library (exai, alarm, jvp4 had one).
 

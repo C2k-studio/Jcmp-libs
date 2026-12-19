@@ -1,4 +1,4 @@
-// cgate 0.5.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.5.2 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -442,7 +442,12 @@ struct Cgate {
                         if total[i] > 0 { sum_total += total[i]; } else { known = false; }
                         sum_speed += speed[i];
                         String[] bl = Cgate::block(shown, got[i], total[i], speed[i], tick, bw).split("\n");
-                        for q in 0..bl.len { String one = bl[q] + ""; if one.len > cols - 1 && q != 1 { one = Cgate::cut_letters(one, cols - 1); } jerr << "\x1b[2K" << one << "\n"; drawn += 1; }
+                        for q in 0..bl.len {
+                            String one = bl[q] + "";
+                            if q == 0 && state[i] == 1 { one = Anim::spinner("braille", tick * 90) + " " + one; }          // a spinner turns in front of the file that is coming
+                            if one.len > cols - 1 && q != 1 { one = Cgate::cut_letters(one, cols - 1); }
+                            jerr << "\x1b[2K" << one << "\n"; drawn += 1;
+                        }
                         continue;
                     }
                     String name = Cgate::pad(shown, namew);
@@ -467,6 +472,7 @@ struct Cgate {
                         if line.len > cols - 1 { line = name + " " + b + " " + pc + eta; }
                         if line.len > cols - 1 { line = line.slice(0, cols - 1) + ""; }
                     }
+                    if state[i] == 1 { line = Anim::spinner("braille", tick * 90) + " " + line; if line.len > cols + 1 { line = Cgate::cut_letters(line, cols - 1); } }
                     jerr << "\x1b[2K" << line << "\n";
                     drawn += 1;
                 }
