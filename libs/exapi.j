@@ -1,4 +1,4 @@
-// exapi 0.1.4: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// exapi 0.1.5: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 // Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
 // the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
@@ -89,7 +89,25 @@ struct Ex {
         Sys::shutdown(fd, 1);                           // shutdown: no more to send
         String got = "";
         char buf[4096];
+        bool tty_in = Sys::isatty(0) == 0;
         while true {
+            // wait for the answer, but also watch the terminal: when the session dies (the terminal is closed) a program that waits for the app must end, not hang (owner, 2026-12-19)
+            char pf[16];
+            i64^ q = (i64^)@pf;
+            q[0] = fd | (1 << 32);                                   // the socket: something to read
+            q[1] = 0 | (1 << 32);                                    // the terminal: its hang-up and its errors are told even when nothing is asked
+            if !tty_in { q[1] = 0 - 1; }                             // no terminal: an entry that is not looked at
+            char ts[16];
+            i64^ t = (i64^)@ts;
+            t[0] = 0;
+            t[1] = 300000000;                                        // 0.3 s
+            i64 pr = Sys::ppoll(@pf, 2, @ts);
+            if pr > 0 && tty_in {
+                i64 rev_tty = (q[1] >> 48) & 65535;
+                i64 rev_sock = (q[0] >> 48) & 65535;
+                if rev_sock == 0 && (rev_tty & (8 | 16 | 32)) != 0 { Sys::close(fd); return ex_result(false, "the terminal is gone"); }
+                if rev_sock == 0 { continue; }
+            } else if pr <= 0 { continue; }
             i64 n = Sys::read(fd, @buf, 4096);
             if n <= 0 { break; }
             for i in 0..n { got.push(buf[i]); }

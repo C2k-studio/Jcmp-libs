@@ -27,6 +27,9 @@
 ## 2026-12-15: anim 0.4.2
 * **Added: `Anim::scanup_fit`, `Anim::fit`, `Anim::letters`**: the picture of a scan with NO line wider than the screen (a wrapped line made the picture taller than the tool counted and the frames piled up on a phone). Tests 73.
 
+## 2026-12-19: exapi 0.1.5
+* **A request to the app watches the terminal too**: when the session dies (the terminal is closed) a program that waits for the app ends with "the terminal is gone" instead of hanging for ever (the read of the answer had no end; found with a pretend app that never answers and a program that ignores SIGHUP; the test fails on exapi 0.1.4).
+
 ## 2026-12-19: cgate 0.6.2
 * **The trail of the sliding bar is `#`** (owner: "# that follows is better than grey"): five `#` behind `<>`, each in its own colour from bright cyan to purple (never grey); a finished file is a full green `[##########]`.
 
