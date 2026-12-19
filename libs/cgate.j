@@ -18,6 +18,8 @@ String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
 i64 g_cgate_style;                        // 0 blocks for one or two downloads, 1 always lines (Cgate::style)
 String g_cgate_look;                      // the name of the scene of the library anim when g_cgate_scene is 5
+i64 g_cgate_hold;                         // a process that keeps a picture turning until the first frame of get_many (Cgate::hold)
+i64 g_cgate_off;                          // milliseconds added to the clock of the radar (Cgate::radar_from): the sweep goes on from where an earlier picture stopped
 i64 g_cgate_scene;                        // what get_many draws over its bars: 0 nothing, 1 the radar (the scene "combo"), 2 satellite, 3 wave, 4 stream (Cgate::look); set by Cgate::scene
 i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
 String g_cgate_label;
@@ -323,6 +325,18 @@ struct Cgate {
             if known.contains(name) { g_cgate_scene = 5; g_cgate_look = name + ""; }          // any other scene of the library anim, by its name
         }
     }
+    // the radar of the next downloads starts at ms of its turn (a picture before it, the question of cnf, has turned for that long): one radar, not two
+    static void radar_from(i64 ms) { g_cgate_off = ms; }
+    // a process (pid) that keeps a picture turning while the downloads start: get_many ends it just before its first frame (and at its end), so the picture never stops
+    static void hold(i64 pid) { g_cgate_hold = pid; }
+    static void release_hold() {
+        if g_cgate_hold > 0 {
+            Sys::kill(g_cgate_hold, 9);
+            i64 hst = 0;
+            Sys::wait(g_cgate_hold, @hst);
+            g_cgate_hold = 0;
+        }
+    }
     static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
     static String pad(String s, i64 n) {
         String r = s;
@@ -458,6 +472,7 @@ struct Cgate {
             }
             last = now;
             if tty {
+                if drawn == 0 { Cgate::release_hold(); }
                 if drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A"; }
                 if g_cgate_scene >= 1 { jerr << Anim::glow_off(); }                      // a picture over the bars: no glow of new letters in the app cmf
                 drawn = 0;
@@ -471,7 +486,7 @@ struct Cgate {
                         if blips.len > 0 { blips = blips + ";"; }
                         blips = blips + Anim::dot(bn, cw);
                     }
-                    String pic = Anim::radar_color(Time::now_ms() - start, 1600, 23, 11, blips);
+                    String pic = Anim::radar_color(Time::now_ms() - start + g_cgate_off, 1600, 23, 11, blips);
                     String[] pl = pic.split("\n");
                     for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
                 } else if g_cgate_scene >= 2 && cols >= 30 {                          // satellite, wave or stream: over the bars, with the percent and the speed of all the files
@@ -559,6 +574,7 @@ struct Cgate {
             }
         }
         if g_cgate_scene >= 1 && tty && drawn > 0 { jerr << Anim::glow_on() << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)
+        Cgate::release_hold();
         g_cgate_has_label = 0;
         return failed;
     }
