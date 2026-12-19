@@ -1,10 +1,11 @@
-// animsfx 0.3.1 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
+// animsfx 0.4.0 -- the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file
 // (16 bit, mono, 22050 Hz).   #import <animsfx>
 //   Sfx::names()                 the names, one string: "radar_ping radar_sweep radar_tick sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"
 //   Sfx::wav(name)               the bytes of the WAV file of a sound ("" for a name that is not known)
 //   Sfx::samples(name)           how many samples it has (the length of the sound = samples / 22050 s)
 //   Sfx::file(name)              the path of the WAV file in the folder of the temporary files (made when it is not there); "" when it cannot be made
-//   Sfx::play(name)              plays it: inside the app cmf by its `play` (library exapi); on a plain terminal the bell (BEL) rings instead. true when something was asked.
+//   Sfx::play(name)              plays it: inside the app cmf by its `play` (library exapi); elsewhere (Termux and other terminals) with a player found in PATH (paplay aplay afplay play mpv ffplay termux-media-player); else the bell (BEL). true when something was asked.
+//   Sfx::real()                  true when a sound can really be heard (the app or a player): a tool plays a tick of a radar only then
 //   Sfx::found(path)             "if the check finds a file there is a sound": plays signal_detected when the file is there (a real file), nothing when it is not
 // The sounds (the owner's list, 2026-12-15): Radar Ping (a ping of a radar that finds a signal), Radar Sweep (the sweep of a radar), Sonar Ping (a ping of a sonar under the water),
 // Scanner Sweep (a scanner that sweeps past), Target Lock (the lock on a target), Target Acquired (a target is found), Target Lost (a target is lost), Proximity Alert (a thing
@@ -14,6 +15,8 @@
 #import <exapi>
 
 i64 SFX_RATE = 22050;
+bool g_sfx_player_set;
+String g_sfx_player;                   // null until Sfx::player() sets it
 
 struct Sfx {
     static String names() { return "radar_ping radar_sweep radar_tick sonar_ping scanner_sweep target_lock target_acquired target_lost proximity_alert biometric_scan signal_detected"; }
@@ -167,11 +170,57 @@ struct Sfx {
         return path;
     }
 
+    // a program that plays a WAV file where the app cmf is not there (Termux and other terminals): the first that is found in the folders of PATH ("" none). The words after the
+    // file name hide what the player says. Termux: `termux-media-player` (the app Termux:API), `play` of sox, `mpv`; Linux: `paplay`, `aplay`; macOS: `afplay`; `ffplay` anywhere.
+    static String player() {
+        if g_sfx_player_set { return g_sfx_player; }
+        g_sfx_player_set = true;
+        g_sfx_player = "";
+        String path = Env::get("PATH").or("");
+        String[] dirs = path.split(":");
+        String[] names = "paplay aplay afplay play mpv ffplay termux-media-player".split(" ");
+        for n in 0..names.len {
+            for d in 0..dirs.len {
+                String cand = dirs[d] + "/" + names[n];
+                if g_sfx_player.len == 0 && Fs::exists(cand) { g_sfx_player = names[n] + ""; }
+            }
+        }
+        return g_sfx_player;
+    }
+
+    // true when a sound can really be heard: in the app cmf, or with a player (a plain bell is not "real": the tick of a radar would only click)
+    static bool real() {
+        if Ex::inside() { return true; }
+        String pl = Sfx::player();
+        return pl.len > 0;
+    }
+
     static bool play(String name) {
         if Ex::inside() {
             String p = Sfx::file(name);
             if p.len == 0 { return false; }
             return Ex::play(p);
+        }
+        String pl = Sfx::player();
+        bool screen = Sys::isatty(1) == 0 || Sys::isatty(2) == 0;                 // a person is there (a pipe or a script hears nothing)
+        if pl.len > 0 && screen {
+            String p2 = Sfx::file(name);
+            if p2.len == 0 { return false; }
+            String quiet = " >/dev/null 2>&1";
+            String cmd = pl + " " + p2 + quiet;
+            if pl == "play" { cmd = "play -q " + p2 + quiet; }
+            if pl == "mpv" { cmd = "mpv --really-quiet --no-video " + p2 + quiet; }
+            if pl == "ffplay" { cmd = "ffplay -nodisp -autoexit -loglevel quiet " + p2 + quiet; }
+            if pl == "termux-media-player" { cmd = "termux-media-player play " + p2 + quiet; }
+            i64 pid = Sys::fork();
+            if pid < 0 { return false; }
+            if pid == 0 {                                                  // the player runs in a process of its own: the picture does not wait for the sound
+                String[] sa = arr(2);
+                sa.push("-c"); sa.push(cmd);
+                Proc::run("sh", sa);
+                Sys::exit(0);
+            }
+            return true;
         }
         if Sys::isatty(1) == 0 { jout << "\x07"; return true; }                // a plain terminal: the bell
         return false;

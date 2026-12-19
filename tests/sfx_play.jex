@@ -1,0 +1,14 @@
+#import <stdlib>
+#import <time>
+#import <animsfx>
+// plays one sound and waits a little (the player runs in a process of its own): used by tests/animsfx_player_test.py
+i64 main() {
+    String[] a = Env::args();
+    String name = "radar_ping";
+    if a.len > 1 { name = a[1] + ""; }
+    bool real = Sfx::real();
+    if real { jout << "real=yes\n"; } else { jout << "real=no\n"; }
+    Sfx::play(name);
+    Time::sleep_ms(700);
+    return 0;
+}

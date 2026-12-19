@@ -3,7 +3,7 @@
 # The index of libraries for jget (jex list | install NAME).
 # The libraries that come with the compiler (cpu, net, math ...) are not listed here: they need no install.
 anim 0.8.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 0962a6e5ad8cd4d08d7b09e972f1a2f7718a445f5173694e6d59e9163d4e459b
-animsfx 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j 89eb0855b5b29027968a4b20f44e4c6aad057c8201c26470f0882e8450926baa
+animsfx 0.4.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j b1a72b791357c8c11099bd6ceed0ce83c3002e46f174b74b5a361bc434a06c07
 ansi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j a85c589513edf24527e9f65ce7b7cf32554f09bbb43cca67a0e7477c23d88ad2
 args 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 291c134b6f02a02b397e11c84db972c8ca2dd3a350e7f2b010de7e87663d35b9
 astar 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/astar.j f5a37e0422da5d8b309da9c77f50daaac50f8dc6b621d4ae6d2cd4f394b3a41b
@@ -28,7 +28,7 @@ draw2d 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dr
 drive 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/drive.j a7a115119779c904a38771055d4a8acb6a61906b56efd68ee9f30d87f68bc9bf
 ease 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ease.j 1726dced7ee72c3621d65d8db9cd82b2fa0bba56d0388ae078d6de27e3138a2b
 example 1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j 765d6af348f86711ac2b647d387c1fb59cf14c1f90cc84a5e632c64149048eb3
-exapi 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j 68d3f0cdfd085f8c1926133085fad847f8334c2dc5941946820080695b8d8416
+exapi 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j 8bb7e9033243123fbccda1d0f4879336b4c3d8bdcb32b771e25cf77b362cb8ea
 gamej 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
 gamelib 0.3.7 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamelib.j 9b4802c2b9fbd837d52972cca1726b6077a89cece283971ee248e13bbd5fe83e
 geom 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/geom.j d54ede10e3102025acb9529ecca2a6f7df4cf7cc303947715beae231fa8e3d62

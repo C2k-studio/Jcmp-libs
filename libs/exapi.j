@@ -1,4 +1,4 @@
-// exapi 0.1.3: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// exapi 0.1.4: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 // Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
 // the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
@@ -69,7 +69,7 @@ struct Ex {
     // the answer is one letter (0 done, 1 not done) and a text.
     static ExResult request(String[] words) {
         String path = Env::get("CMF_API").or("");
-        if path.len == 0 { return ex_result(false, "this is not cmf (or the app is too old: ex app update)"); }
+        if path.len == 0 { return ex_result(false, "this is not cmf (or the app is too old: cnf app update)"); }
         char addr[112];
         for i in 0..112 { addr[i] = 0; }
         if path.len > 106 { return ex_result(false, "the path of the app is too long"); }
@@ -167,7 +167,7 @@ struct Ex {
         if found.len == 0 {
             ExResult m = ex_result(false, "there is no tool " + tool);
             m.missing = true;
-            m.hint = "ex install " + tool;
+            m.hint = "cnf install " + tool;
             return m;
         }
         String[] a = arr(4);
