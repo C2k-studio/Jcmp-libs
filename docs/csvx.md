@@ -5,7 +5,7 @@ Version 0.1.0 · source: [`libs/csvx.j`](../libs/csvx.j) · license MPL-2.0
 ## Install and use
 
 ```
-jex install csv        # fetch it (once)
+jex install csvx       # fetch it (once)
 jex list         # every library; a * marks the ones installed
 jex remove csv         # take it away
 ```
