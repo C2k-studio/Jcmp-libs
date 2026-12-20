@@ -25,6 +25,9 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.0 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
 | [`<cpuinfo>`](cpuinfo.md) | 0.1.0 | what CPU the program runs on |
+| [`<jpeg>`](jpeg.md) | 0.1.0 | reads JPEG pictures |
+| [`<wav>`](wav.md) | 0.1.0 | read and write WAV sound files |
+| [`<zipcore>`](zipcore.md) | 0.1.0 | CRC-32, DEFLATE, ZIP and its old password |
 | [`<csvx>`](csvx.md) | 0.1.0 | comma-separated text: read and write |
 | [`<datetime>`](datetime.md) | 0.1.0 | ISO 8601 dates with fixed UTC offsets |
 | [`<deflate>`](deflate.md) | 0.1.1 | CRC-32, DEFLATE and gzip |

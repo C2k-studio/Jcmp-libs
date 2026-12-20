@@ -7,13 +7,13 @@ Version 0.1.0 · source: [`libs/csvx.j`](../libs/csvx.j) · license MPL-2.0
 ```
 jex install csvx       # fetch it (once)
 jex list         # every library; a * marks the ones installed
-jex remove csv         # take it away
+jex remove csvx        # take it away
 ```
 
 In your program:
 
 ```
-#import <csv>
+#import <csvx>
 ```
 
 Build: `jexcmp program.jex -o program`
@@ -23,7 +23,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-csv 0.1.0 -- read and write comma-separated text.   #import <csv>   (license: MPL-2.0)
+csvx 0.1.0 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
 needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 String[] f = csv_parse_line("a,\"b,c\"");     // a | b,c
 String line = csv_write_line(f);              // a,"b,c"
@@ -43,7 +43,7 @@ jexcmp examples/csv.jex -o csv && ./csv
 ```jex
 // read a small table, then write one line back
 #import <stdlib>
-#import <csv>
+#import <csvx>
 
 fnv main() {
     String[][] rows = csv_parse("name,note\nant,\"small, busy\"\nbee,\"says \"\"bzz\"\"\"\n");
