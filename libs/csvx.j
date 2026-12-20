@@ -1,4 +1,4 @@
-// csv 0.1.0 -- read and write comma-separated text.   #import <csv>   (license: MPL-2.0)
+// csvx 0.1.0 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   String[] f = csv_parse_line("a,\"b,c\"");     // a | b,c
 //   String line = csv_write_line(f);              // a,"b,c"
