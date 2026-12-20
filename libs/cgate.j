@@ -1,4 +1,4 @@
-// cgate 0.6.3 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.6.4 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
 //   Cgate::fresh(spec, to, max_age)   // fetch only when the file `to` is missing or older than max_age seconds (a cached index), true when `to` is good
@@ -18,6 +18,7 @@ String g_cgate_last_ok;
 i64 g_cgate_in_child;                     // 1 in the child process of get_many (it downloads without a bar: the parent draws)
 i64 g_cgate_style;                        // 0 blocks for one or two downloads, 1 always lines (Cgate::style)
 String g_cgate_look;                      // the name of the scene of the library anim when g_cgate_scene is 5
+i64 g_cgate_gfd;                          // the frame of a picture is written to a file and goes to the screen in ONE write (Cgate::grab_begin / grab_end)
 i64 g_cgate_hold;                         // a process that keeps a picture turning until the first frame of get_many (Cgate::hold)
 i64 g_cgate_off;                          // milliseconds added to the clock of the radar (Cgate::radar_from): the sweep goes on from where an earlier picture stopped
 i64 g_cgate_scene;                        // what get_many draws over its bars: 0 nothing, 1 the radar (the scene "combo"), 2 satellite, 3 wave, 4 stream (Cgate::look); set by Cgate::scene
@@ -327,6 +328,30 @@ struct Cgate {
     }
     // the radar of the next downloads starts at ms of its turn (a picture before it, the question of cnf, has turned for that long): one radar, not two
     static void radar_from(i64 ms) { g_cgate_off = ms; }
+    // ONE write for a frame (owner, 2026-12-20: "cnf jerks"): on a terminal every  jerr <<  is a write of its own, a frame is about 75 of them and the screen of the app drew it
+    // piece by piece. The frame goes to a file and is written to the screen at once (the same as the live screen of the tool task).
+    static void grab_begin() {
+        g_cgate_gfd = 0 - 1;
+        String path = Env::get("TMPDIR").or("/tmp") + "/.cgate-frame-" + stg(Sys::getpid());
+        i64 fd = Sys::open_write(path.c());
+        if fd < 0 { return; }
+        Sys::dup2(2, 57);
+        Sys::dup2(fd, 2);
+        Sys::close(fd);
+        g_cgate_gfd = fd;
+    }
+    static void grab_end() {
+        if g_cgate_gfd < 0 { return; }
+        Sys::dup2(57, 2);
+        Sys::close(57);
+        g_cgate_gfd = 0 - 1;
+        String path = Env::get("TMPDIR").or("/tmp") + "/.cgate-frame-" + stg(Sys::getpid());
+        Result<String, Error> r = Fs::read_text(path);
+        Fs::remove(path);
+        if r.is_err() { return; }
+        String t = r.take();
+        Sys::write(2, t.c(), t.len);
+    }
     // a process (pid) that keeps a picture turning while the downloads start: get_many ends it just before its first frame (and at its end), so the picture never stops
     static void hold(i64 pid) { g_cgate_hold = pid; }
     static void release_hold() {
@@ -472,6 +497,7 @@ struct Cgate {
             }
             last = now;
             if tty {
+                Cgate::grab_begin();
                 if drawn == 0 { Cgate::release_hold(); }
                 if drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A"; }
                 if g_cgate_scene >= 1 { jerr << Anim::glow_off(); }                      // a picture over the bars: no glow of new letters in the app cmf
@@ -571,6 +597,7 @@ struct Cgate {
                 if sum_total > 0 { scene_pct = sum_done * 100 / sum_total; if scene_pct > 100 { scene_pct = 100; } }
                 scene_speed = sum_speed;
                 jerr << "\x1b[J";                                          // what is left of a longer picture before (a block of four lines became a line): cleared
+                Cgate::grab_end();
             }
         }
         if g_cgate_scene >= 1 && tty && drawn > 0 { jerr << Anim::glow_on() << "\x1b[" << stg(drawn) << "A\x1b[J"; }          // the scene goes away at the end (the lines "installed X" of the tool stay)

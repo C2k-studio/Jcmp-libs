@@ -11,7 +11,7 @@ bigint 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/bi
 busy 0.3.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 6975542806efcfea133f7c2065a93284f18fcb31a8bf82fc6a13512cc97699df
 canvas 0.9.189 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas.j 2474a05b98fc649016b3990f16d4664ce87acd70cdea2e56c7be773252fd066c
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603
-cgate 0.6.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cgate.j 716af304921851a4b9301925914992e3a9c1ca9b7982f52988615f61d1fca3ca
+cgate 0.6.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cgate.j 3680bf7938502c6ab1c3d0c80810f11136c16507d84a3b82bbd5553f8bc2f2c1
 cli 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cli.j 4cbf85b424e4d4f78ebfcad617fe37291f7625f2c41b1b396c6d5eb74a3e7206
 complex 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/complex.j 7ae9a3fc6f62b4bdd4357eb12a22d5cf510cb666f42603d1c540f38c56e07820
 compute 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/compute.j fa15baf51f0f90b6f5ac3999cc2b08218fd718504c7aa994ee593143bf36dd7d
