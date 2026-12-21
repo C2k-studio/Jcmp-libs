@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (h): cgate 0.6.6
+* **Fixed: `Cgate::release_hold` leaves the screen clean.** The process that keeps a picture turning (the radar of `cnf` while it works) always rests with the cursor at the top of its picture; when `release_hold` ends it, the last frame it drew stayed on the screen. Now `release_hold` writes `ESC[J` (clear from the cursor down) after it has ended the process. Version 0.6.5 -> 0.6.6, checksum in `index.txt`. Found with the simulated terminal test of `cnf update` (see the changelog of cnf).
+
 ## 2026-12-21 (g): tests for stats and ring; ring 0.1.2
 * **Added: `tests/stats_test.jex`** (`PASS 37/37`): `sum`, `mean`, `min`, `max`, `variance`, `stddev`, `median` over 5 sets (odd and even sizes, one value, negative numbers, equal numbers) and the empty list; the expected values come from the `statistics` module of Python (`pvariance`, `pstdev`, `median`; the library divides by n), tolerance 1e-6.
 * **Added: `tests/ring_test.jex`** (`PASS 14/14`): empty, `push`, `at(0)` oldest, `newest`, `full`, the oldest pushed out when full, more pushes, `clear` and push again; written by hand from the rules in the header.

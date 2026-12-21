@@ -1,4 +1,4 @@
-// cgate 0.6.5 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.6.6 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   using Cgate;   // the short form: then write the calls without Cgate::   (the full form Cgate::name(...) always works)
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
@@ -361,6 +361,7 @@ struct Cgate {
             i64 hst = 0;
             Sys::wait(g_cgate_hold, @hst);
             g_cgate_hold = 0;
+            jerr << "\x1b[J";                  // the picture of the process rested with the cursor at its top: what it drew last is cleared (nothing stays on the screen)
         }
     }
     static void label(String text) { g_cgate_label = text + ""; g_cgate_has_label = 1; }
