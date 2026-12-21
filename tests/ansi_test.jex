@@ -1,0 +1,31 @@
+// the cases of ansi: the escape sequences are the ones of ECMA-48 / xterm (CSI = ESC [ ; SGR 31 red, 32 green, 1 bold, 0 reset, 38;2;r;g;b a colour; H a place of the cursor; 2J clears), written by hand; the bar is the one of the header
+#import <stdlib>
+#import <ansi>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  [" << got.replace("\x1b", "ESC") << "]\n  want [" << want.replace("\x1b", "ESC") << "]\n"; bad += 1; } }
+
+fnv main() {
+    check("reset", Ansi::reset(), "\x1b[0m");
+    check("red", Ansi::red("no"), "\x1b[31mno\x1b[0m");
+    check("green", Ansi::green("yes"), "\x1b[32myes\x1b[0m");
+    check("yellow", Ansi::yellow("w"), "\x1b[33mw\x1b[0m");
+    check("blue", Ansi::blue("b"), "\x1b[34mb\x1b[0m");
+    check("magenta", Ansi::magenta("m"), "\x1b[35mm\x1b[0m");
+    check("cyan", Ansi::cyan("c"), "\x1b[36mc\x1b[0m");
+    check("gray", Ansi::gray("g"), "\x1b[90mg\x1b[0m");
+    check("bold", Ansi::bold("big"), "\x1b[1mbig\x1b[0m");
+    check("dim", Ansi::dim("d"), "\x1b[2md\x1b[0m");
+    check("under", Ansi::under("u"), "\x1b[4mu\x1b[0m");
+    check("rgb", Ansi::rgb(255, 128, 0), "\x1b[38;2;255;128;0m");
+    check("back", Ansi::back(1, 2, 3), "\x1b[48;2;1;2;3m");
+    check("clear", Ansi::clear(), "\x1b[2J\x1b[H");
+    check("move", Ansi::move(5, 12), "\x1b[5;12H");
+    check("hide cursor", Ansi::hide_cursor(), "\x1b[?25l");
+    check("show cursor", Ansi::show_cursor(), "\x1b[?25h");
+    check("bar 37 of 100", Ansi::bar(37, 100, 20), "[#######.............]  37%");
+    check("bar empty", Ansi::bar(0, 100, 10), "[..........]   0%");
+    check("bar full", Ansi::bar(100, 100, 10), "[##########] 100%");
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

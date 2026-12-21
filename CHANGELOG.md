@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (j): ansi 0.1.2 and its test
+* **Added: `tests/ansi_test.jex`** (`PASS 20/20`): `reset`, 7 colours, `bold`, `dim`, `under`, `rgb`, `back`, `clear`, `move`, `hide_cursor`, `show_cursor` (the sequences of ECMA-48 / xterm, written by hand) and `bar` (37 of 100, empty, full). `yes` and `choose` read the keyboard and are not tested here.
+* **Fixed: `Ansi::bar` did not keep the percent 3 wide**, as the example in the header shows (`]  37%`): it wrote `] 37%` and `] 0%`, so a bar moved by one or two characters when the number went from 9 to 10 or from 99 to 100. The percent is now padded to 3 (`]   0%`, `]  37%`, ` 100%`). Version 0.1.1 -> 0.1.2, checksum in `index.txt`; the lines of the output in `docs/ansi.md` are written again (not by `gendocs.py`, which rebuilds every page: the 5 lines `0%` .. `75%` by hand).
+
 ## 2026-12-21 (i): tests for ease and tween
 * **Added: `tests/ease_test.jex`** (`PASS 112/112`): 12 curves (`linear`, `in_`/`out_`/`in_out_` of `quad`, `cubic`, `sine`, and `out_bounce`, `in_bounce`) at 9 values of t (0, 0.1, 0.25, 0.5, 0.75, 0.9, 1, and -1 and 2, which are cut to 0..1), plus `lerp`, `mix` and `clamp01`; the expected values are made by the formulas of easings.net in Python, not by the library. (`in_back`/`out_back` and the elastic curves are not tested: their constants differ between sources.)
 * **Added: `tests/tween_test.jex`** (`PASS 14/14`): the start, half way, the end and `done`, staying at the end after more time, `restart`, another range, a falling range, and the curves 1, 2 and 3. Written by hand from the header. **Found (a note, not a bug):** the curves 1, 2 and 3 are cubic (`in_cubic`, `out_cubic`, `in_out_cubic`: 12.5, 87.5 and 50 half way); the header says only "slow start / slow end / both" — it should name the curves in its next version.

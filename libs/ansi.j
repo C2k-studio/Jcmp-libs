@@ -1,4 +1,4 @@
-// ansi 0.1.1 -- colours, the cursor, a progress bar and questions for programs in a terminal.   #import <ansi>   (license: MPL-2.0)
+// ansi 0.1.2 -- colours, the cursor, a progress bar and questions for programs in a terminal.   #import <ansi>   (license: MPL-2.0)
 //   using Ansi;   // the short form: then write the calls without Ansi::   (the full form Ansi::name(...) always works)
 //   jout << Ansi::red("no") << " " << Ansi::green("yes") << " " << Ansi::bold("big") << "\n";
 //   jout << Ansi::rgb(255, 128, 0) << "orange" << Ansi::reset() << "\n";
@@ -40,6 +40,7 @@ struct Ansi {
         if d > t { d = t; }
         i64 fill = d * width / t;
         String pct = stg(d * 100 / t);
+        while pct.len < 3 { pct = " " + pct; }                    // the number is 3 wide: the bar does not move when it goes from 9 to 10 or from 99 to 100
         return "[" + "#".repeat(fill) + ".".repeat(width - fill) + "] " + pct + "%";
     }
     static bool yes(String question, bool def) {
