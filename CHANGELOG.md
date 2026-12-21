@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (i): tests for ease and tween
+* **Added: `tests/ease_test.jex`** (`PASS 112/112`): 12 curves (`linear`, `in_`/`out_`/`in_out_` of `quad`, `cubic`, `sine`, and `out_bounce`, `in_bounce`) at 9 values of t (0, 0.1, 0.25, 0.5, 0.75, 0.9, 1, and -1 and 2, which are cut to 0..1), plus `lerp`, `mix` and `clamp01`; the expected values are made by the formulas of easings.net in Python, not by the library. (`in_back`/`out_back` and the elastic curves are not tested: their constants differ between sources.)
+* **Added: `tests/tween_test.jex`** (`PASS 14/14`): the start, half way, the end and `done`, staying at the end after more time, `restart`, another range, a falling range, and the curves 1, 2 and 3. Written by hand from the header. **Found (a note, not a bug):** the curves 1, 2 and 3 are cubic (`in_cubic`, `out_cubic`, `in_out_cubic`: 12.5, 87.5 and 50 half way); the header says only "slow start / slow end / both" — it should name the curves in its next version.
+
 ## 2026-12-21 (h): cgate 0.6.6
 * **Fixed: `Cgate::release_hold` leaves the screen clean.** The process that keeps a picture turning (the radar of `cnf` while it works) always rests with the cursor at the top of its picture; when `release_hold` ends it, the last frame it drew stayed on the screen. Now `release_hold` writes `ESC[J` (clear from the cursor down) after it has ended the process. Version 0.6.5 -> 0.6.6, checksum in `index.txt`. Found with the simulated terminal test of `cnf update` (see the changelog of cnf).
 

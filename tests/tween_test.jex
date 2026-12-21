@@ -1,0 +1,46 @@
+// the cases of tween: the expected values are written by hand from the rules in the header (linear is from + (to - from) * time / length; the curves 1, 2 and 3 are cubic: in_cubic, out_cubic, in_out_cubic)
+#import <stdlib>
+#import <math>
+#import <ease>
+#import <tween>
+
+int bad = 0;
+int total = 0;
+void near(String name, double got, double want) { total += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+void yes(String name, bool cond) { total += 1; if !cond { jout << "FAIL " << name << "\n"; bad += 1; } }
+
+fnv main() {
+    Tween a = Tween::make(0.0, 100.0, 500);
+    near("start", a.value(), 0.0);
+    yes("not done at the start", !a.done());
+    a.step(250);
+    near("half way (linear)", a.value(), 50.0);
+    yes("not done half way", !a.done());
+    a.step(250);
+    near("the end", a.value(), 100.0);
+    yes("done at the end", a.done());
+    a.step(1000);
+    near("stays at the end", a.value(), 100.0);
+    a.restart();
+    near("restart", a.value(), 0.0);
+    yes("restart: not done", !a.done());
+    Tween b = Tween::make(10.0, 30.0, 200);
+    b.step(50);
+    near("another range, a quarter", b.value(), 15.0);
+    Tween c = Tween::make(100.0, 0.0, 400);
+    c.step(100);
+    near("going down, a quarter", c.value(), 75.0);
+    Tween d = Tween::make(0.0, 100.0, 1000);
+    d.curve = 2;
+    d.step(500);
+    near("slow end (out_cubic) half way: 1 - 0.5^3 = 0.875", d.value(), 87.5);
+    Tween e = Tween::make(0.0, 100.0, 1000);
+    e.curve = 1;
+    e.step(500);
+    near("slow start (in_cubic) half way: 0.5^3 = 0.125", e.value(), 12.5);
+    Tween f = Tween::make(0.0, 100.0, 1000);
+    f.curve = 3;
+    f.step(500);
+    near("both (in_out_cubic) half way", f.value(), 50.0);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}
