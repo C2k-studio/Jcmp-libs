@@ -1,0 +1,24 @@
+// the cases of template: the expected texts are written by hand from the rules in the header ({name} filled, unknown stays, {{ and }} give one brace)
+#import <stdlib>
+#import <template>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+
+fnv main() {
+    Template t = Template::make();
+    t.set("name", "Lan");
+    t.set_int("gold", 35);
+    check("places and an unknown one", t.fill("Hello {{name}}, you have {{gold}} coins. {{unknown}}"), "Hello Lan, you have 35 coins. {{unknown}}");
+    check("a doubled brace in the data gives one", t.fill("{{{{kept}}}}"), "{{kept}}");
+    check("no places", t.fill("plain text"), "plain text");
+    check("empty text", t.fill(""), "");
+    check("two of the same", t.fill("{{name}}{{name}}"), "LanLan");
+    check("a place at each end", t.fill("{{gold}} and {{name}}"), "35 and Lan");
+    check("missing: the first without value", t.missing("{{name}} {{x}} {{y}}"), "x");
+    check("missing: none", t.missing("{{name}} {{gold}}"), "");
+    t.set("name", "Bo");
+    check("set again replaces", t.fill("{{name}}"), "Bo");
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

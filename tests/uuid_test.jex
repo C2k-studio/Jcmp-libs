@@ -1,0 +1,30 @@
+// the cases of uuid: the shape of a version 4 id (8-4-4-4-12 hex, the 13th digit is 4, the 17th is 8, 9, a or b) and the checks of valid()
+#import <stdlib>
+#import <uuid>
+
+int bad = 0;
+int total = 0;
+void ok(String name, bool cond) { total += 1; if !cond { jout << "FAIL " << name << "\n"; bad += 1; } }
+
+fnv main() {
+    String a = Uuid::v4();
+    ok("length 36", a.len == 36);
+    ok("dashes", a[8] == '-' && a[13] == '-' && a[18] == '-' && a[23] == '-');
+    ok("version 4", a[14] == '4');
+    ok("variant 8 9 a b", a[19] == '8' || a[19] == '9' || a[19] == 'a' || a[19] == 'b');
+    ok("valid(v4)", Uuid::valid(a));
+    String b = Uuid::v4();
+    ok("two ids differ", a != b);
+    String s1 = Uuid::from_seed(42);
+    String s2 = Uuid::from_seed(42);
+    String s3 = Uuid::from_seed(43);
+    ok("same seed, same id", s1 == s2);
+    ok("other seed, other id", s1 != s3);
+    ok("seed id is valid", Uuid::valid(s1));
+    ok("seed id version 4", s1[14] == '4');
+    ok("valid rejects empty", !Uuid::valid(""));
+    ok("valid rejects short", !Uuid::valid("1234"));
+    ok("valid rejects non hex", !Uuid::valid("zzzzzzzz-zzzz-4zzz-8zzz-zzzzzzzzzzzz"));
+    ok("valid accepts a known id", Uuid::valid("123e4567-e89b-42d3-a456-426614174000"));
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

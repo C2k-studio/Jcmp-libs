@@ -1,5 +1,10 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (f): tests for uuid and template; template 0.1.2
+* **Added: `tests/uuid_test.jex`** (`PASS 14/14`): the shape of a version 4 id (36 characters, dashes at 8/13/18/23, the digit `4`, the variant 8/9/a/b), two ids differ, `from_seed` is repeatable and differs for another seed, `valid` accepts a known id and rejects an empty, a short and a non-hex text.
+* **Added: `tests/template_test.jex`** (`PASS 9/9`): places, an unknown place stays, a doubled brace gives one, a place twice, `missing`, `set` again replaces; the texts are written by hand from the rules in the header (a template given in code writes its places as `{{name}}`).
+* **Fixed: `template` leaked what it holds** (the warning `-Wstruct-no-free`): `struct Template` has `void free(self)` that frees `key` and `val`; version 0.1.1 -> 0.1.2, checksum in `index.txt`.
+
 ## 2026-12-21 (e): ini 0.1.2
 * **Fixed: `ini` leaked what it holds** (the warning `-Wstruct-no-free` found in (d)): `struct Ini` has `void free(self)` that frees `sec`, `key` and `val`. The warning is gone; `tests/ini_test.jex` still `PASS 13/13`. Version 0.1.1 -> 0.1.2, checksum in `index.txt`.
 

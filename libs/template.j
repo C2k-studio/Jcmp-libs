@@ -1,4 +1,4 @@
-// template 0.1.1 -- fill the {name} places of a text.   #import <template>   (license: MPL-2.0)
+// template 0.1.2 -- fill the {name} places of a text.   #import <template>   (license: MPL-2.0)
 //   using Template;   // the short form: then write the calls without Template::   (the full form Template::name(...) always works)
 //   Template t = Template::make();
 //   t.set("name", "Lan");  t.set_int("gold", 35);
@@ -11,6 +11,8 @@
 struct Template {
     String[] key;
     String[] val;
+
+    void free(self) { self.key.free(); self.val.free(); }
 
     static Template make() {
         Template t;

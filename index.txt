@@ -79,7 +79,7 @@ stats 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/s
 table 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/table.j c82e8db477a0add9e4820e0dbe6b530e3798a740c5d4a586619a0ea6358febc9
 tasks 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tasks.j 319ac8762343fb405f8ade34d896257c87aec5405caa39f42a315400874c87c8
 telegram 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/telegram.j 2928e920511166a46db523262d50ac48cd7537ddd80ca17c93c2d38e9709a97c
-template 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/template.j 45b96218d3a9c9d50f3f2c6799e1fb75ab4066cac81a11256aa5783381ff5967
+template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/template.j 0eb01aa8cc84e3446744908092cb719f2dabed50a9f17e4e4e69b40a1fe445a7
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
 tilemap 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tilemap.j 26f0ec529437b41d1624083f2f79fc76b99d712c86282171c2a0410bf688b510
 timer 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/timer.j c43b6ad2f5aca00ee4542439188e1cb37b0e88e52109b2febff9e76088def6a6
