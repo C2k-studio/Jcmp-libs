@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (e): ini 0.1.2
+* **Fixed: `ini` leaked what it holds** (the warning `-Wstruct-no-free` found in (d)): `struct Ini` has `void free(self)` that frees `sec`, `key` and `val`. The warning is gone; `tests/ini_test.jex` still `PASS 13/13`. Version 0.1.1 -> 0.1.2, checksum in `index.txt`.
+
 ## 2026-12-21 (d): tests for glob and ini
 * **Added: `tests/glob_test.jex`** (`PASS 24/24`): 24 patterns against names (`*`, `?`, `[a-c]`, `[0-9]`, `*.tar.gz`, case, empty name); the expected values are made by `fnmatch.fnmatchcase` of Python, not by the library.
 * **Added: `tests/ini_test.jex`** (`PASS 13/13`): parse of `[sections]`, a name before a section, notes `#` and `;`, `get` with a default, `get_int`, `get_bool`, `set` on an old and on a new section, and a round trip `parse(text())`; expected values written by hand from the rules in the header.
