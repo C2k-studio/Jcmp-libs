@@ -7,7 +7,7 @@ animsfx 0.4.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/a
 ansi 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j 817d343a6f818ee25759339c500139f0027b76b8e35451adfc881074dd50ebd0
 args 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 081815778091671c8bd933c55795d4c3f5f757511eaf2be6ac622b80743ada94
 astar 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/astar.j a35cd4450a809598582ec71d98f8443e176131f6ee4e54ce05461817c2dd38eb
-bigint 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/bigint.j 866311edc064b5066d5f05f154bcf5339df81811286c3cb841cf9fc13b422e1f
+bigint 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/bigint.j 9e6bf198261435690f42a17c32053fe44b038851eda670b5d242b8291838b037
 busy 0.3.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 7792dda719657ea8d8dd3ca77368a1f156b8ac16cbaa9dacc5ece2d7c1c7d2f9
 canvas 0.9.190 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas.j 5441792606bf5929b350a332566387e5b2dcb7f5d56147c712f2635832b92b7f
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603

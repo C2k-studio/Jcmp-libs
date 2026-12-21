@@ -11,8 +11,6 @@
 struct BigInt {
     i64[] part;
 
-    void free(self) { self.part.free(); }
-
     static BigInt zero() {
         BigInt n;
         n.part = arr(4);
