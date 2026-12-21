@@ -1,0 +1,10 @@
+// a password to a key: PBKDF2 with HMAC-SHA-256, 100000 rounds, 32 bytes (a key that a program may use to lock a file)
+#import <stdlib>
+#import <kdf>
+
+fnv main() {
+    String salt = "a different salt for each user";
+    String key = Kdf::pbkdf2_hex(256, "correct horse battery staple", salt, 100000, 32);
+    jout << "key: " << key << "\n";
+    jout << "same password, same salt, same key: " << (Kdf::pbkdf2_hex(256, "correct horse battery staple", salt, 100000, 32) == key) << "\n";
+}

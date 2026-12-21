@@ -1,5 +1,10 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21: kdf 0.1.0 (new)
+* **Added: the library `kdf`** (`libs/kdf.j`, a struct `Kdf` with static functions): **PBKDF2** (RFC 8018) with HMAC-SHA-256, -384 and -512: `Kdf::pbkdf2(alg, password, salt, iterations, dklen)` gives the key as a String of bytes, `Kdf::pbkdf2_hex(...)` the same as hex text. A wrong argument (alg that is not 256, 384 or 512; iterations < 1; a length < 1 or > 1,000,000) gives an empty String. It uses `Crypto::hmac` of the compiler (nothing is copied); the memory it takes is freed (the test run with `-d` reports no block never freed).
+* **Added: `tests/kdf_test.jex`**: 11 checks (SHA-256 with 1, 2 and 4096 rounds, a key of 40 bytes from long inputs, a key of 64 bytes (two blocks), SHA-384, SHA-512 with 1 and 100 rounds and a key of 100 bytes (two blocks), and three wrong arguments); the expected keys are made by `hashlib.pbkdf2_hmac` of Python, not by the library; it prints `PASS 11/11`. **`examples/kdf.jex`** (a key from a password, checked against Python too).
+* Not here (planned): scrypt and Argon2 (memory hard), HKDF is in `crypto` of the compiler already. `index.txt`: the line of `kdf`.
+
 ## 2026-12-15: busy 0.3.0, menu 0.1.1, anim 0.7.2
 * **busy 0.3.0: `Busy::start_radar(label)`** (a PAGE: the radar sweeps over twelve lines with the label under it until `Busy::done()`; for the checks that wait for a server). **menu 0.1.1: the title, the help line and the typed words are cut to the width of the screen.** **anim 0.7.2: a blip may have a one-letter label drawn instead of the dot** (`"5 -2 g 3"`: the number of the network in a list).
 

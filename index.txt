@@ -43,6 +43,7 @@ html 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/html
 ini 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ini.j c1437aa7e1fd487160123e9e696275c0ae7283c27b34ee94d06e184817487537
 jobs 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jobs.j 8585acad3dec129822b367b3cc0b8321001768bc669f40a56d3d58de0d1b71de
 jpeg 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jpeg.j 967b7a9bacfd2addaee0273b8b414fd2862f51d93f55216443dec20716b9f733
+kdf 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kdf.j 4073341bb0c32a7fa0eba1a6f01ebe7acbb39205c0481b87e1bc1e7d44005d58
 keymap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/keymap.j fea2a2f1641426df3b0bd558ac3320f88f22eb5434233a0eab0aa230e1ad15ac
 kvstore 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kvstore.j aeafa75d948568ceff57324dc1ccaaec418c5fda6ac36625a6d725bed1806148
 lists 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/lists.j 0197124fd438166b2989c40a09cf609b1b36fe0ba1fe622a820f6e0fcb253f1b

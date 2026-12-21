@@ -1,0 +1,22 @@
+// generated: the vectors of kdf (the expected keys are made by hashlib.pbkdf2_hmac of Python)
+#import <stdlib>
+#import <kdf>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+
+fnv main() {
+    check("sha256 password 1 32", Kdf::pbkdf2_hex(256, "password", "salt", 1, 32), "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b");
+    check("sha256 password 2 32", Kdf::pbkdf2_hex(256, "password", "salt", 2, 32), "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43");
+    check("sha256 password 4096 32", Kdf::pbkdf2_hex(256, "password", "salt", 4096, 32), "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a");
+    check("sha256 password 4096 40", Kdf::pbkdf2_hex(256, "passwordPASSWORDpassword", "saltSALTsaltSALTsaltSALTsaltSALTsalt", 4096, 40), "348c89dbcbd32b2f32d814b8116e84cf2b17347ebc1800181c4e2a1fb8dd53e1c635518c7dac47e9");
+    check("sha256 passwd 1 64", Kdf::pbkdf2_hex(256, "passwd", "salt", 1, 64), "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783");
+    check("sha512 password 1 64", Kdf::pbkdf2_hex(512, "password", "salt", 1, 64), "867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5d513554e1c8cf252c02d470a285a0501bad999bfe943c08f050235d7d68b1da55e63f73b60a57fce");
+    check("sha512 password 100 100", Kdf::pbkdf2_hex(512, "password", "salt", 100, 100), "fef7276b107040a0a713bcbec9fd3e191cc6153249e245a3e1a22087dbe616060bbfc8411c6363f3c10ab5d02a56c38e2066a4e205b0ca8f959fd731e5fa584b8543d1dd32a079358f54f31e0e44063c34e75019d90714fc3ed4a9425a591b2a448e53bb");
+    check("sha384 password 3 48", Kdf::pbkdf2_hex(384, "password", "salt", 3, 48), "1bfb451b6087e5d24eeffb57d7284448da95b581d35a1887d9a6e756af559b1fb4798a4529502f87cdf71f435d66d25e");
+    check("bad alg", Kdf::pbkdf2_hex(100, "a", "b", 1, 16), "");
+    check("bad iterations", Kdf::pbkdf2_hex(256, "a", "b", 0, 16), "");
+    check("bad length", Kdf::pbkdf2_hex(256, "a", "b", 1, 0), "");
+    jout << "PASS " << (total - bad) << "/" << total << "\n";
+}
