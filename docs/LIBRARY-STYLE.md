@@ -1,5 +1,16 @@
 # How a library is called and taught: one style for every library
 
+## 0. THE ONE RULE (the same three lines in every header, doc and lesson; a newcomer learns it once and knows every library)
+```
+#import <semver>                  1. bring the library in            (the name is lower case)
+Semver::parse("1.2.3")            2. call it as  Name::function(...)  (Name = the library name in CamelCase: Ansi::red, Kdf::pbkdf2_hex, Semver::text)
+using Semver;                     3. the SHORT form: after it write  parse("1.2.3")  without  Semver::   (use it when you call the library many times)
+```
+* Rule 2 always works and needs no `using`; rule 3 is only a shorter way to write the same call (`using semver;` with the lower case module name does the same).
+* **Two libraries that have the same function name** (`parse` is in `semver` and in `url`): with both in `using`, the compiler stops and says *"the name is in several modules that are in use (Semver and Url): write Module::name"*: write `Semver::parse(...)` for that call. Nothing is chosen for you.
+* The header of every library (the first lines) shows rules 1-3 with an answer in a comment, and `tools/stylecheck.py` fails a header that does not show the line `using Name;`.
+* The same pattern holds for a thing with a state: `Table t = Table::make(); t.add_row(...)` (a struct made by `make`, used with methods).
+
 This is the style of the **calls** and of the **teaching** of a library. It does not change the language: it says which of the things the language already allows we use, so that a newcomer who learned one library can guess the next one. (The standard of the file and of the proof, `docs/LIBRARY-STANDARD.md` of the compiler, still holds; this page adds the call style and the lesson.)
 
 ## 1. One way to call

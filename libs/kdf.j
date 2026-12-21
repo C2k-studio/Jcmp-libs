@@ -1,5 +1,6 @@
-// kdf 0.1.0 -- passwords to keys: PBKDF2 (RFC 8018) with HMAC-SHA-256 / 384 / 512.   #import <kdf>   (license: MPL-2.0)
+// kdf 0.1.1 -- passwords to keys: PBKDF2 (RFC 8018) with HMAC-SHA-256 / 384 / 512.   #import <kdf>   (license: MPL-2.0)
 //   needs: a jexcmp of 2026-12-21 or newer (the library `crypto` of the compiler gives HMAC)
+//   using Kdf;                                              // the short form: pbkdf2_hex(256, "password", "salt", 1, 16)
 //   Kdf::pbkdf2_hex(256, "password", "salt", 1, 16)         // "120fb6cffcf8b32c43e7225256c4f837"  (HMAC-SHA-256, 1 round, 16 bytes)
 //   String key = Kdf::pbkdf2(256, "password", "salt", 100000, 32);   // 32 bytes of key (a String that holds bytes)
 //   Kdf::pbkdf2_hex(100, "a", "b", 1, 16)                    // ""  (a wrong argument gives an empty String)

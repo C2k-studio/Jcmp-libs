@@ -27,7 +27,7 @@ discord 0.2.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/d
 draw2d 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/draw2d.j 98bd23515612f41f918fdd2215f45acd94b1483a9887088355d3b0b5d5a7fa01
 drive 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/drive.j a7a115119779c904a38771055d4a8acb6a61906b56efd68ee9f30d87f68bc9bf
 ease 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ease.j 1726dced7ee72c3621d65d8db9cd82b2fa0bba56d0388ae078d6de27e3138a2b
-example 1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j 765d6af348f86711ac2b647d387c1fb59cf14c1f90cc84a5e632c64149048eb3
+example 1.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j 69828d47593bb8eff8a997d928091281f4f455d99bd6464f3805024cbb590764
 exapi 0.1.6 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j 43d6e85c4ed0e82c6f0161735a40b0c5fa99455acb35c387c05d64b237ccb09f
 font 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/font.j 22a78db13c70394196074ceb0d0957e038aef3b80773181c4114a44ee18ed4dc
 gamej 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
@@ -43,7 +43,7 @@ html 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/html
 ini 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ini.j c1437aa7e1fd487160123e9e696275c0ae7283c27b34ee94d06e184817487537
 jobs 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jobs.j 8585acad3dec129822b367b3cc0b8321001768bc669f40a56d3d58de0d1b71de
 jpeg 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jpeg.j 967b7a9bacfd2addaee0273b8b414fd2862f51d93f55216443dec20716b9f733
-kdf 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kdf.j 4073341bb0c32a7fa0eba1a6f01ebe7acbb39205c0481b87e1bc1e7d44005d58
+kdf 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kdf.j d01ffa01a7ca0313ca33d7d31adebc107df346b8cb7fe321ade0f786fc700271
 keymap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/keymap.j fea2a2f1641426df3b0bd558ac3320f88f22eb5434233a0eab0aa230e1ad15ac
 kvstore 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kvstore.j aeafa75d948568ceff57324dc1ccaaec418c5fda6ac36625a6d725bed1806148
 lists 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/lists.j 0197124fd438166b2989c40a09cf609b1b36fe0ba1fe622a820f6e0fcb253f1b

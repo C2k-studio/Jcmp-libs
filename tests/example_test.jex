@@ -1,0 +1,18 @@
+// the test of the model library: the new form, the short form and the names of version 1 (they must keep working)
+#import <stdlib>
+#import <example>
+
+int bad = 0;
+int total = 0;
+void check(String name, bool ok) { total += 1; if !ok { jout << "FAIL " << name << "\n"; bad += 1; } }
+
+fnv main() {
+    check("full form", Example::greeting("x") == "hello, x");
+    check("twice", Example::twice(21) == 42);
+    check("old name greeting", example_greeting("x") == "hello, x");
+    check("old name twice", example_twice(4) == 8);
+    using Example;
+    check("short form greeting", greeting("y") == "hello, y");
+    check("short form twice", twice(5) == 10);
+    jout << "PASS " << (total - bad) << "/" << total << "\n";
+}

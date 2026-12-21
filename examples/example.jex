@@ -1,0 +1,9 @@
+// the model of a library call: the full form and the short form (docs/LIBRARY-STYLE.md, section 0)
+#import <stdlib>
+#import <example>
+
+fnv main() {
+    jout << Example::greeting("jex") << "\n";      // rule 2: Name::function(...)
+    using Example;                                  // rule 3: from here the short form
+    jout << greeting("jex") << " " << twice(21) << "\n";
+}

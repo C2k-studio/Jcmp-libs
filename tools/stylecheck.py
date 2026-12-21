@@ -21,6 +21,8 @@ def check(name):
     first = lines[0] if lines else ""
     if not re.match(r"^// %s \d+\.\d+\.\d+ -- .+#import <%s>" % (re.escape(name), re.escape(name)), first):
         out.append("first-line")
+    if not re.search(r"^\s*//.*\busing %s\s*;" % camel(name), "\n".join(lines[:16]), re.M):
+        out.append("no-using-line")            # the header must show the short form: using Name;   (docs/LIBRARY-STYLE.md, the one rule)
     if not re.search(r"^struct %s\b" % camel(name), src, re.M | re.I):
         out.append("struct-%s" % camel(name))
     pref = [m for m in re.findall(r"^[A-Za-z0-9_<>\^\[\], ]+? (%s_[a-z0-9_]+)\(" % re.escape(name), src, re.M)]
