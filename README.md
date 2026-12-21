@@ -33,6 +33,7 @@ Rule 2 always works; rule 3 only writes the same call shorter. If two libraries 
 | `docs/LIBRARY-STYLE.md` | how a library is called and taught: **the one rule** (section 0), the names, the teaching |
 | `tools/stylecheck.py` | checks every library against that style (`--check` fails when one gets worse than the baseline `tools/stylecheck-baseline.txt`) |
 | `tools/survey.py` | reads every library and writes a survey: its header, its functions, its imports, its example, test, doc and lesson, and whether it builds with the compiler now |
+| `docs/DRAWING.md` | **drawing in Jex**: the layers (interface, backends, helpers, widgets, terminal) and which library for which job |
 | `CONTRIBUTING.md` | how to add a library |
 
 The libraries that come with the compiler (`cpu`, `net`, `math`, `text` ...) are **not** here: they are in the folder `Library` of every release of jcmp and need no install.
