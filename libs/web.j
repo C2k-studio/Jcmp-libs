@@ -1,4 +1,4 @@
-// web 0.1.3 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net>; license: MPL-2.0)
+// web 0.1.4 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net> and jexcmp 1.2.49.10 or newer, which has the type HttpResponse; license: MPL-2.0)
 //   using Web;   // the short form: then write the calls without Web::   (the full form Web::name(...) always works)
 //   HttpResponse r = Web::request("POST", "https://api.example.org/x", "Authorization: Bearer KEY", "{\"a\":1}")?;
 //   jout << r.status << " " << r.body << "\n";          // r.header("content-type") reads a header of the answer
@@ -8,24 +8,7 @@
 
 #import <net>
 
-struct HttpResponse {
-    i64 status;
-    String head;                       // the lines of the header, without the status line, each ended by \r\n
-    String body;
-
-    // the value of a header of the answer ("" when it is not there); the name in any case
-    String header(self, String name) {
-        String key = Net::http_lower_ascii("\r\n" + name + ":");
-        String lh = Net::http_lower_ascii("\r\n" + self.head);
-        i64 at = lh.find(key);
-        if at < 0 { return ""; }
-        i64 from = at + key.len;
-        i64 end = Net::http_find_from(lh, "\r\n", from);
-        if end < 0 { end = lh.len; }
-        String v = ("\r\n" + self.head).slice(from, end);
-        return v.trim();
-    }
-}
+// HttpResponse (status, head, body, header(name)) is a type of the language since jexcmp 1.2.49.10: <net> has it; this library had its own copy with the same fields
 
 struct Web {
     static Result<HttpResponse, Error> bad(ErrorKind k, String why) {

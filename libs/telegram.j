@@ -1,4 +1,4 @@
-// telegram 0.1.3 -- a bot of Telegram in Jex.   #import <telegram>   (needs <web>, <json>; license: MPL-2.0)
+// telegram 0.1.4 -- a bot of Telegram in Jex.   #import <telegram>   (needs <web>, <json>; license: MPL-2.0)
 //   using Telegram;   // the short form: then write the calls without Telegram::   (the full form Telegram::name(...) always works)
 //   Telegram bot = Telegram::bot("123456:ABC-token-from-BotFather");
 //   bot.send(chat, "hello")?;                                     // a message to a chat (the number of the chat)
@@ -54,11 +54,11 @@ struct Telegram {
     // one call of the API: the answer must be {"ok":true,"result":...}; the text of the answer, or the reason
     Result<String, Error> call(self, String method, String json) {
         Result<HttpResponse, Error> rr = Web::post_json(self.url(method), "", json);
-        HttpResponse resp;
         switch rr {
-            Result::Ok(r): { resp = r; }
+            Result::Ok(r0): { }
             Result::Err(e): { return Result<String, Error>::Err(Error::make(e.kind, e.message)); }
         }
+        HttpResponse resp = rr.unwrap();                           // a value that frees itself moves out of a call, not out of a name of a switch
         Result<JsonDoc, Error> pj = Json::parse(resp.body);
         switch pj {
             Result::Ok(d): {
