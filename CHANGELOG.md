@@ -1,5 +1,11 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (g): tests for stats and ring; ring 0.1.2
+* **Added: `tests/stats_test.jex`** (`PASS 37/37`): `sum`, `mean`, `min`, `max`, `variance`, `stddev`, `median` over 5 sets (odd and even sizes, one value, negative numbers, equal numbers) and the empty list; the expected values come from the `statistics` module of Python (`pvariance`, `pstdev`, `median`; the library divides by n), tolerance 1e-6.
+* **Added: `tests/ring_test.jex`** (`PASS 14/14`): empty, `push`, `at(0)` oldest, `newest`, `full`, the oldest pushed out when full, more pushes, `clear` and push again; written by hand from the rules in the header.
+* **Fixed: `ring` leaked its array** (`-Wstruct-no-free`): `struct Ring<T>` has `void free(self)`; version 0.1.1 -> 0.1.2, checksum in `index.txt`.
+* **Found:** `stats` has a header in the old module style (`#import <math> using math::stats;`) and no version line; it is one of the 2 libraries that the `using` check skips.
+
 ## 2026-12-21 (f): tests for uuid and template; template 0.1.2
 * **Added: `tests/uuid_test.jex`** (`PASS 14/14`): the shape of a version 4 id (36 characters, dashes at 8/13/18/23, the digit `4`, the variant 8/9/a/b), two ids differ, `from_seed` is repeatable and differs for another seed, `valid` accepts a known id and rejects an empty, a short and a non-hex text.
 * **Added: `tests/template_test.jex`** (`PASS 9/9`): places, an unknown place stays, a doubled brace gives one, a place twice, `missing`, `set` again replaces; the texts are written by hand from the rules in the header (a template given in code writes its places as `{{name}}`).

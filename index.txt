@@ -65,7 +65,7 @@ profile 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/p
 qr 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/qr.j 26efe993cbb81101b63a92232eecc80675989b5566e1a4537a0c908b95b6234f
 quat 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/quat.j 931833e05a78eb76632f80fc724b3c813e85a794f5329a7d787b751a7592014c
 retrieve 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/retrieve.j fb4fa0671fc2710d548eeb702c30e13d960cf20cf18554826ccdbabd3eace2bd
-ring 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ring.j 5e381b67e5cd7d03bf3732f32593a65cf9333454aa896e519f37472c85afbc12
+ring 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ring.j cfbb44957f49994d76d5ed18a0c3e06d19dfd740fee5b18151c683e03a47e7a2
 rng 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/rng.j ce773e9273e535f899a4f71ee929a08a4defd90be08c40d0f8fb862d55b49f0d
 savedata 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/savedata.j ec4e848a6dd358735497dd020d231ba21e3b7d0bb7ac7195e8e50adcc1ff6b46
 screen 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/screen.j b34f5aac628a3b399bd4841b77a758753f3b736584bcab44a1a90a2d04e4d65d

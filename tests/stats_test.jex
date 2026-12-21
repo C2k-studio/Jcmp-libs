@@ -1,0 +1,71 @@
+// generated: the cases of stats (the expected values come from the statistics module of Python: pvariance = divide by n)
+#import <stdlib>
+#import <math>
+#import <stats>
+
+int bad = 0;
+int total = 0;
+void near(String name, double got, double want) { total += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+
+fnv main() {
+    double[] x0 = arr(3);
+    x0.push(2.0);
+    x0.push(4.0);
+    x0.push(9.0);
+    near("sum of set 0", Stats::sum(x0), 15.0);
+    near("mean of set 0", Stats::mean(x0), 5.0);
+    near("min of set 0", Stats::min(x0), 2.0);
+    near("max of set 0", Stats::max(x0), 9.0);
+    near("variance of set 0", Stats::variance(x0), 8.666666666666666);
+    near("stddev of set 0", Stats::stddev(x0), 2.943920288775949);
+    near("median of set 0", Stats::median(x0), 4.0);
+    double[] x1 = arr(4);
+    x1.push(1.0);
+    x1.push(2.0);
+    x1.push(3.0);
+    x1.push(4.0);
+    near("sum of set 1", Stats::sum(x1), 10.0);
+    near("mean of set 1", Stats::mean(x1), 2.5);
+    near("min of set 1", Stats::min(x1), 1.0);
+    near("max of set 1", Stats::max(x1), 4.0);
+    near("variance of set 1", Stats::variance(x1), 1.25);
+    near("stddev of set 1", Stats::stddev(x1), 1.118033988749895);
+    near("median of set 1", Stats::median(x1), 2.5);
+    double[] x2 = arr(1);
+    x2.push(5.0);
+    near("sum of set 2", Stats::sum(x2), 5.0);
+    near("mean of set 2", Stats::mean(x2), 5.0);
+    near("min of set 2", Stats::min(x2), 5.0);
+    near("max of set 2", Stats::max(x2), 5.0);
+    near("variance of set 2", Stats::variance(x2), 0.0);
+    near("stddev of set 2", Stats::stddev(x2), 0.0);
+    near("median of set 2", Stats::median(x2), 5.0);
+    double[] x3 = arr(5);
+    x3.push(-3.5);
+    x3.push(0.0);
+    x3.push(7.25);
+    x3.push(2.0);
+    x3.push(2.0);
+    near("sum of set 3", Stats::sum(x3), 7.75);
+    near("mean of set 3", Stats::mean(x3), 1.55);
+    near("min of set 3", Stats::min(x3), -3.5);
+    near("max of set 3", Stats::max(x3), 7.25);
+    near("variance of set 3", Stats::variance(x3), 12.16);
+    near("stddev of set 3", Stats::stddev(x3), 3.4871191548325386);
+    near("median of set 3", Stats::median(x3), 2.0);
+    double[] x4 = arr(3);
+    x4.push(10.0);
+    x4.push(10.0);
+    x4.push(10.0);
+    near("sum of set 4", Stats::sum(x4), 30.0);
+    near("mean of set 4", Stats::mean(x4), 10.0);
+    near("min of set 4", Stats::min(x4), 10.0);
+    near("max of set 4", Stats::max(x4), 10.0);
+    near("variance of set 4", Stats::variance(x4), 0.0);
+    near("stddev of set 4", Stats::stddev(x4), 0.0);
+    near("median of set 4", Stats::median(x4), 10.0);
+    double[] e = arr(1);
+    near("mean of empty", Stats::mean(e), 0.0);
+    near("variance of empty", Stats::variance(e), 0.0);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

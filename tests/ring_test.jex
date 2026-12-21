@@ -1,0 +1,34 @@
+// the cases of ring: the expected values are written by hand from the rules in the header (a full ring pushes out the oldest)
+#import <stdlib>
+#import <ring>
+
+int bad = 0;
+int total = 0;
+void check_int(String name, i64 got, i64 want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+
+i64 b(bool x) { if x { return 1; } return 0; }
+
+fnv main() {
+    Ring<i64> r = Ring<i64>::make(3);
+    check_int("empty size", r.size(), 0);
+    check_int("empty is not full", b(r.full()), 0);
+    r.push(10); r.push(20);
+    check_int("size 2", r.size(), 2);
+    check_int("oldest", r.at(0), 10);
+    check_int("newest", r.newest(), 20);
+    r.push(30);
+    check_int("full", b(r.full()), 1);
+    r.push(40);
+    check_int("size stays at the capacity", r.size(), 3);
+    check_int("the oldest was pushed out", r.at(0), 20);
+    check_int("middle", r.at(1), 30);
+    check_int("newest after overflow", r.newest(), 40);
+    r.push(50); r.push(60);
+    check_int("after more pushes, oldest", r.at(0), 40);
+    check_int("after more pushes, newest", r.newest(), 60);
+    r.clear();
+    check_int("clear: size 0", r.size(), 0);
+    r.push(7);
+    check_int("after clear: oldest is the new one", r.at(0), 7);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}
