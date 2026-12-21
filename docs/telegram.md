@@ -1,6 +1,6 @@
 # `<telegram>` — a bot of Telegram in Jex
 
-Version 0.1.2 · source: [`libs/telegram.j`](../libs/telegram.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/telegram.j`](../libs/telegram.j) · license MPL-2.0
 
 ## Install and use
 
@@ -38,7 +38,8 @@ Text messages only in this version (other updates are skipped but counted in `up
 ## About (the header of the library)
 
 ```
-telegram 0.1.2 -- a bot of Telegram in Jex.   #import <telegram>   (needs <web>, <json>; license: MPL-2.0)
+telegram 0.1.3 -- a bot of Telegram in Jex.   #import <telegram>   (needs <web>, <json>; license: MPL-2.0)
+using Telegram;   // the short form: then write the calls without Telegram::   (the full form Telegram::name(...) always works)
 Telegram bot = Telegram::bot("123456:ABC-token-from-BotFather");
 bot.send(chat, "hello")?;                                     // a message to a chat (the number of the chat)
 int next = 0;

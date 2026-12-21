@@ -1,6 +1,6 @@
 # `<ui>` — the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows,
 
-Version 0.1.0 · source: [`libs/ui.j`](../libs/ui.j) · license MPL-2.0
+Version 0.2.1 · source: [`libs/ui.j`](../libs/ui.j) · license MPL-2.0
 
 ## Install and use
 
@@ -24,7 +24,8 @@ It uses: [`<canvas2d>`](canvas2d.md) (installed with the same command above).
 ## About (the header of the library)
 
 ```
-ui 0.2.0 -- the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows,
+ui 0.2.1 -- the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows,
+using Ui;   // the short form: then write the calls without Ui::   (the full form Ui::name(...) always works)
 gradients, glow, a background of slow moving light, a light under the finger and small animations. Immediate mode: you call the widgets every
 frame, in the order you want them from the top down; a widget draws itself and says what happened.   #import <ui>   (license: MPL-2.0)
 Ui u;                                                        // one for the app

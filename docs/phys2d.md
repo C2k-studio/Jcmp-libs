@@ -1,6 +1,6 @@
 # `<phys2d>` — a body that falls and walks in a world of tiles, and a camera that follows it
 
-Version 0.1.2 · source: [`libs/phys2d.j`](../libs/phys2d.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/phys2d.j`](../libs/phys2d.j) · license MPL-2.0
 
 ## Install and use
 
@@ -24,7 +24,7 @@ It uses: [`<tilemap>`](tilemap.md) (installed with the same command above).
 ## About (the header of the library)
 
 ```
-phys2d 0.1.2 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+phys2d 0.2.0 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (step and blocked take the map by pointer: b.step(@m, ...))   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 Body b = Body::make(50.0, 0.0, 8.0, 16.0);        // x, y, width, height in dots (the top left corner)
 b.vx = 120.0;  b.jump(300.0);                       // speed in dots a second; jump() gives an upward speed when the body stands on something
 b.step(world, 0, 16, 99, 1.0 / 60.0, 900.0);       // the tile layer 0; tiles are 16 dots; the numbers 1..99 are solid; dt in seconds; gravity in dots a second a second
@@ -51,11 +51,11 @@ fnv main() {
     TileMap m = TileMap::make(20, 20, 1);
     m.fill(0, 0, 10, 20, 1, 1);                       // the floor: its top is at 160 dots
     Body b = Body::make(40.0, 0.0, 8.0, 16.0);
-    for i in 0..120 { b.step(m, 0, 16, 99, 1.0 / 60.0, 900.0); }
+    for i in 0..120 { b.step(@m, 0, 16, 99, 1.0 / 60.0, 900.0); }
     jout << "on ground: " << b.on_ground << "\n";
     jout << "feet at:   " << (i64)(b.y + b.h + 0.5) << "\n";
     b.jump(300.0);
-    for i in 0..10 { b.step(m, 0, 16, 99, 1.0 / 60.0, 900.0); }
+    for i in 0..10 { b.step(@m, 0, 16, 99, 1.0 / 60.0, 900.0); }
     jout << "after jump, on ground: " << b.on_ground << "\n";
 }
 ```
@@ -89,9 +89,9 @@ after jump, on ground: false
 | call | gives | what it does |
 |---|---|---|
 | `Body::make(double x, double y, double w, double h)` | `Body` |  |
-| `Body::blocked(TileMap m, i64 layer, i64 ts, i64 solid_max, double bx, double by, double bw, double bh)` | `bool` | is there a solid tile in the world where the box (bx, by, bw, bh) is |
+| `Body::blocked(TileMap^ m, i64 layer, i64 ts, i64 solid_max, double bx, double by, double bw, double bh)` | `bool` | is there a solid tile in the world where the box (bx, by, bw, bh) is |
 | `x.jump(double speed)` | `void` |  |
-| `x.step(TileMap m, i64 layer, i64 ts, i64 solid_max, double dt, double gravity)` | `void` |  |
+| `x.step(TileMap^ m, i64 layer, i64 ts, i64 solid_max, double dt, double gravity)` | `void` |  |
 
 ### struct `Camera`
 
@@ -123,7 +123,3 @@ after jump, on ground: false
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
-
-## Memory
-
-**Changed in 0.2.0:** `step` and `blocked` take the map by pointer: `b.step(@m, ...)`.

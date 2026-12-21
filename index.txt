@@ -72,6 +72,8 @@ screen 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 semver 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/semver.j 4d9454028aa535fee8cb58161b499082501b3d9d1daa2f8d3c2fdf4a86a467ff
 shaders 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/shaders.j 38d365cd622ebb9d3272b23c2ed52f937ba1c42c598f861963af8e9a450e1bc9
 simd 0.10.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/simd.j a4d6ac36957cf47ddb493f5b8ea5836644d283fad2f1db1b16e67cdd2f9e25ef
+socbt 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/socbt.j 70cf96d579777811e7f8df630e4e60c7e78bdb043fec8ac8d6734996fcf1ec3a
+socwifi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/socwifi.j d1c35f670260223f7b87f84ca6fd422758f5fb77a259b18b6d5810a258d0756c
 softcanvas 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/softcanvas.j e43280331d4364163913ca2aafcb03a56c3de046032f2ce08fa30e5703f619f2
 sprite 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/sprite.j b0f8abe8422ad27eca62bb590ca90a2b24361de0ac8593b594bfc60b7d4a4666
 spritebatch 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/spritebatch.j d4a222c9800d8d7cd2b33002b403a2e6737abde314c6a024e42a0949fd1b7264

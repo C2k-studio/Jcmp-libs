@@ -1,0 +1,61 @@
+// the cases of socwifi: fixed texts of the two ways (the app cmf and nmcli) and the numbering of the channels of IEEE 802.11; the expected values are written by hand, not made by the library
+#import <stdlib>
+#import <socwifi>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_int(String name, i64 got, i64 want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+
+i64 yn(bool b) { if b { return 1; } return 0; }
+
+fnv main() {
+    // the lines of the app: SSID|BSSID|dBm|MHz|SECURITY
+    Socwifi a = Socwifi::parse_app("Home|aa:bb:cc:00:11:22|-48|2437|[WPA2-PSK-CCMP][ESS]\nCafe|aa:bb:cc:00:11:33|-71|5180|[WPA3-SAE][ESS]\n|aa:bb:cc:00:11:44|-83|2412|[ESS]\nOld|aa:bb:cc:00:11:55|-60|2462|[WEP]\nshort|line\n");
+    check_int("app: 4 networks (the short line is skipped)", a.count(), 4);
+    check("app: ssid 0", a.ssid(0), "Home");
+    check("app: bssid 0", a.bssid(0), "aa:bb:cc:00:11:22");
+    check_int("app: dbm 0", a.dbm(0), -48);
+    check_int("app: mhz 1", a.mhz(1), 5180);
+    check_int("app: channel of 2437 is 6", a.channel(0), 6);
+    check_int("app: channel of 5180 is 36", a.channel(1), 36);
+    check_int("app: channel of 2412 is 1", a.channel(2), 1);
+    check("app: a hidden network has the name empty", a.ssid(2), "");
+    check("app: WPA2", a.security(0), "WPA2");
+    check("app: WPA3 (SAE)", a.security(1), "WPA3");
+    check("app: open", a.security(2), "open");
+    check("app: WEP", a.security(3), "WEP");
+    check_int("app: the strongest is the first (-48)", a.strongest(), 0);
+    check_int("app: ok", yn(a.ok()), 1);
+
+    // the lines of nmcli -t: colons inside the address are escaped; the signal is a percent
+    Socwifi n = Socwifi::parse_nmcli("Home:AA\\:BB\\:CC\\:00\\:11\\:22:90:2437 MHz:WPA2\nCafe:AA\\:BB\\:CC\\:00\\:11\\:33:40:5745 MHz:WPA3\nbad line\n");
+    check_int("nmcli: 2 networks", n.count(), 2);
+    check("nmcli: the address has its colons back", n.bssid(0), "AA:BB:CC:00:11:22");
+    check_int("nmcli: 90 % is -55 dBm", n.dbm(0), -55);
+    check_int("nmcli: 40 % is -80 dBm", n.dbm(1), -80);
+    check_int("nmcli: the MHz without the unit", n.mhz(1), 5745);
+    check_int("nmcli: channel of 5745 is 149", n.channel(1), 149);
+    check("nmcli: WPA3", n.security(1), "WPA3");
+
+    // the numbers of the channels (IEEE 802.11)
+    check_int("ch 2412", Socwifi::channel_of(2412), 1);
+    check_int("ch 2472", Socwifi::channel_of(2472), 13);
+    check_int("ch 2484", Socwifi::channel_of(2484), 14);
+    check_int("ch 5200", Socwifi::channel_of(5200), 40);
+    check_int("ch 5825", Socwifi::channel_of(5825), 165);
+    check_int("ch 6 GHz 5955", Socwifi::channel_of(5955), 1);
+    check_int("ch 6 GHz 6415", Socwifi::channel_of(6415), 93);
+    check_int("ch of 1000 MHz is none", Socwifi::channel_of(1000), 0);
+
+    // an empty answer
+    Socwifi e = Socwifi::parse_app("");
+    check_int("empty: 0 networks", e.count(), 0);
+    check_int("empty: no strongest", e.strongest(), -1);
+
+    // the words about security
+    check("security RSN is WPA2", Socwifi::security_of("[RSN-PSK-CCMP]"), "WPA2");
+    check("security WPA", Socwifi::security_of("[WPA-PSK-TKIP]"), "WPA");
+    check("security nothing", Socwifi::security_of(""), "open");
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

@@ -1,6 +1,6 @@
 # `<template>` — fill the {name} places of a text
 
-Version 0.1.0 · source: [`libs/template.j`](../libs/template.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/template.j`](../libs/template.j) · license MPL-2.0
 
 ## Install and use
 
@@ -32,7 +32,8 @@ In a text written inside the program, `{x}` is filled by the compiler: write `{{
 ## About (the header of the library)
 
 ```
-template 0.1.0 -- fill the {name} places of a text.   #import <template>   (license: MPL-2.0)
+template 0.1.2 -- fill the {name} places of a text.   #import <template>   (license: MPL-2.0)
+using Template;   // the short form: then write the calls without Template::   (the full form Template::name(...) always works)
 Template t = Template::make();
 t.set("name", "Lan");  t.set_int("gold", 35);
 t.fill("Hello {name}, you have {gold} coins. {unknown} {{kept}}")
@@ -84,6 +85,7 @@ without a value: sender
 
 | call | gives | what it does |
 |---|---|---|
+| `x.free()` | `void` |  |
 | `Template::make()` | `Template` | a template with no values |
 | `x.find(String name)` | `i64` | the number of a name, -1 when it has no value |
 | `x.set(String name, String value)` | `void` | give a name its text |

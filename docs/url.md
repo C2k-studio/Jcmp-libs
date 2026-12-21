@@ -1,6 +1,6 @@
 # `<url>` — take an address apart (https://host:8080/path?x=1#top), and the %20 escapes
 
-Version 0.1.0 · source: [`libs/url.j`](../libs/url.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/url.j`](../libs/url.j) · license MPL-2.0
 
 ## Install and use
 
@@ -32,11 +32,15 @@ Url::encode("a b&c")  Url::decode("a%20b")
 ## About (the header of the library)
 
 ```
-url 0.1.0 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
+url 0.1.2 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
+using Url;   // the short form: then write the calls without Url::   (the full form Url::name(...) always works)
 Url u = Url::parse("https://example.com:8080/a/b?x=1&y=two#top");
 u.scheme  u.host  u.port (-1 when not written)  u.path  u.query  u.fragment      // the parts as text ("" when missing)
 String v = u.param("y");                    // "two": a value of the query ("" when missing)
 String e = Url::encode("a b&c");  String d = Url::decode("a%20b");      // percent escapes
+if !u.ok { }                                // a bad port: ok is false and port is -1 (the other parts are still filled in)
+A port is digits only, 0 to 65535 ("host:" with nothing after it is allowed: port -1). Addresses with [ipv6] hosts are not supported.
+A Url frees its memory at the end of its block; so it is moved, not copied (pass a Url^ to a function that only reads it).
 ```
 
 ## Example
@@ -94,9 +98,12 @@ a%20b%26c%3Dd
 | `path` | `String` |  |
 | `query` | `String` |  |
 | `fragment` | `String` |  |
+| `ok` | `bool` |  |
 
 | call | gives | what it does |
 |---|---|---|
+| `x.free()` | `void` |  |
+| `Url::port_number(String s)` | `i64` | the port number, or -1 when the text is not digits only or is above 65535 |
 | `Url::parse(String s)` | `Url` | take an address apart: scheme, host, port, path, query, fragment |
 | `x.param(String name)` | `String` | the value of a name in the query, decoded |
 | `Url::encode(String s)` | `String` | make a text safe inside an address (%xx) |

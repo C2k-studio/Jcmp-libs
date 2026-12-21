@@ -1,6 +1,6 @@
 # `<deflate>` — CRC-32, DEFLATE and gzip
 
-Version 0.1.1 · source: [`libs/deflate.j`](../libs/deflate.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/deflate.j`](../libs/deflate.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,7 +23,8 @@ Compress and decompress data in memory, make and open `.gz` data.
 ## About (the header of the library)
 
 ```
-deflate 0.1.1 -- CRC-32, DEFLATE (inflate + a compressor) and gzip.   #import <deflate>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+deflate 0.1.2 -- CRC-32, DEFLATE (inflate + a compressor) and gzip.   #import <deflate>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+using Deflate;   // the short form: then write the calls without Deflate::   (the full form Deflate::name(...) always works)
 String z = Deflate::compress(data);   bool ok; String d = Deflate::decompress(z, ok);      // raw RFC 1951 bytes
 String g = Gzip::pack(data);   String d2 = Gzip::unpack(g, ok);                             // .gz (RFC 1952), CRC checked
 int c = Crc32::of(data);

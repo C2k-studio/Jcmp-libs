@@ -1,6 +1,6 @@
 # `<html>` — an HTML subset read into a tree (the first stage of the mipo engine)
 
-Version 0.1.0 · source: [`libs/html.j`](../libs/html.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/html.j`](../libs/html.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,7 +23,8 @@ Reads a page into a tree of nodes (document, element, text, comment) with the at
 ## About (the header of the library)
 
 ```
-html 0.1.0 -- reads an HTML subset into a tree (the first stage of the mipo engine).   #import <html>   (license: MPL-2.0)
+html 0.1.1 -- reads an HTML subset into a tree (the first stage of the mipo engine).   #import <html>   (license: MPL-2.0)
+using Html;   // the short form: then write the calls without Html::   (the full form Html::name(...) always works)
 needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 Html d = Html::parse("<p class=a>hi <b>you</b>");
 i64[] top = Html::children(@d, 0);                 // node 0 is the document

@@ -1,6 +1,6 @@
 # `<exapi>` — exapi
 
-Version 0.1.2 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
+Version 0.1.6 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
 
 ## Install and use
 
@@ -68,12 +68,12 @@ A call that the app refuses gives `false` (or `""`); `Ex::request` tells why in 
 ## About (the header of the library)
 
 ```
-exapi 0.1.2: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+exapi 0.1.6: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
 Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
 The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
 the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
 
-Ex::toast(text)  Ex::notify(title, text)  Ex::copy(text)  Ex::paste()  Ex::vibrate(ms)  Ex::torch(on)  Ex::battery()  Ex::charging()
+Ex::toast(text)  Ex::notify(title, text)  Ex::copy(text)  Ex::paste()  Ex::vibrate(ms)  Ex::torch(on)  Ex::battery()  Ex::charging()  Ex::sysinfo()
 Ex::open(file or link)  Ex::share(file)  Ex::share_text(text)  Ex::pick("image" or "file")  Ex::apk(file)  Ex::apps()  Ex::launch(name)
 Ex::call(number)  Ex::play(file)  Ex::pause()  Ex::resume()  Ex::stop()  Ex::tab(command)  Ex::set(key, value)  Ex::get(key)
 Ex::awake(on)  Ex::exit_app()  Ex::version()  Ex::system(command)  Ex::output(command)  Ex::send("TOOL ARGS")  Ex::request(words)
@@ -112,6 +112,7 @@ License: MPL-2.0
 | `Ex::torch(bool on)` | `bool` |  |
 | `Ex::battery()` | `i64` | the battery in percent, -1 when it is not known |
 | `Ex::charging()` | `bool` |  |
+| `Ex::sysinfo()` | `String` | what a shell may not read on Android: "key value" lines: battery_pct plugged battery_temp_c10 voltage_mv health thermal_status power_save uptime_ms awake_ms disk PATH TOTAL FREE (empty outside the app, or in an old app) |
 | `Ex::open(String what)` | `bool` |  |
 | `Ex::share(String file)` | `bool` |  |
 | `Ex::share_text(String text)` | `bool` |  |
@@ -120,6 +121,7 @@ License: MPL-2.0
 | `Ex::apps()` | `String` |  |
 | `Ex::launch(String name)` | `bool` |  |
 | `Ex::call(String number)` | `bool` | opens the dialler; it does not call by itself |
+| `Ex::wifi()` | `ExResult` | the WiFi networks around, one line each: SSID\|BSSID\|level dBm\|frequency MHz\|capabilities (the app asks for the location the first time) |
 | `Ex::play(String file)` | `bool` |  |
 | `Ex::pause()` | `bool` |  |
 | `Ex::resume()` | `bool` |  |

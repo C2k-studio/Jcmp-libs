@@ -1,6 +1,6 @@
 # `<canvas>` — drawing with characters, with a depth buffer
 
-Version 0.9.189 · source: [`libs/canvas.j`](../libs/canvas.j) · license MPL-2.0
+Version 0.9.190 · source: [`libs/canvas.j`](../libs/canvas.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,7 +23,8 @@ A grid of characters; the nearest thing drawn in a place wins.
 ## About (the header of the library)
 
 ```
-canvas 0.9.189
+canvas 0.9.190
+using Canvas;   // the short form: then write the calls without Canvas::   (the full form Canvas::name(...) always works)
 Canvas: a grid of characters to draw on, with a depth buffer (the nearest thing drawn in a place wins).
 #import <gfx>   using gfx::canvas;
 Canvas c = Canvas::make(100, 37);

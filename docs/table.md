@@ -1,6 +1,6 @@
 # `<table>` — print rows of text in tidy columns (for tools and for the console of a game)
 
-Version 0.1.0 · source: [`libs/table.j`](../libs/table.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/table.j`](../libs/table.j) · license MPL-2.0
 
 ## Install and use
 
@@ -34,11 +34,14 @@ Up to six columns, as wide as the longest text; Thai and other UTF-8 text is mea
 ## About (the header of the library)
 
 ```
-table 0.1.0 -- print rows of text in tidy columns (for tools and for the console of a game).   #import <table>   (license: MPL-2.0)
+table 0.1.2 -- print rows of text in tidy columns (for tools and for the console of a game).   #import <table>   (license: MPL-2.0)
+using Table;   // the short form: then write the calls without Table::   (the full form Table::name(...) always works)
 Table t = Table::make("name", "price", "left");   // up to 6 column titles; or Table::make1 .. for fewer: leave the rest ""
 t.row("turnip", "35", "7");   t.row("potato", "80", "2");
 t.right(1);                                       // align column 1 to the right (numbers)
 jout << t.render();                               // columns as wide as their longest text, two spaces apart, a line under the titles
+With every title "" the table has no columns: row() adds nothing and render() gives "".
+A Table frees its memory at the end of its block; so it is moved, not copied (pass a Table^ to a function that only reads it).
 ```
 
 ## Example
@@ -90,6 +93,7 @@ melon     250     1
 | call | gives | what it does |
 |---|---|---|
 | `Table::make(String a, String b, String c, String d, String e, String f)` | `Table` | a table with up to six column titles ("" for no column) |
+| `x.free()` | `void` |  |
 | `x.right(i64 col)` | `void` | align a column to the right |
 | `x.row(String a, String b, String c, String d, String e, String f)` | `void` | add a row |
 | `x.render()` | `String` | the table as text |

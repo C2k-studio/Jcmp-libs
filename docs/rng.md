@@ -1,6 +1,6 @@
 # `<rng>` — random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI)
 
-Version 0.1.0 · source: [`libs/rng.j`](../libs/rng.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/rng.j`](../libs/rng.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,8 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-rng 0.1.0 -- random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI).   #import <rng>   (license: MPL-2.0)
+rng 0.1.1 -- random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI).   #import <rng>   (license: MPL-2.0)
+using Rng;   // the short form: then write the calls without Rng::   (the full form Rng::name(...) always works)
 Rng r = Rng::make(42);              // the same number: the same numbers, on every phone
 i64 d = r.range(1, 7);              // 1 .. 6          double u = r.unit();      // 0 up to (not including) 1
 double g = r.normal(0.0, 1.0);      // a bell curve (mean, spread)           bool b = r.chance(0.25);      // true one time in four

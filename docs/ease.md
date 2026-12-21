@@ -1,6 +1,6 @@
 # `<ease>` — easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...)
 
-Version 0.1.0 · source: [`libs/ease.j`](../libs/ease.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/ease.j`](../libs/ease.j) · license MPL-2.0
 
 ## Install and use
 
@@ -32,7 +32,8 @@ Curves: `linear`, `in_quad`, `out_quad`, `in_out_quad`, `in_cubic`, `out_cubic`,
 ## About (the header of the library)
 
 ```
-ease 0.1.0 -- easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...).   #import <ease>   (license: MPL-2.0)
+ease 0.1.1 -- easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...).   #import <ease>   (license: MPL-2.0)
+using Ease;   // the short form: then write the calls without Ease::   (the full form Ease::name(...) always works)
 double v = Ease::out_cubic(t);                 // t runs 0 .. 1 (the time), the answer runs 0 .. 1 (how far)
 double x = Ease::lerp(10.0, 50.0, v);          // between two values:  10 + (50 - 10) * v
 double y = Ease::mix(Ease::in_out_quad(t), 0.0, 300.0);

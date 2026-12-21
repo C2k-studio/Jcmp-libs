@@ -1,6 +1,6 @@
 # `<ini>` — settings files with [sections] and name = value lines
 
-Version 0.1.0 · source: [`libs/ini.j`](../libs/ini.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/ini.j`](../libs/ini.j) · license MPL-2.0
 
 ## Install and use
 
@@ -31,7 +31,8 @@ c.set("screen", "width", "100");  String file = c.text();
 ## About (the header of the library)
 
 ```
-ini 0.1.0 -- settings files with [sections] and name = value lines.   #import <ini>   (license: MPL-2.0)
+ini 0.1.2 -- settings files with [sections] and name = value lines.   #import <ini>   (license: MPL-2.0)
+using Ini;   // the short form: then write the calls without Ini::   (the full form Ini::name(...) always works)
 Ini c = Ini::parse("# note\n[screen]\nwidth = 80\ncolour = on\n");
 c.get("screen", "width", "0")      c.get_int("screen", "width", 40)      c.get_bool("screen", "colour", false)
 c.set("screen", "width", "100");   String file = c.text();               // names before any [section] are in section ""
@@ -91,6 +92,7 @@ colour = yes
 
 | call | gives | what it does |
 |---|---|---|
+| `x.free()` | `void` |  |
 | `Ini::make()` | `Ini` | an empty settings file |
 | `Ini::parse(String text)` | `Ini` | read a settings text |
 | `x.find(String section, String name)` | `i64` | the number of a setting, -1 when there is none |

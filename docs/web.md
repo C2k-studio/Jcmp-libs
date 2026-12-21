@@ -1,6 +1,6 @@
 # `<web>` — an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https
 
-Version 0.1.2 · source: [`libs/web.j`](../libs/web.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/web.j`](../libs/web.j) · license MPL-2.0
 
 ## Install and use
 
@@ -40,7 +40,8 @@ void main() {
 ## About (the header of the library)
 
 ```
-web 0.1.2 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net>; license: MPL-2.0)
+web 0.1.3 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net>; license: MPL-2.0)
+using Web;   // the short form: then write the calls without Web::   (the full form Web::name(...) always works)
 HttpResponse r = Web::request("POST", "https://api.example.org/x", "Authorization: Bearer KEY", "{\"a\":1}")?;
 jout << r.status << " " << r.body << "\n";          // r.header("content-type") reads a header of the answer
 Web::get(url, headers)    Web::post_json(url, headers, json)    Web::post_form(url, headers, "a=1&b=2")

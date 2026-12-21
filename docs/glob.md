@@ -1,6 +1,6 @@
 # `<glob>` — does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)?
 
-Version 0.2.0 · source: [`libs/glob.j`](../libs/glob.j) · license MPL-2.0
+Version 0.2.1 · source: [`libs/glob.j`](../libs/glob.j) · license MPL-2.0
 
 ## Install and use
 
@@ -29,7 +29,8 @@ Glob::matches("*.jex", "main.jex")           // true     * any text, ? one chara
 ## About (the header of the library)
 
 ```
-glob 0.2.0 -- does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)?   #import <glob>   (license: MPL-2.0)
+glob 0.2.1 -- does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)?   #import <glob>   (license: MPL-2.0)
+using Glob;   // the short form: then write the calls without Glob::   (the full form Glob::name(...) always works)
 Glob::matches("*.jex", "main.jex")      // true
 Glob::matches("img_??.png", "img_07.png")   // true
 Glob::matches("[a-c]*", "beta")         // true

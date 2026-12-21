@@ -1,6 +1,6 @@
 # `<sprite>` — pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled
 
-Version 0.1.2 · source: [`libs/sprite.j`](../libs/sprite.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/sprite.j`](../libs/sprite.j) · license MPL-2.0
 
 ## Install and use
 
@@ -25,7 +25,8 @@ It uses: [`<png>`](png.md), [`<gamej>`](gamej.md) (installed with the same comma
 ## About (the header of the library)
 
 ```
-sprite 0.1.2 -- pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled.
+sprite 0.1.3 -- pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled.
+using Sprite;   // the short form: then write the calls without Sprite::   (the full form Sprite::name(...) always works)
 #import <deflate>  #import <png>  #import <gamej>  #import <sprite>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 bool ok; Sprite hero = Sprites::load("hero.png", @ok);   hero.draw(g, 10, 20);   hero.draw_part(g, 16, 0, 16, 16, 40, 40, false);   // the second tile of a sheet
 Sprite tile = hero.cut(32, 0, 16, 16);   tile.draw_scaled(g, 0, 0, 3);

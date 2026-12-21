@@ -1,6 +1,6 @@
 # `<obstacle>` — go, slow or stop from distance readings (a robot car, no hardware)
 
-Version 0.1.0 · source: [`libs/obstacle.j`](../libs/obstacle.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/obstacle.j`](../libs/obstacle.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,7 +23,8 @@ Turns distance readings into a decision: the median of the last few readings, wi
 ## About (the header of the library)
 
 ```
-obstacle 0.1.0 -- from distance readings decide go / slow / stop (a robot car; no hardware).   #import <obstacle>   (license: MPL-2.0)
+obstacle 0.1.1 -- from distance readings decide go / slow / stop (a robot car; no hardware).   #import <obstacle>   (license: MPL-2.0)
+using Obstacle;   // the short form: then write the calls without Obstacle::   (the full form Obstacle::name(...) always works)
 needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 Obstacle o = Obstacle::make(20, 50, 5, 5);     // stop_cm, slow_cm, window, hysteresis_cm
 o.feed(Obstacle::us_to_cm(1160));              // 20 cm

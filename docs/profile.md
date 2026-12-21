@@ -1,6 +1,6 @@
 # `<profile>` — timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us)
 
-Version 0.2.1 · source: [`libs/profile.j`](../libs/profile.j) · license MPL-2.0
+Version 0.2.3 · source: [`libs/profile.j`](../libs/profile.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,8 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-profile 0.2.1 -- timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us).   #import <profile>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+profile 0.2.3 -- timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us).   #import <profile>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+using Profile;   // the short form: then write the calls without Profile::   (the full form Profile::name(...) always works)
 Profile p = Profile::make();
 int t = p.start();   ...work...   p.stop("physics", t);      // adds the time of this run to the timer "physics"
 int id = p.timer("physics");  ...  p.stop_id(id, t);         // the same with no search by name (the fastest: for a function that runs a million times)

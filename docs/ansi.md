@@ -1,6 +1,6 @@
 # `<ansi>` — colours, the cursor, a progress bar and questions for programs in a terminal
 
-Version 0.1.0 · source: [`libs/ansi.j`](../libs/ansi.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/ansi.j`](../libs/ansi.j) · license MPL-2.0
 
 ## Install and use
 
@@ -31,7 +31,8 @@ i64 n = Ansi::choose("Where?", "farm|river|market");
 ## About (the header of the library)
 
 ```
-ansi 0.1.0 -- colours, the cursor, a progress bar and questions for programs in a terminal.   #import <ansi>   (license: MPL-2.0)
+ansi 0.1.2 -- colours, the cursor, a progress bar and questions for programs in a terminal.   #import <ansi>   (license: MPL-2.0)
+using Ansi;   // the short form: then write the calls without Ansi::   (the full form Ansi::name(...) always works)
 jout << Ansi::red("no") << " " << Ansi::green("yes") << " " << Ansi::bold("big") << "\n";
 jout << Ansi::rgb(255, 128, 0) << "orange" << Ansi::reset() << "\n";
 jout << Ansi::clear() << Ansi::move(1, 1);          // the whole screen; row 1, column 1

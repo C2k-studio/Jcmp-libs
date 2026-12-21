@@ -1,6 +1,6 @@
 # `<console>` — text on the console of a machine without an OS (a #target with a console line: a byte register of a UART)
 
-Version 0.1.0 · source: [`libs/console.j`](../libs/console.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/console.j`](../libs/console.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,8 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-console 0.1.0 -- text on the console of a machine without an OS (a #target with a console line: a byte register of a UART).   #import <console>
+console 0.1.1 -- text on the console of a machine without an OS (a #target with a console line: a byte register of a UART).   #import <console>
+using Console;   // the short form: then write the calls without Console::   (the full form Console::name(...) always works)
 
 #target virt { entry 0x40000000; ram 0x40100000 1M; console 0x09000000; exit 0x09100000; }     (the #target line comes first in the file)
 #import <console>

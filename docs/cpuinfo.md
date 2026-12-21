@@ -1,6 +1,6 @@
 # `<cpuinfo>` — what CPU the program runs on
 
-Version 0.1.0 · source: [`libs/cpuinfo.j`](../libs/cpuinfo.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/cpuinfo.j`](../libs/cpuinfo.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,7 +23,8 @@ Reads `/proc/cpuinfo` (Linux, WSL, Android) into a struct: the architecture, the
 ## About (the header of the library)
 
 ```
-cpuinfo 0.1.0 -- what CPU the program runs on, from /proc/cpuinfo (Linux, WSL, Android).   #import <cpuinfo>   (license: MPL-2.0)
+cpuinfo 0.1.1 -- what CPU the program runs on, from /proc/cpuinfo (Linux, WSL, Android).   #import <cpuinfo>   (license: MPL-2.0)
+using Cpuinfo;   // the short form: then write the calls without Cpuinfo::   (the full form Cpuinfo::name(...) always works)
 needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 Cpuinfo c = Cpuinfo::read();            // c.ok false: the file could not be read or had no processor line
 Cpuinfo c = Cpuinfo::parse(text);
@@ -63,7 +64,7 @@ What it prints:
 ```
 arch:   aarch64
 vendor: ARM
-model:  AArch64 Processor rev 1 (aarch64)
+model:  AArch64 Processor rev 0 (aarch64)
 cores:  8
 avx2:   false
 ```

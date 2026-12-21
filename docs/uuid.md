@@ -1,6 +1,6 @@
 # `<uuid>` — random identifiers (version 4) for saved things that must not clash
 
-Version 0.1.0 · source: [`libs/uuid.j`](../libs/uuid.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/uuid.j`](../libs/uuid.j) · license MPL-2.0
 
 ## Install and use
 
@@ -29,7 +29,8 @@ String id = Uuid::v4();   Uuid::from_seed(42)   Uuid::valid(id)
 ## About (the header of the library)
 
 ```
-uuid 0.1.0 -- random identifiers (version 4) for saved things that must not clash.   #import <uuid>   (license: MPL-2.0)
+uuid 0.1.1 -- random identifiers (version 4) for saved things that must not clash.   #import <uuid>   (license: MPL-2.0)
+using Uuid;   // the short form: then write the calls without Uuid::   (the full form Uuid::name(...) always works)
 String id = Uuid::v4();                      // from the random bytes of the system
 String same = Uuid::from_seed(42);           // the same seed, the same id (for tests and worlds; not secret)
 bool ok = Uuid::valid(text);

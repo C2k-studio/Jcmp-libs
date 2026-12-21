@@ -1,6 +1,6 @@
 # `<ring>` — a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player)
 
-Version 0.1.0 · source: [`libs/ring.j`](../libs/ring.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/ring.j`](../libs/ring.j) · license MPL-2.0
 
 ## Install and use
 
@@ -30,7 +30,8 @@ log.size()  log.at(0)  log.newest()  log.full()  log.clear()
 ## About (the header of the library)
 
 ```
-ring 0.1.0 -- a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player).   #import <ring>   (license: MPL-2.0)
+ring 0.1.2 -- a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player).   #import <ring>   (license: MPL-2.0)
+using Ring;   // the short form: then write the calls without Ring::   (the full form Ring::name(...) always works)
 Ring<String> log = Ring<String>::make(100);    log.push("door open");
 log.size()      log.at(0)  (the oldest)      log.newest()      log.full()      log.clear()
 ```
@@ -87,6 +88,7 @@ after clear: 0
 
 | call | gives | what it does |
 |---|---|---|
+| `x.free()` | `void` |  |
 | `Ring::make(i64 cap)` | `Ring<T>` | a ring that holds cap things |
 | `x.push(T v)` | `void` | add one; the oldest is dropped when the ring is full |
 | `x.size()` | `i64` | how many it holds now |

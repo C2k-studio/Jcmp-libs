@@ -1,6 +1,6 @@
 # `<dialog>` — conversations with choices, written in a plain text file
 
-Version 0.1.0 · source: [`libs/dialog.j`](../libs/dialog.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/dialog.j`](../libs/dialog.j) · license MPL-2.0
 
 ## Install and use
 
@@ -35,7 +35,8 @@ Lan: You are kind.
 ## About (the header of the library)
 
 ```
-dialog 0.1.0 -- conversations with choices, written in a plain text file.   #import <dialog>   (license: MPL-2.0)
+dialog 0.1.1 -- conversations with choices, written in a plain text file.   #import <dialog>   (license: MPL-2.0)
+using Dialog;   // the short form: then write the calls without Dialog::   (the full form Dialog::name(...) always works)
 == start                      a place in the talk
 Lan: Good morning!            lines to show, one after the other
 Lan: Did you water the field?

@@ -1,0 +1,10 @@
+// the Bluetooth devices around: the name, the address, the strength and the state of each (inside the app cmf, or on Linux with bluetoothctl)
+#import <stdlib>
+#import <socbt>
+using Socbt;
+
+fnv main() {
+    Socbt b = scan();
+    if !b.ok() { jout << b.why() << "\n"; return; }
+    for i in 0..b.count() { jout << b.name(i) << "  " << b.address(i) << "  " << b.dbm(i) << " dBm  " << b.state(i) << "\n"; }
+}

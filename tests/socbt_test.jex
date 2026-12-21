@@ -1,0 +1,36 @@
+// the cases of socbt: fixed texts of the two ways (the app cmf and bluetoothctl); the expected values are written by hand, not made by the library
+#import <stdlib>
+#import <socbt>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_int(String name, i64 got, i64 want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+i64 yn(bool b) { if b { return 1; } return 0; }
+
+fnv main() {
+    Socbt a = Socbt::parse_app("Earbuds|AA:BB:CC:00:11:22|-58|paired\nWatch|AA:BB:CC:00:11:33|-77|new\n|AA:BB:CC:00:11:44|-90|new\nshort|line\n");
+    check_int("app: 3 devices (the short line is skipped)", a.count(), 3);
+    check("app: name 0", a.name(0), "Earbuds");
+    check("app: address 1", a.address(1), "AA:BB:CC:00:11:33");
+    check_int("app: dbm 1", a.dbm(1), -77);
+    check("app: state 0", a.state(0), "paired");
+    check("app: a device with no name", a.name(2), "");
+    check_int("app: the strongest is the first (-58)", a.strongest(), 0);
+    check_int("app: ok", yn(a.ok()), 1);
+
+    Socbt c = Socbt::parse_bluetoothctl("Device AA:BB:CC:00:11:22 JBL Flip 5\nDevice AA:BB:CC:00:11:33 Watch\nDevice AA:BB:CC:00:11:44\nnot a device line\n");
+    check_int("bluetoothctl: 3 devices", c.count(), 3);
+    check("bluetoothctl: a name with spaces", c.name(0), "JBL Flip 5");
+    check("bluetoothctl: address 1", c.address(1), "AA:BB:CC:00:11:33");
+    check("bluetoothctl: a device with no name", c.name(2), "");
+    check("bluetoothctl: address of the one with no name", c.address(2), "AA:BB:CC:00:11:44");
+    check_int("bluetoothctl: no strength is told", c.dbm(0), 0);
+    check_int("bluetoothctl: no strongest when no strength is known", c.strongest(), -1);
+    check("bluetoothctl: the state", c.state(0), "known");
+
+    Socbt e = Socbt::parse_app("");
+    check_int("empty: 0 devices", e.count(), 0);
+    check_int("empty: no strongest", e.strongest(), -1);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}
