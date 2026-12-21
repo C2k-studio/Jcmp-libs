@@ -1,0 +1,99 @@
+// generated: the cases of complex (the expected values come from the complex numbers of Python / cmath)
+#import <stdlib>
+#import <math>
+#import <complex>
+
+int bad = 0;
+int total = 0;
+void near(String name, double got, double want) { total += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } double lim = 0.000000001; double a = want; if a < 0.0 { a = 0.0 - a; } if a > 1.0 { lim = lim * a; } if d > lim { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+
+fnv main() {
+    cplx a0 = cplx::make(1.0, 2.0);
+    cplx b0 = cplx::make(3.0, -1.0);
+    near("add 0 re", (a0.add(b0)).re, 4.0);
+    near("add 0 im", (a0.add(b0)).im, 1.0);
+    near("sub 0 re", (a0.sub(b0)).re, -2.0);
+    near("sub 0 im", (a0.sub(b0)).im, 3.0);
+    near("mul 0 re", (a0.mul(b0)).re, 5.0);
+    near("mul 0 im", (a0.mul(b0)).im, 5.0);
+    near("div 0 re", (a0.div(b0)).re, 0.1);
+    near("div 0 im", (a0.div(b0)).im, 0.7000000000000001);
+    near("abs 0", a0.abs(), 2.23606797749979);
+    near("arg 0", a0.arg(), 1.1071487177940904);
+    near("conj 0 im", (a0.conj()).im, -2.0);
+    near("exp 0 re", (a0.exp()).re, -1.1312043837568135);
+    near("exp 0 im", (a0.exp()).im, 2.4717266720048188);
+    near("powi 3 0 re", (a0.powi(3)).re, -11.0);
+    near("powi 3 0 im", (a0.powi(3)).im, -2.0);
+    cplx a1 = cplx::make(0.5, -0.25);
+    cplx b1 = cplx::make(-2.0, 4.0);
+    near("add 1 re", (a1.add(b1)).re, -1.5);
+    near("add 1 im", (a1.add(b1)).im, 3.75);
+    near("sub 1 re", (a1.sub(b1)).re, 2.5);
+    near("sub 1 im", (a1.sub(b1)).im, -4.25);
+    near("mul 1 re", (a1.mul(b1)).re, 0.0);
+    near("mul 1 im", (a1.mul(b1)).im, 2.5);
+    near("div 1 re", (a1.div(b1)).re, -0.1);
+    near("div 1 im", (a1.div(b1)).im, -0.075);
+    near("abs 1", a1.abs(), 0.5590169943749475);
+    near("arg 1", a1.arg(), -0.4636476090008061);
+    near("conj 1 im", (a1.conj()).im, 0.25);
+    near("exp 1 re", (a1.exp()).re, 1.5974665191199127);
+    near("exp 1 im", (a1.exp()).im, -0.4079001700783598);
+    near("powi 3 1 re", (a1.powi(3)).re, 0.03125);
+    near("powi 3 1 im", (a1.powi(3)).im, -0.171875);
+    cplx a2 = cplx::make(0.0, 0.0);
+    cplx b2 = cplx::make(1.0, 1.0);
+    near("add 2 re", (a2.add(b2)).re, 1.0);
+    near("add 2 im", (a2.add(b2)).im, 1.0);
+    near("sub 2 re", (a2.sub(b2)).re, -1.0);
+    near("sub 2 im", (a2.sub(b2)).im, -1.0);
+    near("mul 2 re", (a2.mul(b2)).re, 0.0);
+    near("mul 2 im", (a2.mul(b2)).im, 0.0);
+    near("div 2 re", (a2.div(b2)).re, 0.0);
+    near("div 2 im", (a2.div(b2)).im, 0.0);
+    near("abs 2", a2.abs(), 0.0);
+    near("arg 2", a2.arg(), 0.0);
+    near("conj 2 im", (a2.conj()).im, -0.0);
+    near("exp 2 re", (a2.exp()).re, 1.0);
+    near("exp 2 im", (a2.exp()).im, 0.0);
+    near("powi 3 2 re", (a2.powi(3)).re, 0.0);
+    near("powi 3 2 im", (a2.powi(3)).im, 0.0);
+    cplx a3 = cplx::make(3.0, 4.0);
+    cplx b3 = cplx::make(3.0, 4.0);
+    near("add 3 re", (a3.add(b3)).re, 6.0);
+    near("add 3 im", (a3.add(b3)).im, 8.0);
+    near("sub 3 re", (a3.sub(b3)).re, 0.0);
+    near("sub 3 im", (a3.sub(b3)).im, 0.0);
+    near("mul 3 re", (a3.mul(b3)).re, -7.0);
+    near("mul 3 im", (a3.mul(b3)).im, 24.0);
+    near("div 3 re", (a3.div(b3)).re, 1.0);
+    near("div 3 im", (a3.div(b3)).im, 0.0);
+    near("abs 3", a3.abs(), 5.0);
+    near("arg 3", a3.arg(), 0.9272952180016122);
+    near("conj 3 im", (a3.conj()).im, -4.0);
+    near("exp 3 re", (a3.exp()).re, -13.128783081462158);
+    near("exp 3 im", (a3.exp()).im, -15.200784463067954);
+    near("powi 3 3 re", (a3.powi(3)).re, -117.0);
+    near("powi 3 3 im", (a3.powi(3)).im, 44.0);
+    cplx a4 = cplx::make(-1.5, 0.0);
+    cplx b4 = cplx::make(0.0, 2.0);
+    near("add 4 re", (a4.add(b4)).re, -1.5);
+    near("add 4 im", (a4.add(b4)).im, 2.0);
+    near("sub 4 re", (a4.sub(b4)).re, -1.5);
+    near("sub 4 im", (a4.sub(b4)).im, -2.0);
+    near("mul 4 re", (a4.mul(b4)).re, -0.0);
+    near("mul 4 im", (a4.mul(b4)).im, -3.0);
+    near("div 4 re", (a4.div(b4)).re, 0.0);
+    near("div 4 im", (a4.div(b4)).im, 0.75);
+    near("abs 4", a4.abs(), 1.5);
+    near("arg 4", a4.arg(), 3.141592653589793);
+    near("conj 4 im", (a4.conj()).im, -0.0);
+    near("exp 4 re", (a4.exp()).re, 0.22313016014842982);
+    near("exp 4 im", (a4.exp()).im, 0.0);
+    near("powi 3 4 re", (a4.powi(3)).re, -3.375);
+    near("powi 3 4 im", (a4.powi(3)).im, 0.0);
+    near("from_polar re", (cplx::from_polar(2.0, 0.7)).re, 1.529684374568977);
+    near("from_polar im", (cplx::from_polar(2.0, 0.7)).im, 1.288435374475382);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (l): test for complex
+* **Added: `tests/complex_test.jex`** (`PASS 77/77`): `add`, `sub`, `mul`, `div`, `abs`, `arg`, `conj`, `exp`, `powi(3)` for 5 pairs of complex numbers (including zero, a pure imaginary, and a number with itself) and `from_polar`; the expected values come from the complex numbers of Python and `cmath`, tolerance 1e-9 (relative for big values). No bug found. The header is still in the old module style (`#import <math> using math::complex;`, no version line).
+
 ## 2026-12-21 (k): utf8 0.2.2 and its test
 * **Added: `tests/utf8_test.jex`** (`PASS 61/61`): `len`, `text_width` (the width by the Unicode data: marks 0, wide characters 2), `reverse`, `slice`, `at` (first and last character) for 9 texts (ASCII, Thai, Chinese, Latin-1, Greek, Cyrillic, an emoji of 4 bytes, empty, one letter), `upper` and `lower` of Latin-1, Greek and Cyrillic, and `encode` of 5 code points; the expected values come from Python (`len`, `ord`, `str.upper`, `unicodedata`), not from the library.
 * **Fixed: `Utf8::lower` never lowered an ASCII capital** (`lower("Abc")` gave `Abc`): `upper` treated the characters under 128, `lower` copied them as they were. Now `lower` lowers them too. Version 0.2.1 -> 0.2.2, checksum in `index.txt`.
