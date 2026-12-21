@@ -1,0 +1,73 @@
+// generated: the cases of utf8 (the expected values come from Python: len, code points, slice, reverse, upper / lower of Latin-1, Greek and Cyrillic, the width of a text by the Unicode data)
+#import <stdlib>
+#import <utf8>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_int(String name, int got, int want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+
+fnv main() {
+    check_int("len 0", Utf8::len("hello"), 5);
+    check_int("width 0", Utf8::text_width("hello"), 5);
+    check("reverse 0", Utf8::reverse("hello"), "olleh");
+    check("slice 0", Utf8::slice("hello", 1, 5), "ello");
+    check_int("at 0 of 0", Utf8::at("hello", 0), 104);
+    check_int("at last of 0", Utf8::at("hello", 4), 111);
+    check_int("len 1", Utf8::len("สวัสดี"), 6);
+    check_int("width 1", Utf8::text_width("สวัสดี"), 4);
+    check("reverse 1", Utf8::reverse("สวัสดี"), "ีดสัวส");
+    check("slice 1", Utf8::slice("สวัสดี", 1, 6), "วัสดี");
+    check_int("at 0 of 1", Utf8::at("สวัสดี", 0), 3626);
+    check_int("at last of 1", Utf8::at("สวัสดี", 5), 3637);
+    check_int("len 2", Utf8::len("你好"), 2);
+    check_int("width 2", Utf8::text_width("你好"), 4);
+    check("reverse 2", Utf8::reverse("你好"), "好你");
+    check("slice 2", Utf8::slice("你好", 1, 2), "好");
+    check_int("at 0 of 2", Utf8::at("你好", 0), 20320);
+    check_int("at last of 2", Utf8::at("你好", 1), 22909);
+    check_int("len 3", Utf8::len("ñé à"), 4);
+    check_int("width 3", Utf8::text_width("ñé à"), 4);
+    check("reverse 3", Utf8::reverse("ñé à"), "à éñ");
+    check("slice 3", Utf8::slice("ñé à", 1, 4), "é à");
+    check_int("at 0 of 3", Utf8::at("ñé à", 0), 241);
+    check_int("at last of 3", Utf8::at("ñé à", 3), 224);
+    check_int("len 4", Utf8::len("αβγ"), 3);
+    check_int("width 4", Utf8::text_width("αβγ"), 3);
+    check("reverse 4", Utf8::reverse("αβγ"), "γβα");
+    check("slice 4", Utf8::slice("αβγ", 1, 3), "βγ");
+    check_int("at 0 of 4", Utf8::at("αβγ", 0), 945);
+    check_int("at last of 4", Utf8::at("αβγ", 2), 947);
+    check_int("len 5", Utf8::len("привет"), 6);
+    check_int("width 5", Utf8::text_width("привет"), 6);
+    check("reverse 5", Utf8::reverse("привет"), "тевирп");
+    check("slice 5", Utf8::slice("привет", 1, 6), "ривет");
+    check_int("at 0 of 5", Utf8::at("привет", 0), 1087);
+    check_int("at last of 5", Utf8::at("привет", 5), 1090);
+    check_int("len 6", Utf8::len("a😀b"), 3);
+    check_int("width 6", Utf8::text_width("a😀b"), 4);
+    check("reverse 6", Utf8::reverse("a😀b"), "b😀a");
+    check("slice 6", Utf8::slice("a😀b", 1, 3), "😀b");
+    check_int("at 0 of 6", Utf8::at("a😀b", 0), 97);
+    check_int("at last of 6", Utf8::at("a😀b", 2), 98);
+    check_int("len 7", Utf8::len(""), 0);
+    check_int("width 7", Utf8::text_width(""), 0);
+    check_int("len 8", Utf8::len("x"), 1);
+    check_int("width 8", Utf8::text_width("x"), 1);
+    check_int("at 0 of 8", Utf8::at("x", 0), 120);
+    check_int("at last of 8", Utf8::at("x", 0), 120);
+    check("upper hello ñ é à", Utf8::upper("hello ñ é à"), "HELLO Ñ É À");
+    check("lower hello ñ é à", Utf8::lower("hello ñ é à"), "hello ñ é à");
+    check("upper αβγ", Utf8::upper("αβγ"), "ΑΒΓ");
+    check("lower αβγ", Utf8::lower("αβγ"), "αβγ");
+    check("upper привет", Utf8::upper("привет"), "ПРИВЕТ");
+    check("lower привет", Utf8::lower("привет"), "привет");
+    check("upper Abc ÑÉ", Utf8::upper("Abc ÑÉ"), "ABC ÑÉ");
+    check("lower Abc ÑÉ", Utf8::lower("Abc ÑÉ"), "abc ñé");
+    check("encode 65", Utf8::encode(65), "A");
+    check("encode 233", Utf8::encode(233), "é");
+    check("encode 3623", Utf8::encode(3623), "ว");
+    check("encode 20320", Utf8::encode(20320), "你");
+    check("encode 128512", Utf8::encode(128512), "😀");
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

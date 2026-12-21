@@ -86,7 +86,7 @@ timer 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tim
 tween 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tween.j c5636074958b47cdc7b30fc9c8a5e8e4b378035e87439a8bf79c9e0972293933
 ui 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ui.j 2600e7cabbf589ac1ae0f8e80c986be3b97f9fba2112b1f395b6c85d2725574e
 url 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/url.j 152ecbf1e807b7cfca36603480a0a21bc2c83be70912cd186b1d3c0aaa51659f
-utf8 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 94c3f82f3b1728b2b37468474a8db29b8d7bf3cf6260448033f892c818e42ae1
+utf8 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 53347cf3e1221d2d8ba214e9752797ecff29a7e9d5da5a9443b6a7c2be0f012a
 uuid 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/uuid.j 4f44369b9aafc995fb1acd7677b3f76dbe4cdf83e23af2d039fd9cd9a40e3661
 viz 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 4c4d9788f08ee87680439d53c3f60eb490ecf6c56409e81e685772db94310781
 vulkan 0.3.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vulkan.j 12fe7106ec0a71191e0029f2a7ee829abe34365b638759f04f7a9a7a19724e8a

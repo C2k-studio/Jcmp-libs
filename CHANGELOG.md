@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (k): utf8 0.2.2 and its test
+* **Added: `tests/utf8_test.jex`** (`PASS 61/61`): `len`, `text_width` (the width by the Unicode data: marks 0, wide characters 2), `reverse`, `slice`, `at` (first and last character) for 9 texts (ASCII, Thai, Chinese, Latin-1, Greek, Cyrillic, an emoji of 4 bytes, empty, one letter), `upper` and `lower` of Latin-1, Greek and Cyrillic, and `encode` of 5 code points; the expected values come from Python (`len`, `ord`, `str.upper`, `unicodedata`), not from the library.
+* **Fixed: `Utf8::lower` never lowered an ASCII capital** (`lower("Abc")` gave `Abc`): `upper` treated the characters under 128, `lower` copied them as they were. Now `lower` lowers them too. Version 0.2.1 -> 0.2.2, checksum in `index.txt`.
+
 ## 2026-12-21 (j): ansi 0.1.2 and its test
 * **Added: `tests/ansi_test.jex`** (`PASS 20/20`): `reset`, 7 colours, `bold`, `dim`, `under`, `rgb`, `back`, `clear`, `move`, `hide_cursor`, `show_cursor` (the sequences of ECMA-48 / xterm, written by hand) and `bar` (37 of 100, empty, full). `yes` and `choose` read the keyboard and are not tested here.
 * **Fixed: `Ansi::bar` did not keep the percent 3 wide**, as the example in the header shows (`]  37%`): it wrote `] 37%` and `] 0%`, so a bar moved by one or two characters when the number went from 9 to 10 or from 99 to 100. The percent is now padded to 3 (`]   0%`, `]  37%`, ` 100%`). Version 0.1.1 -> 0.1.2, checksum in `index.txt`; the lines of the output in `docs/ansi.md` are written again (not by `gendocs.py`, which rebuilds every page: the 5 lines `0%` .. `75%` by hand).
