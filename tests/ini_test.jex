@@ -1,0 +1,30 @@
+// the cases of ini: the expected values are written by hand from the rules in the header (notes # and ;, [sections], name = value, names before a section go to "")
+#import <stdlib>
+#import <ini>
+
+int bad = 0;
+int total = 0;
+String yn(bool b) { if b { return "yes"; } return "no"; }
+void check_int(String name, int got, int want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+
+fnv main() {
+    Ini c = Ini::parse("top = 1\n# a note\n[screen]\nwidth = 80\ncolour = on\n; another note\n[net]\nport=8080\n");
+    check("get width", c.get("screen", "width", "0"), "80");
+    check("get missing gives default", c.get("screen", "height", "25"), "25");
+    check("get other section", c.get("net", "port", "0"), "8080");
+    check("name before a section", c.get("", "top", "x"), "1");
+    check_int("get_int", c.get_int("screen", "width", 40), 80);
+    check_int("get_int default", c.get_int("screen", "nope", 40), 40);
+    check("get_bool on", yn(c.get_bool("screen", "colour", false)), "yes");
+    check("get_bool default", yn(c.get_bool("screen", "nope", true)), "yes");
+    c.set("screen", "width", "100");
+    check("set changes", c.get("screen", "width", "0"), "100");
+    c.set("new", "k", "v");
+    check("set makes a section", c.get("new", "k", ""), "v");
+    Ini d = Ini::parse(c.text());
+    check("round trip width", d.get("screen", "width", "0"), "100");
+    check("round trip new", d.get("new", "k", ""), "v");
+    check("round trip top", d.get("", "top", "x"), "1");
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

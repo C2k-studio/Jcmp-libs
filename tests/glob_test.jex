@@ -1,0 +1,35 @@
+// generated: the cases of glob (the expected values come from fnmatch.fnmatchcase of Python)
+#import <stdlib>
+#import <glob>
+
+int bad = 0;
+int total = 0;
+void check(String pat, String name, bool want) { total += 1; if Glob::matches(pat, name) != want { jout << "FAIL " << pat << " vs " << name << "\n"; bad += 1; } }
+
+fnv main() {
+    check("*.jex", "main.jex", true);
+    check("*.jex", "main.j", false);
+    check("img_??.png", "img_07.png", true);
+    check("img_??.png", "img_7.png", false);
+    check("[a-c]*", "beta", true);
+    check("[a-c]*", "delta", false);
+    check("*", "", true);
+    check("*", "", true);
+    check("a*b*c", "aXXbYYc", true);
+    check("a*b*c", "aXXbYY", false);
+    check("?", "x", true);
+    check("?", "", false);
+    check("abc", "abc", true);
+    check("abc", "ABC", false);
+    check("*a", "bbbaa", true);
+    check("*ab*ab", "xxababab", true);
+    check("[xyz]1", "y1", true);
+    check("[xyz]1", "w1", false);
+    check("**", "anything", true);
+    check("a?c*", "abcdef", true);
+    check("*.tar.gz", "x.tar.gz", true);
+    check("*.tar.gz", "x.gz", false);
+    check("[0-9][0-9]*", "42abc", true);
+    check("[0-9][0-9]*", "4abc", false);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

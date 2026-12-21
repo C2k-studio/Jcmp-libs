@@ -1,5 +1,10 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (d): tests for glob and ini
+* **Added: `tests/glob_test.jex`** (`PASS 24/24`): 24 patterns against names (`*`, `?`, `[a-c]`, `[0-9]`, `*.tar.gz`, case, empty name); the expected values are made by `fnmatch.fnmatchcase` of Python, not by the library.
+* **Added: `tests/ini_test.jex`** (`PASS 13/13`): parse of `[sections]`, a name before a section, notes `#` and `;`, `get` with a default, `get_int`, `get_bool`, `set` on an old and on a new section, and a round trip `parse(text())`; expected values written by hand from the rules in the header.
+* **Found (not fixed):** building `ini` gives the warning `Ini holds a String or an array but has no free(self)` (`-Wstruct-no-free`): the library leaks what it holds; it needs `void free(self)` (next step, with its test).
+
 ## 2026-12-21 (c): drawing guide
 * **Added: `docs/DRAWING.md`** ("Drawing in Jex"): the layers of the drawing libraries (canvas2d, softcanvas, glcanvas, popupcanvas, draw2d, font, sprite, spritebatch, ui, menu, screen, canvas, ansi, viz), a table "I want to ... use ...", and three rules. Says that `canvas` (characters) is not `canvas2d`. Linked from `README.md`.
 
