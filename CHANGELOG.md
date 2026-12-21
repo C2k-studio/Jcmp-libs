@@ -1,5 +1,9 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## 2026-12-21 (m): bigint 0.1.1 and its test
+* **Added: `tests/bigint_test.jex`** (`PASS 183/183`): `parse` and `text` of 11 numbers (0, 1, 9 digits, a group boundary, 2^64, 10^40, 3^100, 2^200 + 12345), `digits`, `is_zero`, and for 30 pairs `add`, `mul`, `sub` (0 when the second is larger), `compare`; `div_small` with the rest for 5 divisors (1, 7, 10, 999999937, 10^9) and 3 big numbers; the expected values come from the whole numbers of Python. No wrong answer found.
+* **Fixed: `bigint` leaked its array** (`-Wstruct-no-free`): `struct BigInt` has `void free(self)`. **Changed:** the header shows `using BigInt;` (the rule of the one calling form). Version 0.1.0 -> 0.1.1, checksum in `index.txt`; stylecheck: the libraries without the `using` line 39 -> 38.
+
 ## 2026-12-21 (l): test for complex
 * **Added: `tests/complex_test.jex`** (`PASS 77/77`): `add`, `sub`, `mul`, `div`, `abs`, `arg`, `conj`, `exp`, `powi(3)` for 5 pairs of complex numbers (including zero, a pure imaginary, and a number with itself) and `from_polar`; the expected values come from the complex numbers of Python and `cmath`, tolerance 1e-9 (relative for big values). No bug found. The header is still in the old module style (`#import <math> using math::complex;`, no version line).
 

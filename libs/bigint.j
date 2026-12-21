@@ -1,4 +1,5 @@
-// bigint 0.1.0 -- whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number.   #import <bigint>   (license: MPL-2.0)
+// bigint 0.1.1 -- whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number.   #import <bigint>   (license: MPL-2.0)
+//   using BigInt;   // the short form: then write the calls without BigInt::   (the full form BigInt::name(...) always works)
 //   BigInt a = BigInt::parse("123456789012345678901234567890");
 //   BigInt b = BigInt::from(42);
 //   BigInt c = a.add(b);   BigInt d = a.mul(b);   BigInt e = a.sub(b);          // sub: b must not be larger than a (then the answer is 0)
@@ -9,6 +10,8 @@
 
 struct BigInt {
     i64[] part;
+
+    void free(self) { self.part.free(); }
 
     static BigInt zero() {
         BigInt n;

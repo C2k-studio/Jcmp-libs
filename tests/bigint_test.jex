@@ -1,0 +1,282 @@
+// generated: the cases of bigint (the expected values come from the whole numbers of Python)
+#import <stdlib>
+#import <bigint>
+
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_int(String name, i64 got, i64 want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+
+i64 ZERO(BigInt b) { if b.is_zero() { return 1; } return 0; }
+fnv main() {
+    BigInt a0 = BigInt::parse("0");
+    check("text 0", a0.text(), "0");
+    check_int("digits 0", a0.digits(), 1);
+    check_int("is_zero 0", ZERO(a0), 1);
+    BigInt a1 = BigInt::parse("1");
+    check("text 1", a1.text(), "1");
+    check_int("digits 1", a1.digits(), 1);
+    check_int("is_zero 1", ZERO(a1), 0);
+    BigInt a2 = BigInt::parse("9");
+    check("text 2", a2.text(), "9");
+    check_int("digits 2", a2.digits(), 1);
+    check_int("is_zero 2", ZERO(a2), 0);
+    BigInt a3 = BigInt::parse("999999999");
+    check("text 3", a3.text(), "999999999");
+    check_int("digits 3", a3.digits(), 9);
+    check_int("is_zero 3", ZERO(a3), 0);
+    BigInt a4 = BigInt::parse("1000000000");
+    check("text 4", a4.text(), "1000000000");
+    check_int("digits 4", a4.digits(), 10);
+    check_int("is_zero 4", ZERO(a4), 0);
+    BigInt a5 = BigInt::parse("999999999999999999");
+    check("text 5", a5.text(), "999999999999999999");
+    check_int("digits 5", a5.digits(), 18);
+    check_int("is_zero 5", ZERO(a5), 0);
+    BigInt a6 = BigInt::parse("18446744073709551616");
+    check("text 6", a6.text(), "18446744073709551616");
+    check_int("digits 6", a6.digits(), 20);
+    check_int("is_zero 6", ZERO(a6), 0);
+    BigInt a7 = BigInt::parse("123456789012345678901234567890");
+    check("text 7", a7.text(), "123456789012345678901234567890");
+    check_int("digits 7", a7.digits(), 30);
+    check_int("is_zero 7", ZERO(a7), 0);
+    BigInt a8 = BigInt::parse("10000000000000000000000000000000000000000");
+    check("text 8", a8.text(), "10000000000000000000000000000000000000000");
+    check_int("digits 8", a8.digits(), 41);
+    check_int("is_zero 8", ZERO(a8), 0);
+    BigInt a9 = BigInt::parse("515377520732011331036461129765621272702107522001");
+    check("text 9", a9.text(), "515377520732011331036461129765621272702107522001");
+    check_int("digits 9", a9.digits(), 48);
+    check_int("is_zero 9", ZERO(a9), 0);
+    BigInt a10 = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721");
+    check("text 10", a10.text(), "1606938044258990275541962092341162602522202993782792835313721");
+    check_int("digits 10", a10.digits(), 61);
+    check_int("is_zero 10", ZERO(a10), 0);
+    {
+    BigInt x = BigInt::parse("0"); BigInt y = BigInt::parse("0");
+    check("add 0", x.add(y).text(), "0");
+    check("mul 0", x.mul(y).text(), "0");
+    check("sub 0", x.sub(y).text(), "0");
+    check_int("compare 0", x.compare(y), 0);
+    }
+    {
+    BigInt x = BigInt::parse("0"); BigInt y = BigInt::parse("1000000000");
+    check("add 1", x.add(y).text(), "1000000000");
+    check("mul 1", x.mul(y).text(), "0");
+    check("sub 1", x.sub(y).text(), "0");
+    check_int("compare 1", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("0"); BigInt y = BigInt::parse("10000000000000000000000000000000000000000");
+    check("add 2", x.add(y).text(), "10000000000000000000000000000000000000000");
+    check("mul 2", x.mul(y).text(), "0");
+    check("sub 2", x.sub(y).text(), "0");
+    check_int("compare 2", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("1"); BigInt y = BigInt::parse("999999999");
+    check("add 3", x.add(y).text(), "1000000000");
+    check("mul 3", x.mul(y).text(), "999999999");
+    check("sub 3", x.sub(y).text(), "0");
+    check_int("compare 3", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("1"); BigInt y = BigInt::parse("123456789012345678901234567890");
+    check("add 4", x.add(y).text(), "123456789012345678901234567891");
+    check("mul 4", x.mul(y).text(), "123456789012345678901234567890");
+    check("sub 4", x.sub(y).text(), "0");
+    check_int("compare 4", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("9"); BigInt y = BigInt::parse("9");
+    check("add 5", x.add(y).text(), "18");
+    check("mul 5", x.mul(y).text(), "81");
+    check("sub 5", x.sub(y).text(), "0");
+    check_int("compare 5", x.compare(y), 0);
+    }
+    {
+    BigInt x = BigInt::parse("9"); BigInt y = BigInt::parse("18446744073709551616");
+    check("add 6", x.add(y).text(), "18446744073709551625");
+    check("mul 6", x.mul(y).text(), "166020696663385964544");
+    check("sub 6", x.sub(y).text(), "0");
+    check_int("compare 6", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("9"); BigInt y = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721");
+    check("add 7", x.add(y).text(), "1606938044258990275541962092341162602522202993782792835313730");
+    check("mul 7", x.mul(y).text(), "14462442398330912479877658831070463422699826944045135517823489");
+    check("sub 7", x.sub(y).text(), "0");
+    check_int("compare 7", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("999999999"); BigInt y = BigInt::parse("1");
+    check("add 8", x.add(y).text(), "1000000000");
+    check("mul 8", x.mul(y).text(), "999999999");
+    check("sub 8", x.sub(y).text(), "999999998");
+    check_int("compare 8", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("999999999"); BigInt y = BigInt::parse("999999999999999999");
+    check("add 9", x.add(y).text(), "1000000000999999998");
+    check("mul 9", x.mul(y).text(), "999999998999999999000000001");
+    check("sub 9", x.sub(y).text(), "0");
+    check_int("compare 9", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("999999999"); BigInt y = BigInt::parse("515377520732011331036461129765621272702107522001");
+    check("add 10", x.add(y).text(), "515377520732011331036461129765621272703107522000");
+    check("mul 10", x.mul(y).text(), "515377520216633810304449798729160142936486249298892477999");
+    check("sub 10", x.sub(y).text(), "0");
+    check_int("compare 10", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("1000000000"); BigInt y = BigInt::parse("0");
+    check("add 11", x.add(y).text(), "1000000000");
+    check("mul 11", x.mul(y).text(), "0");
+    check("sub 11", x.sub(y).text(), "1000000000");
+    check_int("compare 11", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("1000000000"); BigInt y = BigInt::parse("1000000000");
+    check("add 12", x.add(y).text(), "2000000000");
+    check("mul 12", x.mul(y).text(), "1000000000000000000");
+    check("sub 12", x.sub(y).text(), "0");
+    check_int("compare 12", x.compare(y), 0);
+    }
+    {
+    BigInt x = BigInt::parse("1000000000"); BigInt y = BigInt::parse("10000000000000000000000000000000000000000");
+    check("add 13", x.add(y).text(), "10000000000000000000000000000001000000000");
+    check("mul 13", x.mul(y).text(), "10000000000000000000000000000000000000000000000000");
+    check("sub 13", x.sub(y).text(), "0");
+    check_int("compare 13", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("999999999999999999"); BigInt y = BigInt::parse("999999999");
+    check("add 14", x.add(y).text(), "1000000000999999998");
+    check("mul 14", x.mul(y).text(), "999999998999999999000000001");
+    check("sub 14", x.sub(y).text(), "999999999000000000");
+    check_int("compare 14", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("999999999999999999"); BigInt y = BigInt::parse("123456789012345678901234567890");
+    check("add 15", x.add(y).text(), "123456789013345678901234567889");
+    check("mul 15", x.mul(y).text(), "123456789012345678777777778877654321098765432110");
+    check("sub 15", x.sub(y).text(), "0");
+    check_int("compare 15", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("18446744073709551616"); BigInt y = BigInt::parse("9");
+    check("add 16", x.add(y).text(), "18446744073709551625");
+    check("mul 16", x.mul(y).text(), "166020696663385964544");
+    check("sub 16", x.sub(y).text(), "18446744073709551607");
+    check_int("compare 16", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("18446744073709551616"); BigInt y = BigInt::parse("18446744073709551616");
+    check("add 17", x.add(y).text(), "36893488147419103232");
+    check("mul 17", x.mul(y).text(), "340282366920938463463374607431768211456");
+    check("sub 17", x.sub(y).text(), "0");
+    check_int("compare 17", x.compare(y), 0);
+    }
+    {
+    BigInt x = BigInt::parse("18446744073709551616"); BigInt y = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721");
+    check("add 18", x.add(y).text(), "1606938044258990275541962092341162602522221440526866544865337");
+    check("mul 18", x.mul(y).text(), "29642774844752946028434172162224104410437116074403984394328866561615705602523136");
+    check("sub 18", x.sub(y).text(), "0");
+    check_int("compare 18", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("123456789012345678901234567890"); BigInt y = BigInt::parse("1");
+    check("add 19", x.add(y).text(), "123456789012345678901234567891");
+    check("mul 19", x.mul(y).text(), "123456789012345678901234567890");
+    check("sub 19", x.sub(y).text(), "123456789012345678901234567889");
+    check_int("compare 19", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("123456789012345678901234567890"); BigInt y = BigInt::parse("999999999999999999");
+    check("add 20", x.add(y).text(), "123456789013345678901234567889");
+    check("mul 20", x.mul(y).text(), "123456789012345678777777778877654321098765432110");
+    check("sub 20", x.sub(y).text(), "123456789011345678901234567891");
+    check_int("compare 20", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("123456789012345678901234567890"); BigInt y = BigInt::parse("515377520732011331036461129765621272702107522001");
+    check("add 21", x.add(y).text(), "515377520732011331159917918777966951603342089891");
+    check("mul 21", x.mul(y).text(), "63626853838717733825249306386637228702726916020821628858077986960889903147890");
+    check("sub 21", x.sub(y).text(), "0");
+    check_int("compare 21", x.compare(y), -1);
+    }
+    {
+    BigInt x = BigInt::parse("10000000000000000000000000000000000000000"); BigInt y = BigInt::parse("0");
+    check("add 22", x.add(y).text(), "10000000000000000000000000000000000000000");
+    check("mul 22", x.mul(y).text(), "0");
+    check("sub 22", x.sub(y).text(), "10000000000000000000000000000000000000000");
+    check_int("compare 22", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("10000000000000000000000000000000000000000"); BigInt y = BigInt::parse("1000000000");
+    check("add 23", x.add(y).text(), "10000000000000000000000000000001000000000");
+    check("mul 23", x.mul(y).text(), "10000000000000000000000000000000000000000000000000");
+    check("sub 23", x.sub(y).text(), "9999999999999999999999999999999000000000");
+    check_int("compare 23", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("10000000000000000000000000000000000000000"); BigInt y = BigInt::parse("10000000000000000000000000000000000000000");
+    check("add 24", x.add(y).text(), "20000000000000000000000000000000000000000");
+    check("mul 24", x.mul(y).text(), "100000000000000000000000000000000000000000000000000000000000000000000000000000000");
+    check("sub 24", x.sub(y).text(), "0");
+    check_int("compare 24", x.compare(y), 0);
+    }
+    {
+    BigInt x = BigInt::parse("515377520732011331036461129765621272702107522001"); BigInt y = BigInt::parse("999999999");
+    check("add 25", x.add(y).text(), "515377520732011331036461129765621272703107522000");
+    check("mul 25", x.mul(y).text(), "515377520216633810304449798729160142936486249298892477999");
+    check("sub 25", x.sub(y).text(), "515377520732011331036461129765621272701107522002");
+    check_int("compare 25", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("515377520732011331036461129765621272702107522001"); BigInt y = BigInt::parse("123456789012345678901234567890");
+    check("add 26", x.add(y).text(), "515377520732011331159917918777966951603342089891");
+    check("mul 26", x.mul(y).text(), "63626853838717733825249306386637228702726916020821628858077986960889903147890");
+    check("sub 26", x.sub(y).text(), "515377520732011330913004340753275593800872954111");
+    check_int("compare 26", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721"); BigInt y = BigInt::parse("9");
+    check("add 27", x.add(y).text(), "1606938044258990275541962092341162602522202993782792835313730");
+    check("mul 27", x.mul(y).text(), "14462442398330912479877658831070463422699826944045135517823489");
+    check("sub 27", x.sub(y).text(), "1606938044258990275541962092341162602522202993782792835313712");
+    check_int("compare 27", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721"); BigInt y = BigInt::parse("18446744073709551616");
+    check("add 28", x.add(y).text(), "1606938044258990275541962092341162602522221440526866544865337");
+    check("mul 28", x.mul(y).text(), "29642774844752946028434172162224104410437116074403984394328866561615705602523136");
+    check("sub 28", x.sub(y).text(), "1606938044258990275541962092341162602522184547038719125762105");
+    check_int("compare 28", x.compare(y), 1);
+    }
+    {
+    BigInt x = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721"); BigInt y = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721");
+    check("add 29", x.add(y).text(), "3213876088517980551083924184682325205044405987565585670627442");
+    check("mul 29", x.mul(y).text(), "2582249878086908589655919172003011874329705792829223512870334656853402091919972238689548657936411023352400327076490865841");
+    check("sub 29", x.sub(y).text(), "0");
+    check_int("compare 29", x.compare(y), 0);
+    }
+    { i64 rest = 0; BigInt q = BigInt::parse("123456789012345678901234567890").div_small(1, @rest); check("div 567890 by 1", q.text(), "123456789012345678901234567890"); check_int("rest 567890 by 1", rest, 0); }
+    { i64 rest = 0; BigInt q = BigInt::parse("515377520732011331036461129765621272702107522001").div_small(1, @rest); check("div 522001 by 1", q.text(), "515377520732011331036461129765621272702107522001"); check_int("rest 522001 by 1", rest, 0); }
+    { i64 rest = 0; BigInt q = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721").div_small(1, @rest); check("div 313721 by 1", q.text(), "1606938044258990275541962092341162602522202993782792835313721"); check_int("rest 313721 by 1", rest, 0); }
+    { i64 rest = 0; BigInt q = BigInt::parse("123456789012345678901234567890").div_small(7, @rest); check("div 567890 by 7", q.text(), "17636684144620811271604938270"); check_int("rest 567890 by 7", rest, 0); }
+    { i64 rest = 0; BigInt q = BigInt::parse("515377520732011331036461129765621272702107522001").div_small(7, @rest); check("div 522001 by 7", q.text(), "73625360104573047290923018537945896100301074571"); check_int("rest 522001 by 7", rest, 4); }
+    { i64 rest = 0; BigInt q = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721").div_small(7, @rest); check("div 313721 by 7", q.text(), "229562577751284325077423156048737514646028999111827547901960"); check_int("rest 313721 by 7", rest, 1); }
+    { i64 rest = 0; BigInt q = BigInt::parse("123456789012345678901234567890").div_small(10, @rest); check("div 567890 by 10", q.text(), "12345678901234567890123456789"); check_int("rest 567890 by 10", rest, 0); }
+    { i64 rest = 0; BigInt q = BigInt::parse("515377520732011331036461129765621272702107522001").div_small(10, @rest); check("div 522001 by 10", q.text(), "51537752073201133103646112976562127270210752200"); check_int("rest 522001 by 10", rest, 1); }
+    { i64 rest = 0; BigInt q = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721").div_small(10, @rest); check("div 313721 by 10", q.text(), "160693804425899027554196209234116260252220299378279283531372"); check_int("rest 313721 by 10", rest, 1); }
+    { i64 rest = 0; BigInt q = BigInt::parse("123456789012345678901234567890").div_small(999999937, @rest); check("div 567890 by 999999937", q.text(), "123456796790123876679"); check_int("rest 567890 by 999999937", rest, 38798667); }
+    { i64 rest = 0; BigInt q = BigInt::parse("515377520732011331036461129765621272702107522001").div_small(999999937, @rest); check("div 522001 by 999999937", q.text(), "515377553200797182686683639026690531383"); check_int("rest 522001 by 999999937", rest, 610999130); }
+    { i64 rest = 0; BigInt q = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721").div_small(999999937, @rest); check("div 313721 by 999999937", q.text(), "1606938145496093441795848925479644907739832181392220"); check_int("rest 313721 by 999999937", rest, 263023581); }
+    { i64 rest = 0; BigInt q = BigInt::parse("123456789012345678901234567890").div_small(1000000000, @rest); check("div 567890 by 1000000000", q.text(), "123456789012345678901"); check_int("rest 567890 by 1000000000", rest, 234567890); }
+    { i64 rest = 0; BigInt q = BigInt::parse("515377520732011331036461129765621272702107522001").div_small(1000000000, @rest); check("div 522001 by 1000000000", q.text(), "515377520732011331036461129765621272702"); check_int("rest 522001 by 1000000000", rest, 107522001); }
+    { i64 rest = 0; BigInt q = BigInt::parse("1606938044258990275541962092341162602522202993782792835313721").div_small(1000000000, @rest); check("div 313721 by 1000000000", q.text(), "1606938044258990275541962092341162602522202993782792"); check_int("rest 313721 by 1000000000", rest, 835313721); }
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

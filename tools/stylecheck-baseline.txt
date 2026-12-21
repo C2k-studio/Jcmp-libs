@@ -6,10 +6,8 @@ animsfx no-using-line
 animsfx struct-Animsfx
 animsfx no-example
 animsfx doc-headings(7 missing)
-ansi no-test
 astar no-test
 bigint no-using-line
-bigint no-test
 busy no-example
 busy no-test
 canvas first-line
@@ -24,7 +22,6 @@ cgate no-lesson
 complex first-line
 complex no-using-line
 complex struct-Complex
-complex no-test
 compute first-line
 compute no-using-line
 compute struct-Compute
@@ -55,7 +52,6 @@ draw2d no-test
 draw2d doc-headings(5 missing)
 draw2d no-lesson
 drive no-example
-ease no-test
 exapi first-line
 exapi no-using-line
 exapi struct-Exapi
@@ -98,7 +94,6 @@ glcanvas no-example
 glcanvas no-test
 glcanvas doc-headings(6 missing)
 glcanvas no-lesson
-glob no-test
 gpu prefixed-functions(1)
 gpu no-test
 gpu doc-headings(6 missing)
@@ -108,7 +103,6 @@ heap no-test
 html prefixed-functions(10)
 html doc-headings(6 missing)
 html no-lesson
-ini no-test
 jobs prefixed-functions(2)
 jobs no-example
 jobs no-test
@@ -185,7 +179,6 @@ quat no-using-line
 quat no-test
 retrieve no-test
 retrieve doc-headings(5 missing)
-ring no-test
 rng no-test
 savedata no-using-line
 savedata no-test
@@ -219,7 +212,6 @@ spritebatch doc-headings(6 missing)
 spritebatch no-lesson
 stats first-line
 stats no-using-line
-stats no-test
 tasks no-using-line
 tasks struct-Tasks
 tasks no-example
@@ -227,23 +219,19 @@ tasks no-test
 telegram no-example
 telegram no-test
 telegram doc-headings(6 missing)
-template no-test
 test prefixed-functions(1)
 tilemap no-using-line
 tilemap no-test
 timer no-using-line
 timer struct-Timer
 timer no-test
-tween no-test
 ui first-line
 ui no-example
 ui no-test
 ui doc-headings(6 missing)
 ui no-lesson
-utf8 no-test
 utf8 doc-headings(6 missing)
 utf8 no-lesson
-uuid no-test
 viz no-example
 vulkan no-using-line
 vulkan struct-Vulkan
