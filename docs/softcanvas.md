@@ -1,6 +1,6 @@
 # `<softcanvas>` — a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 
-Version 0.2.0 · source: [`libs/softcanvas.j`](../libs/softcanvas.j) · license MPL-2.0
+Version 0.1.0 · source: [`libs/softcanvas.j`](../libs/softcanvas.j) · license MPL-2.0
 
 ## Install and use
 
@@ -26,7 +26,7 @@ It uses: [`<canvas2d>`](canvas2d.md), [`<deflate>`](deflate.md), [`<png>`](png.m
 ## About (the header of the library)
 
 ```
-softcanvas 0.2.0 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
+softcanvas 0.1.0 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 (save_ppm) and for apps that need a bitmap. Edges are smooth (coverage of a pixel), colours are 0xAARRGGBB and are blended over what is there.
 load() and image() work too (a PNG file; for the pictures of <font>).
 SoftCanvas sc;  sc.make(400, 800);  Ui u;  u.start();  ...  u.begin(@sc, 400.0, 800.0); ... u.end();   sc.save_ppm("shot.ppm");
@@ -89,7 +89,6 @@ saved: true
 | call | gives | what it does |
 |---|---|---|
 | `x.init()` | `void` | an empty canvas |
-| `x.free()` | `void` | the compiler calls this at the end of the block: a SoftCanvas is moved, not copied (pass a pointer) |
 | `x.make(i64 width, i64 height)` | `void` | a picture of width x height pixels in memory |
 | `x.put(i64 x, i64 y, i64 argb, double cov)` | `void` | mix a colour into one pixel with a coverage 0 .. 1 |
 | `x.begin()` | `void` | start a frame |
@@ -111,3 +110,7 @@ saved: true
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+`SoftCanvas` frees itself; it is moved, not copied (pass a pointer).

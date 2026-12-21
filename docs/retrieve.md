@@ -1,6 +1,6 @@
 # `<retrieve>` — search in your own texts (BM25): the documents, the READMEs, the examples
 
-Version 0.2.1 · source: [`libs/retrieve.j`](../libs/retrieve.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/retrieve.j`](../libs/retrieve.j) · license MPL-2.0
 
 ## Install and use
 
@@ -48,8 +48,7 @@ Words are lower-case letters, digits and `_`. Text without spaces (Thai) is cut 
 ## About (the header of the library)
 
 ```
-retrieve 0.2.1 -- search in your own texts (BM25): the documents, the READMEs, the examples.   #import <retrieve>
-using Retrieve;   // the short form: then write the calls without Retrieve::   (the full form Retrieve::name(...) always works)
+retrieve 0.1.0 -- search in your own texts (BM25): the documents, the READMEs, the examples.   #import <retrieve>
 Retrieve r = Retrieve::make();
 r.add("LANGUAGE.md", text_of_the_file);           // cut into passages at blank lines and at lines that start with #
 r.build();                                        // once, after the last add
@@ -102,10 +101,6 @@ files.md: How to open a file and read the text in it.
 | `scores` | `double[]` |  |
 | `n` | `i64` |  |
 
-| call | gives | what it does |
-|---|---|---|
-| `x.free()` | `void` |  |
-
 ### struct `Retrieve`
 
 | field | type | what it is |
@@ -122,7 +117,6 @@ files.md: How to open a file and read the text in it.
 
 | call | gives | what it does |
 |---|---|---|
-| `x.free()` | `void` |  |
 | `Retrieve::make()` | `Retrieve` |  |
 | `x.term_id(String t, bool create)` | `i64` |  |
 | `x.terms_of(String text, i64[] out, bool create)` | `void` | the terms of a text, pushed into out (as term numbers; unknown terms are made when create is true, else skipped) |
@@ -136,3 +130,7 @@ files.md: How to open a file and read the text in it.
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+`Retrieve` and `Hits` free themselves; they are moved, not copied.

@@ -1,6 +1,6 @@
 # `<qr>` — reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make)
 
-Version 0.2.2 · source: [`libs/qr.j`](../libs/qr.j) · license MPL-2.0
+Version 0.2.0 · source: [`libs/qr.j`](../libs/qr.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,8 +21,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-qr 0.2.2 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
-using Qr;   // the short form: then write the calls without Qr::   (the full form Qr::name(...) always works)
+qr 0.2.0 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
 bool ok; String text = Qr::scan(im.px, im.w, im.h, @ok);        // im.px: 4 bytes for each dot, red green blue alpha (the Image of <png>)
 ok = false: no code was found or it could not be read (Qr::error() says which)
 Versions 1 to 40, the four levels of error correction (Reed-Solomon, mistakes are repaired), the modes numeric, alphanumeric and bytes (UTF-8 text),
@@ -53,7 +52,6 @@ fnv main() {
         }
         jout << "\n";
     }
-    Qr::free();
 }
 ```
 
@@ -93,7 +91,6 @@ size: 21
 | call | gives | what it does |
 |---|---|---|
 | `Qr::error()` | `String` |  |
-| `Qr::free()` | `void` | gives back the memory of the tables (call it when you are done; the next make or scan builds them again) |
 | `Qr::make(String text, i64 level)` | `i64` | makes the code of a text: the size n (21 to 177) or 0 (Qr::error() says why); level 0 L, 1 M, 2 Q, 3 H (about 7, 15, 25, 30 percent can be lost) |
 | `Qr::mask()` | `i64` | after make: the mask (0 to 7) that was chosen |
 | `Qr::dark(i64 x, i64 y)` | `i64` | after make: 1 when the dot (x, y) is dark |
@@ -143,3 +140,7 @@ size: 21
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## Memory
+
+Call `Qr::free()` when you are done to give back the tables.
