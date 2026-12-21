@@ -1,4 +1,5 @@
-// busy 0.3.4 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
+// busy 0.3.5 -- a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build).   #import <busy>
+//   using Busy;   // the short form: then write the calls without Busy::   (the full form Busy::name(...) always works)
 //   Busy::start("looking up the name");     // a helper process draws the spinner and the label on the error output; this program goes on with its work
 //   ... the work that waits ...
 //   Busy::done();                            // the helper is stopped and the line is cleared; write the result after this line

@@ -1,4 +1,5 @@
-// url 0.1.1 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
+// url 0.1.2 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
+//   using Url;   // the short form: then write the calls without Url::   (the full form Url::name(...) always works)
 //   Url u = Url::parse("https://example.com:8080/a/b?x=1&y=two#top");
 //   u.scheme  u.host  u.port (-1 when not written)  u.path  u.query  u.fragment      // the parts as text ("" when missing)
 //   String v = u.param("y");                    // "two": a value of the query ("" when missing)

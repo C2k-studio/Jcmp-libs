@@ -1,4 +1,5 @@
-// viz 0.1.1 -- charts of the terminal as PURE functions (they return text; nothing is written here).   #import <viz>
+// viz 0.1.2 -- charts of the terminal as PURE functions (they return text; nothing is written here).   #import <viz>
+//   using Viz;   // the short form: then write the calls without Viz::   (the full form Viz::name(...) always works)
 // A series is a String of whole numbers separated by spaces ("3 8 2 9"): no arrays to build, easy to pass between tools.
 //   Viz::spark(series, width)          one line, the eight heights ▁▂▃▄▅▆▇█ (the newest `width` values; low = ▁, the highest of the series = █)
 //   Viz::spark_to(series, width, top)   the same with a fixed ceiling (a steady value stays steady)     Viz::columns_to(series, h, least)   the chart with a ceiling that is at least `least`

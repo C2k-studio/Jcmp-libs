@@ -1,4 +1,5 @@
-// jpeg 0.1.0 -- reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers).   #import <jpeg>   (license: MPL-2.0)
+// jpeg 0.1.1 -- reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers).   #import <jpeg>   (license: MPL-2.0)
+//   using Jpeg;   // the short form: then write the calls without Jpeg::   (the full form Jpeg::name(...) always works)
 //   #import <deflate>   #import <png>   #import <jpeg>
 //   bool ok; Image im = Jpeg::decode(Fs::read_bytes("photo.jpg").unwrap(), @ok);   // the same Image as <png>: im.w, im.h, im.px (red, green, blue, alpha)
 //   when ok is false, Jpeg::error() tells why (progressive pictures and CMYK are not read)

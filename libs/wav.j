@@ -1,4 +1,5 @@
-// wav 0.1.0 -- read and write WAV sound files.   #import <wav>   (license: MPL-2.0)
+// wav 0.1.1 -- read and write WAV sound files.   #import <wav>   (license: MPL-2.0)
+//   using Wav;   // the short form: then write the calls without Wav::   (the full form Wav::name(...) always works)
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // A sound: rate (frames per second), ch (1 or 2 channels), n (frames), s (the samples one after the other: frame 0 channel 0, frame 0 channel 1, ...)

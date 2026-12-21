@@ -1,4 +1,5 @@
-// noise 0.1.0 -- smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone).   #import <noise>   (license: MPL-2.0)
+// noise 0.1.1 -- smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone).   #import <noise>   (license: MPL-2.0)
+//   using Noise;   // the short form: then write the calls without Noise::   (the full form Noise::name(...) always works)
 //   Noise n = Noise::make(42);
 //   double h = n.at(x * 0.1, y * 0.1);           // 0 .. 1; a bigger step between points = a rougher land
 //   double f = n.fbm(x * 0.05, y * 0.05, 4);     // 4 layers added (each finer and weaker): hills with small bumps, 0 .. 1

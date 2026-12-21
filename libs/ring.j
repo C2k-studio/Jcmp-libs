@@ -1,4 +1,5 @@
-// ring 0.1.0 -- a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player).   #import <ring>   (license: MPL-2.0)
+// ring 0.1.1 -- a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player).   #import <ring>   (license: MPL-2.0)
+//   using Ring;   // the short form: then write the calls without Ring::   (the full form Ring::name(...) always works)
 //   Ring<String> log = Ring<String>::make(100);    log.push("door open");
 //   log.size()      log.at(0)  (the oldest)      log.newest()      log.full()      log.clear()
 #import <stdlib>

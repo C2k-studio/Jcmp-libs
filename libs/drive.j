@@ -1,4 +1,5 @@
-// drive 0.1.0 -- the drives of Chemora OS (design 44): the letter before the colon, `h:/docs`, `0:/Download`, `:/x` (home), `r:/`.   #import <drive>
+// drive 0.1.1 -- the drives of Chemora OS (design 44): the letter before the colon, `h:/docs`, `0:/Download`, `:/x` (home), `r:/`.   #import <drive>
+//   using Drive;   // the short form: then write the calls without Drive::   (the full form Drive::name(...) always works)
 //   Drive::is_path("h:/docs")        // true: NAME:/... or :/...   (a URL such as https://x is never a drive path)
 //   Drive::real("h:/docs")           // the place on this machine ("" when the name is not a drive that exists)
 //   Drive::reserved("h")             // true for the names of the system (h s r c t l p d n v), the digits, and f (the old name of h)

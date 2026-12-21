@@ -1,4 +1,5 @@
-// mlp 0.1.3 -- train a small network in a few lines (on top of <xtorch>).   #import <mlp>
+// mlp 0.1.4 -- train a small network in a few lines (on top of <xtorch>).   #import <mlp>
+//   using Mlp;   // the short form: then write the calls without Mlp::   (the full form Mlp::name(...) always works)
 //   int[] sizes = arr(3);  sizes.push(2); sizes.push(16); sizes.push(1);
 //   Mlp net = Mlp::make(sizes, Mlp::TANH(), 1);                  // layers 2 -> 16 -> 1; the activation between them; the seed
 //   net.fit(x, y, 300, 0.01);                                   // x: Tensor32 (rows of inputs), y: Tensor32 (rows of outputs); 300 epochs, learning rate

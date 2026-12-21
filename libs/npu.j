@@ -1,4 +1,5 @@
-// npu 0.3.0 -- the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet).   #import <npu>   (a program that uses it is built like one that uses <native>)
+// npu 0.3.1 -- the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet).   #import <npu>   (a program that uses it is built like one that uses <native>)
+//   using Npu;   // the short form: then write the calls without Npu::   (the full form Npu::name(...) always works)
 //   if Npu::available() {
 //       NpuLinear l = NpuLinear::make(w, bias, 64, 256, 256);   // w: 256 x 256 numbers (row i = the weights of output i), bias: 256 numbers or null; 64 rows of x at a time
 //       l.run(x, y);                                            // x: 64 x 256, y: 64 x 256 (float32 in, float32 out)

@@ -1,4 +1,5 @@
-// detect 0.1.0 -- motion, a colour and edges in a picture of plain pixels (0xRRGGBB, row by row).   #import <detect>   (license: MPL-2.0)
+// detect 0.1.1 -- motion, a colour and edges in a picture of plain pixels (0xRRGGBB, row by row).   #import <detect>   (license: MPL-2.0)
+//   using Detect;   // the short form: then write the calls without Detect::   (the full form Detect::name(...) always works)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   Found m = Detect::motion(a, b, w, h, 30);          // changed: a channel differs by MORE than threshold
 //   Found c = Detect::blob(pix, w, h, 255, 0, 0, 40);  // near: every channel differs by at most tolerance

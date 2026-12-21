@@ -1,4 +1,5 @@
-// retrieve 0.2.0 -- search in your own texts (BM25): the documents, the READMEs, the examples.   #import <retrieve>
+// retrieve 0.2.1 -- search in your own texts (BM25): the documents, the READMEs, the examples.   #import <retrieve>
+//   using Retrieve;   // the short form: then write the calls without Retrieve::   (the full form Retrieve::name(...) always works)
 //   Retrieve r = Retrieve::make();
 //   r.add("LANGUAGE.md", text_of_the_file);           // cut into passages at blank lines and at lines that start with #
 //   r.build();                                        // once, after the last add

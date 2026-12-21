@@ -1,4 +1,3 @@
-anim no-using-line
 anim no-example
 anim doc-headings(7 missing)
 anim no-lesson
@@ -7,28 +6,21 @@ animsfx no-using-line
 animsfx struct-Animsfx
 animsfx no-example
 animsfx doc-headings(7 missing)
-ansi no-using-line
 ansi no-test
-args no-using-line
-astar no-using-line
 astar no-test
 bigint no-using-line
 bigint no-test
-busy no-using-line
 busy no-example
 busy no-test
 canvas first-line
-canvas no-using-line
 canvas no-test
 canvas2d no-using-line
 canvas2d struct-Canvas2d
 canvas2d no-example
 canvas2d no-test
-cgate no-using-line
 cgate no-example
 cgate doc-headings(7 missing)
 cgate no-lesson
-cli no-using-line
 complex first-line
 complex no-using-line
 complex struct-Complex
@@ -38,27 +30,21 @@ compute no-using-line
 compute struct-Compute
 compute no-example
 compute no-test
-console no-using-line
 console no-example
 console no-test
-cpuinfo no-using-line
 cpuinfo prefixed-functions(1)
 csvx no-using-line
 csvx struct-Csvx
 csvx no-example
 csvx no-test
 datetime no-using-line
-deflate no-using-line
 deflate no-test
 deflate doc-headings(6 missing)
-detect no-using-line
 detect prefixed-functions(1)
-dialog no-using-line
 dialog no-test
 digest no-using-line
 digest struct-Digest
 digest no-test
-discord no-using-line
 discord no-example
 discord no-test
 discord doc-headings(6 missing)
@@ -68,9 +54,7 @@ draw2d struct-Draw2d
 draw2d no-test
 draw2d doc-headings(5 missing)
 draw2d no-lesson
-drive no-using-line
 drive no-example
-ease no-using-line
 ease no-test
 exapi first-line
 exapi no-using-line
@@ -80,7 +64,6 @@ exapi no-test
 exapi doc-headings(6 missing)
 exapi no-lesson
 font first-line
-font no-using-line
 font prefixed-functions(10)
 font no-example
 font no-test
@@ -94,7 +77,6 @@ gamelib struct-Gamelib
 gamelib no-test
 gamelib doc-headings(6 missing)
 gamelib no-lesson
-geom no-using-line
 geom no-test
 geom doc-headings(6 missing)
 geom no-lesson
@@ -116,27 +98,20 @@ glcanvas no-example
 glcanvas no-test
 glcanvas doc-headings(6 missing)
 glcanvas no-lesson
-glob no-using-line
 glob no-test
-gpu no-using-line
 gpu prefixed-functions(1)
 gpu no-test
 gpu doc-headings(6 missing)
 gpu no-lesson
-heap no-using-line
 heap no-example
 heap no-test
-html no-using-line
 html prefixed-functions(10)
 html doc-headings(6 missing)
 html no-lesson
-ini no-using-line
 ini no-test
-jobs no-using-line
 jobs prefixed-functions(2)
 jobs no-example
 jobs no-test
-jpeg no-using-line
 jpeg no-example
 jpeg no-test
 jpeg doc-headings(7 missing)
@@ -148,36 +123,28 @@ kvstore struct-Kvstore
 kvstore prefixed-functions(11)
 kvstore doc-headings(7 missing)
 kvstore no-lesson
-lists no-using-line
 lists no-test
-llama no-using-line
 llama prefixed-functions(6)
 llama no-example
 llama no-test
 llama doc-headings(6 missing)
 llama no-lesson
 menu first-line
-menu no-using-line
 menu no-example
 menu doc-headings(7 missing)
-mlp no-using-line
 mlp no-example
 mlp no-test
 mlp doc-headings(6 missing)
-native no-using-line
 native prefixed-functions(23)
 native no-test
 native doc-headings(6 missing)
 native no-lesson
-noise no-using-line
 noise no-test
-npu no-using-line
 npu prefixed-functions(11)
 npu no-example
 npu no-test
 npu doc-headings(6 missing)
 npu no-lesson
-obstacle no-using-line
 opengl3 no-using-line
 opengl3 struct-Opengl3
 opengl3 no-test
@@ -198,34 +165,27 @@ pe no-lesson
 phys2d no-using-line
 phys2d struct-Phys2d
 phys2d no-test
-png no-using-line
 png prefixed-functions(3)
 png no-example
 png no-test
 png doc-headings(6 missing)
-pool no-using-line
 pool no-test
 popupcanvas no-using-line
 popupcanvas prefixed-functions(4)
 popupcanvas no-test
 popupcanvas doc-headings(6 missing)
 popupcanvas no-lesson
-profile no-using-line
 profile no-example
 profile no-test
-qr no-using-line
 qr prefixed-functions(61)
 qr no-test
 qr doc-headings(5 missing)
 quat first-line
 quat no-using-line
 quat no-test
-retrieve no-using-line
 retrieve no-test
 retrieve doc-headings(5 missing)
-ring no-using-line
 ring no-test
-rng no-using-line
 rng no-test
 savedata no-using-line
 savedata no-test
@@ -234,7 +194,6 @@ screen no-using-line
 screen no-test
 screen doc-headings(6 missing)
 screen no-lesson
-semver no-using-line
 semver prefixed-functions(7)
 shaders no-using-line
 shaders struct-Shaders
@@ -250,7 +209,6 @@ softcanvas no-test
 softcanvas doc-headings(5 missing)
 softcanvas no-lesson
 sprite first-line
-sprite no-using-line
 sprite no-example
 sprite no-test
 spritebatch first-line
@@ -262,55 +220,44 @@ spritebatch no-lesson
 stats first-line
 stats no-using-line
 stats no-test
-table no-using-line
 tasks no-using-line
 tasks struct-Tasks
 tasks no-example
 tasks no-test
-telegram no-using-line
 telegram no-example
 telegram no-test
 telegram doc-headings(6 missing)
-template no-using-line
 template no-test
-test no-using-line
 test prefixed-functions(1)
 tilemap no-using-line
 tilemap no-test
 timer no-using-line
 timer struct-Timer
 timer no-test
-tween no-using-line
 tween no-test
 ui first-line
-ui no-using-line
 ui no-example
 ui no-test
 ui doc-headings(6 missing)
 ui no-lesson
-url no-using-line
-utf8 no-using-line
 utf8 no-test
 utf8 doc-headings(6 missing)
 utf8 no-lesson
-uuid no-using-line
 uuid no-test
-viz no-using-line
 viz no-example
 vulkan no-using-line
 vulkan struct-Vulkan
 vulkan no-test
 vulkan doc-headings(6 missing)
 vulkan no-lesson
-wav no-using-line
 wav prefixed-functions(20)
 wav no-example
 wav no-test
 wav doc-headings(7 missing)
 wav no-lesson
-web no-using-line
 web no-example
 web no-test
+web doc-headings(6 missing)
 websocket no-using-line
 websocket no-example
 websocket doc-headings(6 missing)

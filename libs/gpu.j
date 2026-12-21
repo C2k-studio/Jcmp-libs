@@ -1,4 +1,5 @@
-// gpu 0.2.6 -- the graphics chip for Jex programs.   #import <gpu>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gpu 0.2.7 -- the graphics chip for Jex programs.   #import <gpu>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+//   using Gpu;   // the short form: then write the calls without Gpu::   (the full form Gpu::name(...) always works)
 //   Gpu g = Gpu::open(320, 180);                  // a picture of 320 x 180 logical pixels, scaled to the screen (in the Jaric app)
 //   if !g.ok() { jout << "no graphics chip here\n"; return; }
 //   g.load(1, "ship.png");                        // a picture file becomes the texture 1

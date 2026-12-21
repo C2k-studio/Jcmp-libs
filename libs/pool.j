@@ -1,4 +1,5 @@
-// pool 0.1.0 -- memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block).   #import <pool>
+// pool 0.1.1 -- memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block).   #import <pool>
+//   using Pool;   // the short form: then write the calls without Pool::   (the full form Pool::name(...) always works)
 //
 //   #target virt { entry 0x40000000; ram 0x40100000 1M; stack 64K; heap 256K; }
 //   #import <pool>

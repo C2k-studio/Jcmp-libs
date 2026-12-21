@@ -1,4 +1,5 @@
-// heap 0.1.0 -- alloc and free on a machine without an OS: blocks of any size from the heap range of a #target, and free one at a time (first fit, neighbours are joined).   #import <heap>
+// heap 0.1.1 -- alloc and free on a machine without an OS: blocks of any size from the heap range of a #target, and free one at a time (first fit, neighbours are joined).   #import <heap>
+//   using Heap;   // the short form: then write the calls without Heap::   (the full form Heap::name(...) always works)
 //
 //   #target virt { entry 0x40000000; ram 0x40100000 1M; stack 64K; heap 0.1.0K; }
 //   #import <heap>

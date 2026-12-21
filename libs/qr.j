@@ -1,4 +1,5 @@
-// qr 0.2.1 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
+// qr 0.2.2 -- reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make).   #import <qr>   (license: MPL-2.0)
+//   using Qr;   // the short form: then write the calls without Qr::   (the full form Qr::name(...) always works)
 //   bool ok; String text = Qr::scan(im.px, im.w, im.h, @ok);        // im.px: 4 bytes for each dot, red green blue alpha (the Image of <png>)
 //   ok = false: no code was found or it could not be read (Qr::error() says which)
 // Versions 1 to 40, the four levels of error correction (Reed-Solomon, mistakes are repaired), the modes numeric, alphanumeric and bytes (UTF-8 text),

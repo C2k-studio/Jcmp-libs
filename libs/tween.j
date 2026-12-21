@@ -1,4 +1,5 @@
-// tween 0.1.0 -- a value that moves from one number to another over a time, along an easing curve.   #import <tween>   (needs ease; license: MPL-2.0)
+// tween 0.1.1 -- a value that moves from one number to another over a time, along an easing curve.   #import <tween>   (needs ease; license: MPL-2.0)
+//   using Tween;   // the short form: then write the calls without Tween::   (the full form Tween::name(...) always works)
 //   Tween t = Tween::make(0.0, 100.0, 500);        // from, to, milliseconds
 //   t.curve = 2;                                   // 0 linear, 1 slow start, 2 slow end, 3 both, 4 bounce, 5 back, 6 elastic
 //   each frame:  t.step(dt_ms);   x = t.value();   if t.done() { ... }

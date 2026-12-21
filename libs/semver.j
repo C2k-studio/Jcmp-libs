@@ -1,4 +1,5 @@
-// semver 0.1.0 -- version numbers like 1.2.3 and 1.2.3-beta.1 (semantic versioning 2.0.0).   #import <semver>   (license: MPL-2.0)
+// semver 0.1.1 -- version numbers like 1.2.3 and 1.2.3-beta.1 (semantic versioning 2.0.0).   #import <semver>   (license: MPL-2.0)
+//   using Semver;   // the short form: then write the calls without Semver::   (the full form Semver::name(...) always works)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   Semver v = Semver::parse("v1.2.3-beta.1");     // a leading v is allowed
 //   if !v.ok { }                                    // a bad text: ok is false

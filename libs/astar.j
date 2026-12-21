@@ -1,4 +1,5 @@
-// astar 0.2.0 -- the shortest way on a grid of tiles (A*): for characters that walk around walls.   #import <astar>   (license: MPL-2.0)
+// astar 0.2.1 -- the shortest way on a grid of tiles (A*): for characters that walk around walls.   #import <astar>   (license: MPL-2.0)
+//   using Astar;   // the short form: then write the calls without Astar::   (the full form Astar::name(...) always works)
 //   i64[] blocked = ...;                        // w * h numbers: 0 = free, anything else = a wall (the tile at x,y is at y * w + x)
 //   i64[] way = Astar::path(blocked, w, h, sx, sy, gx, gy);   // the places y * w + x from start to goal; empty when there is no way
 //   i64 steps = way.len - 1;                    // the walk is 4 directions (no diagonals); the start and the goal are in the way

@@ -1,4 +1,5 @@
-// table 0.1.1 -- print rows of text in tidy columns (for tools and for the console of a game).   #import <table>   (license: MPL-2.0)
+// table 0.1.2 -- print rows of text in tidy columns (for tools and for the console of a game).   #import <table>   (license: MPL-2.0)
+//   using Table;   // the short form: then write the calls without Table::   (the full form Table::name(...) always works)
 //   Table t = Table::make("name", "price", "left");   // up to 6 column titles; or Table::make1 .. for fewer: leave the rest ""
 //   t.row("turnip", "35", "7");   t.row("potato", "80", "2");
 //   t.right(1);                                       // align column 1 to the right (numbers)

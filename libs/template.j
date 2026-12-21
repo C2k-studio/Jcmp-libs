@@ -1,4 +1,5 @@
-// template 0.1.0 -- fill the {name} places of a text.   #import <template>   (license: MPL-2.0)
+// template 0.1.1 -- fill the {name} places of a text.   #import <template>   (license: MPL-2.0)
+//   using Template;   // the short form: then write the calls without Template::   (the full form Template::name(...) always works)
 //   Template t = Template::make();
 //   t.set("name", "Lan");  t.set_int("gold", 35);
 //   t.fill("Hello {name}, you have {gold} coins. {unknown} {{kept}}")

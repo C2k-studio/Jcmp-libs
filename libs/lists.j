@@ -1,4 +1,5 @@
-// lists 0.1.0 -- the things done to a list again and again: add up, find, turn round, no doubles, join.   #import <lists>   (license: MPL-2.0)
+// lists 0.1.1 -- the things done to a list again and again: add up, find, turn round, no doubles, join.   #import <lists>   (license: MPL-2.0)
+//   using Lists;   // the short form: then write the calls without Lists::   (the full form Lists::name(...) always works)
 //   i64[] a = Lists::range(1, 6);                 // 1 2 3 4 5
 //   Lists::sum(a)  Lists::min(a)  Lists::max(a)  Lists::average(a)      // min / max of an empty list: 0
 //   Lists::index_of(a, 3)  Lists::has(a, 3)  Lists::count(a, 3)

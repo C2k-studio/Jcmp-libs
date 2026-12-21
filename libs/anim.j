@@ -1,4 +1,5 @@
-// anim 0.9.0 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+// anim 0.9.1 -- the animations of the terminal as PURE functions (a frame is a String; nothing is written here).   #import <anim>
+//   using Anim;   // the short form: then write the calls without Anim::   (the full form Anim::name(...) always works)
 // Typewriter, scramble (random signs settle into the text), assemble (the logo of the boot screen: letters fly in as signs and settle), spinner (12 styles: braille dots line circle moon pulse ...),
 // bar (the end cut in eighths of a block), countup, radar (a sweep over a circle). The numbers are whole (time in milliseconds, a part in thousandths 0..1000), so
 // the same call gives the same frame on every machine; the Java of the app (Assemble.java in CMF-repo) gives the same sign and delay for the same input:

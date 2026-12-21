@@ -1,4 +1,5 @@
-// cpuinfo 0.1.0 -- what CPU the program runs on, from /proc/cpuinfo (Linux, WSL, Android).   #import <cpuinfo>   (license: MPL-2.0)
+// cpuinfo 0.1.1 -- what CPU the program runs on, from /proc/cpuinfo (Linux, WSL, Android).   #import <cpuinfo>   (license: MPL-2.0)
+//   using Cpuinfo;   // the short form: then write the calls without Cpuinfo::   (the full form Cpuinfo::name(...) always works)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   Cpuinfo c = Cpuinfo::read();            // c.ok false: the file could not be read or had no processor line
 //   Cpuinfo c = Cpuinfo::parse(text);

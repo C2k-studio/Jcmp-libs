@@ -1,4 +1,5 @@
-// test 0.1.0 -- count the cases of a test program, print ok / FAIL and the last line PASS n/n.   #import <test>   (license: MPL-2.0)
+// test 0.1.1 -- count the cases of a test program, print ok / FAIL and the last line PASS n/n.   #import <test>   (license: MPL-2.0)
+//   using Test;   // the short form: then write the calls without Test::   (the full form Test::name(...) always works)
 //   needs: the jexcmp of jex-x86.tgz (2026-12-08) or newer
 //   Test t = Test::make("my library");          // Test::make("my library", true): quiet, only the failures are shown
 //   t.section("numbers");                        // a heading for the cases that follow

@@ -1,4 +1,5 @@
-// jobs 0.1.2 -- run many small jobs on several threads.   #import <cpu>  #import <jobs>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// jobs 0.1.3 -- run many small jobs on several threads.   #import <cpu>  #import <jobs>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+//   using Jobs;   // the short form: then write the calls without Jobs::   (the full form Jobs::name(...) always works)
 //   void work(void^ arg) { int i = (int)arg; ... }          // job number i (0 .. count-1)
 //   Jobs::run(1000, 4, work);                                // 1000 jobs on 4 threads; returns when all are done; the calling thread works too
 //   Jobs::run_all(1000, work);                               // the same with one thread a core (Jobs::cores())

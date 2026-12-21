@@ -1,4 +1,5 @@
-// native 0.1.5 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from Jex.   #import <native>   (needs jexcmp 1.1.1 or newer; license: MPL-2.0)
+// native 0.1.6 -- call the libraries of the system (Vulkan, OpenGL ES, OpenCL, libc ...) from Jex.   #import <native>   (needs jexcmp 1.1.1 or newer; license: MPL-2.0)
+//   using Native;   // the short form: then write the calls without Native::   (the full form Native::name(...) always works)
 //   i64 lib = Native::open("libvulkan.so");              // 0 when it is not there (a handle or an address needs i64: int has 32 bits)
 //   i64 fn = Native::sym(lib, "vkEnumerateInstanceVersion");
 //   i64 rc = Native::call1(fn, (i64)@version);                     // call1 .. call9: integer and pointer arguments, the result in x0

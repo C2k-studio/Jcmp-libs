@@ -1,4 +1,5 @@
-// args 0.1.1 -- read the command line of a tool without writing the loop again: flags, options with a value, plain words.   #import <args>   (license: MPL-2.0)
+// args 0.1.2 -- read the command line of a tool without writing the loop again: flags, options with a value, plain words.   #import <args>   (license: MPL-2.0)
+//   using Args;   // the short form: then write the calls without Args::   (the full form Args::name(...) always works)
 //   Args a = Args::parse(Env::args());          // looks at the words after the program name
 //   if a.flag("-v") { ... }                      // true when -v (or --verbose, if you ask for "--verbose") is there
 //   String out = a.value("-o", "a.out");         // the word after -o  (or "-o=file" / "--out=file"); the second is the default

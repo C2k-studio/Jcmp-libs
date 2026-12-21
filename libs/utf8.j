@@ -1,4 +1,5 @@
-// utf8 0.2.0 -- text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen.   #import <utf8>   (license: MPL-2.0)
+// utf8 0.2.1 -- text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen.   #import <utf8>   (license: MPL-2.0)
+//   using Utf8;   // the short form: then write the calls without Utf8::   (the full form Utf8::name(...) always works)
 //   int n = Utf8::len("สวัสดี");              // 6 characters (the .len of a str is 18 bytes)
 //   int c = Utf8::at(s, 1);                   // the code point of the second character (U+0E27 is 3623)
 //   str t = Utf8::slice(s, 1, 4);             // the characters 1, 2 and 3 (not the bytes)
