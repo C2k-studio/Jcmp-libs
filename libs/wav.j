@@ -1,4 +1,4 @@
-// wav 0.1.1 -- read and write WAV sound files.   #import <wav>   (license: MPL-2.0)
+// wav 0.1.2 -- read and write WAV sound files.   #import <wav>   (license: MPL-2.0)
 //   using Wav;   // the short form: then write the calls without Wav::   (the full form Wav::name(...) always works)
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -69,7 +69,15 @@ String wav_decode(String d, Wav^ out) {
                 if ex == 0 { v = (double)man * Math::pow(2.0, 0.0 - 149.0); }
                 else if ex < 255 { v = (1.0 + (double)man / 8388608.0) * Math::pow(2.0, (double)(ex - 127)); }
                 if sign == 1 { v = 0.0 - v; }
-            } else { v = 0.0; }
+            } else {
+                i64 lo = wav_u32(d, p);
+                i64 hi = wav_u32(d, p + 4);
+                i64 ex = (hi >> 20) & 2047;
+                i64 man = ((hi & 1048575) << 32) | lo;                              // the 52 bits of the fraction
+                if ex == 0 { v = (double)man * Math::pow(2.0, 0.0 - 1074.0); }
+                else if ex < 2047 { v = (1.0 + (double)man / 4503599627370496.0) * Math::pow(2.0, (double)(ex - 1023)); }
+                if ((hi >> 31) & 1) == 1 { v = 0.0 - v; }
+            }
         } else if bits == 8 { v = ((double)(d[p] & 255) - 128.0) / 128.0; }
         else if bits == 16 {
             i64 u = wav_u16(d, p);

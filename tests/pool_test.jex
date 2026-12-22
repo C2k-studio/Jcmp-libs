@@ -115,7 +115,9 @@ fnv main() {
     Pool n;
     n.init(base, 64);
     n.take(0 - 16);
-    check_true("KNOWN BUG a negative take must not make used negative", n.used >= 0);
+    check_true("a negative take must not make used negative", n.used >= 0);
+    check_true("a negative take gives null", n.take(0 - 16) == null);
+    check_int("a negative take leaves used at 0", n.used, 0);
 
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

@@ -80,7 +80,7 @@ fnv main() {
     case_decode("LIST chunk of odd size before data", w_list_chunk(), 8000, 1, w_list_want());
     case_decode("WAVE_FORMAT_EXTENSIBLE", w_ext(), 8000, 1, w_ext_want());
     case_decode("data chunk longer than the file", w_cut(), 8000, 1, w_cut_want());
-    case_decode("float 64 (KNOWN BUG: the header says 64 bit floats are read, the code gives 0.0)", w_f64(), 8000, 1, w_f64_want());
+    case_decode("float 64", w_f64(), 8000, 1, w_f64_want());
 
     // ---- wrong input: the text of the error (the function says why, "" when good)
     check_true("not a WAV: text", why("this is not a wav file at all, but it is long enough to pass 44 bytes") == "this is not a WAV file");

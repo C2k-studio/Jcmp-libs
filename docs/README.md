@@ -70,7 +70,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<pe>`](pe.md) | 0.1.0 | pe |
 | [`<phys2d>`](phys2d.md) | 0.2.0 | a body that falls and walks in a world of tiles, and a camera that follows it |
 | [`<png>`](png.md) | 0.1.3 | reads PNG pictures |
-| [`<pool>`](pool.md) | 0.1.1 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
+| [`<pool>`](pool.md) | 0.1.2 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
 | [`<popupcanvas>`](popupcanvas.md) | 0.1.4 | the screen window of cmf as a canvas |
 | [`<profile>`](profile.md) | 0.2.3 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.2.2 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make) |
@@ -103,7 +103,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<uuid>`](uuid.md) | 0.1.1 | random identifiers (version 4) for saved things that must not clash |
 | [`<viz>`](viz.md) | 0.1.2 | charts of the terminal as PURE functions (they return text; nothing is written here) |
 | [`<vulkan>`](vulkan.md) | 0.3.4 | Vulkan on the real driver (first step) |
-| [`<wav>`](wav.md) | 0.1.1 | read and write WAV sound files |
+| [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.0 | a WebSocket client (RFC 6455) over ws and wss |
 | [`<xtorch>`](xtorch.md) | 0.7.4 | tensors and small neural networks that train on the phone |

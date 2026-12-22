@@ -1,6 +1,6 @@
 # `<wav>` — read and write WAV sound files
 
-Version 0.1.0 · source: [`libs/wav.j`](../libs/wav.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/wav.j`](../libs/wav.j) · license MPL-2.0
 
 ## Install and use
 
