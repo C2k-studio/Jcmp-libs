@@ -1,0 +1,10 @@
+// frames of the terminal animations: a frame is a String, nothing is written by the library
+#import <stdlib>
+#import <anim>
+
+fnv main() {
+    jout << Anim::typewriter("hello jex", 450, 100) << "|\n";
+    jout << Anim::bar(30, 100, 10) << "|\n";
+    jout << Anim::spinner("dots", 0) << " " << Anim::spinner("dots", 100) << "\n";
+    jout << Anim::countup(0, 1000, 500, 1000) << "\n";
+}

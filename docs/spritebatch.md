@@ -88,3 +88,83 @@ The atlas keeps the sprites in one Sprite (a.sheet), so a graphics chip can take
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Many sprites drawn in order: an `Atlas` (one big picture that small sprites are packed into) and a `SpriteBatch` that collects draw calls with a layer and draws them layer by layer.
+
+## The first minute
+
+```
+#import <spritebatch>
+Atlas a = Atlas::make(256, 256);
+int hero = a.add(sprite);
+SpriteBatch b = SpriteBatch::make(a);
+b.add(hero, 50, 60, 2);
+b.flush(game);
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Atlas::make(w, h)` `a.add(sprite)` | the atlas; the number of the sprite, or -1 when full |
+| `SpriteBatch::make(a)` | a batch for the atlas |
+| `b.view(x, y, w, h)` | drop sprites outside the window |
+| `b.add(id, x, y, layer)` `b.add_flip(...)` | queue a sprite, layer 0..15 |
+| `b.flush(game)` `b.flush_to(dst, w, h)` | draw, then empty |
+| `b.count` `b.drawn` `b.clear()` | the state |
+
+## Mistakes that people make
+
+* A higher layer is drawn later (in front); inside a layer the order of `add` counts.
+* `add` of a sprite returns -1 when the atlas is full: check it.
+* The batch is emptied by `flush`; add again for the next frame.
+
+## Memory
+
+The atlas is `w * h` numbers; the batch holds a few numbers for each queued sprite.
+
+## Cost
+
+One pass over the queued sprites for each flush, sorted by layer.
+
+## Example
+
+File `examples/spritebatch.jex`:
+
+```jex
+// two solid sprites packed in an atlas and drawn into a small buffer, layer by layer (no window)
+#import <stdlib>
+#import <spritebatch>
+
+Sprite solid(i64 w, i64 h, i64 rgb) {
+    Sprite s;
+    s.w = w;
+    s.h = h;
+    s.argb = arr(w * h + 1);
+    for i in 0..(w * h) { s.argb.push(4278190080 + rgb); }
+    return s;
+}
+
+fnv main() {
+    Atlas a = Atlas::make(8, 8);
+    i64 red = a.add(solid(3, 2, 16711680));
+    i64 blue = a.add(solid(3, 2, 255));
+    SpriteBatch b = SpriteBatch::make(a);
+    b.add(blue, 1, 0, 2);
+    b.add(red, 0, 0, 1);
+    i64[] dst = arr(5 * 3 + 1);
+    for i in 0..15 { dst.push(0); }
+    b.flush_to(dst, 5, 3);
+    jout << "dot (0,0) " << dst[0] << "  dot (1,0) " << dst[1] << "  dot (4,0) " << dst[4] << "  drawn " << b.drawn << "\n";
+}
+```
+
+Output:
+
+```
+dot (0,0) 16711680  dot (1,0) 255  dot (4,0) 0  drawn 2
+```
+
+Under `jexcmp -d` this example reports memory never freed (`Atlas`, `SpriteBatch` and `Sprite` have no `free`): a known gap (question Q3 to A, `reports/FOR-A.md`).

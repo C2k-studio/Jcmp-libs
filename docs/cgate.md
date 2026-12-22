@@ -23,3 +23,72 @@ The line of a file in `Cgate::get_many` fits the width of the terminal: the name
 
 ## 0.3.0: the scene "combo"
 `Cgate::scene(true)` does nothing now (the radar is off since 0.6.7; owner, 2026-12-22): it used to make the radar of the library `anim` sweep over the bars of the files (a dot for each file: grey waiting, yellow coming, green done; a file whose name ends in `.sums` has none); at the end the scene goes away and the tool writes its own lines. Off with `Cgate::scene(false)`. Only on a terminal at least 40 wide.
+
+## What it is
+
+The way in and out of the machine to the network (the library under the tool `cgate`; `cnf` and others use it too): fetch a file or a text from an address with mirrors, cache an index, fetch several files at once, and draw the same download bar everywhere.
+
+## The first minute
+
+```
+#import <cgate>
+bool ok = Cgate::get("https://example.org/a|https://mirror.org/a", "a.bin", false);
+jout << Cgate::size_text(1536000) << "\n";     // 1.5 MB
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `get(spec, to, quiet)` | fetch to a file; `spec` has mirrors parted by `|` |
+| `text(spec)` | the answer as a String (Result) |
+| `fresh(spec, to, max_age)` | fetch only when the file is missing or old |
+| `get_many(specs, tos, jobs, quiet)` `check_many(urls, jobs)` | several at once |
+| `raw(url)` `name_of(url)` | a GitHub page to its raw file / the file name |
+| `size_text` `speed_text` `eta_text` `bar` | the pieces of the bar |
+
+## Mistakes that people make
+
+* A bar is drawn when the output is a terminal; pass `quiet` for scripts.
+* A file is put in place only when it is complete (a `.part` file is renamed): do not read `to` while a fetch runs.
+* Mirrors are tried in order: put the fastest first.
+
+## Memory
+
+The file is written to disk while it arrives, not held in memory (a text answer is held whole).
+
+## Cost
+
+Network time; `get_many` runs `jobs` fetches at a time.
+
+## See also
+
+`<net>`, `<web>`, `<anim>`.
+
+## Example
+
+File `examples/cgate.jex`:
+
+```jex
+// the pure helpers of the download bar of cgate (no network is used here)
+#import <stdlib>
+#import <cgate>
+
+fnv main() {
+    jout << Cgate::size_text(1536000) << "\n";
+    jout << Cgate::speed_text(2500000) << "\n";
+    jout << Cgate::eta_text(75) << "\n";
+    jout << Cgate::name_of("https://example.org/a/b/file.tar.gz") << "\n";
+    jout << Cgate::raw("https://github.com/u/r/blob/main/x/y.txt") << "\n";
+}
+```
+
+Output:
+
+```
+1.5 MB
+2.5 MB/s
+01:15
+file.tar.gz
+https://raw.githubusercontent.com/u/r/main/x/y.txt
+```

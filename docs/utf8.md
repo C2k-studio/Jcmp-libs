@@ -106,3 +106,41 @@ valid      true
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Text as characters, not bytes: count, read, cut, reverse and change the case of a UTF-8 text, and tell how many columns it takes on a terminal (a Thai mark over a letter takes 0, a Chinese character 2).
+
+## The first minute
+
+```
+#import <utf8>
+str s = "สวัสดี jex";
+jout << Utf8::len(s) << " " << Utf8::text_width(s) << " " << Utf8::slice(s, 1, 4) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `len(s)` `count(s)` | the characters (not `s.len`, the bytes) |
+| `at(s, i)` `text_at(s, i)` | the code point / the text of the i-th character |
+| `slice(s, from, to)` `reverse(s)` | by characters |
+| `chars(s)` `encode(cp)` `valid(s)` | all the code points / one code point as text / is it valid UTF-8 |
+| `upper` `lower` | ASCII, Latin-1, Greek, Cyrillic |
+| `text_width(s)` `width(cp)` `cols(s, pos)` | columns on a terminal |
+
+## Mistakes that people make
+
+* `s.len` is bytes, `Utf8::len(s)` is characters.
+* Indexes of `at` and `slice` count characters and each costs a walk from the start: use `chars(s)` once for a loop.
+* Letters outside ASCII, Latin-1, Greek and Cyrillic keep their case in `upper` / `lower`.
+* A bad byte is read as one character U+FFFD; nothing fails: check `valid(s)` when it matters.
+
+## Memory
+
+Every call that gives a text or an array makes a new one; `chars` makes 8 bytes for each character.
+
+## Cost
+
+A walk over the bytes: `len`, `valid`, `text_width` are linear; `at` and `slice` are linear up to the index.

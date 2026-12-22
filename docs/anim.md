@@ -56,3 +56,71 @@ All of them are pure (the same time gives the same picture) and return lines joi
 | `fireworks` | bursts that open and fall |
 | `battery` | `[█████░░░░░]▮ 55%` |
 and the ones before: `radar`, `satellite`, `wave`, `stream`, `audio`, `data`.
+
+## What it is
+
+The animations of the terminal as pure functions: a frame is a `String` and nothing is written by the library. Whole numbers only (time in milliseconds, a part in thousandths), so the same call gives the same frame on every machine.
+
+## The first minute
+
+```
+#import <anim>
+jout << Anim::typewriter("hello jex", 450, 100) << "\n";    // hell
+jout << Anim::bar(30, 100, 10) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `typewriter(text, t, ms)` | the text typed so far |
+| `scramble(text, t, settle, seed)` | random signs that settle into the text |
+| `spinner(style, t)` `spinner_styles()` | one frame of a spinner (12 styles) |
+| `bar(value, max, width)` | a bar cut in eighths of a block |
+| `countup(from, to, t, dur)` | a number that counts up |
+| `radar(t, turn_ms, w, h, blips)` `radar_grid` `scanup` | scenes |
+| `ease(p)` `progress` `delay` `glyph` | the pieces of the boot-screen logo |
+
+## Mistakes that people make
+
+* The library does not sleep or print: you call it with a growing `t` and write the frame yourself.
+* `t` is milliseconds, a part is 0..1000.
+* The same `seed` gives the same signs: change it for a different look.
+
+## Memory
+
+A frame is one new `String`.
+
+## Cost
+
+Each call builds one frame; cheap enough for 30 frames a second.
+
+## See also
+
+`<cgate>` (the download bar), `<screen>`, the vectors in `tests/anim_vectors.txt`.
+
+## Example
+
+File `examples/anim.jex`:
+
+```jex
+// frames of the terminal animations: a frame is a String, nothing is written by the library
+#import <stdlib>
+#import <anim>
+
+fnv main() {
+    jout << Anim::typewriter("hello jex", 450, 100) << "|\n";
+    jout << Anim::bar(30, 100, 10) << "|\n";
+    jout << Anim::spinner("dots", 0) << " " << Anim::spinner("dots", 100) << "\n";
+    jout << Anim::countup(0, 1000, 500, 1000) << "\n";
+}
+```
+
+Output:
+
+```
+hell|
+███       |
+⣾ ⣽
+875
+```

@@ -114,3 +114,38 @@ saved: true
 ## Memory
 
 `SoftCanvas` frees itself; it is moved, not copied (pass a pointer).
+
+## What it is
+
+A `Canvas2d` that draws into memory: no screen and no GPU. Used for tests of an interface, for pictures of it (`save_ppm`), and by apps that need a bitmap. Edges are smooth and colours are blended over what is there.
+
+## The first minute
+
+```
+#import <softcanvas>
+SoftCanvas sc;  sc.make(400, 300);
+sc.begin();  sc.clear(0xFF202020);  sc.rect(10.0, 10.0, 100.0, 50.0, 0xFFFF8800);  sc.end();
+sc.save_ppm("shot.ppm");   sc.free();
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `make(w, h)` | the bitmap |
+| `begin()` `end()` | one frame |
+| `clear(argb)` `rect` `line` `circle` `tri` | drawing, colours `0xAARRGGBB` |
+| `load(path)` `image(pic, x, y, w, h, tint)` | a PNG picture |
+| `get(x, y)` `save_ppm(path)` | read a pixel / write the picture |
+| `free()` | gives the memory back |
+
+## Mistakes that people make
+
+* Colours are `0xAARRGGBB`; an alpha of 0 draws nothing.
+* Draw between `begin()` and `end()`.
+* `free()` when you are done (the struct holds an array).
+* No shaders and no instancing (`has_shaders()` is false): code that needs them must test it.
+
+## Cost
+
+Software drawing: a rectangle costs its area; fine for tests, slow for full-screen animation.

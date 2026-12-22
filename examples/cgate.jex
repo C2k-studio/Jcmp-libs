@@ -1,0 +1,11 @@
+// the pure helpers of the download bar of cgate (no network is used here)
+#import <stdlib>
+#import <cgate>
+
+fnv main() {
+    jout << Cgate::size_text(1536000) << "\n";
+    jout << Cgate::speed_text(2500000) << "\n";
+    jout << Cgate::eta_text(75) << "\n";
+    jout << Cgate::name_of("https://example.org/a/b/file.tar.gz") << "\n";
+    jout << Cgate::raw("https://github.com/u/r/blob/main/x/y.txt") << "\n";
+}
