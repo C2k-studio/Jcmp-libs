@@ -1,0 +1,69 @@
+// the cases of opengl3 that need no GL context: the containers of numbers that are given to the driver, Floats (4 bytes a float32) and Ints (4 bytes a whole number, little endian).
+// Expected values: IEEE 754 binary32 bytes (1.0 = 00 00 80 3F, -2.0 = 00 00 00 C0, 0.5 = 00 00 00 3F), little-endian whole numbers (305419896 = 0x12345678 = 78 56 34 12), by hand.
+// Everything that calls the driver (Gl::open, shaders, buffers, draw calls) is "not testable here": it needs a GL ES 3 context of the phone (the examples run it).
+#import <stdlib>
+#import <opengl3>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.0000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+
+fnv main() {
+    Floats f = Floats::make(5);
+    check_int("Floats: the count", f.n, 5);
+    f.set(0, 1.0);
+    f.set(1, 0.0 - 2.0);
+    f.set(4, 0.5);
+    check_dbl("get(0)", (double)f.get(0), 1.0);
+    check_dbl("get(1)", (double)f.get(1), 0.0 - 2.0);
+    check_dbl("get(4)", (double)f.get(4), 0.5);
+    char^ b = (char^)f.ptr;
+    check_int("the bytes of 1.0: 00", b[0] & 255, 0);
+    check_int("the bytes of 1.0: 00", b[1] & 255, 0);
+    check_int("the bytes of 1.0: 80", b[2] & 255, 128);
+    check_int("the bytes of 1.0: 3F", b[3] & 255, 63);
+    check_int("the bytes of -2.0: C0 at the 4th", b[7] & 255, 192);
+    check_int("the bytes of -2.0: 00 at the 3rd", b[6] & 255, 0);
+    check_int("0.5 is at byte 16: 3F in the last byte", b[19] & 255, 63);
+    f.set(2, 3.0);
+    f.set(3, 4.0);
+    f.set(2, 7.5);
+    check_dbl("a number is replaced", (double)f.get(2), 7.5);
+    check_dbl("its neighbours are not touched", (double)f.get(3), 4.0);
+    check_dbl("and the one before", (double)f.get(1), 0.0 - 2.0);
+    Floats big = Floats::make(1000);
+    for i in 0..1000 { big.set(i, (float)i * 0.25); }
+    i64 bad = 0;
+    for i in 0..1000 { if (double)big.get(i) != (double)i * 0.25 { bad += 1; } }
+    check_int("1000 floats: each one is read back (k / 4 is exact in float32)", bad, 0);
+    Floats none = Floats::make(0);
+    check_int("Floats of 0 numbers: count 0", none.n, 0);
+
+    Ints a = Ints::make(4);
+    check_int("Ints: the count", a.n, 4);
+    a.set(0, 305419896);
+    char^ c = (char^)a.ptr;
+    check_int("0x12345678: byte 0 is 0x78", c[0] & 255, 120);
+    check_int("0x12345678: byte 1 is 0x56", c[1] & 255, 86);
+    check_int("0x12345678: byte 2 is 0x34", c[2] & 255, 52);
+    check_int("0x12345678: byte 3 is 0x12", c[3] & 255, 18);
+    a.set(1, 0);
+    a.set(2, 255);
+    a.set(3, 4294967295);
+    check_int("0: byte 4", c[4] & 255, 0);
+    check_int("255: byte 8 is 0xFF", c[8] & 255, 255);
+    check_int("255: byte 9 is 0", c[9] & 255, 0);
+    check_int("0xFFFFFFFF: all four bytes are 0xFF", (c[12] & 255) + (c[13] & 255) + (c[14] & 255) + (c[15] & 255), 1020);
+    a.set(1, 0 - 1);
+    check_int("-1 is stored as 0xFFFFFFFF: byte 4", c[4] & 255, 255);
+    check_int("-1 is stored as 0xFFFFFFFF: byte 7", c[7] & 255, 255);
+    a.set(0, 256);
+    check_int("256: byte 1 is 1", c[1] & 255, 1);
+    check_int("256: byte 0 is 0 (the old 0x78 is gone)", c[0] & 255, 0);
+    a.set(0, 65535);
+    check_int("65535: byte 2 is 0 (the old 0x34 is gone)", c[2] & 255, 0);
+    a.set(0, 4294967296);
+    check_int("4294967296 (2^32) does not fit: the 4 bytes hold 0", (c[0] & 255) + (c[1] & 255) + (c[2] & 255) + (c[3] & 255), 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
