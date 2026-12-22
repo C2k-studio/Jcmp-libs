@@ -1,0 +1,202 @@
+// the cases of exapi (Ex: what the app cmf can do for a program), run by tests/exapi_test.sh against a fake app (tools/ex_fake.py: a unix socket, no real app). Expected values come from the
+// protocol written in exapi.j and in its header: the words of a request are parted by a zero byte, the sending side is shut down, the app answers one letter (0 done, 1 not done) and a
+// text; the fake app writes every request it got to a log, one line a request (the words joined by |), so each call is compared with the words it must send.
+// The program is run twice: with CMF_API set (argument "app") and without it (argument "none": outside cmf every call says so).
+#import <stdlib>
+#import <exapi>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String sock;
+
+// the last line of the log of the fake app
+String last_request() {
+    switch Fs::read_text(sock + ".log") {
+        Result::Ok(t): {
+            String[] ls = t.split("\n");
+            i64 i = ls.len - 1;
+            while i >= 0 && ls[i].len == 0 { i -= 1; }
+            if i < 0 { return ""; }
+            return ls[i] + "";
+        }
+        Result::Err(e): { return "<no log>"; }
+    }
+    return "";
+}
+i64 requests() {
+    switch Fs::read_text(sock + ".log") {
+        Result::Ok(t): { i64 n = 0; for i in 0..t.len { if t[i] == '\n' { n += 1; } } return n; }
+        Result::Err(e): { return 0; }
+    }
+    return 0;
+}
+
+fnv main() {
+    String[] a = Env::args();
+    if a[1] == "none" {
+        check_true("outside cmf: inside() is false", !Ex::inside());
+        ExResult r = Ex::ask1("version");
+        check_true("outside cmf: not ok", !r.ok);
+        check_text("outside cmf: the message", r.text, "this is not cmf (or the app is too old: cnf app update)");
+        check_true("outside cmf: toast is false", !Ex::toast("x"));
+        check_text("outside cmf: version is empty", Ex::version(), "");
+        check_text("outside cmf: paste is empty", Ex::paste(), "");
+        check_int("outside cmf: battery is -1", Ex::battery(), 0 - 1);
+        check_true("outside cmf: charging is false", !Ex::charging());
+        check_text("outside cmf: sysinfo is empty", Ex::sysinfo(), "");
+        check_text("outside cmf: pick is empty", Ex::pick("image"), "");
+        if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+        return;
+    }
+    sock = Env::get("CMF_API").or("");
+    check_true("inside cmf: inside() is true", Ex::inside());
+
+    // ---- ex_words: spaces part the words, quotes keep spaces together
+    String[] w = ex_words("cnf install  jex");
+    check_int("3 words (two spaces count once)", w.len, 3);
+    check_text("word 1", w[1], "install");
+    w = ex_words("say \"hello world\" 'it is' x");
+    check_int("quotes keep spaces: 4 words", w.len, 4);
+    check_text("double quotes", w[1], "hello world");
+    check_text("single quotes", w[2], "it is");
+    w = ex_words("  lead and trail  ");
+    check_int("leading and trailing blanks: 3 words", w.len, 3);
+    w = ex_words("");
+    check_int("an empty line has no words", w.len, 0);
+    w = ex_words("a \"\" b");
+    check_int("an empty pair of quotes is an empty word", w.len, 3);
+    check_text("the empty word", w[1], "");
+    w = ex_words("tab\tseparated");
+    check_int("a tab parts words too", w.len, 2);
+    w = ex_words("a\"b c\"d");
+    check_int("a quote inside a word joins the pieces: one word", w.len, 1);
+    check_text("and keeps the space", w[0], "ab cd");
+
+    // ---- ex_path
+    check_text("a link address is kept as it is", ex_path("https://example.org/a"), "https://example.org/a");
+    check_text("a file that does not exist keeps its name", ex_path("/no/such/file.txt"), "/no/such/file.txt");
+    String real = Env::get("TMPDIR").or("/tmp") + "/exapi_test_file.txt";
+    Fs::write_text(real, "x");
+    check_true("and it is an absolute path", ex_path(real).starts_with("/"));
+    Fs::remove(real);
+
+    // ---- ex_find
+    check_text("a name with a slash that is not there", ex_find("/no/such/tool"), "");
+    check_text("a name that is not on the PATH", ex_find("no-such-tool-xyz"), "");
+    String sh1 = ex_find("sh");
+    String sh2 = ex_find("/system/bin/sh");
+    check_true("sh is on the PATH (or the system has /system/bin/sh)", sh1.len > 0 || sh2.len > 0);
+
+    // ---- the words that each call sends
+    check_text("version", Ex::version(), "cmf 0.1.120");
+    check_text("version sends 'version'", last_request(), "version");
+    check_true("toast is ok", Ex::toast("hello world ก"));
+    check_text("toast sends 'toast' and the text as one word (UTF-8 kept)", last_request(), "toast|hello world ก");
+    Ex::toast("");
+    check_text("toast with an empty text sends an empty second word", last_request(), "toast|");
+    check_true("notify", Ex::notify("Title", "the text"));
+    check_text("notify sends 3 words", last_request(), "notify|Title|the text");
+    Ex::copy("line1\nline2");
+    check_text("copy: a new line inside a word stays in the word", last_request(), "copy|line1\\nline2");
+    check_text("paste gives the text of the app", Ex::paste(), "clipboard ก text");
+    check_text("paste sends 'paste'", last_request(), "paste");
+    Ex::vibrate(250);
+    check_text("vibrate sends the milliseconds as text", last_request(), "vibrate|250");
+    Ex::torch(true);
+    check_text("torch on", last_request(), "torch|on");
+    Ex::torch(false);
+    check_text("torch off", last_request(), "torch|off");
+    Ex::awake(true);
+    check_text("awake on", last_request(), "awake|on");
+    Ex::awake(false);
+    check_text("awake off", last_request(), "awake|off");
+    check_int("battery: the percent is the first number of the answer", Ex::battery(), 87);
+    check_true("not charging without the file", !Ex::charging());
+    Fs::write_text(sock + ".chg", "1");
+    check_true("charging when the answer ends with ' charging'", Ex::charging());
+    check_int("the percent is still read with the tail", Ex::battery(), 87);
+    Fs::remove(sock + ".chg");
+    check_text("sysinfo is the text of the app", Ex::sysinfo(), "battery_pct 87\nplugged 1\ndisk /data 100 40");
+    check_text("pick sends the kind", Ex::pick("image"), "/data/x/pic.png");
+    check_text("pick: the words", last_request(), "pick|image");
+    check_text("apps", Ex::apps(), "one\ntwo");
+    Ex::launch("Camera");
+    check_text("launch", last_request(), "launch|Camera");
+    Ex::call("+66 12 345");
+    check_text("call", last_request(), "call|+66 12 345");
+    Ex::tab("ls -l");
+    check_text("tab", last_request(), "tab|ls -l");
+    Ex::popup("top");
+    check_text("popup", last_request(), "popup|top");
+    Ex::set("color", "red");
+    check_text("set sends 3 words", last_request(), "set|color|red");
+    check_text("get of a key that exists", Ex::get("color"), "blue");
+    check_text("get sends the key", last_request(), "get|color");
+    check_text("get of a key that does not exist is empty (the app said not done)", Ex::get("nokey"), "");
+    Ex::pause();
+    check_text("pause", last_request(), "pause");
+    Ex::resume();
+    check_text("resume", last_request(), "resume");
+    Ex::stop();
+    check_text("stop", last_request(), "stop");
+    Ex::exit_app();
+    check_text("exit_app sends exit", last_request(), "exit");
+    Ex::share_text("shared text");
+    check_text("share_text sends 'send' with the text", last_request(), "send|shared text");
+    Ex::open("https://example.org");
+    check_text("open of a link sends it unchanged", last_request(), "open|https://example.org");
+    Ex::share("/no/such/file.bin");
+    check_text("share of a missing file keeps the name", last_request(), "share|/no/such/file.bin");
+    Ex::apk("/no/such/app.apk");
+    check_text("apk", last_request(), "apk|/no/such/app.apk");
+    Ex::play("/no/such/song.mp3");
+    check_text("play", last_request(), "play|/no/such/song.mp3");
+    ExResult wf = Ex::wifi();
+    check_text("wifi sends 'wifi'", last_request(), "wifi");
+    check_true("wifi is an ExResult with ok", wf.ok);
+
+    // ---- the answers: not done, a long answer, no answer
+    ExResult f = Ex::ask1("fail");
+    check_true("an answer that starts with 1 is not ok", !f.ok);
+    check_text("and its text is what follows", f.text, "no");
+    ExResult big = Ex::ask1("bigtext");
+    check_true("a long answer is ok", big.ok);
+    check_int("10000 letters come in several reads", big.text.len, 10000);
+    ExResult s = Ex::ask1("silent");
+    check_true("an app that closes without an answer: not ok", !s.ok);
+    check_text("and the message", s.text, "the app gave no answer");
+    ExResult two = Ex::ask2("a", "b");
+    check_text("ask2 sends 2 words", last_request(), "a|b");
+    ExResult three = Ex::ask3("a", "b", "c");
+    check_text("ask3 sends 3 words", last_request(), "a|b|c");
+    String[] many = arr(8);
+    many.push("m"); many.push("1"); many.push("2"); many.push("3"); many.push("4");
+    ExResult mr = Ex::request(many);
+    check_text("request sends any number of words", last_request(), "m|1|2|3|4");
+    i64 before = requests();
+    Ex::toast("count");
+    check_int("each call is one request", requests(), before + 1);
+
+    // ---- no app at the address: the answer says so
+
+    // ---- shell calls (only where a shell can be found)
+    if Fs::exists(ex_shell()) {
+        check_int("system(exit 3) gives the exit code 3", Ex::system("exit 3"), 3);
+        check_int("system(true) gives 0", Ex::system("true"), 0);
+        check_text("output of echo", Ex::output("echo hi"), "hi\n");
+        check_text("output of printf with two lines", Ex::output("printf 'a\\nb'"), "a\nb");
+    }
+    // send of a tool that is not there: missing, with the command that gets it
+    ExResult miss = Ex::send("no-such-tool-xyz arg");
+    check_true("send of a missing tool: not ok", !miss.ok);
+    check_true("it says the tool is missing", miss.missing);
+    check_text("the message", miss.text, "there is no tool no-such-tool-xyz");
+    check_text("the hint", miss.hint, "cnf install no-such-tool-xyz");
+    ExResult nothing = Ex::send("");
+    check_text("send of nothing", nothing.text, "nothing to send");
+    check_true("and it is not 'missing'", !nothing.missing);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

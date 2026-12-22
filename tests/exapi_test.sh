@@ -1,0 +1,18 @@
+#!/bin/sh
+# runs tests/exapi_cases.jex against the fake app tools/ex_fake.py (a unix socket in a temporary folder; python3 needed): sh tests/exapi_test.sh   (JCMP = path of the compiler)
+# the program runs twice: with CMF_API (inside the app) and without it. The last line is PASS n/n when both runs passed.
+set -eu
+cd "$(dirname "$0")/.."
+T=$(mktemp -d); trap 'kill $SP 2>/dev/null; rm -rf "$T"' EXIT
+python3 -I tools/ex_fake.py "$T/api.sock" > /dev/null 2>&1 &
+SP=$!
+sleep 1
+J2K_PATH="$PWD/libs" "${JCMP:-jexcmp}" tests/exapi_cases.jex -o "$T/t" 2>&1 | head -5
+a=$(CMF_API="$T/api.sock" timeout 60 "$T/t" app || true)
+b=$(env -u CMF_API timeout 60 "$T/t" none || true)
+echo "$a" | sed '$d'; echo "$b" | sed '$d'
+la=$(echo "$a" | tail -1); lb=$(echo "$b" | tail -1)
+case "$la:$lb" in
+    PASS\ *:PASS\ *) na=${la#PASS }; na=${na%%/*}; nb=${lb#PASS }; nb=${nb%%/*}; echo "PASS $((na + nb))/$((na + nb))";;
+    *) echo "FAILED (app: $la; none: $lb)"; exit 1;;
+esac
