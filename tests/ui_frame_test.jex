@@ -1,0 +1,97 @@
+// the cases of the frame fingerprint of ui 0.3.0 (Ui::changed, Ui::frame_sig): step 1 of the way out of the immediate mode of <ui> (docs/ui.md). The expected values are what must hold of any fingerprint:
+// the same screen in the same state gives the same number on a second frame and in another Ui, a different word or value or colour or place gives another number, an animation that moves gives another number
+// and a screen that stands still gives the same. The drawing itself is not changed: the dots of a frame with the fingerprint are the golden dots (tests/ui_test.jex checks the widgets).
+#import <stdlib>
+#import <softcanvas>
+#import <ui>
+int n_bad = 0;
+int n_run = 0;
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+bool sound = true;
+double speed = 3.0;
+// one screen; `word` and the value of the switch are what the tests change
+void screen(Ui^ u, SoftCanvas^ sc, String word, double t, i64 style) {
+    u^.set_time(t);
+    u^.th.bgstyle = style;
+    u^.begin(sc, 400.0, 300.0);
+    u^.title(word);
+    u^.toggle("SOUND", @sound);
+    u^.slider("SPEED", @speed, 0.0, 10.0);
+    u^.end();
+}
+
+fnv main() {
+    SoftCanvas sc;
+    sc.make(400, 300);
+    Ui u;
+    u.start();
+    screen(@u, @sc, "HOME", 1.0, 0);
+    check_true("the first frame is a change", u.changed());
+    i64 first = u.frame_sig();
+    check_true("the fingerprint is not 0", first != 0);
+    screen(@u, @sc, "HOME", 1.0, 0);
+    check_true("the same screen in the same state: not a change", !u.changed());
+    check_true("and the same number", u.frame_sig() == first);
+    screen(@u, @sc, "HOME", 1.0, 0);
+    check_true("a third time: still the same", !u.changed());
+    // another Ui draws the same
+    Ui v;
+    v.start();
+    sound = true;
+    speed = 3.0;
+    screen(@v, @sc, "HOME", 1.0, 0);
+    check_true("another Ui gives the same number for the same screen", v.frame_sig() == first);
+    // a different word
+    screen(@u, @sc, "HOMF", 1.0, 0);
+    check_true("another word is a change", u.changed());
+    check_true("with another number", u.frame_sig() != first);
+    screen(@u, @sc, "HOMF", 1.0, 0);
+    check_true("and then it stands still", !u.changed());
+    // a value
+    sound = false;
+    screen(@u, @sc, "HOMF", 1.0, 0);
+    check_true("a switch that went off but no time has passed: the knob has not moved, the picture is the same", !u.changed());
+    screen(@u, @sc, "HOMF", 1.1, 0);
+    check_true("a moment later the knob is on its way: a change", u.changed());
+    for i in 0..60 { screen(@u, @sc, "HOMF", 1.2 + (double)i * 0.05, 0); }
+    screen(@u, @sc, "HOMF", 4.0, 0);
+    screen(@u, @sc, "HOMF", 4.0, 0);
+    check_true("settled: no change", !u.changed());
+    speed = 7.5;
+    screen(@u, @sc, "HOMF", 4.0, 0);
+    check_true("a slider with another value is a change", u.changed());
+    // time moves the animated background, not the still one
+    screen(@u, @sc, "HOMF", 4.0, 2);
+    screen(@u, @sc, "HOMF", 4.0, 2);
+    check_true("an animated background at the same time: no change", !u.changed());
+    screen(@u, @sc, "HOMF", 5.0, 2);
+    check_true("an animated background at another time is a change", u.changed());
+    screen(@u, @sc, "HOMF", 5.0, 0);
+    screen(@u, @sc, "HOMF", 7.0, 0);
+    check_true("a still background does not care about the time", !u.changed());
+    // a finger
+    u.touch(1, 200, 60);
+    screen(@u, @sc, "HOMF", 7.05, 0);
+    check_true("a finger down is a change (the light under it grows)", u.changed());
+    u.touch(3, 200, 60);
+    screen(@u, @sc, "HOMF", 7.1, 0);
+    check_true("a finger up is a change (the ring)", u.changed());
+    // the size of the surface changes the picture
+    SoftCanvas big;
+    big.make(800, 600);
+    Ui w;
+    w.start();
+    w.design = 400.0;
+    sound = true;
+    speed = 3.0;
+    w.set_time(1.0);
+    w.th.bgstyle = 0;
+    w.begin(@big, 800.0, 600.0);
+    w.title("HOME");
+    w.end();
+    check_true("a Ui with a design width gives a fingerprint too", w.frame_sig() != 0);
+    big.free();
+    sc.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

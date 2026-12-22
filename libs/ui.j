@@ -1,4 +1,4 @@
-// ui 0.2.2 -- the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows,   #import <ui>   (license: MPL-2.0)
+// ui 0.3.0 -- the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows,   #import <ui>   (license: MPL-2.0)
 //   using Ui;   // the short form: then write the calls without Ui::   (the full form Ui::name(...) always works)
 // gradients, glow, a background of slow moving light, a light under the finger and small animations. Immediate mode: you call the widgets every
 // frame, in the order you want them from the top down; a widget draws itself and says what happened.   #import <ui>   (license: MPL-2.0)
@@ -117,6 +117,32 @@ struct UiScale impl Canvas2d {
     void image(self, i64 pic, double x, double y, double w, double h, i64 tint) { self.c^.image(pic, x * self.k, y * self.k, w * self.k, h * self.k, tint); }
 }
 
+// 0.3.0: passes every drawing call on and adds it to a number (a fingerprint of the picture): the same picture gives the same number, so the app can tell that a frame did not change (Ui::changed)
+struct UiSig impl Canvas2d {
+    Canvas2d^ c;
+    i64 sig;
+    void init(self) { self.sig = 0; }
+    void mix(self, i64 v) { self.sig = (self.sig xor (v & 4294967295)) * 1099511628211; self.sig = (self.sig xor ((v >> 32) & 4294967295)) * 1099511628211; }
+    void mixd(self, double v) { double r = v * 64.0; if r >= 0.0 { r += 0.5; } else { r -= 0.5; } self.mix((i64)r); }
+    void begin(self) { }
+    void end(self) { }
+    void clear(self, i64 argb) { self.mix(1); self.mix(argb); self.c^.clear(argb); }
+    void rect(self, double x, double y, double w, double h, i64 argb) { self.mix(2); self.mixd(x); self.mixd(y); self.mixd(w); self.mixd(h); self.mix(argb); self.c^.rect(x, y, w, h, argb); }
+    void tri(self, double x0, double y0, double x1, double y1, double x2, double y2, i64 argb) {
+        self.mix(3); self.mixd(x0); self.mixd(y0); self.mixd(x1); self.mixd(y1); self.mixd(x2); self.mixd(y2); self.mix(argb);
+        self.c^.tri(x0, y0, x1, y1, x2, y2, argb);
+    }
+    void line(self, double x0, double y0, double x1, double y1, double width, i64 argb) {
+        self.mix(4); self.mixd(x0); self.mixd(y0); self.mixd(x1); self.mixd(y1); self.mixd(width); self.mix(argb);
+        self.c^.line(x0, y0, x1, y1, width, argb);
+    }
+    void circle(self, double cx, double cy, double r, i64 argb) { self.mix(5); self.mixd(cx); self.mixd(cy); self.mixd(r); self.mix(argb); self.c^.circle(cx, cy, r, argb); }
+    bool has_instancing(self) { return self.c^.has_instancing(); }
+    bool has_shaders(self) { return self.c^.has_shaders(); }
+    i64 load(self, String path) { return self.c^.load(path); }
+    void image(self, i64 pic, double x, double y, double w, double h, i64 tint) { self.mix(6); self.mix(pic); self.mixd(x); self.mixd(y); self.mixd(w); self.mixd(h); self.mix(tint); self.c^.image(pic, x, y, w, h, tint); }
+}
+
 struct UiTheme {
     i64 bg;                    // the top of the background
     i64 bg2;                   // the bottom of the background
@@ -179,6 +205,9 @@ struct Ui {
     double k;                  // surface dots for one unit
     UiScale sc;
     Canvas2d^ real;            // the canvas of the app
+    UiSig sg;                  // 0.3.0: the fingerprint of the frame
+    i64 last_sig;
+    bool same_frame;           // the last finished frame drew exactly what the one before drew
 
     void start(self) {
         self.theme(0);
@@ -204,6 +233,9 @@ struct Ui {
         self.fpx = 26.0;
         self.design = 0.0;
         self.sc.init();
+        self.sg.init();
+        self.last_sig = 0;
+        self.same_frame = false;
         self.k = 1.0;
         for i in 0..64 { self.hov[i] = 0.0; self.pos[i] = 0.0; }
     }
@@ -271,6 +303,9 @@ struct Ui {
             if uifx_row < 0.3 { uifx_row = 0.3; }
             if uifx_row > 1.0 { uifx_row = 1.0; }
         }
+        self.sg.c = self.c;
+        self.sg.sig = 1469598103934665603;
+        self.c = @self.sg;
         if self.auto_time {
             i64 now = Time::now_ms();
             if self.last_ms != 0 { self.dt = (double)(now - self.last_ms) / 1000.0; }
@@ -335,7 +370,12 @@ struct Ui {
         self.down = false;
         self.up = false;
         self.moving = false;
+        self.same_frame = self.sg.sig == self.last_sig;
+        self.last_sig = self.sg.sig;
     }
+    // the fingerprint of the last finished frame, and whether it is the same as the frame before (nothing moved, nothing changed): then the app may skip showing it
+    i64 frame_sig(self) { return self.last_sig; }
+    bool changed(self) { return !self.same_frame; }
     bool inside(self, double bx, double by, double bw, double bh) {
         double fx = (double)self.tx;
         double fy = (double)self.ty;
@@ -358,6 +398,8 @@ struct Ui {
         return 5.0 * self.th.scale;
     }
     void text(self, double x, double y, String s, i64 color) {
+        self.sg.mix(7); self.sg.mixd(x); self.sg.mixd(y); self.sg.mix(color); self.sg.mix(s.len);
+        for i in 0..s.len { self.sg.mix(s[i] & 255); }
         if self.fnt != null { self.fnt^.text_draw(self.real, x * self.k, y * self.k, s, self.fpx * self.k, color); return; }
         canvas_text(self.c, x, y, s, self.th.scale, color);
     }

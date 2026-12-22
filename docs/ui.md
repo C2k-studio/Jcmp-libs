@@ -194,8 +194,17 @@ draws in the units of a design width (400 dots wide, say) on a surface of any si
 
 `<ui>` is immediate mode: you call the widgets every frame and the whole picture is drawn again, even when nothing changed. This costs power on a phone and makes a static screen as expensive as a busy one. A way out, one step at a time, each with a test first:
 
-1. **Know if a frame changed** (no drawing change): `Ui` keeps a number that goes up when any widget state, text or position differs from the last frame; a test builds the same screen twice and expects the same number, then changes one value and expects a different one.
-2. **Skip the frame** when the number is the same and no animation is running (`u.needs_draw()`); a test counts the draw calls of a `SoftCanvas` over 10 identical frames: 1, not 10.
+1. **Know if a frame changed** — DONE in 0.3.0 (`u.changed()` after `u.end()`, `u.frame_sig()`; `tests/ui_frame_test.jex`):  `Ui` keeps a number that goes up when any widget state, text or position differs from the last frame; a test builds the same screen twice and expects the same number, then changes one value and expects a different one.
+2. **Skip the frame** (next step; today the app can already skip `present()` / the swap of the buffers when `!u.changed()`, which saves the transfer but not the drawing) when the number is the same and no animation is running (`u.needs_draw()`); a test counts the draw calls of a `SoftCanvas` over 10 identical frames: 1, not 10.
 3. **Dirty regions**: remember the box of each widget and redraw only the boxes that changed (compare with `<golden>`: the partial redraw must give the same dots as a full redraw).
 4. **Retained layer** (a tree of widgets that lives between frames) only if 1-3 are not enough: it is a different API and a decision of the owner.
 
+
+How to use step 1 today:
+
+```
+u.begin(c, w, h);  ... the widgets ...  u.end();
+if u.changed() { win.present(); }        // nothing moved: the picture on the screen is already right
+```
+
+The fingerprint counts every drawing call (kind, place to 1/64 of a dot, colour, the text of the words), so an animation that moves makes `changed()` true and a screen that stands still makes it false.
