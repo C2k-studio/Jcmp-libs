@@ -1,0 +1,111 @@
+// the cases of dialog (Dialog: conversations with choices in a plain text file). Expected values are worked out by hand from the file format of the header:
+// a line "== name" starts a place, "> text -> place" is a choice, any other line is shown, blank lines and lines that start with # are dropped, every line is trimmed,
+// "end" is the place that ends the talk. The files of the cases are written out in the test, so each answer can be read from the text above it.
+#import <stdlib>
+#import <dialog>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+String story() {
+    String t = "# a comment, and the next line is empty\n\n";
+    t.append("before the first place: never shown\n");
+    t.append("== start\n");
+    t.append("Lan: Good morning!\n");
+    t.append("   Lan: Did you water the field?   \n");
+    t.append("# a comment inside a place\n");
+    t.append("> Yes -> thanks\n");
+    t.append(">Not yet->remind\n");
+    t.append("== thanks\n");
+    t.append("Lan: You are kind.\n");
+    t.append("==   remind  \n");
+    t.append("Lan: Please do.\n");
+    t.append("> Ok -> end\n");
+    t.append("> Later -> start\n");
+    t.append("> this has no arrow\n");
+    return t;
+}
+
+fnv main() {
+    Dialog d = Dialog::parse(story());
+    check_int("3 places", d.places.len, 3);
+    check_text("place 0", d.places[0], "start");
+    check_text("place 1", d.places[1], "thanks");
+    check_text("place 2 (the name is trimmed)", d.places[2], "remind");
+    check_int("find thanks", d.find("thanks"), 1);
+    check_int("find a missing place", d.find("nowhere"), 0 - 1);
+    check_true("a new dialog is over (nothing started)", d.over());
+
+    check_true("go(start)", d.go("start"));
+    check_true("after go the talk is not over", !d.over());
+    check_int("start: 2 lines (the comment and the empty line are dropped)", d.lines.len, 2);
+    check_text("start: line 0", d.lines[0], "Lan: Good morning!");
+    check_text("start: line 1 (trimmed)", d.lines[1], "Lan: Did you water the field?");
+    check_int("start: 2 choices", d.choices.len, 2);
+    check_text("choice 0", d.choices[0], "Yes");
+    check_text("choice 1 (no blanks round the arrow)", d.choices[1], "Not yet");
+    check_text("target 0", d.targets[0], "thanks");
+    check_text("target 1", d.targets[1], "remind");
+    check_true("choose(5) is refused", !d.choose(5));
+    check_true("choose(-1) is refused", !d.choose(0 - 1));
+    check_int("a refused choice changes nothing: still 2 lines", d.lines.len, 2);
+    check_true("choose(0)", d.choose(0));
+    check_int("thanks: 1 line", d.lines.len, 1);
+    check_text("thanks: the line", d.lines[0], "Lan: You are kind.");
+    check_int("thanks: no choices", d.choices.len, 0);
+    check_true("a place with no choices is not 'over' by itself (the loop of the header stops on 0 choices)", !d.over());
+    check_true("choose on a place without choices is refused", !d.choose(0));
+
+    check_true("go(remind)", d.go("remind"));
+    check_int("remind: 1 line", d.lines.len, 1);
+    check_int("remind: 2 choices (the one without an arrow is not a choice)", d.choices.len, 2);
+    check_text("remind: choice 0", d.choices[0], "Ok");
+    check_text("remind: target 0 is end", d.targets[0], "end");
+    check_true("choose(1) goes back to start", d.choose(1));
+    check_text("back at start: line 0", d.lines[0], "Lan: Good morning!");
+    check_true("go(remind) again", d.go("remind"));
+    check_true("choose(0) = end is accepted", d.choose(0));
+    check_true("the talk is over", d.over());
+    check_int("and nothing is shown", d.lines.len + d.choices.len, 0);
+
+    check_true("go(end) is accepted", d.go("end"));
+    check_true("go to a place that is not there is refused", !d.go("nowhere"));
+    check_true("and the talk is over", d.over());
+    check_int("and nothing is shown", d.lines.len, 0);
+
+    // check(): the first choice that goes nowhere
+    check_text("this story has a choice without an arrow", d.check(), "a choice without ->: > this has no arrow");
+    Dialog good = Dialog::parse("== a\nhi\n> go -> b\n> stop -> end\n== b\nbye\n");
+    check_text("a good story checks clean", good.check(), "");
+    Dialog bad = Dialog::parse("== a\nhi\n> go -> missing\n");
+    check_text("a choice to a missing place", bad.check(), "no place called missing");
+    Dialog bad2 = Dialog::parse("== a\n> x -> b\n== b\n> y -> c\n");
+    check_text("the first bad one is reported (c is missing)", bad2.check(), "no place called c");
+
+    // Windows line ends
+    Dialog crlf = Dialog::parse("== a\r\nhello\r\n> go -> b\r\n== b\r\nbye\r\n");
+    check_true("CRLF: go(a)", crlf.go("a"));
+    check_text("CRLF: the line has no CR", crlf.lines[0], "hello");
+    check_text("CRLF: the target has no CR", crlf.targets[0], "b");
+    check_true("CRLF: choose(0)", crlf.choose(0));
+    check_text("CRLF: bye", crlf.lines[0], "bye");
+
+    // the same place twice: the first one counts; an empty text; a place with nothing in it
+    Dialog twice = Dialog::parse("== a\nfirst\n== a\nsecond\n");
+    twice.go("a");
+    check_text("a place written twice: the first is used", twice.lines[0], "first");
+    Dialog empty = Dialog::parse("");
+    check_int("an empty text has no places", empty.places.len, 0);
+    check_true("go on an empty text is refused", !empty.go("a"));
+    check_text("an empty text checks clean", empty.check(), "");
+    Dialog hollow = Dialog::parse("== a\n== b\nx\n");
+    check_true("go(a) on a place with no lines", hollow.go("a"));
+    check_int("it shows nothing", hollow.lines.len, 0);
+    check_int("and has no choices", hollow.choices.len, 0);
+    Dialog arrow = Dialog::parse("== a\n> x -> y -> z\n== y -> z\nhi\n");
+    check_text("the first arrow splits the choice: the target is y -> z", arrow.check(), "");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

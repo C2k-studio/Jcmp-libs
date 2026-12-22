@@ -1,0 +1,109 @@
+// the cases of shaders (ShaderFile, shader_dir, shader_expand). The library only makes text, so the expected values are worked out by hand from its rules (written in the head of
+// shaders.j): each line of a file is written out with a new line after it (the empty piece after the last new line of a file too), an #include line is replaced by the text of that file
+// (looked up beside the including file) and a new line, #define lines go right after the #version line, or at the top when there is none, an include loop stops at depth 8.
+// The files are written to a folder under $TMPDIR.
+#import <stdlib>
+#import <shaders>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    // ---- shader_dir: everything up to and with the last slash
+    check_text("dir of a/b/c.frag", shader_dir("a/b/c.frag"), "a/b/");
+    check_text("dir of /c.frag", shader_dir("/c.frag"), "/");
+    check_text("dir of c.frag (no slash)", shader_dir("c.frag"), "");
+    check_text("dir of a/", shader_dir("a/"), "a/");
+    check_text("dir of nothing", shader_dir(""), "");
+
+    String dir = Env::get("TMPDIR").or("/tmp") + "/shaders_test_dir";
+    Dir::make_all(dir);
+    String main_p = dir + "/main.frag";
+    String common_p = dir + "/common.glsl";
+    Fs::write_text(common_p, "float f() { return 1.0; }\n");
+    Fs::write_text(main_p, "#version 300 es\n#include \"common.glsl\"\nvoid main() {}\n");
+
+    ShaderFile s = ShaderFile::make(main_p);
+    check_true("the file is read", s.ok);
+    check_text("no error", s.error, "");
+    // lines of main: "#version 300 es", the include, "void main() {}", "" -> each + \n; the include = lines of common ("float f()..", "") each + \n, then + \n
+    check_text("the include is written in (blank lines come from the empty pieces after the last new lines)", s.text(), "#version 300 es\nfloat f() { return 1.0; }\n\n\nvoid main() {}\n\n");
+    check_int("two files were read", s.names.len, 2);
+    check_text("name 0 is the main file", s.names[0], main_p);
+    check_text("name 1 is the include (looked up beside the main file)", s.names[1], common_p);
+
+    // ---- define: after the #version line; a second define of a name replaces the value
+    s.define("TILE", "16");
+    s.define("USE_FOG", "1");
+    check_text("two defines go after the #version line", s.text(), "#version 300 es\n#define TILE 16\n#define USE_FOG 1\nfloat f() { return 1.0; }\n\n\nvoid main() {}\n\n");
+    s.define("TILE", "32");
+    check_text("a define of the same name replaces it", s.text(), "#version 300 es\n#define TILE 32\n#define USE_FOG 1\nfloat f() { return 1.0; }\n\n\nvoid main() {}\n\n");
+    check_int("still two defines", s.def_names.len, 2);
+
+    // a file with no #version line: the defines are at the top
+    String plain_p = dir + "/plain.frag";
+    Fs::write_text(plain_p, "void main() {}\n");
+    ShaderFile p = ShaderFile::make(plain_p);
+    check_text("no defines: the text is the source", p.text(), "void main() {}\n\n");
+    p.define("A", "1");
+    check_text("no #version: the defines are first", p.text(), "#define A 1\nvoid main() {}\n\n");
+    // #version with leading blanks is still the version line (the line is trimmed)
+    String ver_p = dir + "/ver.frag";
+    Fs::write_text(ver_p, "  #version 310 es\nprecision highp float;\n");
+    ShaderFile v = ShaderFile::make(ver_p);
+    v.define("B", "2");
+    check_text("an indented #version line counts", v.text(), "  #version 310 es\n#define B 2\nprecision highp float;\n\n");
+
+    // ---- changed / reload
+    check_true("unchanged files: changed() is false", !s.changed());
+    Fs::write_text(common_p, "float f() { return 2.0; }\n");
+    check_true("an included file changed: changed() is true", s.changed());
+    s.reload();
+    check_true("after reload: changed() is false", !s.changed());
+    check_text("after reload the new text is in", s.text(), "#version 300 es\n#define TILE 32\n#define USE_FOG 1\nfloat f() { return 2.0; }\n\n\nvoid main() {}\n\n");
+    Fs::write_text(common_p, "float f() { return 2.0; }\n");
+    check_true("the same text written again is not a change", !s.changed());
+    Fs::remove(common_p);
+    check_true("an included file that is gone: changed() is true", s.changed());
+    s.reload();
+    check_true("reload with the include gone: not ok", !s.ok);
+    check_text("the error names the file", s.error, "cannot read " + common_p);
+
+    // ---- errors
+    ShaderFile missing = ShaderFile::make(dir + "/none.frag");
+    check_true("a missing file: not ok", !missing.ok);
+    check_text("a missing file: the error", missing.error, "cannot read " + dir + "/none.frag");
+    check_text("a missing file: no text", missing.text(), "");
+    String loop_p = dir + "/loop.frag";
+    Fs::write_text(loop_p, "#include \"loop.frag\"\n");
+    ShaderFile lp = ShaderFile::make(loop_p);
+    check_true("an include loop: not ok", !lp.ok);
+    check_text("an include loop: the error (depth 9 is the first over 8)", lp.error, "too many nested #include (a loop?) at " + loop_p);
+    String bad_p = dir + "/bad.frag";
+    Fs::write_text(bad_p, "void a() {}\n#include common.glsl\n");
+    ShaderFile bd = ShaderFile::make(bad_p);
+    check_true("an include without quotes: not ok", !bd.ok);
+    check_text("the error has the file and the line", bd.error, "bad #include in " + bad_p + " line 2");
+    // a include chain a -> b -> c is read as far as it goes, in order
+    Fs::write_text(dir + "/c.glsl", "C\n");
+    Fs::write_text(dir + "/b.glsl", "B\n#include \"c.glsl\"\n");
+    Fs::write_text(dir + "/a.glsl", "A\n#include \"b.glsl\"\nZ\n");
+    ShaderFile ch = ShaderFile::make(dir + "/a.glsl");
+    check_true("a chain of includes is ok", ch.ok);
+    check_int("3 files read", ch.names.len, 3);
+    // c = "C\n\n"; b = "B\n" + c + "\n" + "\n" = "B\nC" + 4 new lines; a = "A\n" + b + "\n" + "Z\n" + "\n": after C there are 5 new lines
+    check_text("the text of the chain", ch.text(), "A\nB\nC\n\n\n\n\nZ\n\n");
+    // an include in a folder beside: "sub/x.glsl" included from main is looked up in main's folder
+    Dir::make_all(dir + "/sub");
+    Fs::write_text(dir + "/sub/x.glsl", "X\n#include \"y.glsl\"\n");
+    Fs::write_text(dir + "/sub/y.glsl", "Y\n");
+    Fs::write_text(dir + "/m.glsl", "#include \"sub/x.glsl\"\n");
+    ShaderFile sub = ShaderFile::make(dir + "/m.glsl");
+    check_true("a nested include is looked up beside the file that includes it (sub/y.glsl)", sub.ok);
+    // y = "Y\n\n"; x = "X\n" + y + "\n" + "\n" = "X\nY" + 4 new lines; m = x + "\n" + "\n": after Y there are 6 new lines
+    check_text("its text", sub.text(), "X\nY\n\n\n\n\n\n");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
