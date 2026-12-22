@@ -37,6 +37,7 @@ ease 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ease
 example 1.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/example.j 69828d47593bb8eff8a997d928091281f4f455d99bd6464f3805024cbb590764
 exapi 0.1.7 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/exapi.j ce25a47290ad29ca78816bfa9c137953d1414209d459c3b1f47aad97f954fc57
 font 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/font.j 85ac0d4dcce3ae8dc3d9177d4114b36937da0166687e7c24ec80a3cbb68aa258
+fuzzy 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/fuzzy.j 2b0c6efaf9c8e2216379d6705ecfb9c4f7bfa9faa1fdc1685fca3d5cc3c2bf66
 gamej 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
 gamelib 0.3.8 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gamelib.j b40c581dcb7b395cd5eef381f4bf973b0e72528e12f3d3fa5b6bacd2c46a0ee2
 geom 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/geom.j 3cfcaacdc314ebcb60443a1fb7d853f4d787da519ed0dd7ad4a900ef18d2d743

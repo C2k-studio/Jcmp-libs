@@ -1,0 +1,16 @@
+// how much two texts look alike, and "did you mean"
+#import <stdlib>
+#import <fuzzy>
+
+fnv main() {
+    jout << "distance kitten sitting: " << Fuzzy::distance("kitten", "sitting") << "\n";
+    jout << "swap ca ac: " << Fuzzy::osa("ca", "ac") << "\n";
+    jout << "ratio: " << Fuzzy::ratio("kitten", "sitting") << "\n";
+    jout << "jaro-winkler martha marhta: " << Fuzzy::jaro_winkler("martha", "marhta") << "\n";
+    String[] commands = arr(3);
+    commands.push("build");
+    commands.push("install");
+    commands.push("remove");
+    i64 k = Fuzzy::closest("instal", commands, 2);
+    jout << "did you mean: " << commands[k] << "\n";
+}
