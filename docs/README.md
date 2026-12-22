@@ -60,6 +60,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<glapp>`](glapp.md) | 0.2.1 | a game that is a shared library inside an Android app: the app (a GLSurfaceView) owns the screen and the OpenGL ES context |
 | [`<glcanvas>`](glcanvas.md) | 0.2.3 | the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call |
 | [`<glob>`](glob.md) | 0.2.1 | does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)? |
+| [`<golden>`](golden.md) | 0.1.0 | golden pictures to compare every drawing backend |
 | [`<gpu>`](gpu.md) | 0.2.7 | the graphics chip through the Jaric app |
 | [`<graph>`](graph.md) | 0.1.0 | shortest ways, order of tasks, groups and the cheapest tree on a graph |
 | [`<heap>`](heap.md) | 0.1.1 | alloc and free on a machine without an OS: blocks of any size from the heap range of a #target, and free one at a time (first fit, neighbours are joined) |

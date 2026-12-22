@@ -1,0 +1,65 @@
+// the golden test of the backend SoftCanvas: every scene of <golden> is drawn at 64 x 48 and must be the same, dot for dot, as the reference picture tests/golden/NAME_64x48.ppm (made by tests/golden_make.jex,
+// checked by hand places in tests/golden_places_test.py). Also: drawing twice gives the same dots (the drawing has no hidden state), the picture of a smaller canvas is not the picture of a bigger one cut out
+// (the scenes follow the size), and Golden::diff / to_ppm / from_ppm themselves (a changed dot is found, a picture goes to a file and back).
+#import <stdlib>
+#import <softcanvas>
+#import <golden>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+SoftCanvas make(i64 w, i64 h) { SoftCanvas sc; sc.make(w, h); return sc; }
+
+fnv main() {
+    for k in 0..Golden::scenes() {
+        String name = Golden::scene_name(k);
+        SoftCanvas sc;
+        sc.make(64, 48);
+        Golden::draw(@sc, k, 64, 48);
+        Result<String, Error> r = Fs::read_bytes("tests/golden/" + name + "_64x48.ppm");
+        if r.is_err() { jout << "FAIL the reference tests/golden/" << name << "_64x48.ppm is missing\n"; n_bad += 1; n_run += 1; sc.free(); continue; }
+        i64 w = 0;
+        i64 h = 0;
+        i64[] ref = Golden::from_ppm(r.take(), @w, @h);
+        check_int(name + ": the reference is 64 x 48", w * 1000 + h, 64048);
+        check_int(name + ": dots that differ from the reference", Golden::diff(sc.px, ref, 0), 0);
+        SoftCanvas again;
+        again.make(64, 48);
+        Golden::draw(@again, k, 64, 48);
+        check_int(name + ": drawn a second time on a new canvas: the same", Golden::diff(sc.px, again.px, 0), 0);
+        Golden::draw(@sc, k, 64, 48);
+        check_int(name + ": drawn a second time on the same canvas (it is cleared first): the same", Golden::diff(sc.px, again.px, 0), 0);
+        again.free();
+        sc.free();
+    }
+    // the size is followed: 32 x 24 is not the corner of 64 x 48
+    SoftCanvas small;
+    small.make(32, 24);
+    Golden::draw(@small, 0, 32, 24);
+    i64 inside = small.get(8, 6);
+    check_int("a 32 x 24 canvas: the box is at (4..16, 3..9): the dot (8, 6) is the box colour", inside, 0xFFFFC83C);
+    small.free();
+    // the helpers
+    i64[] a = arr(4);
+    a.push(0xFF102030); a.push(0xFF405060); a.push(0xFF708090); a.push(0xFFA0B0C0);
+    i64[] b = arr(4);
+    b.push(0xFF102030); b.push(0xFF405062); b.push(0xFF708090); b.push(0xFFA0B0C0);
+    check_int("diff of the same", Golden::diff(a, a, 0), 0);
+    check_int("diff with one channel off by 2 and tol 0", Golden::diff(a, b, 0), 1);
+    check_int("diff with that channel off by 2 and tol 2", Golden::diff(a, b, 2), 0);
+    i64[] c = arr(3);
+    c.push(1); c.push(2); c.push(3);
+    check_int("diff of lists of different lengths is -1", Golden::diff(a, c, 0), 0 - 1);
+    String ppm = Golden::to_ppm(a, 2, 2);
+    check_int("a 2 x 2 picture is 11 + 12 bytes", ppm.len, 11 + 12);
+    i64 w2 = 0;
+    i64 h2 = 0;
+    i64[] back = Golden::from_ppm(ppm, @w2, @h2);
+    check_int("it comes back 2 x 2", w2 * 10 + h2, 22);
+    check_int("with the same dots", Golden::diff(a, back, 0), 0);
+    i64[] none = Golden::from_ppm("P5\n2 2\n255\nabcd", @w2, @h2);
+    check_int("a P5 file is not read", none.len, 0);
+    i64[] cut = Golden::from_ppm("P6\n2 2\n255\nabc", @w2, @h2);
+    check_int("a file that is cut short is not read", cut.len, 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

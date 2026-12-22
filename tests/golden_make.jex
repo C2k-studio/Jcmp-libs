@@ -1,0 +1,13 @@
+// makes the reference pictures tests/golden/NAME_WxH.ppm with SoftCanvas (run once, then look at them and run tests/golden_places_test.py): jexcmp tests/golden_make.jex -o golden_make && ./golden_make
+#import <stdlib>
+#import <softcanvas>
+#import <golden>
+fnv main() {
+    for k in 0..Golden::scenes() {
+        SoftCanvas sc;
+        sc.make(64, 48);
+        Golden::draw(@sc, k, 64, 48);
+        Fs::write_text("tests/golden/" + Golden::scene_name(k) + "_64x48.ppm", Golden::to_ppm(sc.px, 64, 48));
+        sc.free();
+    }
+}

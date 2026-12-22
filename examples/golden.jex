@@ -1,0 +1,16 @@
+// draw a scene of <golden> on a backend and compare it with the reference picture
+#import <stdlib>
+#import <softcanvas>
+#import <golden>
+
+fnv main() {
+    SoftCanvas sc;
+    sc.make(64, 48);
+    Golden::draw(@sc, 0, 64, 48);
+    Result<String, Error> r = Fs::read_bytes("tests/golden/shapes_64x48.ppm");
+    i64 w = 0;
+    i64 h = 0;
+    i64[] ref = Golden::from_ppm(r.take(), @w, @h);
+    jout << "scene " << Golden::scene_name(0) << ", reference " << w << "x" << h << ", dots that differ: " << Golden::diff(sc.px, ref, 0) << "\n";
+    sc.free();
+}
