@@ -1,0 +1,29 @@
+// a lock, and a barrier: 4 threads count together, wait for each other, and one of them reports
+#import <stdlib>
+#import <cpu>
+#import <atomics>
+#import <sync>
+
+i64[] shared;
+Barrier bar;
+
+void worker(void^ arg) {
+    for i in 0..1000 {
+        Sync::lock(@shared[0]);
+        shared[1] += 1;
+        Sync::unlock(@shared[0]);
+    }
+    if bar.wait() { jout << "all 4 threads are done counting: " << shared[1] << "\n"; }
+}
+
+fnv main() {
+    shared = arr(2);
+    shared.push(0);
+    shared.push(0);
+    bar = Barrier::make(4);
+    Thread ts[4];
+    for k in 0..4 { ts[k] = Thread::create(worker, (void^)k); }
+    for k in 0..4 { ts[k].join(); }
+    bar.free();
+    shared.free();
+}

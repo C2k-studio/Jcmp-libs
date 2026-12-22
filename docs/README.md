@@ -111,6 +111,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<sprite>`](sprite.md) | 0.1.4 | pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled |
 | [`<spritebatch>`](spritebatch.md) | 0.1.3 | many sprites drawn in order: a texture atlas and a batch |
 | [`<stats>`](stats.md) | 0.9.188 | numbers about a list of numbers |
+| [`<sync>`](sync.md) | 0.1.0 | locks, semaphores, condition variables and barriers for threads |
 | [`<table>`](table.md) | 0.1.2 | print rows of text in tidy columns (for tools and for the console of a game) |
 | [`<tasks>`](tasks.md) | 0.1.3 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
 | [`<telegram>`](telegram.md) | 0.1.3 | a bot of Telegram in Jex |
