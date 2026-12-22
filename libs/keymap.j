@@ -1,8 +1,8 @@
-// keymap 0.1.0 -- say what a key does by a name, so the player can change the keys.   #import <keymap>   (license: MPL-2.0)
+// keymap 0.1.1 -- say what a key does by a name, so the player can change the keys.   #import <keymap>   (license: MPL-2.0)
 //   KeyMap k = KeyMap::make();
 //   k.bind("left", 'a');  k.bind("left", 260);  k.bind("quit", 'q');      // 257 up 258 down 259 right 260 left (Input::key)
 //   String act = k.action(Input::key());          // "" when the key does nothing
-//   k.load("left = a, left\nquit = q, esc\n");     // lines "action = key, key"; keys: a letter or a digit, or up down left right enter esc space tab backspace
+//   k.load("left = a, left\nquit = q, esc\n");     // lines "action = key, key"; keys: a letter or a digit, or up down left right enter esc space tab backspace comma
 //   String file = k.text();                       // the same form, to save
 #import <stdlib>
 
@@ -40,6 +40,7 @@ struct KeyMap {
         if name == "space" { return 32; }
         if name == "tab" { return 9; }
         if name == "backspace" { return 127; }
+        if name == "comma" { return 44; }          // the comma has a name because the list of keys is split on commas
         return 0 - 1;
     }
     static String name_of(i64 key) {
@@ -52,6 +53,7 @@ struct KeyMap {
         if key == 32 { return "space"; }
         if key == 9 { return "tab"; }
         if key == 127 { return "backspace"; }
+        if key == 44 { return "comma"; }
         String s = "";
         s.push((char)key);
         return s;

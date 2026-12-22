@@ -28,7 +28,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.1 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
 | [`<cpuinfo>`](cpuinfo.md) | 0.1.1 | what CPU the program runs on |
-| [`<csvx>`](csvx.md) | 0.1.0 | read and write comma-separated text |
+| [`<csvx>`](csvx.md) | 0.1.1 | read and write comma-separated text |
 | [`<datetime>`](datetime.md) | 0.1.0 | ISO 8601 dates with fixed UTC offsets |
 | [`<deflate>`](deflate.md) | 0.1.2 | CRC-32, DEFLATE and gzip |
 | [`<detect>`](detect.md) | 0.1.1 | motion, a colour and edges in a picture of plain pixels |
@@ -55,7 +55,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<jobs>`](jobs.md) | 0.1.3 | run many small jobs on several threads |
 | [`<jpeg>`](jpeg.md) | 0.1.1 | reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers) |
 | [`<kdf>`](kdf.md) | 0.1.1 | passwords to keys: PBKDF2 (RFC 8018) with HMAC-SHA-256 / 384 / 512 |
-| [`<keymap>`](keymap.md) | 0.1.0 | say what a key does by a name, so the player can change the keys |
+| [`<keymap>`](keymap.md) | 0.1.1 | say what a key does by a name, so the player can change the keys |
 | [`<kvstore>`](kvstore.md) | 0.1.0 | a small key-value store in one file (an append-only log) |
 | [`<lists>`](lists.md) | 0.1.1 | the things done to a list again and again: add up, find, turn round, no doubles, join |
 | [`<llama>`](llama.md) | 0.2.3 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |

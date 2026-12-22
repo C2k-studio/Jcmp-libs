@@ -62,7 +62,7 @@ fnv main() {
     check("write: <a,b><c>", csv_write_line(mk(2, "a,b", "c", "")), "\"a,b\",c");
     check("write: <say \"hi\"><x>", csv_write_line(mk(2, "say \"hi\"", "x", "")), "\"say \"\"hi\"\"\",x");
     check("write: <line1\\nline2>", csv_write_line(mk(1, "line1\nline2", "", "")), "\"line1\nline2\"");
-    check("write: <> KNOWN BUG (Python and the csv writers quote a lone empty field so that the line is not blank)", csv_write_line(mk(1, "", "", "")), "\"\"");
+    check("write: <> (a lone empty field is quoted, as Python csv does, so that the line is not blank)", csv_write_line(mk(1, "", "", "")), "\"\"");
     check("write: <><>", csv_write_line(mk(2, "", "", "")), ",");
     check("write: <a><><c>", csv_write_line(mk(3, "a", "", "c")), "a,,c");
     check("write: < a >< >", csv_write_line(mk(2, " a ", " ", "")), " a , ");
@@ -91,7 +91,6 @@ fnv main() {
             for z in 0..np { s += piece[(seed >> (q * 7 + z * 3 + 5)) % 8]; }
             f.push(s);
         }
-        if nf == 1 && f[0].len == 0 { continue; }   // a lone empty field is a separate case (see the KNOWN BUG line)
         String[] back = csv_parse_line(csv_write_line(f));
         if back.len != f.len { round_ok = false; } else { for q in 0..f.len { if back[q] != f[q] { round_ok = false; } } }
         tried += 1;

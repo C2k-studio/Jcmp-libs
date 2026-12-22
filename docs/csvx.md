@@ -1,6 +1,6 @@
 # `<csvx>` — comma-separated text: read and write
 
-Version 0.1.0 · source: [`libs/csvx.j`](../libs/csvx.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/csvx.j`](../libs/csvx.j) · license MPL-2.0
 
 ## Install and use
 
@@ -23,7 +23,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-csvx 0.1.0 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
+csvx 0.1.1 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
 needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 String[] f = csv_parse_line("a,\"b,c\"");     // a | b,c
 String line = csv_write_line(f);              // a,"b,c"

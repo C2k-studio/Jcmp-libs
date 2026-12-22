@@ -1,4 +1,4 @@
-// csvx 0.1.0 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
+// csvx 0.1.1 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   String[] f = csv_parse_line("a,\"b,c\"");     // a | b,c
 //   String line = csv_write_line(f);              // a,"b,c"
@@ -55,6 +55,7 @@ String[] csv_parse_line(String line) {
     return out;
 }
 String csv_write_line(String[] fields) {
+    if fields.len == 1 && fields[0].len == 0 { return "\"\""; }   // a lone empty field is quoted: an empty line would be read as no row (csv of Python does the same)
     String out = "";
     for i in 0..fields.len {
         if i > 0 { out.push(','); }

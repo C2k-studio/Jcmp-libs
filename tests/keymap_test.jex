@@ -10,6 +10,12 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 #import <keymap>
 
+String c_text() {
+    KeyMap k = KeyMap::make();
+    k.bind("x", 44);
+    return k.text();
+}
+
 fnv main() {
     check_int("code up", KeyMap::code("up"), 257);
     check_int("code down", KeyMap::code("down"), 258);
@@ -80,11 +86,14 @@ fnv main() {
     t.bind("left", 260);
     check("text groups the keys of one action in the order of first use", t.text(), "left = a, left\nquit = q\n");
     check("text of an empty map", KeyMap::make().text(), "");
+    check_int("code comma", KeyMap::code("comma"), 44);
+    check("name_of 44", KeyMap::name_of(44), "comma");
+    check("a bound comma is written as the word", c_text(), "x = comma\n");
 
     // property: every printable key (33 .. 126) and the named ones keep their name through code(name_of(key)); the comma is the one that does not (see below)
     bool names_ok = true;
     for key in 33..127 { if KeyMap::code(KeyMap::name_of(key)) != key { names_ok = false; } }
-    check_true("property: code(name_of(key)) = key for 33 .. 126 (94 keys)", names_ok);
+    check_true("property: code(name_of(key)) = key for 33 .. 126 (94 keys, the comma too)", names_ok);
     bool named_ok = true;
     i64[] named = arr(10);
     named.push(257); named.push(258); named.push(259); named.push(260); named.push(10); named.push(27); named.push(32); named.push(9); named.push(127);
@@ -97,7 +106,6 @@ fnv main() {
     act.push("a1"); act.push("b2"); act.push("c3");
     i64 bound = 0;
     for key in 33..127 {
-        if key == 44 { continue; }
         big.bind(act[key % 3], key);
         bound += 1;
     }
@@ -107,15 +115,15 @@ fnv main() {
     check_int("property: the saved text loads with no bad word", back.load(big.text()), 0);
     bool same = true;
     for key in 0..300 { if back.action(key) != big.action(key) { same = false; } }
-    check_true("property: text() then load() gives the same action for keys 0 .. 299 (93 printable keys and two named)", same);
-    check_int("property: 93 printable keys were bound", bound, 93);
+    check_true("property: text() then load() gives the same action for keys 0 .. 299 (94 printable keys and two named)", same);
+    check_int("property: 94 printable keys were bound", bound, 94);
 
     // the comma as a key: text() writes "x = ," and load() splits on the comma, so the key is lost
     KeyMap c = KeyMap::make();
     c.bind("x", 44);
     KeyMap c2 = KeyMap::make();
     c2.load(c.text());
-    check("KNOWN BUG a key that is the comma does not survive text() then load()", c2.action(44), "x");
+    check("a key that is the comma survives text() then load() (it is written as the word comma)", c2.action(44), "x");
 
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

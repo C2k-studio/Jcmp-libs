@@ -1,6 +1,6 @@
 # `<keymap>` — say what a key does by a name, so the player can change the keys
 
-Version 0.1.0 · source: [`libs/keymap.j`](../libs/keymap.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/keymap.j`](../libs/keymap.j) · license MPL-2.0
 
 ## Install and use
 
@@ -31,11 +31,11 @@ String act = k.action(Input::key());              // "left", "quit", or "" for a
 ## About (the header of the library)
 
 ```
-keymap 0.1.0 -- say what a key does by a name, so the player can change the keys.   #import <keymap>   (license: MPL-2.0)
+keymap 0.1.1 -- say what a key does by a name, so the player can change the keys.   #import <keymap>   (license: MPL-2.0)
 KeyMap k = KeyMap::make();
 k.bind("left", 'a');  k.bind("left", 260);  k.bind("quit", 'q');      // 257 up 258 down 259 right 260 left (Input::key)
 String act = k.action(Input::key());          // "" when the key does nothing
-k.load("left = a, left\nquit = q, esc\n");     // lines "action = key, key"; keys: a letter or a digit, or up down left right enter esc space tab backspace
+k.load("left = a, left\nquit = q, esc\n");     // lines "action = key, key"; keys: a letter or a digit, or up down left right enter esc space tab backspace comma
 String file = k.text();                       // the same form, to save
 ```
 
