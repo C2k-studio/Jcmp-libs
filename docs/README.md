@@ -16,6 +16,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<anim>`](anim.md) | 0.9.1 | the animations of the terminal as PURE functions (a frame is a String; nothing is written here) |
 | [`<animsfx>`](animsfx.md) | 0.4.0 | the sounds of the animations, made in code (no sound files): a sound is a few tones, sweeps and beeps put together and written as a WAV file |
 | [`<ansi>`](ansi.md) | 0.1.2 | colours, the cursor, a progress bar and questions for programs in a terminal |
+| [`<app>`](app.md) | 0.1.0 | screens, events, timers and settings for an app |
 | [`<args>`](args.md) | 0.1.2 | read the command line of a tool without writing the loop again: flags, options with a value, plain words |
 | [`<astar>`](astar.md) | 0.2.1 | the shortest way on a grid of tiles (A*): for characters that walk around walls |
 | [`<atomics>`](atomics.md) | 0.1.0 | the whole set of atomic operations on a whole number that threads share |

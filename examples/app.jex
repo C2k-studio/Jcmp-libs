@@ -1,0 +1,26 @@
+// a whole session of an app played by hand: screens, a timer, back, settings
+#import <stdlib>
+#import <app>
+
+fnv main() {
+    App a = App::make("demo");
+    a.set_dir("/tmp/jex-app-demo");
+    a.push("home");
+    a.every(500, "clock");
+    a.tick(0);
+    a.post("tap", "open", 10, 20);
+    a.tick(1200);
+    while a.next() {
+        jout << a.kind << " " << a.event_name() << "\n";
+        String who = a.event_name();
+        if a.kind == "tap" && who == "open" { a.push("editor"); }
+    }
+    jout << "screen: " << a.screen() << ", depth " << a.depth() << "\n";
+    a.set("theme", "dark");
+    a.save();
+    a.back();
+    jout << "after back: " << a.screen() << "\n";
+    a.back();
+    jout << "running: " << a.running() << "\n";
+    a.free();
+}

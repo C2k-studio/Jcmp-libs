@@ -1,0 +1,125 @@
+// the cases of app. Whole sessions are played by hand (the time is told with tick, the events are posted), so the expected values are worked out on paper: the order of events, which timer fires at
+// which time, the screens after push / pop / replace / back, the end of the app, settings saved to a folder and read again, the limits (1024 events, 64 timers).
+#import <stdlib>
+#import <app>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+// all the waiting events as "kind:name:x " 
+String drain(App^ a) { String s = ""; while a^.next() { s = s + a^.kind + ":" + a^.event_name() + ":" + stg(a^.x) + " "; } return s; }
+
+fnv main() {
+    App a = App::make("apptest");
+    check_text("a new app has the event start", drain(@a), "start::0 ");
+    check_true("and it runs", a.running());
+    check_int("no screen yet", a.depth(), 0);
+    check_text("the screen of an empty stack is empty", a.screen(), "");
+    a.push("home");
+    a.push("editor");
+    check_text("the top is editor", a.screen(), "editor");
+    check_int("two screens", a.depth(), 2);
+    a.replace("viewer");
+    check_text("replace changes the top", a.screen(), "viewer");
+    check_int("still two", a.depth(), 2);
+    check_true("pop gives true", a.pop());
+    check_text("home is back", a.screen(), "home");
+    check_true("pop of the last screen is refused", !a.pop());
+    check_text("home stays", a.screen(), "home");
+    // events in order
+    a.post("tap", "open", 10, 20);
+    a.post("key", "a", 97, 0);
+    check_int("two waiting", a.waiting(), 2);
+    check_text("in the order of posting", drain(@a), "tap:open:10 key:a:97 ");
+    check_int("none waiting", a.waiting(), 0);
+    check_true("next of an empty queue is false", !a.next());
+    check_true("again", !a.next());
+    a.post("tap", "x", 1, 2);
+    check_text("the queue works again after it was emptied", drain(@a), "tap:x:1 ");
+    // timers
+    a.tick(1000);
+    check_int("the first timer has the number 0", a.every(100, "clock"), 0);
+    check_int("the second has 1", a.after(250, "once"), 1);
+    check_int("a negative time is refused", a.after(0 - 5, "bad"), 0 - 1);
+    check_int("every of 0 is refused", a.every(0, "bad"), 0 - 1);
+    a.tick(1050);
+    check_text("nothing is due at 1050", drain(@a), "");
+    a.tick(1100);
+    check_text("the clock fires at 1100", drain(@a), "timer:clock:0 ");
+    a.tick(1260);
+    check_text("at 1260: clock at 1200, then once at 1250 (earliest first)", drain(@a), "timer:clock:0 timer:once:1 ");
+    a.tick(1310);
+    check_text("clock at 1300; once does not come again", drain(@a), "timer:clock:0 ");
+    a.tick(1000);
+    check_text("the time does not go back", drain(@a), "");
+    a.tick(1700);
+    check_text("late by 4 periods: one event for each (1400 1500 1600 1700)", drain(@a), "timer:clock:0 timer:clock:0 timer:clock:0 timer:clock:0 ");
+    check_true("cancel", a.cancel(0));
+    check_true("cancel twice is false", !a.cancel(0));
+    check_true("cancel of a number that does not exist", !a.cancel(9) && !a.cancel(0 - 1));
+    a.tick(5000);
+    check_text("a cancelled timer is silent", drain(@a), "");
+    // two timers due at the same time: the first made goes first
+    a.after(0, "first");
+    a.after(0, "second");
+    a.tick(5000);
+    check_text("the same time: in the order of making", drain(@a), "timer:first:2 timer:second:3 ");
+    // 64 timers
+    App t = App::make("apptest2");
+    i64 made = 0;
+    for i in 0..70 { if t.every(10, "t") >= 0 { made += 1; } }
+    check_int("at most 64 timers alive", made, 64);
+    t.cancel(3);
+    check_true("after a cancel there is room again", t.every(10, "again") >= 0);
+    // 1024 events
+    for i in 0..1100 { t.post("n", "", i, 0); }
+    i64 got = 0;
+    i64 first = 0 - 1;
+    while t.next() { if first < 0 { first = t.x; } got += 1; }
+    check_int("at most 1024 events are kept", got, 1024);
+    check_int("the oldest were dropped (the first kept is number 77: 1100 + the start event - 1024)", first, 76);
+    t.free();
+    // back and quit
+    a.push("second");
+    a.back();
+    check_text("back goes to the screen below", a.screen(), "home");
+    check_true("and the app runs", a.running());
+    a.back();
+    check_true("back on the last screen ends the app", !a.running());
+    check_text("the end is an event", drain(@a), "quit::0 ");
+    a.quit();
+    check_text("a second quit does nothing", drain(@a), "");
+    a.pause();
+    a.resume();
+    check_text("pause and resume are events", drain(@a), "pause::0 resume::0 ");
+    // settings
+    App s = App::make("apptest3");
+    String dir = Host::temp_dir("apptest");
+    check_true("set_dir makes the folder", s.set_dir(Path::join(dir, "cfg/deep")));
+    check_text("data_dir is that folder", s.data_dir(), Path::join(dir, "cfg/deep"));
+    check_text("a missing setting gives the fallback", s.get("theme", "light"), "light");
+    check_int("and a number", s.get_int("font", 12), 12);
+    check_true("a missing bool", s.get_bool("sound", true));
+    s.set("theme", "dark");
+    s.set_int("font", 14);
+    s.set_bool("sound", false);
+    s.set("note", "line one\nline two = 3");
+    check_text("get", s.get("theme", "light"), "dark");
+    check_true("load with no file is false", !s.load());
+    check_true("save", s.save());
+    check_true("the file is there", Host::is_file(Path::join(dir, "cfg/deep/settings.txt")));
+    App r = App::make("apptest3");
+    r.set_dir(Path::join(dir, "cfg/deep"));
+    check_true("a new app loads it", r.load());
+    check_text("theme", r.get("theme", "light"), "dark");
+    check_int("font", r.get_int("font", 12), 14);
+    check_true("sound", !r.get_bool("sound", true));
+    check_text("a text with a new line and = comes back", r.get("note", ""), "line one\nline two = 3");
+    check_true("set_dir of an impossible place is false", !r.set_dir("/proc/nope/x"));
+    r.free();
+    s.free();
+    a.free();
+    Host::remove_all(dir);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

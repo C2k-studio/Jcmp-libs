@@ -5,6 +5,7 @@
 anim 0.9.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/anim.j 8f2439a9273b0b729155ec515d7b344cccdea37ced84cc24093bbf38bf9ea915
 animsfx 0.4.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/animsfx.j b1a72b791357c8c11099bd6ceed0ce83c3002e46f174b74b5a361bc434a06c07
 ansi 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j 817d343a6f818ee25759339c500139f0027b76b8e35451adfc881074dd50ebd0
+app 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/app.j f04c3b7046679da771a61996a0264a0146f7e2a48f2647b09821834fa0e67fcc
 args 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 081815778091671c8bd933c55795d4c3f5f757511eaf2be6ac622b80743ada94
 astar 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/astar.j a35cd4450a809598582ec71d98f8443e176131f6ee4e54ce05461817c2dd38eb
 atomics 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/atomics.j ac1282fbf6959deeb3a9f6f47cdb334363ed67f5a42a7316c403e5f7f27ff998
