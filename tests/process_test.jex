@@ -1,0 +1,80 @@
+// the cases of process. Expected values by hand from what the standard tools do (sh, cat, head, pwd, env, sleep, kill): the exit codes, the text each one writes to out and to err, the input that cat gives
+// back (also 300000 bytes, more than a pipe holds, so a program that does not read and write at the same time would hang), 1 MB of output, the environment and folder given, the time limit, a program
+// killed by a signal, a program that does not exist.
+#import <stdlib>
+#import <process>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String[] none() { String[] a = arr(1); return a; }
+String[] two(String a, String b) { String[] r = arr(2); r.push(a); r.push(b); return r; }
+Output must(Result<Output, Error> r) { switch r { Result::Ok(o): return o; Result::Err(e): Sys::panic(e.message.c()); } Output z; return z; }
+Output shell(String line, String input, i64 limit) { return must(Process::run("sh", two("-c", line), none(), "", input, limit)); }
+
+fnv main() {
+    Output a = shell("echo out; echo err >&2; exit 3", "", 0);
+    check_int("exit code 3", a.status, 3);
+    check_text("out", a.out, "out\n");
+    check_text("err", a.err, "err\n");
+    check_true("not timed out", !a.timed_out);
+    Output b = shell("exit 0", "", 0);
+    check_int("exit 0", b.status, 0);
+    check_text("nothing written", b.out + b.err, "");
+    check_int("exit 255", shell("exit 255", "", 0).status, 255);
+    Output c = must(Process::run("cat", none(), none(), "", "hello input", 5));
+    check_text("cat gives the input back", c.out, "hello input");
+    check_int("cat exits 0", c.status, 0);
+    String big = "";
+    for i in 0..300000 { big.push((char)(1 + i % 255)); }
+    Output d = must(Process::run("cat", none(), none(), "", big, 20));
+    check_int("300000 bytes through cat: the size", d.out.len, 300000);
+    check_true("and the same bytes", d.out == big);
+    Output e = shell("head -c 1000000 /dev/zero | tr '\\\\0' 'x'", "", 20);
+    check_int("1 MB of output", e.out.len, 1000000);
+    check_int("it ended well", e.status, 0);
+    Output f = shell("i=0; while [ $i -lt 2000 ]; do echo line$i; echo e$i >&2; i=$((i+1)); done", "", 20);
+    check_int("2000 lines on out (both pipes are read at the same time)", f.out.split("\n").len, 2001);
+    check_int("2000 lines on err", f.err.split("\n").len, 2001);
+    // environment and folder
+    String[] env = arr(2);
+    env.push("JEXVAR=hello");
+    env.push("HOME=/nowhere");
+    Output g = must(Process::run("sh", two("-c", "echo $JEXVAR $HOME"), env, "", "", 0));
+    check_text("the environment is given (and HOME is replaced)", g.out, "hello /nowhere\n");
+    Output g2 = shell("echo unset$JEXVAR", "", 0);
+    check_text("the variable is not left in this program", g2.out, "unset\n");
+    Output h = must(Process::run("pwd", none(), none(), "/", "", 0));
+    check_text("a folder is given", h.out, "/\n");
+    Output h2 = must(Process::run("pwd", none(), none(), "/no/such/folder", "", 0));
+    check_int("a folder that does not exist: 127", h2.status, 127);
+    // arguments with spaces and quotes arrive whole
+    Output i = must(Process::run("printf", two("%s|", "a b  \"c\" 'd'"), none(), "", "", 0));
+    check_text("an argument with spaces and quotes", i.out, "a b  \"c\" 'd'|");
+    // time limit
+    Output j = shell("sleep 30", "", 1);
+    check_true("sleep 30 with a limit of 1: timed out", j.timed_out);
+    check_int("killed: 137", j.status, 137);
+    Output k = shell("sleep 1; echo done", "", 10);
+    check_true("a program that ends before the limit", !k.timed_out);
+    check_text("and its output", k.out, "done\n");
+    // signals
+    check_int("a program that kills itself with 9", shell("kill -9 $$", "", 0).status, 137);
+    check_int("with 15", shell("kill -15 $$", "", 0).status, 143);
+    // no such program
+    Output l = must(Process::run("no-such-program-xyz", none(), none(), "", "", 0));
+    check_int("a program that does not exist: 127", l.status, 127);
+    check_text("which of it is empty", Process::which("no-such-program-xyz"), "");
+    String whsh = Process::which("sh");
+    check_true("which sh is a path", whsh.starts_with("/"));
+    check_text("which of an empty name", Process::which(""), "");
+    // sh
+    Output m = must(Process::sh("echo hi | tr a-z A-Z"));
+    check_text("a pipeline", m.out, "HI\n");
+    check_int("sh false", must(Process::sh("false")).status, 1);
+    // a program that closes its input at once (the pipe breaks: this program must live)
+    Output n = must(Process::run("true", none(), none(), "", big, 10));
+    check_int("true does not read its input: exit 0 and no crash", n.status, 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

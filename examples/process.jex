@@ -1,0 +1,21 @@
+// run programs: their output, their errors, their exit code, and a time limit
+#import <stdlib>
+#import <process>
+
+fnv main() {
+    String[] none = arr(1);
+    String[] args = arr(2);
+    args.push("-c");
+    args.push("echo to-out; echo to-err >&2; exit 3");
+    Result<Output, Error> r = Process::run("sh", args, none, "", "", 0);
+    Output o = r.take();
+    jout << "status " << o.status << " out " << o.out << "err " << o.err;
+    Result<Output, Error> c = Process::run("cat", none, none, "", "hello", 5);
+    Output co = c.take();
+    jout << "cat gave back: " << co.out << "\n";
+    String[] args5 = arr(1);
+    args5.push("5");
+    Result<Output, Error> s = Process::run("sleep", args5, none, "", "", 1);
+    Output so = s.take();
+    jout << "sleep 5 with a limit of 1 s: timed out " << so.timed_out << ", status " << so.status << "\n";
+}

@@ -74,6 +74,7 @@ phys2d 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ph
 png 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/png.j 61fd39a20b95b382d7b0f4dd89ec29964de0e9b0c56a4e506b25720624989e56
 pool 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pool.j 37365b3079103f9c3b8f1582e652fd3cd5e6b3ae5adb5a4de6ceffc32b6e6dd5
 popupcanvas 0.1.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/popupcanvas.j 918e3aa39eedba737e0e6db43a1261f528d6ca2b2cfb476eefc2fddaddf2a3a8
+process 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/process.j 6bd5dd9ca6e6e3f10ef09ecfadf7a5d38c113cee21d60249b4f9927d32a1a437
 profile 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/profile.j 6c19147fa53749133cf5d5d95b6edcf937de7c2f3a3433c68f0f1d32d2fd8c16
 qr 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/qr.j 26efe993cbb81101b63a92232eecc80675989b5566e1a4537a0c908b95b6234f
 quat 0.9.189 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/quat.j 805bb0338ea8e2be79568203ae0a68d5430dd1bdb04e5067ce5b20d3cdd25f18

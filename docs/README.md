@@ -84,6 +84,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<png>`](png.md) | 0.1.3 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.2 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
 | [`<popupcanvas>`](popupcanvas.md) | 0.1.5 | the screen window of cmf as a canvas |
+| [`<process>`](process.md) | 0.1.0 | run another program and read its output, errors and exit code |
 | [`<profile>`](profile.md) | 0.2.3 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.2.2 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make) |
 | [`<quat>`](quat.md) | 0.9.189 | rotations in 3D (quaternions) |
