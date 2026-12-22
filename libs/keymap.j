@@ -11,6 +11,9 @@ struct KeyMap {
     String[] names;
     i64[] keys;
 
+    // called by the compiler at the end of the block: gives back the two lists
+    void free(self) { self.names.free(); self.keys.free(); }
+
     static KeyMap make() {
         KeyMap k;
         k.names = arr(16);

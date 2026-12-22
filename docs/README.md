@@ -51,6 +51,9 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<font>`](font.md) | 0.1.2 | real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...), |
 | [`<fuzzy>`](fuzzy.md) | 0.1.0 | edit distance, Jaro-Winkler and "did you mean" for texts |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |
+| [`<gamelib>`](gamelib.md) | 0.3.7 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
+| [`<geom>`](geom.md) | 0.1.2 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
+| [`<gguf>`](gguf.md) | 0.2.4 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
 | [`<gamelib>`](gamelib.md) | 0.3.8 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
 | [`<geom>`](geom.md) | 0.1.1 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
 | [`<gguf>`](gguf.md) | 0.2.5 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |

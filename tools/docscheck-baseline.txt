@@ -104,8 +104,6 @@ sprite: no example
 sprite: no lesson
 table: headings missing
 table: no lesson
-tasks: headings missing
-tasks: no lesson
 telegram: headings missing
 template: headings missing
 template: no lesson

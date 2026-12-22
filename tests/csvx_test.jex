@@ -71,6 +71,10 @@ fnv main() {
     check("write: <\\r>", csv_write_line(mk(1, "\r", "", "")), "\"\r\"");
     check("write: <a\\r\\nb>", csv_write_line(mk(1, "a\r\nb", "", "")), "\"a\r\nb\"");
 
+    // a lone empty field is written as two quotes and read back as one row with one empty field (L2b)
+    check("write then parse of one empty field is one row with one empty field", ser(csv_parse(csv_write_line(mk(1, "", "", "")))), "<>");
+    check_true("... and it is one row", csv_parse(csv_write_line(mk(1, "", "", ""))).len == 1);
+
     // csv_parse_line: the first row only; an empty text is one empty field (header); a quoted field with a comma stays one field
     check("parse_line: a,\"b,c\"", ser1((csv_parse_line("a,\"b,c\""))), "<a><b,c>");
     check("parse_line: empty text is one empty field", ser1((csv_parse_line(""))), "<>");
