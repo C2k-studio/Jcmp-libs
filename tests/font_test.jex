@@ -1,0 +1,270 @@
+// the cases of font (Ttf, ttf_render, Font: open, add, cache, width, ascent, descent, height, pick, draw). Expected values come from outside the library:
+//   two tiny TrueType files are written by hand by tests/lb2b7_font_gen.py (python3 -I tests/lb2b7_font_gen.py makes the data blocks below; the shapes are squares, a triangle, a
+//   square with a bulge made by one off-curve point, a composite, and a Thai font with a long loca and a cmap format 12). FreeType (Pillow) was used to check that the files are good
+//   fonts and that it draws the same numbers (square 500 at 20 px: 100 dots of coverage, advance 12; font B at 20 px: 4 x 8 = 32 dots, advance 4).
+//   The expected numbers are worked out by hand: the areas of the shapes (a square 500 units at 20 px per 1000 units = 10 x 10 dots; a triangle of 1000 units at 10 px per em: 50 dots; a
+//   parabola segment = 2/3 of base x height: 2/3 * 1000 * 250 = 166666.7 units square above a square of 1000000), the box of a bitmap (left = floor(min x) - 1, right = floor(max x) + 2,
+//   top = floor(max y) + 1, bottom = floor(min y) - 1), the places where a recording canvas is asked to draw the pictures. The picture files go to $TMPDIR.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+// the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+// two byte strings are the same (length and every byte)
+bool same(String a, String b) {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    return true;
+}
+#import <canvas2d>
+String font_a() { return unhex("000100000007000000000000636d6170000000000000007c00000040676c796600000000000000bc0000008068656164000000000000013c0000003668686561000000000000017400000024686d74780000000000000198000000166c6f636100000000000001b0000000106d61787000000000000001c00000002000000001000300010000000c0004003400000008000000000000002000440046ffff0000002000410045ffffffe6ffc00000000100000000000400000001000200010000000001f401f40003000001010101000001f40000fe0c0000000001f40000000000010000000003e803e800020000010101000003e8fc180000000003e800000000010000000003e805dc000400000101010001000003e80000fe0cfe0c0000000003e801f4fe0c00ffff0000000003e801f40003000101f4000000000001000000010000000000005f0f3cf5000003e8000000000000000000000000000000000000000003e803e8000000080002000000000000000100000320ff38000003e80000000003e800010000000000000000000000000000000401f400000258000002bc000003e800000000000000000000000000000012002200360040004000400001000000070000000000000000000000000000000000000000000000000000"); }
+String font_b() { return unhex("000100000007000000000000636d6170000000000000007c00000040676c796600000000000000bc0000006c6865616400000000000001280000003668686561000000000000016000000024686d74780000000000000184000000106c6f63610000000000000194000000146d61787000000000000001a800000020000000010003000a0000000c000c000000000034000000000000000300000e0100000e010000000100000e3100000e310000000200000e4800000e4800000003000100000000019003200003000001010101000001900000fe700000000003200000000000010000000000c800c80003000001010101000000c80000ff380000000000c80000000000010000000000c800c80003000001010101000000c80000ff380000000000c8000000000001000000010000000000005f0f3cf5000007d0000000000000000000000000000000000000000003e803e8000000080002000100000000000100000384fed4000003e80000000003e800010000000000000000000000000000000403200000019000000190000001900000000000000000000000000024000000480000006c0001000000040000000000000000000000000000000000000000000000000000"); }
+
+#import <font>
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want, double tol) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > tol { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+String tmp(String name) { return Env::get("TMPDIR").or("/tmp") + "/font_test_" + name; }
+
+// a canvas that writes down what it is asked to load and to draw
+struct Rec impl Canvas2d {
+    String[] paths;
+    i64[] ix;                     // the images: x, y, w, h in tenths of a dot, the tint
+    i64[] iy;
+    i64[] iw;
+    i64[] ih;
+    i64[] it;
+    void init(self) { self.paths = arr(8); self.ix = arr(8); self.iy = arr(8); self.iw = arr(8); self.ih = arr(8); self.it = arr(8); }
+    void begin(self) { }
+    void end(self) { }
+    void clear(self, i64 argb) { }
+    void rect(self, double x, double y, double w, double h, i64 argb) { }
+    void tri(self, double x0, double y0, double x1, double y1, double x2, double y2, i64 argb) { }
+    void line(self, double x0, double y0, double x1, double y1, double width, i64 argb) { }
+    void circle(self, double cx, double cy, double r, i64 argb) { }
+    bool has_instancing(self) { return false; }
+    bool has_shaders(self) { return false; }
+    i64 load(self, String path) { self.paths.push(path + ""); return self.paths.len - 1; }
+    void image(self, i64 pic, double x, double y, double w, double h, i64 tint) {
+        self.ix.push((i64)(x * 10.0 + 0.5)); self.iy.push((i64)(y * 10.0 + 0.5)); self.iw.push((i64)(w * 10.0 + 0.5)); self.ih.push((i64)(h * 10.0 + 0.5)); self.it.push(tint);
+    }
+}
+
+// the coverage of a glyph: the number of dots with 255, with 0, and the sum / 255
+i64 count_at(Glyph g, i64 v) { i64 n = 0; for i in 0..g.a.len { if (g.a[i] & 255) == v { n += 1; } } return n; }
+double area_of(Glyph g) { i64 s = 0; for i in 0..g.a.len { s += g.a[i] & 255; } return (double)s / 255.0; }
+
+fnv main() {
+    String pa = tmp("a.ttf");
+    String pb = tmp("b.ttf");
+    Fs::write_bytes(pa, font_a());
+    Fs::write_bytes(pb, font_b());
+
+    // ---- Ttf: the tables
+    Ttf t;
+    t.init();
+    check_true("open font A", t.open(pa));
+    check_int("upem 1000", t.upem, 1000);
+    check_int("7 glyphs", t.nglyphs, 7);
+    check_int("ascent 800", t.asc, 800);
+    check_int("descent -200", t.desc, 0 - 200);
+    check_int("4 long metrics", t.nhm, 4);
+    check_int("short loca", t.locfmt, 0);
+    check_true("a cmap format 4 table is found", t.cmap4 != 0);
+    check_int("no format 12 table", t.cmap12, 0);
+    check_int("glyph of A", t.glyph(65), 1);
+    check_int("glyph of B", t.glyph(66), 2);
+    check_int("glyph of C", t.glyph(67), 3);
+    check_int("glyph of D", t.glyph(68), 4);
+    check_int("glyph of E by the array (idRangeOffset)", t.glyph(69), 1);
+    check_int("glyph of F by the array", t.glyph(70), 2);
+    check_int("glyph of space", t.glyph(32), 6);
+    check_int("glyph of G (not in the font)", t.glyph(71), 0);
+    check_int("glyph of @ (below the first segment of the range)", t.glyph(64), 0);
+    check_int("glyph of a Thai letter in font A", t.glyph(3585), 0);
+    check_int("glyph above 65535 in a format 4 font", t.glyph(70000), 0);
+    check_int("advance of glyph 1", t.advance(1), 600);
+    check_int("advance of glyph 3", t.advance(3), 1000);
+    check_int("advance of glyph 5 uses the last long metric (1000)", t.advance(5), 1000);
+    check_int("lsb of glyph 2 (a long metric)", t.lsb(2), 0);
+    check_int("lsb of glyph 5 (a short one)", t.lsb(5), 0);
+    Ttf tb;
+    tb.init();
+    check_true("open font B", tb.open(pb));
+    check_int("B: upem 2000", tb.upem, 2000);
+    check_int("B: long loca", tb.locfmt, 1);
+    check_true("B: a cmap format 12 table", tb.cmap12 != 0);
+    check_int("B: glyph of U+0E01", tb.glyph(3585), 1);
+    check_int("B: glyph of U+0E31", tb.glyph(3633), 2);
+    check_int("B: glyph of U+0E48", tb.glyph(3656), 3);
+    check_int("B: glyph of U+0E02 (no)", tb.glyph(3586), 0);
+    check_int("B: glyph of A (no)", tb.glyph(65), 0);
+    check_int("B: advance of the Thai letter", tb.advance(1), 400);
+    Ttf bad;
+    bad.init();
+    check_true("a file that is not a font is refused", !bad.open(pa + ".nothing"));
+    Fs::write_bytes(tmp("junk.ttf"), "this is a text and not a font, but it is longer than twelve bytes");
+    check_true("a text file is refused", !bad.open(tmp("junk.ttf")));
+    String cut = "";
+    String fa2 = font_a();
+    for i in 0..60 { cut.push(fa2[i]); }
+    Fs::write_bytes(tmp("cut.ttf"), cut);
+    check_true("the first 60 bytes of a font are refused (tables missing)", !bad.open(tmp("cut.ttf")));
+
+    // ---- ttf_render: the pictures of the letters
+    Glyph g;
+    check_true("glyph 1 (square) renders", ttf_render(@t, 1, 20.0, @g));
+    check_int("square: bitmap width 13 (left -1, right 12)", g.w, 13);
+    check_int("square: bitmap height 12 (top 11, bottom -1)", g.h, 12);
+    check_int("square: left is -1", g.left, 0 - 1);
+    check_int("square: top is 11", g.top, 11);
+    check_dbl("square: the advance is 600 * 0.02", g.adv, 12.0, 0.0000001);
+    check_int("square: 100 dots of full coverage (10 x 10)", count_at(g, 255), 100);
+    check_int("square: the other 56 dots are empty", count_at(g, 0), 56);
+    check_int("square: dot (col 1, row 1) is the first full dot", (i64)g.a[1 * 13 + 1] & 255, 255);
+    check_int("square: dot (col 10, row 10) is the last full dot", (i64)g.a[10 * 13 + 10] & 255, 255);
+    check_int("square: dot (col 11, row 5) is empty", (i64)g.a[5 * 13 + 11] & 255, 0);
+    check_int("square: dot (col 5, row 0) is empty", (i64)g.a[5] & 255, 0);
+    check_int("square: dot (col 0, row 5) is empty", (i64)g.a[5 * 13] & 255, 0);
+    Glyph g2;
+    check_true("glyph 2 (triangle) renders at 10 px", ttf_render(@t, 2, 10.0, @g2));
+    check_dbl("triangle: the coverage adds up to the area 10 * 10 / 2 = 50 dots", area_of(g2), 50.0, 0.3);
+    check_int("triangle: a dot well inside the corner (0,0): the first column of the bottom row is full", (i64)g2.a[(g2.h - 2) * g2.w + 1] & 255, 255);
+    check_int("triangle: the top right corner of the box is empty", (i64)g2.a[1 * g2.w + g2.w - 2] & 255, 0);
+    check_dbl("triangle: the advance 700 * 0.01", g2.adv, 7.0, 0.0000001);
+    Glyph g3;
+    check_true("glyph 3 (bulged square) renders at 10 px", ttf_render(@t, 3, 10.0, @g3));
+    check_dbl("bulge: within 1 dot of the true area 100 + 2/3 * 10 * 2.5 = 116.667", area_of(g3), 116.6667, 1.0);
+    // the curve is cut into 5 chords (sqrt(10) + 2): the chords of a parabola lie inside it and hold (1 - 1/n^2) of the segment: 16.667 * 0.96 = 16.0, so the shape is 116.0 dots
+    check_dbl("bulge: the 5 chords give 116.0 dots", area_of(g3), 116.0, 0.3);
+    check_int("bulge: the box is 17 rows (top = floor(15) + 1 = 16, bottom -1)", g3.h, 17);
+    Glyph g4;
+    check_true("glyph 4 (composite of glyph 1 moved by 500) renders at 20 px", ttf_render(@t, 4, 20.0, @g4));
+    check_int("composite: left = floor(10) - 1 = 9", g4.left, 9);
+    check_int("composite: 100 dots of full coverage", count_at(g4, 255), 100);
+    check_int("composite: the advance is the last long metric 1000 * 0.02", (i64)(g4.adv * 10.0 + 0.5), 200);
+    Glyph g5;
+    check_true("glyph 6 (space) has nothing to draw", !ttf_render(@t, 6, 20.0, @g5));
+    check_dbl("a space still has its advance", g5.adv, 20.0, 0.0000001);
+    Glyph g6;
+    check_true("glyph 0 (.notdef, empty) has nothing to draw", !ttf_render(@t, 0, 20.0, @g6));
+    Glyph g7;
+    check_true("a glyph number past the font has nothing to draw", !ttf_render(@t, 99, 20.0, @g7));
+    Glyph g8;
+    check_true("a huge size (bitmap over 512 dots) is refused", !ttf_render(@t, 2, 700.0, @g8));
+    Glyph gb;
+    check_true("font B glyph 1 renders", ttf_render(@tb, 1, 20.0, @gb));
+    check_int("B: 4 x 8 = 32 dots of full coverage (sc 0.01)", count_at(gb, 255), 32);
+    check_dbl("B: the advance 400 * 0.01", gb.adv, 4.0, 0.0000001);
+
+    // ---- Font: width, heights, pick
+    Font f;
+    f.init();
+    check_true("Font::open", f.open(pa));
+    check_dbl("width of A at 20 px", f.width("A", 20.0), 12.0, 0.0000001);
+    check_dbl("width of AB at 20 px = (600 + 700) * 0.02", f.width("AB", 20.0), 26.0, 0.0000001);
+    check_dbl("width of nothing", f.width("", 20.0), 0.0, 0.0);
+    check_dbl("width of a space: glyph 6 has no long metric, so the last one (1000) counts: 20", f.width(" ", 20.0), 20.0, 0.0000001);
+    check_dbl("a character the font lacks uses the advance of glyph 0 (500 * 0.02)", f.width("G", 20.0), 10.0, 0.0000001);
+    check_dbl("ascent at 20 px = 800 * 0.02", f.ascent(20.0), 16.0, 0.0000001);
+    check_dbl("descent at 20 px = 200 * 0.02", f.descent(20.0), 4.0, 0.0000001);
+    check_dbl("height at 20 px", f.height(20.0), 20.0, 0.0000001);
+    check_dbl("text_width is width", f.text_width("AB", 10.0), 13.0, 0.0000001);
+    check_dbl("text_height is height", f.text_height(10.0), 10.0, 0.0000001);
+    check_true("add the Thai font", f.add(pb));
+    check_dbl("ascent is the bigger of the faces: 900 / 2000 * 20 = 9 < 16: still 16", f.ascent(20.0), 16.0, 0.0000001);
+    check_dbl("descent: 300 / 2000 * 20 = 3 < 4: still 4", f.descent(20.0), 4.0, 0.0000001);
+    check_dbl("a Thai letter takes its width from font B: 400 * 20 / 2000 = 4", f.width("ก", 20.0), 4.0, 0.0000001);
+    check_dbl("A then a Thai letter = 12 + 4", f.width("Aก", 20.0), 16.0, 0.0000001);
+    i64 face = 9;
+    i64 gl = 9;
+    f.pick(65, @face, @gl);
+    check_int("pick A: face 0", face, 0);
+    check_int("pick A: glyph 1", gl, 1);
+    f.pick(3585, @face, @gl);
+    check_int("pick Thai: face 1", face, 1);
+    check_int("pick Thai: glyph 1", gl, 1);
+    f.pick(19968, @face, @gl);
+    check_int("pick a character that no face has: face 0", face, 0);
+    check_int("pick it: glyph 0", gl, 0);
+    // the UTF-8 reader
+    i64 len = 0;
+    check_int("next_cp of A", Font::next_cp("A", 0, @len), 65);
+    check_int("its length 1", len, 1);
+    check_int("next_cp of e with acute (2 bytes)", Font::next_cp("é", 0, @len), 233);
+    check_int("its length 2", len, 2);
+    check_int("next_cp of the Thai ko kai (3 bytes)", Font::next_cp("ก", 0, @len), 3585);
+    check_int("its length 3", len, 3);
+    check_int("next_cp of an emoji (4 bytes)", Font::next_cp("😀", 0, @len), 128512);
+    check_int("its length 4", len, 4);
+    String broken = "";
+    broken.push((char)0xe0);
+    check_int("a lone lead byte gives ? (63)", Font::next_cp(broken, 0, @len), 63);
+    check_int("and length 1", len, 1);
+    check_true("above_vowel: U+0E31", Font::above_vowel(3633));
+    check_true("above_vowel: U+0E34", Font::above_vowel(3636));
+    check_true("above_vowel: U+0E38 (below the letter) is not", !Font::above_vowel(3640));
+    check_true("tone: U+0E48", Font::tone(3656));
+    check_true("tone: U+0E4C", Font::tone(3660));
+    check_true("tone: U+0E4D is not", !Font::tone(3661));
+
+    // ---- Font::draw through a recording canvas (the picture files go to a cache folder)
+    String cache = tmp("cache");
+    f.cache(cache);
+    check_true("cache() makes the folder", Fs::exists(cache));
+    Rec rec;
+    rec.init();
+    Canvas2d^ c = @rec;
+    double end = f.draw(c, 10.0, 20.0, "AB", 20.0, 0xffffffff);
+    check_dbl("draw returns the pen after the last letter: 10 + 12 + 14", end, 36.0, 0.0000001);
+    check_int("2 pictures were loaded (A and B)", rec.paths.len, 2);
+    check_int("2 images were drawn", rec.ix.len, 2);
+    // base = 20 + ascent 16 = 36. A: x = 10 + left(-1) = 9, y = 36 - top(11) = 25, 13 x 12
+    check_int("A: x = 9", rec.ix[0], 90);
+    check_int("A: y = 36 - 11 = 25", rec.iy[0], 250);
+    check_int("A: width 13", rec.iw[0], 130);
+    check_int("A: height 12", rec.ih[0], 120);
+    check_int("A: the tint is the colour that was given", rec.it[0], 0xffffffff);
+    // B at 20 px: sc 0.02, the triangle 20 dots: left -1, right floor(20) + 2 = 22 -> w 23; top floor(20) + 1 = 21, bottom -1 -> h 22; pen 22: x = 21, y = 36 - 21 = 15
+    check_int("B: x = 22 - 1 = 21", rec.ix[1], 210);
+    check_int("B: y = 36 - 21 = 15", rec.iy[1], 150);
+    check_int("B: width 23", rec.iw[1], 230);
+    check_int("B: height 22", rec.ih[1], 220);
+    check_true("the picture file of A is in the cache: f0_20_1.png", Fs::exists(cache + "/f0_20_1.png"));
+    check_true("the picture file of B is in the cache: f0_20_2.png", Fs::exists(cache + "/f0_20_2.png"));
+    check_text("the canvas was asked to load that path", rec.paths[0], cache + "/f0_20_1.png");
+    // the png: signature, IHDR width and height
+    Result<String, Error> rp = Fs::read_bytes(cache + "/f0_20_1.png");
+    String png = rp.unwrap();
+    check_int("png byte 0 is 0x89", png[0] & 255, 137);
+    check_int("png byte 1 is P", png[1] & 255, 80);
+    check_int("png IHDR width 13", ((png[16] & 255) << 24) | ((png[17] & 255) << 16) | ((png[18] & 255) << 8) | (png[19] & 255), 13);
+    check_int("png IHDR height 12", ((png[20] & 255) << 24) | ((png[21] & 255) << 16) | ((png[22] & 255) << 8) | (png[23] & 255), 12);
+    check_int("png colour type 6 (RGBA)", png[25] & 255, 6);
+    // the same letter again: the picture is found in memory: no second load
+    double e2 = f.draw(c, 0.0, 0.0, "AAA", 20.0, 0xff00ff00);
+    check_dbl("AAA: 3 * 12", e2, 36.0, 0.0000001);
+    check_int("no new load for a picture that is known (still 2)", rec.paths.len, 2);
+    check_int("3 more images (5)", rec.ix.len, 5);
+    check_int("the second A: x = 12 - 1 = 11", rec.ix[3], 110);
+    // a space and a letter that no face has: no image for the space (nothing to draw)
+    i64 before = rec.ix.len;
+    f.draw(c, 0.0, 0.0, " ", 20.0, 0xffffffff);
+    check_int("a space draws no image", rec.ix.len, before);
+    // Thai: the tone mark after a vowel above is lifted by 0.28 * size
+    Rec r2;
+    r2.init();
+    Canvas2d^ c2 = @r2;
+    f.draw(c2, 0.0, 0.0, "ก่", 20.0, 0xffffffff);
+    f.draw(c2, 0.0, 0.0, "ั่", 20.0, 0xffffffff);
+    // the tone mark is the last image of each call: images are [ko kai, tone] then [vowel, tone]
+    check_int("4 images", r2.ix.len, 4);
+        // (the two calls have the same base; the second call's tone mark is lifted by 20 * 0.28 = 5.6 dots = 56 tenths: y smaller by 56)
+    check_int("the tone mark after an upper vowel is 5.6 dots higher (56 tenths)", r2.iy[1] - r2.iy[3], 56);
+    Fs::remove(pa);
+    Fs::remove(pb);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
