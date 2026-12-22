@@ -1,0 +1,35 @@
+// the cases of web that need no network: Web::url_encode against Python urllib.parse.quote_from_bytes(safe="-_.~") and the errors that come before a connection is made (a wrong address).
+// The requests themselves (the line of the request, redirects, chunked answers) are run by tests/web_server_test.sh against a fake server on 127.0.0.1 (84 checks).
+#import <stdlib>
+#import <web>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String why(String url) {
+    Result<HttpResponse, Error> r = Web::get(url, "");
+    switch r {
+        Result::Ok(x): { return "<no error>"; }
+        Result::Err(e): { return e.message + ""; }
+    }
+    return "";
+}
+fnv main() {
+    check_text("url_encode #0", Web::url_encode(""), "");
+    check_text("url_encode #1", Web::url_encode(unhex("6162632d5f2e7e58595a303139")), "abc-_.~XYZ019");
+    check_text("url_encode #2", Web::url_encode(unhex("612062")), "a%20b");
+    check_text("url_encode #3", Web::url_encode(unhex("c3a9")), "%C3%A9");
+    check_text("url_encode #4", Web::url_encode(unhex("6126623d63")), "a%26b%3Dc");
+    check_text("url_encode #5", Web::url_encode(unhex("31303025")), "100%25");
+    check_text("url_encode #6", Web::url_encode(unhex("e0b881")), "%E0%B8%81");
+    check_text("url_encode #7", Web::url_encode(unhex("2f3f235b5d4021242728292a2b2c3b")), "%2F%3F%23%5B%5D%40%21%24%27%28%29%2A%2B%2C%3B");
+    check_text("url_encode #8", Web::url_encode(unhex("6c696e650a627265616b09746162")), "line%0Abreak%09tab");
+    check_text("url_encode #9", Web::url_encode(unhex("007fff")), "%00%7F%FF");
+    check_text("ftp is not accepted", why("ftp://example.org/x"), "not an http or https address: ftp://example.org/x");
+    check_text("no scheme", why("example.org/x"), "not an http or https address: example.org/x");
+    check_text("no host", why("http:///x"), "no host in http:///x");
+    check_text("a port that is not a number", why("http://127.0.0.1:12x/"), "bad port in http://127.0.0.1:12x/");
+    check_text("an empty address", why(""), "not an http or https address: ");
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

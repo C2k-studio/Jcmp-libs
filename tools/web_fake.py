@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A fake web server for tests/web_test.sh (127.0.0.1 only, no network): python3 -I tools/web_fake.py PORT.
+"""A fake web server for tests/web_server_test.sh (127.0.0.1 only, no network): python3 -I tools/web_fake.py PORT.
 Routes (what each test of web / telegram expects is written in tests/web_cases.jex and tests/telegram_cases.jex):
   /echo?...            the request as the server saw it, as lines  key=value  (method, path, host, ua, auth, ctype, clen, extra, body)
   /status/NNN          status NNN, body "status NNN"       /json404   404 with a JSON body

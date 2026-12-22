@@ -1,0 +1,31 @@
+// the cases of telegram that need no network: the addresses (Telegram::bot, bot_at, url) and the empty list of updates. The calls (me, send, poll) are run by tests/web_server_test.sh
+// against a fake server of the Bot API (tools/web_fake.py, 36 checks). Expected values from the documentation of the Bot API: https://api.telegram.org/bot<token>/<method>.
+#import <stdlib>
+#import <telegram>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+fnv main() {
+    Telegram t = Telegram::bot("123456:ABC-token");
+    check_text("the real server", t.base, "https://api.telegram.org");
+    check_text("the token is kept", t.token, "123456:ABC-token");
+    check_text("the address of getMe", t.url("getMe"), "https://api.telegram.org/bot123456:ABC-token/getMe");
+    check_text("the address of sendMessage", t.url("sendMessage"), "https://api.telegram.org/bot123456:ABC-token/sendMessage");
+    Telegram a = Telegram::bot_at("http://127.0.0.1:8081", "1:x");
+    check_text("a test server", a.url("getUpdates"), "http://127.0.0.1:8081/bot1:x/getUpdates");
+    check_text("an empty method", a.url(""), "http://127.0.0.1:8081/bot1:x/");
+    Telegram e = Telegram::bot("");
+    check_text("an empty token still builds an address", e.url("getMe"), "https://api.telegram.org/bot/getMe");
+    TgUpdates u;
+    u.list = arr(2);
+    u.next = 7;
+    check_int("an empty list of updates", u.count(), 0);
+    TgMessage m;
+    m.update_id = 5; m.chat = 0 - 1001234567890; m.from = "Ann"; m.text = "hello";
+    u.list.push(m);
+    check_int("one update", u.count(), 1);
+    check_text("its text", u.get(0).text, "hello");
+    check_int("a group chat is negative", u.get(0).chat, 0 - 1001234567890);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

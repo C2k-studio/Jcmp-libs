@@ -1,4 +1,4 @@
-// the cases of telegram (Telegram::bot_at, url, me, send, poll), run by tests/web_test.sh against the fake Bot API of tools/web_fake.py on 127.0.0.1 (the port is the first argument; no
+// the cases of telegram (Telegram::bot_at, url, me, send, poll), run by tests/web_server_test.sh against the fake Bot API of tools/web_fake.py on 127.0.0.1 (the port is the first argument; no
 // real network). The answers of the fake server are the examples of the Bot API documentation (getMe: id, is_bot, first_name, username; getUpdates: update_id, message with from / chat / text;
 // the error object {"ok":false,"error_code":400,"description":"..."}). Expected values come from that documentation: the url is BASE/bot<TOKEN>/<method>, the request is a JSON body,
 // an update with no text (a sticker) or no "message" (an edited message) is skipped but its number is counted (next = the biggest update_id + 1), a chat of a group has a negative id.

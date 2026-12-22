@@ -1,4 +1,4 @@
-// the cases of web (Web::request, get, post_json, post_form, url_encode), run by tests/web_test.sh against the fake server tools/web_fake.py on 127.0.0.1 (the port is the first argument;
+// the cases of web (Web::request, get, post_json, post_form, url_encode), run by tests/web_server_test.sh against the fake server tools/web_fake.py on 127.0.0.1 (the port is the first argument;
 // no real network). Expected values come from the HTTP rules (RFC 9110, RFC 9112): the line of the request, the Host header (host:port), Content-Length of a body, the redirect codes
 // (301 302 303 turn a POST into a GET without a body; 307 308 keep the method and the body), the chunked coding of the body. The fake server writes down what it saw on the wire, so each
 // case compares the library's request with what the standard says it must look like. url_encode is compared with Python urllib.parse.quote_from_bytes(safe="-_.~") (the lines of the list).

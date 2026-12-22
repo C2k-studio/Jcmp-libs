@@ -1,0 +1,34 @@
+// the cases of discord that need no network: the header of a call (Authorization: Bot TOKEN), the server, the intents of the Gateway and the empty event. The calls are run by
+// tests/web_server_test.sh against a fake server (34 checks for REST, 44 for the Gateway). Expected values from the Discord API documentation: GUILDS 1, GUILD_MESSAGES 1 << 9,
+// DIRECT_MESSAGES 1 << 12, MESSAGE_CONTENT 1 << 15.
+#import <stdlib>
+#import <discord>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+fnv main() {
+    Discord d = Discord::bot("TOKEN");
+    check_text("the server is the v10 API", d.base, "https://discord.com/api/v10");
+    check_text("the header", d.auth(), "Authorization: Bot TOKEN");
+    Discord t = Discord::bot_at("http://127.0.0.1:1", "T2");
+    check_text("a test server", t.base, "http://127.0.0.1:1");
+    check_text("its header", t.auth(), "Authorization: Bot T2");
+    check_int("the intents: 1 + 512 + 4096 + 32768", Gw::intents(), 37377);
+    DcEvent e = DiscordGateway::event("MESSAGE_CREATE");
+    check_text("an event has its kind", e.kind, "MESSAGE_CREATE");
+    check_text("and no text yet", e.text, "");
+    check_text("and no raw", e.raw, "");
+    check_true("and is not by a bot", !e.by_bot);
+    DcMessages ms;
+    ms.list = arr(2);
+    ms.last = "";
+    check_int("an empty list of messages", ms.count(), 0);
+    DcMessage m;
+    m.id = "1"; m.author = "ann"; m.by_bot = false; m.text = "hi";
+    ms.list.push(m);
+    check_int("one message", ms.count(), 1);
+    check_text("its author", ms.get(0).author, "ann");
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

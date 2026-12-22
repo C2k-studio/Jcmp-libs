@@ -1,0 +1,42 @@
+// the cases of xtorchgpu that need no GPU: the switch of the product of xtorch (nt_gpu_on, nt_gpu_min) by enable / disable, and that a product still works whatever the switch says.
+// Whether the GPU is there, enable() says true or false (it needs a GL ES 3.1 context): both answers are right and the test checks what follows from each. The product itself on the
+// GPU is "not testable here" (a compute shader); xtorch_test checks the products on the CPU against numpy.
+#import <stdlib>
+#import <xtorch>
+#import <xtorchgpu>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    check_int("the GPU product is off at the start", nt_gpu_on, 0);
+    bool ok = XtorchGpu::enable(5000000);
+    if ok {
+        check_int("enable true: the product is on", nt_gpu_on, 1);
+        check_int("enable true: the smallest product is the number given", nt_gpu_min, 5000000);
+    } else {
+        check_int("enable false (no GPU or no GL): the product stays off", nt_gpu_on, 0);
+    }
+    XtorchGpu::disable();
+    check_int("disable: off", nt_gpu_on, 0);
+    bool ok2 = Xtorchgpu::enable(1000);
+    check_true("Xtorchgpu::enable answers like XtorchGpu::enable", ok2 == ok);
+    Xtorchgpu::disable();
+    check_int("Xtorchgpu::disable: off", nt_gpu_on, 0);
+    // a small product stays on the CPU whatever the switch says and gives the right numbers: [[1,2],[3,4]] @ [[5,6],[7,8]] = [[19,22],[43,50]]
+    double[] av = arr(5);
+    av.push(1.0); av.push(2.0); av.push(3.0); av.push(4.0);
+    double[] bv = arr(5);
+    bv.push(5.0); bv.push(6.0); bv.push(7.0); bv.push(8.0);
+    Tensor32 a = Tensor32::from_list(2, 2, av);
+    Tensor32 b = Tensor32::from_list(2, 2, bv);
+    XtorchGpu::enable(1000000000);
+    Tensor32 c = a.matmul(b);
+    XtorchGpu::disable();
+    check_int("2 x 2 product: 19", (i64)c.d[0], 19);
+    check_int("2 x 2 product: 22", (i64)c.d[1], 22);
+    check_int("2 x 2 product: 43", (i64)c.d[2], 43);
+    check_int("2 x 2 product: 50", (i64)c.d[3], 50);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

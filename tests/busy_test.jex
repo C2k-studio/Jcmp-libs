@@ -1,0 +1,21 @@
+// the cases of busy that need no terminal: when the error output is not a terminal (as in the tests) nothing is drawn and nothing is started: start / start_radar say false and done
+// is harmless, again and again. The drawing itself (the spinner, the page, the helper process, the clearing of the line) is run in a pseudo terminal by tests/busy_test.py.
+#import <stdlib>
+#import <busy>
+int n_bad = 0;
+int n_run = 0;
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+fnv main() {
+    check_true("start is false when the error output is not a terminal", !Busy::start("looking up"));
+    Busy::done();
+    check_true("done after a start that did nothing is harmless", true);
+    check_true("start_radar is false too", !Busy::start_radar("scan"));
+    Busy::done();
+    Busy::done();
+    check_true("done again and again is harmless", true);
+    check_true("it can be used again: start is false again", !Busy::start("again"));
+    Busy::done();
+    check_true("an empty label is fine", !Busy::start(""));
+    Busy::done();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

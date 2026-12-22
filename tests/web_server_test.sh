@@ -1,5 +1,5 @@
 #!/bin/sh
-# runs tests/web_cases.jex and tests/telegram_cases.jex against the fake server tools/web_fake.py (127.0.0.1 only; python3 needed): sh tests/web_test.sh   (JCMP = path of the compiler)
+# runs tests/web_cases.jex and tests/telegram_cases.jex against the fake server tools/web_fake.py (127.0.0.1 only; python3 needed): sh tests/web_server_test.sh   (JCMP = path of the compiler)
 # the last line is PASS n/n when every case of both programs passed, else FAILED.
 set -eu
 cd "$(dirname "$0")/.."

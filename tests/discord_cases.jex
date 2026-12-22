@@ -1,4 +1,4 @@
-// the cases of discord (the REST part: Discord::bot_at, auth, call, send, messages), run by tests/web_test.sh against the fake server of tools/web_fake.py on 127.0.0.1 (no real network).
+// the cases of discord (the REST part: Discord::bot_at, auth, call, send, messages), run by tests/web_server_test.sh against the fake server of tools/web_fake.py on 127.0.0.1 (no real network).
 // Expected values come from the Discord API documentation: the header is "Authorization: Bot TOKEN", the body of a message is {"content": ...}, the list of a channel comes with the newest
 // first (the library turns it over: oldest first), "after" is a message id, limit 1..100, an error answer is an object with "message" (and a status like 401, 404, 429 for a rate limit).
 // The Gateway (the WebSocket part) needs a fake gateway: its pure parts are not tested here.

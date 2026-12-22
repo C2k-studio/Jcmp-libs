@@ -1,0 +1,48 @@
+// the cases of exapi that need no app (the words of a line, the whole path of a file, the search of a program on the PATH, and what every call says outside cmf): the flow with an app is
+// run by tests/exapi_app_test.sh against a fake app (tools/ex_fake.py). Expected values by hand from the rules in exapi.j: spaces part the words, "..." and '...' keep spaces together.
+#import <stdlib>
+#import <exapi>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    String[] w = ex_words("cnf install  jex");
+    check_int("two spaces count once: 3 words", w.len, 3);
+    check_text("word 1", w[1], "install");
+    w = ex_words("say \"hello world\" 'it is' x");
+    check_int("quotes keep spaces: 4 words", w.len, 4);
+    check_text("double quotes", w[1], "hello world");
+    check_text("single quotes", w[2], "it is");
+    w = ex_words("  lead and trail  ");
+    check_int("blanks at the ends: 3 words", w.len, 3);
+    w = ex_words("");
+    check_int("an empty line has no words", w.len, 0);
+    w = ex_words("a \"\" b");
+    check_int("an empty pair of quotes is an empty word", w.len, 3);
+    check_text("the empty word", w[1], "");
+    w = ex_words("tab\tseparated");
+    check_int("a tab parts words too", w.len, 2);
+    w = ex_words("a\"b c\"d");
+    check_text("a quote inside a word joins the pieces", w[0], "ab cd");
+    check_text("a link is kept as it is", ex_path("https://example.org/a"), "https://example.org/a");
+    check_text("a file that does not exist keeps its name", ex_path("/no/such/file.txt"), "/no/such/file.txt");
+    String real = Env::get("TMPDIR").or("/tmp") + "/exapi_unit_file.txt";
+    Fs::write_text(real, "x");
+    check_true("an existing file gives an absolute path", ex_path(real).starts_with("/"));
+    Fs::remove(real);
+    check_text("a name with a slash that is not there", ex_find("/no/such/tool"), "");
+    check_text("a name that is not on the PATH", ex_find("no-such-tool-xyz"), "");
+    String api = Env::get("CMF_API").or("");
+    check_true("inside() tells whether CMF_API is set", Ex::inside() == (api.len > 0));
+    ExResult r = Ex::ask1("version");
+    check_true("outside the app a request is not ok", Ex::inside() || !r.ok);
+    check_text("Exapi::inside is Ex::inside", stg(Exapi::inside()), stg(Ex::inside()));
+    ExResult m = Ex::send("no-such-tool-xyz arg");
+    check_true("send of a missing tool: not ok and missing", !m.ok && m.missing);
+    check_text("the hint", m.hint, "cnf install no-such-tool-xyz");
+    check_text("send of nothing", Ex::send("").text, "nothing to send");
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

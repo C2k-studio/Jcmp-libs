@@ -1,4 +1,4 @@
-// the cases of discord (the Gateway: Gw::intents, Gw::connect_at, DiscordGateway.next / beat / close), run by tests/web_test.sh against the scripted gateway of tools/ws_fake.py on 127.0.0.1
+// the cases of discord (the Gateway: Gw::intents, Gw::connect_at, DiscordGateway.next / beat / close), run by tests/web_server_test.sh against the scripted gateway of tools/ws_fake.py on 127.0.0.1
 // (the second argument is its port; no real network). The script follows the documented flow of the Discord Gateway: Hello (op 10, heartbeat_interval 300 ms) -> the client sends Identify
 // (op 2: token, intents, properties) -> a frame that is not JSON (must be skipped) -> READY, two MESSAGE_CREATE (a person, a bot), GUILD_CREATE, an event with no name -> the client's
 // heartbeats (op 1, d = the last sequence number) -> the server asks for a heartbeat (op 1) -> RECONNECT (op 7). Other routes: INVALID_SESSION (op 9), a close frame, a quiet server.

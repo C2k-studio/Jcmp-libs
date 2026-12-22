@@ -40,7 +40,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<drive>`](drive.md) | 0.1.1 | the drives of Chemora OS (design 44): the letter before the colon, `h:/docs`, `0:/Download`, `:/x` (home), `r:/` |
 | [`<ease>`](ease.md) | 0.1.1 | easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...) |
 | [`<example>`](example.md) | 1.2.0 | a tiny library that shows the format of a library for jex (this file is the whole library) |
-| [`<exapi>`](exapi.md) | 0.1.6 | exapi |
+| [`<exapi>`](exapi.md) | 0.1.7 | exapi |
 | [`<font>`](font.md) | 0.1.2 | real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...), |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |
 | [`<gamelib>`](gamelib.md) | 0.3.8 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
@@ -111,5 +111,5 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.1 | a WebSocket client (RFC 6455) over ws and wss |
 | [`<xtorch>`](xtorch.md) | 0.7.5 | tensors and small neural networks that train on the phone |
-| [`<xtorchgpu>`](xtorchgpu.md) | 0.1.1 | the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16) |
+| [`<xtorchgpu>`](xtorchgpu.md) | 0.1.2 | the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16) |
 | [`<zipcore>`](zipcore.md) | 0.1.1 | CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String |

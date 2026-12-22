@@ -1,4 +1,5 @@
-// exapi 0.1.6: what the app cmf can do, for your programs:  #import <exapi>  then  Ex::notify("done", "the build passed");
+// exapi 0.1.7 -- what the app cmf can do, for your programs: toast, notify, clipboard, share, open, battery, the shell ...   #import <exapi>   (license: MPL-2.0)
+//   using Exapi;   // the short form: then write the calls without Exapi::   (the full form Exapi::name(...) always works; the older name Ex::notify("done", "the build passed") stays)
 // Needs jexcmp 1.2.41.4 or newer, and the app cmf 0.1.89 or newer.
 // The app listens on a socket in its own folder (the variable CMF_API): only the programs of cmf can reach it, in a screen program and in
 // the background alike. Outside cmf every call answers that there is no app (Ex::inside() is false).
@@ -232,4 +233,11 @@ String ex_find(String name) {
         if Fs::exists(f) { return f; }
     }
     return "";
+}
+
+// the calls in the style of the other libraries (the struct Ex stays)
+struct Exapi {
+    static bool inside() { return Ex::inside(); }
+    static String version() { return Ex::version(); }
+    static ExResult request(String[] words) { return Ex::request(words); }
 }

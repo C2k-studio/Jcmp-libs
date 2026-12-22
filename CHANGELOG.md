@@ -1,6 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **Added (LB-4): `xtorchgpu` 0.1.2: the struct `Xtorchgpu`** (named like the library: `enable`, `disable`; `XtorchGpu` stays) and `tests/xtorchgpu_test.jex`. `libs/xtorchgpu.j`, `docs/xtorchgpu.md`, `docs/README.md`, `index.txt`.
+* **Changed (LB-4): `exapi` 0.1.7: the first line and the struct `Exapi`**: the first line is the standard form (`exapi 0.1.7 -- what it is.   #import <exapi>`), the struct `Exapi` (`inside`, `version`, `request`) is named like the library; `Ex` stays. New `tests/exapi_test.jex` `PASS` (the words of a line, the paths, the search on the PATH, outside cmf); the run against the fake app is now `tests/exapi_app_test.sh` (91/91). `libs/exapi.j`, `tests/exapi_test.jex`, `tests/exapi_app_test.sh`, `docs/exapi.md`, `docs/README.md`, `index.txt`.
 * **Added (LB-4, the style of `docs/LIBRARY-STYLE.md`): `zipcore` 0.1.1: the struct `Zipcore`**, named like the library, with the calls in the style of the others (crc32, inflate, deflate, read_file); the old names stay. `libs/zipcore.j`, `tests/zipcore_test.jex`, `docs/zipcore.md`, `docs/README.md`, `index.txt`.
 * **Added (LB-4, the style of `docs/LIBRARY-STYLE.md`): `phys2d` 0.2.1: the struct `Phys2d`**, named like the library, with the calls in the style of the others (body, camera); the old names stay. `libs/phys2d.j`, `tests/phys2d_test.jex`, `docs/phys2d.md`, `docs/README.md`, `index.txt`.
 * **Added (LB-4, the style of `docs/LIBRARY-STYLE.md`): `vulkan` 0.3.6: the struct `Vulkan`**, named like the library, with the calls in the style of the others (result_text); the old names stay. `libs/vulkan.j`, `tests/vulkan_test.jex`, `docs/vulkan.md`, `docs/README.md`, `index.txt`.

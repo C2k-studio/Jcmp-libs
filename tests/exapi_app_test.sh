@@ -1,5 +1,5 @@
 #!/bin/sh
-# runs tests/exapi_cases.jex against the fake app tools/ex_fake.py (a unix socket in a temporary folder; python3 needed): sh tests/exapi_test.sh   (JCMP = path of the compiler)
+# runs tests/exapi_cases.jex against the fake app tools/ex_fake.py (a unix socket in a temporary folder; python3 needed): sh tests/exapi_app_test.sh   (JCMP = path of the compiler)
 # the program runs twice: with CMF_API (inside the app) and without it. The last line is PASS n/n when both runs passed.
 set -eu
 cd "$(dirname "$0")/.."

@@ -1,6 +1,6 @@
 # `<exapi>` — exapi
 
-Version 0.1.6 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
+Version 0.1.7 · source: [`libs/exapi.j`](../libs/exapi.j) · license MPL-2.0
 
 ## Install and use
 
