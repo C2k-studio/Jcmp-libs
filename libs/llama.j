@@ -1,4 +1,4 @@
-// llama 0.2.3 -- runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling.   #import <llama>   (needs <gguf>; license: MPL-2.0)
+// llama 0.2.4 -- runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling.   #import <llama>   (needs <gguf>; license: MPL-2.0)
 //   using Llama;   // the short form: then write the calls without Llama::   (the full form Llama::name(...) always works)
 //   switch Lm::load("stories15M-q4_0.gguf") {
 //       Result::Ok(m): {
@@ -324,7 +324,7 @@ struct Llama {
     i64 next_rand(self) {
         i64 x = self.rng;
         x = x xor (x << 13);
-        x = x xor ((x >> 7) & 72057594037927935);
+        x = x xor ((x >> 7) & 144115188075855871);
         x = x xor (x << 17);
         self.rng = x;
         return x & 2147483647;

@@ -1,6 +1,6 @@
 # `<llama>` — runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling
 
-Version 0.2.3 · source: [`libs/llama.j`](../libs/llama.j) · license MPL-2.0
+Version 0.2.4 · source: [`libs/llama.j`](../libs/llama.j) · license MPL-2.0
 
 ## Install and use
 

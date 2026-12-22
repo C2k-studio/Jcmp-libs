@@ -1,0 +1,156 @@
+// the cases of llama that need no model file (the parts that are pure): the SentencePiece tokenizer (encode, piece, id_of), the sampler (sample), the random numbers (next_rand), the
+// quantisation of the activations (llama_qx) and the RMS norm (llama_rms). A Llama struct is made by hand with a small vocabulary; expected values come from outside:
+//   python3 -I tests/lb2b10_llama_gen.py makes the vocabulary by BPE merges of a corpus, the tokens of 14 texts by a reference tokenizer written there from the rule of SentencePiece / llama.cpp
+//   (merge the neighbours whose joined text has the best score, the leftmost on a tie; a symbol that is not in the vocabulary becomes its UTF-8 bytes as <0xNN> tokens), the numbers of
+//   xorshift64 (Marsaglia, 13 / 7 / 17) from the seed of the library, the int8 quantisation of 64 numbers in float32 with numpy, and the RMS norm with numpy.
+//   The forward pass (step, generate with a real model) needs a GGUF model of Llama: "not testable here" (no model is kept in the repository).
+#import <stdlib>
+#import <llama>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want, double tol) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > tol { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String list_text(i64[] v) { String r = ""; for i in 0..v.len { if i > 0 { r.push(','); } r.append(stg(v[i])); } return r; }
+Llama m;
+
+String[] pieces_list() { String[] p = arr(285); p.push(unhex("3c756e6b3e")); p.push(unhex("3c733e")); p.push(unhex("3c2f733e")); p.push(unhex("3c307830303e")); p.push(unhex("3c307830313e")); p.push(unhex("3c307830323e")); p.push(unhex("3c307830333e")); p.push(unhex("3c307830343e")); p.push(unhex("3c307830353e")); p.push(unhex("3c307830363e")); p.push(unhex("3c307830373e")); p.push(unhex("3c307830383e")); p.push(unhex("3c307830393e")); p.push(unhex("3c307830413e")); p.push(unhex("3c307830423e")); p.push(unhex("3c307830433e")); p.push(unhex("3c307830443e")); p.push(unhex("3c307830453e")); p.push(unhex("3c307830463e")); p.push(unhex("3c307831303e")); p.push(unhex("3c307831313e")); p.push(unhex("3c307831323e")); p.push(unhex("3c307831333e")); p.push(unhex("3c307831343e")); p.push(unhex("3c307831353e")); p.push(unhex("3c307831363e")); p.push(unhex("3c307831373e")); p.push(unhex("3c307831383e")); p.push(unhex("3c307831393e")); p.push(unhex("3c307831413e")); p.push(unhex("3c307831423e")); p.push(unhex("3c307831433e")); p.push(unhex("3c307831443e")); p.push(unhex("3c307831453e")); p.push(unhex("3c307831463e")); p.push(unhex("3c307832303e")); p.push(unhex("3c307832313e")); p.push(unhex("3c307832323e")); p.push(unhex("3c307832333e")); p.push(unhex("3c307832343e")); p.push(unhex("3c307832353e")); p.push(unhex("3c307832363e")); p.push(unhex("3c307832373e")); p.push(unhex("3c307832383e")); p.push(unhex("3c307832393e")); p.push(unhex("3c307832413e")); p.push(unhex("3c307832423e")); p.push(unhex("3c307832433e")); p.push(unhex("3c307832443e")); p.push(unhex("3c307832453e")); p.push(unhex("3c307832463e")); p.push(unhex("3c307833303e")); p.push(unhex("3c307833313e")); p.push(unhex("3c307833323e")); p.push(unhex("3c307833333e")); p.push(unhex("3c307833343e")); p.push(unhex("3c307833353e")); p.push(unhex("3c307833363e")); p.push(unhex("3c307833373e")); p.push(unhex("3c307833383e")); p.push(unhex("3c307833393e")); p.push(unhex("3c307833413e")); p.push(unhex("3c307833423e")); p.push(unhex("3c307833433e")); p.push(unhex("3c307833443e")); p.push(unhex("3c307833453e")); p.push(unhex("3c307833463e")); p.push(unhex("3c307834303e")); p.push(unhex("3c307834313e")); p.push(unhex("3c307834323e")); p.push(unhex("3c307834333e")); p.push(unhex("3c307834343e")); p.push(unhex("3c307834353e")); p.push(unhex("3c307834363e")); p.push(unhex("3c307834373e")); p.push(unhex("3c307834383e")); p.push(unhex("3c307834393e")); p.push(unhex("3c307834413e")); p.push(unhex("3c307834423e")); p.push(unhex("3c307834433e")); p.push(unhex("3c307834443e")); p.push(unhex("3c307834453e")); p.push(unhex("3c307834463e")); p.push(unhex("3c307835303e")); p.push(unhex("3c307835313e")); p.push(unhex("3c307835323e")); p.push(unhex("3c307835333e")); p.push(unhex("3c307835343e")); p.push(unhex("3c307835353e")); p.push(unhex("3c307835363e")); p.push(unhex("3c307835373e")); p.push(unhex("3c307835383e")); p.push(unhex("3c307835393e")); p.push(unhex("3c307835413e")); p.push(unhex("3c307835423e")); p.push(unhex("3c307835433e")); p.push(unhex("3c307835443e")); p.push(unhex("3c307835453e")); p.push(unhex("3c307835463e")); p.push(unhex("3c307836303e")); p.push(unhex("3c307836313e")); p.push(unhex("3c307836323e")); p.push(unhex("3c307836333e")); p.push(unhex("3c307836343e")); p.push(unhex("3c307836353e")); p.push(unhex("3c307836363e")); p.push(unhex("3c307836373e")); p.push(unhex("3c307836383e")); p.push(unhex("3c307836393e")); p.push(unhex("3c307836413e")); p.push(unhex("3c307836423e")); p.push(unhex("3c307836433e")); p.push(unhex("3c307836443e")); p.push(unhex("3c307836453e")); p.push(unhex("3c307836463e")); p.push(unhex("3c307837303e")); p.push(unhex("3c307837313e")); p.push(unhex("3c307837323e")); p.push(unhex("3c307837333e")); p.push(unhex("3c307837343e")); p.push(unhex("3c307837353e")); p.push(unhex("3c307837363e")); p.push(unhex("3c307837373e")); p.push(unhex("3c307837383e")); p.push(unhex("3c307837393e")); p.push(unhex("3c307837413e")); p.push(unhex("3c307837423e")); p.push(unhex("3c307837433e")); p.push(unhex("3c307837443e")); p.push(unhex("3c307837453e")); p.push(unhex("3c307837463e")); p.push(unhex("3c307838303e")); p.push(unhex("3c307838313e")); p.push(unhex("3c307838323e")); p.push(unhex("3c307838333e")); p.push(unhex("3c307838343e")); p.push(unhex("3c307838353e")); p.push(unhex("3c307838363e")); p.push(unhex("3c307838373e")); p.push(unhex("3c307838383e")); p.push(unhex("3c307838393e")); p.push(unhex("3c307838413e")); p.push(unhex("3c307838423e")); p.push(unhex("3c307838433e")); p.push(unhex("3c307838443e")); p.push(unhex("3c307838453e")); p.push(unhex("3c307838463e")); p.push(unhex("3c307839303e")); p.push(unhex("3c307839313e")); p.push(unhex("3c307839323e")); p.push(unhex("3c307839333e")); p.push(unhex("3c307839343e")); p.push(unhex("3c307839353e")); p.push(unhex("3c307839363e")); p.push(unhex("3c307839373e")); p.push(unhex("3c307839383e")); p.push(unhex("3c307839393e")); p.push(unhex("3c307839413e")); p.push(unhex("3c307839423e")); p.push(unhex("3c307839433e")); p.push(unhex("3c307839443e")); p.push(unhex("3c307839453e")); p.push(unhex("3c307839463e")); p.push(unhex("3c307841303e")); p.push(unhex("3c307841313e")); p.push(unhex("3c307841323e")); p.push(unhex("3c307841333e")); p.push(unhex("3c307841343e")); p.push(unhex("3c307841353e")); p.push(unhex("3c307841363e")); p.push(unhex("3c307841373e")); p.push(unhex("3c307841383e")); p.push(unhex("3c307841393e")); p.push(unhex("3c307841413e")); p.push(unhex("3c307841423e")); p.push(unhex("3c307841433e")); p.push(unhex("3c307841443e")); p.push(unhex("3c307841453e")); p.push(unhex("3c307841463e")); p.push(unhex("3c307842303e")); p.push(unhex("3c307842313e")); p.push(unhex("3c307842323e")); p.push(unhex("3c307842333e")); p.push(unhex("3c307842343e")); p.push(unhex("3c307842353e")); p.push(unhex("3c307842363e")); p.push(unhex("3c307842373e")); p.push(unhex("3c307842383e")); p.push(unhex("3c307842393e")); p.push(unhex("3c307842413e")); p.push(unhex("3c307842423e")); p.push(unhex("3c307842433e")); p.push(unhex("3c307842443e")); p.push(unhex("3c307842453e")); p.push(unhex("3c307842463e")); p.push(unhex("3c307843303e")); p.push(unhex("3c307843313e")); p.push(unhex("3c307843323e")); p.push(unhex("3c307843333e")); p.push(unhex("3c307843343e")); p.push(unhex("3c307843353e")); p.push(unhex("3c307843363e")); p.push(unhex("3c307843373e")); p.push(unhex("3c307843383e")); p.push(unhex("3c307843393e")); p.push(unhex("3c307843413e")); p.push(unhex("3c307843423e")); p.push(unhex("3c307843433e")); p.push(unhex("3c307843443e")); p.push(unhex("3c307843453e")); p.push(unhex("3c307843463e")); p.push(unhex("3c307844303e")); p.push(unhex("3c307844313e")); p.push(unhex("3c307844323e")); p.push(unhex("3c307844333e")); p.push(unhex("3c307844343e")); p.push(unhex("3c307844353e")); p.push(unhex("3c307844363e")); p.push(unhex("3c307844373e")); p.push(unhex("3c307844383e")); p.push(unhex("3c307844393e")); p.push(unhex("3c307844413e")); p.push(unhex("3c307844423e")); p.push(unhex("3c307844433e")); p.push(unhex("3c307844443e")); p.push(unhex("3c307844453e")); p.push(unhex("3c307844463e")); p.push(unhex("3c307845303e")); p.push(unhex("3c307845313e")); p.push(unhex("3c307845323e")); p.push(unhex("3c307845333e")); p.push(unhex("3c307845343e")); p.push(unhex("3c307845353e")); p.push(unhex("3c307845363e")); p.push(unhex("3c307845373e")); p.push(unhex("3c307845383e")); p.push(unhex("3c307845393e")); p.push(unhex("3c307845413e")); p.push(unhex("3c307845423e")); p.push(unhex("3c307845433e")); p.push(unhex("3c307845443e")); p.push(unhex("3c307845453e")); p.push(unhex("3c307845463e")); p.push(unhex("3c307846303e")); p.push(unhex("3c307846313e")); p.push(unhex("3c307846323e")); p.push(unhex("3c307846333e")); p.push(unhex("3c307846343e")); p.push(unhex("3c307846353e")); p.push(unhex("3c307846363e")); p.push(unhex("3c307846373e")); p.push(unhex("3c307846383e")); p.push(unhex("3c307846393e")); p.push(unhex("3c307846413e")); p.push(unhex("3c307846423e")); p.push(unhex("3c307846433e")); p.push(unhex("3c307846443e")); p.push(unhex("3c307846453e")); p.push(unhex("3c307846463e")); p.push(unhex("64")); p.push(unhex("65")); p.push(unhex("66")); p.push(unhex("68")); p.push(unhex("6c")); p.push(unhex("6f")); p.push(unhex("72")); p.push(unhex("73")); p.push(unhex("74")); p.push(unhex("77")); p.push(unhex("e29681")); p.push(unhex("6865")); p.push(unhex("68656c")); p.push(unhex("68656c6c")); p.push(unhex("68656c6c6f")); p.push(unhex("68656c6c6fe29681")); p.push(unhex("6f72")); p.push(unhex("776f72")); p.push(unhex("6c64")); p.push(unhex("776f726c64")); p.push(unhex("e2968168656c6c6fe29681")); p.push(unhex("6473")); p.push(unhex("66e29681")); p.push(unhex("66e29681776f72")); p.push(unhex("66e29681776f726473")); return p; }
+double[] scores_list() { double[] s = arr(285); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(0.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-100.0); s.push(-1.0); s.push(-2.0); s.push(-3.0); s.push(-4.0); s.push(-5.0); s.push(-6.0); s.push(-7.0); s.push(-8.0); s.push(-9.0); s.push(-10.0); s.push(-11.0); s.push(-12.0); s.push(-13.0); s.push(-14.0); return s; }
+
+void encode_case(String texthex, String want) {
+    String t = unhex(texthex);
+    i64[] got = m.encode(t);
+    check_text("encode <" + t + ">", list_text(got), want);
+}
+void piece_case(i64 id, String wanthex) {
+    check_text("piece of the token " + stg(id), m.piece(id), unhex(wanthex));
+}
+
+fnv main() {
+    m.pieces = pieces_list();
+    m.scores = scores_list();
+    for i in 0..m.pieces.len { m.ids.put(m.pieces[i] + "", i); }
+    m.vocab = m.pieces.len;
+    m.bos = 1;
+    m.eos = 2;
+    m.rng = 88172645463325252;
+
+    // ---- the vocabulary
+    check_int("id_of the unknown piece", m.id_of("<unk>"), 0);
+    check_int("id_of the begin of text", m.id_of("<s>"), 1);
+    check_int("id_of a byte token", m.id_of("<0x41>"), 3 + 65);
+    check_int("id_of a piece that is not there", m.id_of("no such piece"), 0 - 1);
+    check_int("id_of an empty piece", m.id_of(""), 0 - 1);
+
+    // ---- encode (the reference tokenizer in Python)
+    encode_case("68656c6c6f20776f726c64", "1,279,278");
+    encode_case("68656c6c6f", "1,269,273");
+    encode_case("776f726c642068656c6c6f", "1,269,278,269,273");
+    encode_case("776f7264", "1,269,276,259");
+    encode_case("776f726c6473", "1,269,278,266");
+    encode_case("68656c6c6f20746865726520776f726c64206f6620776f726473", "1,279,267,270,265,260,269,278,269,264,283");
+    encode_case(".", "1,269");
+    encode_case("202068656c6c6f", "1,269,269,269,273");
+    encode_case("78797a", "1,269,123,124,125");
+    encode_case("68c3a96c6c6f", "1,269,262,198,172,263,263,264");
+    encode_case("e0b881", "1,269,227,187,132");
+    encode_case("68686868", "1,269,262,262,262,262");
+    encode_case("6c64", "1,269,277");
+    encode_case("68656c6c6f2068656c6c6f2068656c6c6f", "1,279,274,273");
+    // ---- piece: the id back to text (the mark of a space becomes a space, a byte token its byte)
+    piece_case(270, "6865");
+    piece_case(271, "68656c");
+    piece_case(272, "68656c6c");
+    piece_case(273, "68656c6c6f");
+    piece_case(274, "68656c6c6f20");
+    piece_case(275, "6f72");
+    piece_case(276, "776f72");
+    piece_case(277, "6c64");
+    check_text("piece of a byte token <0x41> is A", m.piece(3 + 65), "A");
+    check_text("piece of <0xC3> is the byte 0xC3", m.piece(3 + 195), "\xc3");
+    check_text("piece of <0x0A> is a new line", m.piece(3 + 10), "\n");
+    check_text("piece of a token past the vocabulary is empty", m.piece(100000), "");
+    check_text("piece of a negative token is empty", m.piece(0 - 1), "");
+
+    // ---- next_rand: xorshift64 (Marsaglia) from the seed of the library
+    String[] xw = "2078152112, 774686107, 659725008, 1126861797, 655787954, 410322493, 1260503921, 1489468599".split(", ");
+    for i in 0..xw.len { check_int("next_rand number " + stg(i), m.next_rand(), xw[i].to_int()); }
+    check_true("next_rand is under 2^31", m.next_rand() < 2147483648);
+
+    // ---- sample: by hand
+    Tensor32 lg = Tensor32::zeros(1, m.vocab);
+    lg.d[17] = 5.0;
+    lg.d[40] = 3.0;
+    lg.d[41] = 3.0;
+    check_int("temperature 0: the biggest score (17)", m.sample(lg, 0.0, 0, 1.0), 17);
+    check_int("negative temperature: the same", m.sample(lg, 0.0 - 1.0, 0, 1.0), 17);
+    check_int("top_k 1 is the biggest even with a high temperature", m.sample(lg, 5.0, 1, 1.0), 17);
+    Tensor32 tie = Tensor32::zeros(1, m.vocab);
+    tie.d[9] = 2.0;
+    tie.d[30] = 2.0;
+    check_int("a tie goes to the lowest number", m.sample(tie, 0.0, 0, 1.0), 9);
+    // top_k 2 at temperature 1: only 17 and one of 40 / 41 can come: p(17) = e^5 / (e^5 + e^3) = 0.8808, the other 0.1192, over 2000 draws: within 5 sigma
+    i64 n17 = 0;
+    i64 other = 0;
+    i64 outside = 0;
+    for k in 0..2000 {
+        i64 s = m.sample(lg, 1.0, 2, 1.0);
+        if s == 17 { n17 += 1; } else if s == 40 || s == 41 { other += 1; } else { outside += 1; }
+    }
+    check_int("top_k 2: nothing outside the best two", outside, 0);
+    double expect = 2000.0 * 0.8807970779778823;
+    double sigma = Math::sqrt(2000.0 * 0.8807970779778823 * 0.1192029220221177);
+    check_dbl("top_k 2 temperature 1: the share of the best is e^5 / (e^5 + e^3) (within 5 sigma)", (double)n17, expect, 5.0 * sigma);
+    // top_p 0.5: the best alone is 0.88 >= 0.5, so the best is always taken
+    i64 not17 = 0;
+    for k in 0..300 { if m.sample(lg, 1.0, 0, 0.5) != 17 { not17 += 1; } }
+    check_int("top_p 0.5 keeps only the best (its share is over 0.5)", not17, 0);
+    // a low temperature sharpens: at 0.1 the best (5 against 3) has e^20 times the weight
+    i64 sharp = 0;
+    for k in 0..300 { if m.sample(lg, 0.1, 0, 1.0) != 17 { sharp += 1; } }
+    check_int("temperature 0.1: the best is taken every time in 300 draws", sharp, 0);
+    // the same seed gives the same draws
+    m.rng = 12345;
+    i64 d1 = m.sample(lg, 1.0, 5, 1.0);
+    i64 d2 = m.sample(lg, 1.0, 5, 1.0);
+    m.rng = 12345;
+    check_int("the same state gives the same first draw", m.sample(lg, 1.0, 5, 1.0), d1);
+    check_int("and the same second draw", m.sample(lg, 1.0, 5, 1.0), d2);
+
+    // ---- llama_qx: 2 blocks of 32 floats to int8 and a scale each
+    float[] xq = arr(65);
+    double[] xqs = [0.7170000076293945, 1.4054999351501465, -0.6704999804496765, -0.6225000023841858, -1.3440001010894775, 1.0125000476837158, -1.034999966621399, 1.1505000591278076, -0.7304999828338623, -0.09299999475479126, -0.22949999570846558, 0.687000036239624, 0.38850000500679016, -0.9359999895095825, -0.9225000143051147, -1.153499960899353, -0.7335000038146973, -1.1670000553131104, 0.8100000619888306, 1.4744999408721924, 1.2690000534057617, 0.8834999799728394, -0.7124999761581421, -0.6060000061988831, 0.49799996614456177, 0.37800002098083496, 1.2179999351501465, 0.7529999613761902, -1.1475000381469727, 1.3019999265670776, -0.014999999664723873, -0.49650001525878906, -0.3240000009536743, -0.593999981880188, -0.7649999856948853, 2.306999921798706, 0.7260000109672546, 1.1670000553131104, 1.8359999656677246, -2.4539999961853027, 0.0, -1.9889999628067017, 0.024000000208616257, 1.3799999952316284, 2.447999954223633, -2.8410000801086426, 0.6359999775886536, 2.672999858856201, -0.5550000071525574, -2.23799991607666, -0.687000036239624, -1.6589999198913574, -0.8519999980926514, 2.871000051498413, -0.9300000071525574, -1.8929998874664307, -2.447999954223633, -2.5230000019073486, 1.878000020980835, -1.1430000066757202, -0.19499999284744263, 1.6380000114440918, 2.7960000038146973, 0.27900001406669617];
+    for i in 0..64 { xq.push((float)xqs[i]); }
+    llama_qx(xq);
+    i64[] qw = [62, 121, -58, -54, -116, 87, -89, 99, -63, -8, -20, 59, 33, -81, -79, -99, -63, -101, 70, 127, 109, 76, -61, -52, 43, 33, 105, 65, -99, 112, -1, -43, -14, -26, -34, 102, 32, 52, 81, -109, 0, -88, 1, 61, 108, -126, 28, 118, -25, -99, -30, -73, -38, 127, -41, -84, -108, -112, 83, -51, -9, 72, 124, 12];
+    i64 qbad = 0;
+    for i in 0..64 { if (i64)lm_xq[i] != qw[i] { qbad += 1; } }
+    check_int("llama_qx: the 64 int8 numbers (numpy, float32): the number that differ", qbad, 0);
+    double[] sw = [0.011610236018896103, 0.022606300190091133];
+    check_dbl("llama_qx: the scale of block 0 is amax / 127", (double)lm_xs[0], sw[0], 0.0000001);
+    check_dbl("llama_qx: the scale of block 1", (double)lm_xs[1], sw[1], 0.0000001);
+    float[] zero = arr(33);
+    for i in 0..32 { zero.push(0.0); }
+    llama_qx(zero);
+    check_int("a block of zeros gives zeros", (i64)lm_xq[0] + (i64)lm_xq[31], 0);
+    check_dbl("and the scale 0", (double)lm_xs[0], 0.0, 0.0);
+
+    // ---- llama_rms
+    float[] xr = arr(11);
+    double[] xrs = [-1.0899999999999999, -1.23, 0.488, 0.0, 0.6360000000000001, 0.04999999999999982, -0.3560000000000001, -0.742, -1.552, 1.5059999999999998];
+    for i in 0..10 { xr.push((float)xrs[i]); }
+    Tensor32 gain = Tensor32::zeros(1, 10);
+    double[] gs = [0.991, 1.705, 1.916, 2.104, 1.517, 2.259, 1.554, 0.656, 1.256, 2.372];
+    for i in 0..10 { gain.d[i] = (float)gs[i]; }
+    float[] y = llama_rms(xr, gain, 0.00001);
+    double[] yw = [-1.1580666036018357, -2.24834462246789, 1.0024176662444062, 0.0, 1.0343703940550224, 0.12109316220000821, -0.5931088407696999, -0.521844523126858, -2.089848200039161, 3.829773076512273];
+    i64 rbad = 0;
+    for i in 0..10 { double d = (double)y[i] - yw[i]; if d < 0.0 { d = 0.0 - d; } if d > 0.00001 * (1.0 + yw[i] * yw[i]) { rbad += 1; } }
+    check_int("llama_rms against numpy: values that differ", rbad, 0);
+    check_int("llama_rms keeps the length", y.len, 10);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

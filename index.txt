@@ -47,7 +47,7 @@ kdf 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kdf.j
 keymap 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/keymap.j eec958156c1d55cbe5665593382a36b10270923a5ee7e9142aa1b075583294b3
 kvstore 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kvstore.j aeafa75d948568ceff57324dc1ccaaec418c5fda6ac36625a6d725bed1806148
 lists 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/lists.j 6528e3f708b2396c1dcaeb17ad77d09b33b61b2deb2d253147ff03f0cf99733d
-llama 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/llama.j f897ac0d4e27d507d1695d5869a4bbf8cf38d18f181dd4bd3c1d49efd391f16d
+llama 0.2.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/llama.j f5d35ae08320456275f0ed789a2572edb7da3887f5064a35d4a3d952a9b37e59
 menu 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/menu.j 4841bd1fe71fcc54fd21186e98bb29ff73bb0c6067faee107aca195565a74cb8
 mlp 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/mlp.j c5be331e700778d742bd65d965912e6c7d05e45b4120ae860d3b4805a85e3e1c
 native 0.1.6 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/native.j bcc8a8abd385ae0e067d428d294aa378e762ad81612a37a746d1df487f41d256
@@ -97,6 +97,6 @@ vulkan 0.3.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vu
 wav 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/wav.j 83021d8fef48e25a7ebb0ed942945da979eeb7f4a766be106e6621763a010845
 web 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/web.j dc98901c3677d3a530c148472da7bca832c36c144fb3c4443b84f21dcf838585
 websocket 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/websocket.j 1d09402edac71182dfae8f84b7c35b5f6f86103430d2e4ddca88c99634b5da19
-xtorch 0.7.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorch.j 9161c25d0afe4b71ed8b7f55a2edd525325633eb343f1222880e3ee530f0276f
+xtorch 0.7.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorch.j 61a2315c2dccf9901a4687b96c0bc124d3453a494297b8a035780c4be5499643
 xtorchgpu 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorchgpu.j bd958662f9e6290accb6ac52b7f00b2e9860d2215537711b5c17d80fd35aca1d
 zipcore 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/zipcore.j bf4e7310c28a3fd6ec2bff284f5049c110b33a8bc03863124aa690016f3e582c

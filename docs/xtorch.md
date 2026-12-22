@@ -1,6 +1,6 @@
 # `<xtorch>` — tensors and small neural networks that train on the phone
 
-Version 0.7.4 · source: [`libs/xtorch.j`](../libs/xtorch.j) · license MPL-2.0
+Version 0.7.5 · source: [`libs/xtorch.j`](../libs/xtorch.j) · license MPL-2.0
 
 ## Install and use
 

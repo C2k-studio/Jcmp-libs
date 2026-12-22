@@ -58,7 +58,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<keymap>`](keymap.md) | 0.1.1 | say what a key does by a name, so the player can change the keys |
 | [`<kvstore>`](kvstore.md) | 0.1.0 | a small key-value store in one file (an append-only log) |
 | [`<lists>`](lists.md) | 0.1.1 | the things done to a list again and again: add up, find, turn round, no doubles, join |
-| [`<llama>`](llama.md) | 0.2.3 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
+| [`<llama>`](llama.md) | 0.2.4 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
 | [`<menu>`](menu.md) | 0.1.2 | interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings |
 | [`<mlp>`](mlp.md) | 0.1.4 | train a small network in a few lines (on top of <xtorch>) |
 | [`<native>`](native.md) | 0.1.6 | call the libraries of the system |
@@ -108,6 +108,6 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.0 | a WebSocket client (RFC 6455) over ws and wss |
-| [`<xtorch>`](xtorch.md) | 0.7.4 | tensors and small neural networks that train on the phone |
+| [`<xtorch>`](xtorch.md) | 0.7.5 | tensors and small neural networks that train on the phone |
 | [`<xtorchgpu>`](xtorchgpu.md) | 0.1.0 | the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16) |
 | [`<zipcore>`](zipcore.md) | 0.1.0 | CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String |
