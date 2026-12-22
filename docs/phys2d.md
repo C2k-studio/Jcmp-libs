@@ -21,6 +21,43 @@ Build: `jexcmp program.jex -o program`
 
 It uses: [`<tilemap>`](tilemap.md) (installed with the same command above).
 
+## What it is
+
+A body that falls and walks in a world of tiles (`TileMap`), and a camera that follows it. The body moves one axis at a time and is put against the solid tile that it meets.
+
+## The first minute
+
+```
+#import <tilemap>
+#import <phys2d>
+TileMap w = TileMap::make(20, 20, 1);
+Body b = Body::make(50.0, 0.0, 8.0, 16.0);
+b.step(@w, 0, 16, 99, 1.0 / 60.0, 900.0);       // layer 0, tiles of 16 dots, the numbers 1..99 are solid, gravity 900
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Body::make(x, y, w, h)` | a body (top left corner, size in dots) |
+| `b.step(@map, layer, ts, solid_max, dt, gravity)` | moves it; sets `on_ground`, `hit_x`, `hit_y` |
+| `b.jump(speed)` | an upward speed, only when it stands on something |
+| `Body::blocked(@map, layer, ts, solid_max, x, y, w, h)` | is there a solid tile under the box |
+| `Camera::make(vw, vh)`, `c.follow(x, y, smooth)`, `c.limit(ww, wh)` | a camera |
+| `c.screen_x(wx)` / `c.world_x(sx)` | the world and the screen |
+| `Phys2d::body`, `Phys2d::camera` | the same in the style of the other libraries |
+
+## Mistakes that people make
+
+* **A step of one tile or more** (16 dots at once) puts the body wrongly (the header promises no passing through only below one tile a step): use a smaller `dt` or cap the speed.
+* The map goes by pointer (`@map`): a `TileMap` passed by value is moved.
+* The left, right and bottom edges of the world are walls; **the top is open** (a negative row is not solid).
+* The numbers of tiles `1 .. solid_max` are solid; 0 and bigger numbers are not.
+
+## Cost
+
+One `step` is two box tests; a test looks at the tiles under the box (a few). Nothing is allocated.
+
 ## About (the header of the library)
 
 ```
