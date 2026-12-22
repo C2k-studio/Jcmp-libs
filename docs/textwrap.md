@@ -74,3 +74,41 @@ a
 |
 The quick brown [...]
 ```
+
+## What it is
+
+Cut a text into lines of a width, add or remove an indent, shorten a text to a width: the rules of Python `textwrap`.
+
+## The first minute
+
+```
+#import <textwrap>
+jout << Textwrap::fill("the quick brown fox", 10) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `wrap(text, width)` | the lines |
+| `fill(text, width)` | the lines joined by a new line |
+| `indent(text, prefix)` `dedent(text)` | add / remove the shared indent |
+| `shorten(text, width)` | whole words and " [...]" |
+
+## Mistakes that people make
+
+* The width counts bytes, so a UTF-8 letter of several bytes counts as several (use `<utf8>` widths for Thai or Chinese).
+* A width below 1 is 1.
+* A hyphen is not a place to break.
+
+## Memory
+
+New Strings for the result.
+
+## Cost
+
+One pass over the text.
+
+## See also
+
+`<utf8>`, `<cli>`, `<table>`.

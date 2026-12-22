@@ -71,3 +71,42 @@ true 4 words
 cp 'my file' 'a b' 'x y'
 open quote: ok is false
 ```
+
+## What it is
+
+Split a command line into words the way a POSIX shell does (the rules of Python `shlex.split`), and quote a word so that a shell reads it back as one word.
+
+## The first minute
+
+```
+#import <shlex>
+bool ok;
+String[] w = Shlex::split("cp 'my file' x", @ok);   // cp | my file | x
+jout << Shlex::quote("it's here") << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `split(line, @ok)` | the words; ok false for an open quote or a lone `\` at the end |
+| `quote(word)` | the word quoted for a shell (safe words are unchanged) |
+| `join(words)` | quoted words joined by a space; `split` gives them back |
+
+## Mistakes that people make
+
+* Quote every word you put in a command line (`quote`/`join`); never join with a plain space.
+* No comments, no variables, no `$(...)`: this only cuts words.
+* Check `ok`: an open quote gives a partial list.
+
+## Memory
+
+A new array and Strings for the result.
+
+## Cost
+
+One pass over the text.
+
+## See also
+
+`<process>`, `<args>`, `<cli>`.
