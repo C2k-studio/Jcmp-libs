@@ -1,0 +1,30 @@
+// a screen drawn into memory three times: the second frame is the same as the first, so the app could skip showing it
+#import <stdlib>
+#import <softcanvas>
+#import <ui>
+
+bool sound = true;
+
+fnv main() {
+    SoftCanvas sc;
+    sc.make(400, 300);
+    Ui u;
+    u.start();
+    for f in 0..3 {
+        u.set_time(1.0);
+        u.th.bgstyle = 0;
+        u.begin(@sc, 400.0, 300.0);
+        u.title("HOME");
+        u.toggle("SOUND", @sound);
+        u.end();
+        jout << "frame " << f << ": changed " << u.changed() << "\n";
+    }
+    sound = false;
+    u.set_time(1.2);
+    u.begin(@sc, 400.0, 300.0);
+    u.title("HOME");
+    u.toggle("SOUND", @sound);
+    u.end();
+    jout << "after the switch was turned off and time moved: changed " << u.changed() << "\n";
+    sc.free();
+}

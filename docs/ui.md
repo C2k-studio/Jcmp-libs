@@ -208,3 +208,49 @@ if u.changed() { win.present(); }        // nothing moved: the picture on the sc
 ```
 
 The fingerprint counts every drawing call (kind, place to 1/64 of a dot, colour, the text of the words), so an animation that moves makes `changed()` true and a screen that stands still makes it false.
+
+## Frames that did not change
+
+File `examples/ui.jex`:
+
+```jex
+// a screen drawn into memory three times: the second frame is the same as the first, so the app could skip showing it
+#import <stdlib>
+#import <softcanvas>
+#import <ui>
+
+bool sound = true;
+
+fnv main() {
+    SoftCanvas sc;
+    sc.make(400, 300);
+    Ui u;
+    u.start();
+    for f in 0..3 {
+        u.set_time(1.0);
+        u.th.bgstyle = 0;
+        u.begin(@sc, 400.0, 300.0);
+        u.title("HOME");
+        u.toggle("SOUND", @sound);
+        u.end();
+        jout << "frame " << f << ": changed " << u.changed() << "\n";
+    }
+    sound = false;
+    u.set_time(1.2);
+    u.begin(@sc, 400.0, 300.0);
+    u.title("HOME");
+    u.toggle("SOUND", @sound);
+    u.end();
+    jout << "after the switch was turned off and time moved: changed " << u.changed() << "\n";
+    sc.free();
+}
+```
+
+Output:
+
+```
+frame 0: changed true
+frame 1: changed false
+frame 2: changed false
+after the switch was turned off and time moved: changed true
+```

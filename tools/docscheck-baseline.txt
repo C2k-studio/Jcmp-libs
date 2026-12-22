@@ -114,7 +114,6 @@ timer: no lesson
 tween: headings missing
 tween: no lesson
 ui: headings missing
-ui: no example
 viz: headings missing
 viz: no lesson
 wav: headings missing
