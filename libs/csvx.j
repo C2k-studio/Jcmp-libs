@@ -1,4 +1,5 @@
-// csvx 0.1.1 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
+// csvx 0.1.2 -- read and write comma-separated text.   #import <csvx>   (license: MPL-2.0)
+//   using Csvx;   // the short form: then write the calls without Csvx::   (the full form Csvx::name(...) always works)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   String[] f = csv_parse_line("a,\"b,c\"");     // a | b,c
 //   String line = csv_write_line(f);              // a,"b,c"
@@ -74,4 +75,11 @@ String csv_write_line(String[] fields) {
         } else { out += f; }
     }
     return out;
+}
+
+// the calls in the style of the other libraries (Csvx::parse_line ...); the csv_ names above stay
+struct Csvx {
+    static String[] parse_line(String line) { return csv_parse_line(line); }
+    static String write_line(String[] fields) { return csv_write_line(fields); }
+    static String[][] parse(String text) { return csv_parse(text); }
 }

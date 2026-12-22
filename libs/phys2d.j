@@ -1,4 +1,5 @@
-// phys2d 0.2.0 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (step and blocked take the map by pointer: b.step(@m, ...))   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// phys2d 0.2.1 -- a body that falls and walks in a world of tiles, and a camera that follows it.   #import <tilemap>  #import <phys2d>   (step and blocked take the map by pointer: b.step(@m, ...))   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+//   using Phys2d;   // the short form: then write the calls without Phys2d::   (the full form Phys2d::name(...) always works)
 //   Body b = Body::make(50.0, 0.0, 8.0, 16.0);        // x, y, width, height in dots (the top left corner)
 //   b.vx = 120.0;  b.jump(300.0);                       // speed in dots a second; jump() gives an upward speed when the body stands on something
 //   b.step(world, 0, 16, 99, 1.0 / 60.0, 900.0);       // the tile layer 0; tiles are 16 dots; the numbers 1..99 are solid; dt in seconds; gravity in dots a second a second
@@ -140,4 +141,10 @@ struct Camera {
     i64 screen_y(self, double wy) { return (i64)(wy - self.y); }
     double world_x(self, i64 sx) { return (double)sx + self.x; }
     double world_y(self, i64 sy) { return (double)sy + self.y; }
+}
+
+// the calls in the style of the other libraries
+struct Phys2d {
+    static Body body(double x, double y, double w, double h) { return Body::make(x, y, w, h); }
+    static Camera camera(i64 vw, i64 vh) { return Camera::make(vw, vh); }
 }

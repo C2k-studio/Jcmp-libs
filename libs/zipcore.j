@@ -1,4 +1,5 @@
-// zipcore 0.1.0 -- CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String   #import <zipcore>   (license: MPL-2.0)
+// zipcore 0.1.1 -- CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String   #import <zipcore>   (license: MPL-2.0)
+//   using Zipcore;   // the short form: then write the calls without Zipcore::   (the full form Zipcore::name(...) always works)
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // (it may hold any byte); a byte is read as  s[i] & 255.
@@ -504,4 +505,12 @@ String zw_finish() {
     put32(zw_out, 101010256); put16(zw_out, 0); put16(zw_out, 0); put16(zw_out, zw_count); put16(zw_out, zw_count);
     put32(zw_out, zw_dir.len); put32(zw_out, start); put16(zw_out, 0);
     return zw_out;
+}
+
+// the calls in the style of the other libraries (the names above stay)
+struct Zipcore {
+    static i64 crc32(String data) { return crc32_of(data, 0, data.len); }
+    static String inflate(String z, bool^ ok) { return inflate_raw(z, 0, z.len, ok); }
+    static String deflate(String data) { return deflate_raw(data); }
+    static String read_file(String path, bool^ ok) { return read_bin(path, ok); }
 }

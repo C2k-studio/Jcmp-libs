@@ -239,5 +239,10 @@ fnv main() {
     check_true("read_bin of a missing file: not ok, empty", !rok && rb.len == 0);
     Fs::remove(path);
 
+    check_int("Zipcore::crc32 of 123456789", Zipcore::crc32("123456789"), 3421780262);
+    bool zok = false;
+    String zback = Zipcore::inflate(Zipcore::deflate("hello hello hello"), @zok);
+    check_true("Zipcore::deflate then Zipcore::inflate", zok && zback == "hello hello hello");
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

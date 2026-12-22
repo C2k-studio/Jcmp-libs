@@ -1,6 +1,6 @@
 # `<tasks>` — a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>)
 
-Version 0.1.2 · source: [`libs/tasks.j`](../libs/tasks.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/tasks.j`](../libs/tasks.j) · license MPL-2.0
 
 ## Install and use
 

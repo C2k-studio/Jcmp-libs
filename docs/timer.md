@@ -1,6 +1,6 @@
 # `<timer>` — a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone)
 
-Version 0.1.0 · source: [`libs/timer.j`](../libs/timer.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/timer.j`](../libs/timer.j) · license MPL-2.0
 
 ## Install and use
 

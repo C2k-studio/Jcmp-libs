@@ -1,6 +1,6 @@
 # `<shaders>` — shader source from files: #include, #define from the program, and a check for a changed file (hot reload)
 
-Version 0.1.2 · source: [`libs/shaders.j`](../libs/shaders.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/shaders.j`](../libs/shaders.j) · license MPL-2.0
 
 ## Install and use
 

@@ -214,5 +214,10 @@ fnv main() {
     Fs::remove(junk);
     Fs::remove(path);
 
+    switch Gguf::open("/no/such/dir/x.gguf") {
+        Result::Ok(fx): { check_true("Gguf::open of a missing file is an error", false); }
+        Result::Err(ex): { check_text("Gguf::open of a missing file", ex.message, "cannot read /no/such/dir/x.gguf"); }
+    }
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

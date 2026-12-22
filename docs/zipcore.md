@@ -1,6 +1,6 @@
 # `<zipcore>` — CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password
 
-Version 0.1.0 · source: [`libs/zipcore.j`](../libs/zipcore.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/zipcore.j`](../libs/zipcore.j) · license MPL-2.0
 
 ## Install and use
 

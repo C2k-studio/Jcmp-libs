@@ -1,4 +1,5 @@
-// tasks 0.1.2 -- a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>).   #import <cpu>  #import <tasks>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// tasks 0.1.3 -- a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>).   #import <cpu>  #import <tasks>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+//   using Tasks;   // the short form: then write the calls without Tasks::   (the full form Tasks::name(...) always works)
 //   int square(void^ arg) { int n = (int)arg; return n * n; }
 //   Task t = Task::run(square, (void^)12);       // starts at once on a new thread
 //   ...other work...
@@ -107,4 +108,9 @@ struct Channel<T> {
 
     void close(self) { __xchg(@self.state[1], 1); }
     bool is_closed(self) { return self.state[1] != 0; }
+}
+
+// the calls in the style of the other libraries (the Channel is made by Channel<T>::make())
+struct Tasks {
+    static Task run(i64(void^)^ f, void^ arg) { return Task::run(f, arg); }
 }

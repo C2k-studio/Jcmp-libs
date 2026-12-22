@@ -29,7 +29,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.1 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
 | [`<cpuinfo>`](cpuinfo.md) | 0.1.1 | what CPU the program runs on |
-| [`<csvx>`](csvx.md) | 0.1.1 | read and write comma-separated text |
+| [`<csvx>`](csvx.md) | 0.1.2 | read and write comma-separated text |
 | [`<datetime>`](datetime.md) | 0.1.1 | ISO 8601 dates with fixed UTC offsets |
 | [`<deflate>`](deflate.md) | 0.1.2 | CRC-32, DEFLATE and gzip |
 | [`<detect>`](detect.md) | 0.1.1 | motion, a colour and edges in a picture of plain pixels |
@@ -43,9 +43,9 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<exapi>`](exapi.md) | 0.1.6 | exapi |
 | [`<font>`](font.md) | 0.1.2 | real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...), |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |
-| [`<gamelib>`](gamelib.md) | 0.3.7 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
+| [`<gamelib>`](gamelib.md) | 0.3.8 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
 | [`<geom>`](geom.md) | 0.1.1 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
-| [`<gguf>`](gguf.md) | 0.2.4 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
+| [`<gguf>`](gguf.md) | 0.2.5 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
 | [`<glapp>`](glapp.md) | 0.2.1 | a game that is a shared library inside an Android app: the app (a GLSurfaceView) owns the screen and the OpenGL ES context |
 | [`<glcanvas>`](glcanvas.md) | 0.2.3 | the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call |
 | [`<glob>`](glob.md) | 0.2.1 | does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)? |
@@ -69,7 +69,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<opengl3>`](opengl3.md) | 0.3.3 | OpenGL ES 3.1 / 2.0 on the real driver |
 | [`<os>`](os.md) | 0.2.1 | the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap |
 | [`<pe>`](pe.md) | 0.1.0 | pe |
-| [`<phys2d>`](phys2d.md) | 0.2.0 | a body that falls and walks in a world of tiles, and a camera that follows it |
+| [`<phys2d>`](phys2d.md) | 0.2.1 | a body that falls and walks in a world of tiles, and a camera that follows it |
 | [`<png>`](png.md) | 0.1.3 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.2 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
 | [`<popupcanvas>`](popupcanvas.md) | 0.1.5 | the screen window of cmf as a canvas |
@@ -82,7 +82,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<savedata>`](savedata.md) | 0.1.1 | save and load a game: names with values in a text file that can be read by eye |
 | [`<screen>`](screen.md) | 0.9.189 | a picture of colour dots in the terminal |
 | [`<semver>`](semver.md) | 0.1.1 | version numbers such as 1.2.3-beta.1 |
-| [`<shaders>`](shaders.md) | 0.1.2 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
+| [`<shaders>`](shaders.md) | 0.1.3 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
 | [`<socbt>`](socbt.md) | 0.1.0 | the Bluetooth devices around you: a scan with the name, the address and the strength, and pair / unpair |
 | [`<socwifi>`](socwifi.md) | 0.1.0 | the WiFi networks around you: a scan, with the strength, the channel and the kind of security of each |
@@ -92,13 +92,13 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<spritebatch>`](spritebatch.md) | 0.1.3 | many sprites drawn in order: a texture atlas and a batch |
 | [`<stats>`](stats.md) | 0.9.188 | numbers about a list of numbers |
 | [`<table>`](table.md) | 0.1.2 | print rows of text in tidy columns (for tools and for the console of a game) |
-| [`<tasks>`](tasks.md) | 0.1.2 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
+| [`<tasks>`](tasks.md) | 0.1.3 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
 | [`<telegram>`](telegram.md) | 0.1.3 | a bot of Telegram in Jex |
 | [`<template>`](template.md) | 0.1.2 | fill the {name} places of a text |
 | [`<test>`](test.md) | 0.1.1 | count the cases of a test program, print ok / FAIL and the last line PASS n/n |
 | [`<textwrap>`](textwrap.md) | 0.1.0 | cut a text into lines of a width, add or remove an indent, shorten a text |
 | [`<tilemap>`](tilemap.md) | 0.2.2 | the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving |
-| [`<timer>`](timer.md) | 0.1.0 | a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone) |
+| [`<timer>`](timer.md) | 0.1.1 | a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone) |
 | [`<tween>`](tween.md) | 0.1.1 | a value that moves from one number to another over a time, along an easing curve |
 | [`<ui>`](ui.md) | 0.2.2 | the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows, |
 | [`<url>`](url.md) | 0.1.2 | take an address apart (https://host:8080/path?x=1#top), and the %20 escapes |
@@ -106,10 +106,10 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<uuid>`](uuid.md) | 0.1.1 | random identifiers (version 4) for saved things that must not clash |
 | [`<vision>`](vision.md) | 0.1.0 | pictures for a program that looks: grey, resize, blur, edges, threshold, integral image and a Haar cascade detector |
 | [`<viz>`](viz.md) | 0.1.2 | charts of the terminal as PURE functions (they return text; nothing is written here) |
-| [`<vulkan>`](vulkan.md) | 0.3.5 | Vulkan on the real driver (first step) |
+| [`<vulkan>`](vulkan.md) | 0.3.6 | Vulkan on the real driver (first step) |
 | [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.1 | a WebSocket client (RFC 6455) over ws and wss |
 | [`<xtorch>`](xtorch.md) | 0.7.5 | tensors and small neural networks that train on the phone |
 | [`<xtorchgpu>`](xtorchgpu.md) | 0.1.1 | the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16) |
-| [`<zipcore>`](zipcore.md) | 0.1.0 | CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String |
+| [`<zipcore>`](zipcore.md) | 0.1.1 | CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String |

@@ -98,5 +98,12 @@ fnv main() {
     check_true("property: write then parse_line returns the same fields (3620 cases)", round_ok);
     check_true("property: at least 3500 cases were tried (3620 when written)", tried >= 3500);
 
+    String[] sf = Csvx::parse_line("a,\"b,c\"");
+    check("Csvx::parse_line: 2 fields", stg(sf.len), "2");
+    check("Csvx::parse_line: the second field", sf[1] + "", "b,c");
+    check("Csvx::write_line gives the line back", Csvx::write_line(sf), "a,\"b,c\"");
+    String[][] srows = Csvx::parse("x,y\r\n1,2\r\n");
+    check("Csvx::parse: 2 rows", stg(srows.len), "2");
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

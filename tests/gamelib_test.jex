@@ -230,5 +230,8 @@ fnv main() {
     check_true("a program with no JC_PERMS has all the permissions", Game::allowed("audio"));
     g.close();
 
+    check_int("Gamelib::rgb is Game::rgb", Gamelib::rgb(1, 2, 3), 66051);
+    check_true("Gamelib::overlap is Game::overlap", Gamelib::overlap(0, 0, 4, 4, 3, 3, 4, 4) && !Gamelib::overlap(0, 0, 4, 4, 4, 0, 4, 4));
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

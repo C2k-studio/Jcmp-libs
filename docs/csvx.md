@@ -1,6 +1,6 @@
 # `<csvx>` — comma-separated text: read and write
 
-Version 0.1.1 · source: [`libs/csvx.j`](../libs/csvx.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/csvx.j`](../libs/csvx.j) · license MPL-2.0
 
 ## Install and use
 

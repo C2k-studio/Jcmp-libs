@@ -1,4 +1,5 @@
-// timer 0.1.0 -- a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone).   #import <timer>   (license: MPL-2.0)
+// timer 0.1.1 -- a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone).   #import <timer>   (license: MPL-2.0)
+//   using Timer;   // the short form: then write the calls without Timer::   (the full form Timer::name(...) always works)
 //   Stopwatch s = Stopwatch::start();   ...   i64 ms = s.ms();   double sec = s.seconds();   s.reset();
 //   Countdown c = Countdown::make(1500);        // 1500 ms
 //   if c.done() { ... }   i64 left = c.left_ms();   c.restart();
@@ -53,4 +54,11 @@ struct Every {
         if (now - self.last) / 1000000 >= self.gap { self.last = now; return true; }
         return false;
     }
+}
+
+// the calls in the style of the other libraries
+struct Timer {
+    static Stopwatch stopwatch() { return Stopwatch::start(); }
+    static Countdown countdown(i64 ms) { return Countdown::make(ms); }
+    static Every every(i64 ms) { return Every::make(ms); }
 }

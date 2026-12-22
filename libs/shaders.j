@@ -1,4 +1,5 @@
-// shaders 0.1.2 -- shader source from files: #include, #define from the program, and a check for a changed file (hot reload).   #import <shaders>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// shaders 0.1.3 -- shader source from files: #include, #define from the program, and a check for a changed file (hot reload).   #import <shaders>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+//   using Shaders;   // the short form: then write the calls without Shaders::   (the full form Shaders::name(...) always works)
 //   ShaderFile fs = ShaderFile::make("shaders/water.frag");     // reads the file; every line   #include "common.glsl"   is replaced by that file (looked up beside it)
 //   fs.define("TILE", "16");  fs.define("USE_FOG", "1");        // becomes   #define TILE 16   after the #version line (if the text has one) or at the top
 //   int prog = gl.program(vs.text(), fs.text());                // <opengl3>; the text is plain GLSL
@@ -125,4 +126,9 @@ struct ShaderFile {
         if !done { out = defs + out; }
         return out;
     }
+}
+
+// the calls in the style of the other libraries
+struct Shaders {
+    static ShaderFile load(String path) { return ShaderFile::make(path); }
 }

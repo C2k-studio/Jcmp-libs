@@ -1,6 +1,6 @@
 # `<vulkan>` — Vulkan on the real driver (first step)
 
-Version 0.3.5 · source: [`libs/vulkan.j`](../libs/vulkan.j) · license MPL-2.0
+Version 0.3.6 · source: [`libs/vulkan.j`](../libs/vulkan.j) · license MPL-2.0
 
 ## Install and use
 

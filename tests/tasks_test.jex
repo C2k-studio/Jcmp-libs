@@ -131,5 +131,8 @@ fnv main() {
     check_int("receive on a closed empty channel returns the zero value", h.receive(), 0);
     check_int("the other task still ends with 99", q.wait(), 99);
 
+    Task tk = Tasks::run(square, (void^)7);
+    check_int("Tasks::run(square, 7) gives 49", tk.wait(), 49);
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

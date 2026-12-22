@@ -1,4 +1,5 @@
-// gguf 0.2.4 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
+// gguf 0.2.5 -- a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32.   #import <gguf>   (needs <xtorch>, <simd>; license: MPL-2.0)
+//   using Gguf;   // the short form: then write the calls without Gguf::   (the full form Gguf::name(...) always works)
 //   switch Gg::open("model.gguf") {
 //       Result::Ok(f): {
 //           jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";
@@ -400,4 +401,9 @@ struct Gg {
         f.data_start = (rd.p + f.align - 1) / f.align * f.align;
         return Result<GgufFile, Error>::Ok(f);
     }
+}
+
+// the calls in the style of the other libraries
+struct Gguf {
+    static Result<GgufFile, Error> open(String path) { return Gg::open(path); }
 }

@@ -1,6 +1,6 @@
 # `<gguf>` — a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32
 
-Version 0.2.4 · source: [`libs/gguf.j`](../libs/gguf.j) · license MPL-2.0
+Version 0.2.5 · source: [`libs/gguf.j`](../libs/gguf.j) · license MPL-2.0
 
 ## Install and use
 

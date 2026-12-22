@@ -105,5 +105,10 @@ fnv main() {
     // y = "Y\n\n"; x = "X\n" + y + "\n" + "\n" = "X\nY" + 4 new lines; m = x + "\n" + "\n": after Y there are 6 new lines
     check_text("its text", sub.text(), "X\nY\n\n\n\n\n\n");
 
+    ShaderFile sp = Shaders::load(plain_p);
+    check_text("Shaders::load reads a file", sp.text(), "void main() {}\n\n");
+    ShaderFile sm = Shaders::load(dir + "/no_such_file_for_shaders.frag");
+    check_true("Shaders::load of a missing file: not ok", !sm.ok);
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

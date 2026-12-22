@@ -83,5 +83,13 @@ fnv main() {
     Every eneg = Every::make(0 - 5);
     check_true("a negative gap ticks every time", eneg.tick() && eneg.tick());
 
+    Stopwatch tw = Timer::stopwatch();
+    check_true("Timer::stopwatch starts a stopwatch (ms is small)", tw.ms() >= 0 && tw.ms() < 5000);
+    Countdown tc = Timer::countdown(3600000);
+    check_true("Timer::countdown(1 hour) is not done", !tc.done());
+    Every te = Timer::every(3600000);
+    check_true("Timer::every(1 hour) does not tick at once", !te.tick());
+    check_int("Timer::every keeps the gap", te.gap, 3600000);
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

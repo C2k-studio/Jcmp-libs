@@ -189,5 +189,11 @@ fnv main() {
     c5.follow(50.0, 50.0, 0.0);
     check_dbl("follow with smooth 0 does not move", c5.x, 0.0);
 
+    Body pb = Phys2d::body(1.0, 2.0, 3.0, 4.0);
+    check_dbl("Phys2d::body: x", pb.x, 1.0);
+    check_dbl("Phys2d::body: h", pb.h, 4.0);
+    Camera pc = Phys2d::camera(320, 180);
+    check_int("Phys2d::camera: the view", pc.vw * 1000 + pc.vh, 320180);
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

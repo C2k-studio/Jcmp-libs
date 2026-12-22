@@ -34,5 +34,7 @@ fnv main() {
     check_text("Vk::result_text is the same function", Vk::result_text(0 - 4), "VK_ERROR_DEVICE_LOST");
     check_text("and for the success", Vk::result_text(0), "VK_SUCCESS");
 
+    check_text("Vulkan::result_text is vk_result_text", Vulkan::result_text(0 - 3), "VK_ERROR_INITIALIZATION_FAILED");
+
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

@@ -1,6 +1,6 @@
 # `<gamelib>` — JARIC ENGINE, a small game engine for the terminal and the Jaric app
 
-Version 0.3.7 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
+Version 0.3.8 · source: [`libs/gamelib.j`](../libs/gamelib.j) · license MPL-2.0
 
 ## Install and use
 
