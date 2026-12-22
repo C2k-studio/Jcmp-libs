@@ -95,6 +95,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<telegram>`](telegram.md) | 0.1.3 | a bot of Telegram in Jex |
 | [`<template>`](template.md) | 0.1.2 | fill the {name} places of a text |
 | [`<test>`](test.md) | 0.1.1 | count the cases of a test program, print ok / FAIL and the last line PASS n/n |
+| [`<textwrap>`](textwrap.md) | 0.1.0 | cut a text into lines of a width, add or remove an indent, shorten a text |
 | [`<tilemap>`](tilemap.md) | 0.2.1 | the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving |
 | [`<timer>`](timer.md) | 0.1.0 | a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone) |
 | [`<tween>`](tween.md) | 0.1.1 | a value that moves from one number to another over a time, along an easing curve |
