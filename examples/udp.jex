@@ -1,0 +1,21 @@
+// two UDP sockets in one program: one sends a datagram, the other receives it and answers
+#import <stdlib>
+#import <net>
+#import <udp>
+
+fnv main() {
+    Result<UdpSocket, Error> ra = Udp::bind(0);
+    UdpSocket a = ra.take();
+    Result<UdpSocket, Error> rb = Udp::bind(0);
+    UdpSocket b = rb.take();
+    b.send_to("127.0.0.1", a.port(), "ping");
+    Result<String, Error> g = a.recv(2);
+    String got = g.take();
+    jout << "a received " << got << " from " << a.from_ip() << "\n";
+    a.send_to(a.from_ip(), a.from_port(), "pong");
+    Result<String, Error> g2 = b.recv(2);
+    String back = g2.take();
+    jout << "b received " << back << "\n";
+    a.close();
+    b.close();
+}

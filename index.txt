@@ -98,6 +98,7 @@ threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/lib
 tilemap 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tilemap.j 27d21b15d5eae9c06d4159fcd88d429c57e001ec5a006634bba824b83490204f
 timer 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/timer.j b82dce5f41d6a1364a00566ceb20763f2bba2cfed7218692dcc29117afc69bcc
 tween 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tween.j c5636074958b47cdc7b30fc9c8a5e8e4b378035e87439a8bf79c9e0972293933
+udp 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/udp.j 4e0fde31a4566150a05b3c7e218332dc5d1cd7566d122fb9a1dad7bebbd1b551
 ui 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ui.j 877559aa82159380b575b4bcacf3c9af2cf06b5a279fd74acd8ee46ae5dc9411
 url 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/url.j 152ecbf1e807b7cfca36603480a0a21bc2c83be70912cd186b1d3c0aaa51659f
 utf8 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 53347cf3e1221d2d8ba214e9752797ecff29a7e9d5da5a9443b6a7c2be0f012a

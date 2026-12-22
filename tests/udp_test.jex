@@ -1,0 +1,83 @@
+// the cases of udp (Udp::bind, port, send_to, recv, from_ip, from_port, close) on the loopback address 127.0.0.1 inside one program. Expected values: what was sent is what is received, byte for byte
+// (also bytes 0 and 255, an empty datagram, 1400 and 20000 bytes), one datagram for each send (two sends are two recvs), the sender is the port that sent, an empty line gives a Timeout after the
+// wait, wrong addresses and ports are refused with a message, a port in use is refused.
+#import <stdlib>
+#import <net>
+#import <udp>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+UdpSocket must(Result<UdpSocket, Error> r) { switch r { Result::Ok(u): return u; Result::Err(e): Sys::panic(e.message.c()); } UdpSocket z; return z; }
+String got(UdpSocket u, i64 s) { Result<String, Error> r = u.recv(s); switch r { Result::Ok(v): return v; Result::Err(e): return "ERR:" + e.message; } return ""; }
+i64 sent(Result<i64, Error> r) { switch r { Result::Ok(v): return v; Result::Err(e): return 0 - 1; } return 0 - 1; }
+bool failed(Result<i64, Error> r) { switch r { Result::Ok(v): return false; Result::Err(e): return true; } return true; }
+
+fnv main() {
+    UdpSocket a = must(Udp::bind(0));
+    UdpSocket b = must(Udp::bind(0));
+    check_true("a port was picked for a", a.port() > 0);
+    check_true("and another one for b", b.port() > 0 && b.port() != a.port());
+    check_int("send 5 bytes", sent(b.send_to("127.0.0.1", a.port(), "hello")), 5);
+    check_text("received the same", got(a, 2), "hello");
+    check_text("the sender is 127.0.0.1", a.from_ip(), "127.0.0.1");
+    check_int("and its port is the port of b", a.from_port(), b.port());
+    // an answer to the sender
+    check_int("answer", sent(a.send_to(a.from_ip(), a.from_port(), "world!")), 6);
+    check_text("b receives it", got(b, 2), "world!");
+    check_int("from the port of a", b.from_port(), a.port());
+    // datagrams are kept apart
+    b.send_to("127.0.0.1", a.port(), "one");
+    b.send_to("127.0.0.1", a.port(), "two");
+    b.send_to("127.0.0.1", a.port(), "three");
+    check_text("first datagram", got(a, 2), "one");
+    check_text("second datagram", got(a, 2), "two");
+    check_text("third datagram", got(a, 2), "three");
+    // all byte values
+    String all = "";
+    for i in 0..256 { all.push((char)i); }
+    check_int("256 bytes sent", sent(b.send_to("127.0.0.1", a.port(), all)), 256);
+    String back = got(a, 2);
+    check_int("256 bytes received", back.len, 256);
+    i64 bad = 0;
+    for i in 0..256 { if (back[i] & 255) != i { bad += 1; } }
+    check_int("every byte value is the same (0 and 255 too): bytes that differ", bad, 0);
+    // an empty datagram
+    check_int("0 bytes sent", sent(b.send_to("127.0.0.1", a.port(), "")), 0);
+    check_text("an empty datagram is received empty", got(a, 2), "");
+    // sizes
+    String k = "";
+    for i in 0..1400 { k.push((char)(65 + i % 26)); }
+    b.send_to("127.0.0.1", a.port(), k);
+    check_true("1400 bytes: the same", got(a, 2) == k);
+    String big = "";
+    for i in 0..20000 { big.push((char)(i % 251)); }
+    Result<i64, Error> rb = b.send_to("127.0.0.1", a.port(), big);
+    check_int("20000 bytes sent", sent(rb), 20000);
+    check_true("20000 bytes: the same", got(a, 2) == big);
+    // nothing to read
+    String t = got(a, 1);
+    check_true("an empty line: a message of a timeout", t.starts_with("ERR:no datagram came in 1 s"));
+    check_true("seconds under 1 are 1", got(a, 0).starts_with("ERR:no datagram"));
+    // refusals
+    check_true("not an address", failed(a.send_to("example.com", 80, "x")));
+    check_true("an address with 5 numbers", failed(a.send_to("1.2.3.4.5", 80, "x")));
+    check_true("a number over 255", failed(a.send_to("1.2.3.256", 80, "x")));
+    check_true("port 0", failed(a.send_to("127.0.0.1", 0, "x")));
+    check_true("port 65536", failed(a.send_to("127.0.0.1", 65536, "x")));
+    check_true("a datagram of 65508 bytes", failed(a.send_to("127.0.0.1", 9, big + big + big + big.slice(0, 5508))));
+    Result<UdpSocket, Error> r1 = Udp::bind(70000);
+    check_true("bind of port 70000 is refused", r1.is_err());
+    Result<UdpSocket, Error> r2 = Udp::bind(0 - 1);
+    check_true("bind of port -1 is refused", r2.is_err());
+    Result<UdpSocket, Error> r3 = Udp::bind(a.port());
+    check_true("a port in use is refused", r3.is_err());
+    i64 aport = a.port();
+    check_int("close a", a.close(), 0);
+    check_int("close b", b.close(), 0);
+    UdpSocket c = must(Udp::bind(aport));
+    check_true("after close the port is free again", c.port() == aport);
+    c.close();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

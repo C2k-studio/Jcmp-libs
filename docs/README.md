@@ -108,6 +108,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<tilemap>`](tilemap.md) | 0.2.2 | the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving |
 | [`<timer>`](timer.md) | 0.1.1 | a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone) |
 | [`<tween>`](tween.md) | 0.1.1 | a value that moves from one number to another over a time, along an easing curve |
+| [`<udp>`](udp.md) | 0.1.0 | UDP datagrams over IPv4: bind, send to an address, receive with a wait limit |
 | [`<ui>`](ui.md) | 0.2.2 | the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows, |
 | [`<url>`](url.md) | 0.1.2 | take an address apart (https://host:8080/path?x=1#top), and the %20 escapes |
 | [`<utf8>`](utf8.md) | 0.2.2 | text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen |
