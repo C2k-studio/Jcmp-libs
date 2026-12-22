@@ -1,0 +1,21 @@
+// four threads that stay alive and take jobs from a queue
+#import <stdlib>
+#import <cpu>
+#import <atomics>
+#import <threadpool>
+
+i64 cell;
+i64^ sum;
+void add_job(void^ arg) { Atomics::add(sum, (i64)arg); }
+
+fnv main() {
+    sum = @cell;
+    sum[0] = 0;
+    Threadpool p = Threadpool::make(4, 64);
+    for i in 1..101 { p.submit(add_job, (void^)i); }
+    p.wait();
+    jout << "the sum of 1 .. 100 is " << sum[0] << ", pending " << p.pending() << "\n";
+    p.close();
+    bool taken = p.submit(add_job, (void^)1);
+    jout << "after close a job is taken: " << taken << "\n";
+}

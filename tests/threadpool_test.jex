@@ -1,0 +1,106 @@
+// the cases of threadpool (Threadpool::make, submit, wait, pending, close). Nothing depends on speed: every wait is for the end of the jobs, never a sleep with a limit. Expected values by hand:
+// the sum of 0 .. n - 1 is n (n - 1) / 2; every job runs exactly once (a slot of its own), jobs of one thread run in the order of submitting (one thread: the slots are filled 0, 1, 2 ...), a queue of 4 places
+// takes 500 jobs (submit waits), a closed pool takes no job, wait on an idle pool returns at once, and pools can follow each other.
+#import <stdlib>
+#import <cpu>
+#import <atomics>
+#import <threadpool>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+i64^ g;                  // [0] the sum, [1] the count of jobs, [2] the next place of the order list, [3 ..] slots
+void add_job(void^ arg) { Atomics::add(@g[0], (i64)arg); Atomics::inc(@g[1]); }
+void slot_job(void^ arg) { i64 i = (i64)arg; Atomics::inc(@g[8 + i]); }
+void order_job(void^ arg) { i64 at = Atomics::fetch_add(@g[2], 1); g[3000 + at] = (i64)arg; }
+void slow_job(void^ arg) { Thread::sleep(5); Atomics::inc(@g[1]); }
+
+fnv main() {
+    g = (i64^)Mem::alloc(8 * 8000);
+    for i in 0..8000 { g[i] = 0; }
+    Threadpool p = Threadpool::make(4, 64);
+    check_int("4 threads", p.n, 4);
+    check_int("nothing is pending at first", p.pending(), 0);
+    p.wait();
+    check_true("wait on an idle pool returns", true);
+    i64 refused = 0;
+    for i in 0..1000 { if !p.submit(add_job, (void^)i) { refused += 1; } }
+    check_int("1000 submits, none refused", refused, 0);
+    p.wait();
+    check_int("the sum of 0 .. 999 = 499500", g[0], 499500);
+    check_int("1000 jobs ran", g[1], 1000);
+    check_int("nothing is pending after wait", p.pending(), 0);
+    // a pool is used again after wait
+    for i in 0..100 { p.submit(add_job, (void^)1); }
+    p.wait();
+    check_int("100 more jobs: 1100 in all", g[1], 1100);
+    check_int("and the sum grew by 100", g[0], 499600);
+    // slow jobs: wait does not return before they end
+    g[1] = 0;
+    for i in 0..8 { p.submit(slow_job, (void^)0); }
+    p.wait();
+    check_int("8 slow jobs ended when wait returned", g[1], 8);
+    // exactly once each
+    for i in 0..400 { p.submit(slot_job, (void^)i); }
+    p.wait();
+    i64 notone = 0;
+    for i in 0..400 { if g[8 + i] != 1 { notone += 1; } }
+    check_int("400 jobs, each slot once: slots that are not 1", notone, 0);
+    p.close();
+    check_true("submit after close is refused", !p.submit(add_job, (void^)1));
+    check_int("and nothing ran", g[1], 8);
+    p.close();
+    check_true("close twice is harmless", true);
+
+    // one thread: the jobs run in the order of submitting
+    Threadpool one = Threadpool::make(1, 16);
+    for i in 0..50 { one.submit(order_job, (void^)i); }
+    one.wait();
+    i64 out_of_order = 0;
+    for i in 0..50 { if g[3000 + i] != i { out_of_order += 1; } }
+    check_int("one thread: the order of 50 jobs (numbers out of place)", out_of_order, 0);
+    one.close();
+
+    // a queue of 4 places and 500 jobs: submit waits for room
+    g[0] = 0;
+    g[1] = 0;
+    Threadpool small = Threadpool::make(2, 4);
+    for i in 0..500 { small.submit(add_job, (void^)2); }
+    small.wait();
+    check_int("500 jobs through 4 places: the sum 1000", g[0], 1000);
+    check_int("500 ran", g[1], 500);
+    small.close();
+
+    // the jobs that wait when close is called are still done
+    g[1] = 0;
+    Threadpool cl = Threadpool::make(2, 100);
+    for i in 0..60 { cl.submit(add_job, (void^)0); }
+    cl.close();
+    check_int("close does the 60 jobs that were waiting", g[1], 60);
+
+    // sizes outside the range are cut: 0 threads is 1, 1000 is 64, capacity 0 is 1
+    Threadpool z = Threadpool::make(0, 0);
+    check_int("0 threads is 1", z.n, 1);
+    g[1] = 0;
+    for i in 0..5 { z.submit(add_job, (void^)0); }
+    z.wait();
+    check_int("a pool of capacity 1 still does 5 jobs", g[1], 5);
+    z.close();
+    Threadpool many = Threadpool::make(1000, 8);
+    check_int("1000 threads is cut to 64", many.n, 64);
+    many.close();
+    // pools one after the other
+    i64 total = 0;
+    for r in 0..5 {
+        g[1] = 0;
+        Threadpool q = Threadpool::make(3, 8);
+        for i in 0..20 { q.submit(add_job, (void^)0); }
+        q.wait();
+        total += g[1];
+        q.close();
+    }
+    check_int("5 pools of 20 jobs: 100", total, 100);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

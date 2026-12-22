@@ -1,0 +1,23 @@
+// a number that threads share: every operation is atomic
+#import <stdlib>
+#import <cpu>
+#import <atomics>
+
+i64 cells[2];
+i64^ total;
+void work(void^ arg) {
+    for i in 0..1000 { Atomics::inc(total); }
+    Atomics::max(@total[1], (i64)arg * 10);
+}
+
+fnv main() {
+    total = @cells[0];
+    total[0] = 0;
+    total[1] = 0;
+    Thread a = Thread::create(work, (void^)1);
+    Thread b = Thread::create(work, (void^)2);
+    a.join();
+    b.join();
+    jout << "count " << Atomics::load(total) << ", biggest offered " << Atomics::load(@total[1]) << "\n";
+    jout << "cas 2000 -> 0: " << Atomics::cas(total, 2000, 0) << ", now " << Atomics::load(total) << "\n";
+}

@@ -7,6 +7,7 @@ animsfx 0.4.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/a
 ansi 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ansi.j 817d343a6f818ee25759339c500139f0027b76b8e35451adfc881074dd50ebd0
 args 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/args.j 081815778091671c8bd933c55795d4c3f5f757511eaf2be6ac622b80743ada94
 astar 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/astar.j a35cd4450a809598582ec71d98f8443e176131f6ee4e54ce05461817c2dd38eb
+atomics 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/atomics.j ac1282fbf6959deeb3a9f6f47cdb334363ed67f5a42a7316c403e5f7f27ff998
 bigint 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/bigint.j f6cf5e7910128549e5eea8a252bf0d1f61362216ed68b06ee9b551e68f8c340a
 bpe 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/bpe.j 7adb99715cf062c28496b9655647b42b9402754b53de8cd2a1f17b8708028c1d
 busy 0.3.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/busy.j 7792dda719657ea8d8dd3ca77368a1f156b8ac16cbaa9dacc5ece2d7c1c7d2f9
@@ -92,6 +93,7 @@ telegram 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/template.j 0eb01aa8cc84e3446744908092cb719f2dabed50a9f17e4e4e69b40a1fe445a7
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
 textwrap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/textwrap.j c88993c67487653ad2e5eed92cff5d71005c05199cff2854389fd41ab7b8752e
+threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/threadpool.j a1497606b692d3a59377b7683263970ccf6bf3f1629ee41618eff5e536467b44
 tilemap 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tilemap.j 27d21b15d5eae9c06d4159fcd88d429c57e001ec5a006634bba824b83490204f
 timer 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/timer.j b82dce5f41d6a1364a00566ceb20763f2bba2cfed7218692dcc29117afc69bcc
 tween 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tween.j c5636074958b47cdc7b30fc9c8a5e8e4b378035e87439a8bf79c9e0972293933

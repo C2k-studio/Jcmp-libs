@@ -1,0 +1,93 @@
+// the cases of atomics (load, store, exchange, fetch_add / fetch_sub, add, sub, inc, dec, cas, fetch_and / or / xor, min, max, flag_set). Expected values: the definition of each operation worked
+// by hand on one thread (the value before and the value after), and the totals of 4 threads that all work on one number at once (the result does not depend on the order: 4 * 5000 increments
+// make 20000, the bits that the threads or in are all there, the biggest value offered is the maximum, a compare-and-swap counter loses no step, a flag is won by exactly one thread).
+#import <stdlib>
+#import <cpu>
+#import <atomics>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+i64^ shared;                         // [0] a counter, [1] the or of bits, [2] the maximum, [3] the cas counter, [4] the flag, [5] the winners of the flag, [6] the minimum, [7] xor, [8] sub counter
+void worker(void^ arg) {
+    i64 id = (i64)arg;
+    for i in 0..5000 {
+        Atomics::inc(@shared[0]);
+        Atomics::fetch_or(@shared[1], 1 << (id * 8 + i % 8));
+        Atomics::max(@shared[2], id * 100000 + i);
+        Atomics::min(@shared[6], 1000000 - id * 100000 - i);
+        Atomics::fetch_xor(@shared[7], 1);
+        Atomics::sub(@shared[8], 2);
+        bool done = false;
+        while !done {
+            i64 v = Atomics::load(@shared[3]);
+            done = Atomics::cas(@shared[3], v, v + 1);
+        }
+    }
+    if !Atomics::flag_set(@shared[4]) { Atomics::inc(@shared[5]); }
+}
+
+fnv main() {
+    i64^ p = (i64^)Mem::alloc(64);
+    p[0] = 10;
+    check_int("load", Atomics::load(p), 10);
+    Atomics::store(p, 7);
+    check_int("store then load", Atomics::load(p), 7);
+    check_int("exchange gives the old value", Atomics::exchange(p, 9), 7);
+    check_int("and the new one is there", Atomics::load(p), 9);
+    check_int("fetch_add gives the old value", Atomics::fetch_add(p, 5), 9);
+    check_int("add gives the new value (9 + 5 = 14, then + 5)", Atomics::add(p, 5), 19);
+    check_int("fetch_sub gives the old value", Atomics::fetch_sub(p, 4), 19);
+    check_int("sub gives the new value (15 - 5)", Atomics::sub(p, 5), 10);
+    check_int("inc", Atomics::inc(p), 11);
+    check_int("dec", Atomics::dec(p), 10);
+    check_int("dec below zero", Atomics::sub(p, 25), 0 - 15);
+    check_true("cas of the right old value is true", Atomics::cas(p, 0 - 15, 3));
+    check_int("and the number is 3", Atomics::load(p), 3);
+    check_true("cas of a wrong old value is false", !Atomics::cas(p, 4, 100));
+    check_int("and the number is unchanged", Atomics::load(p), 3);
+    p[0] = 12;                          // 0b1100
+    check_int("fetch_and gives the old value (12)", Atomics::fetch_and(p, 10), 12);
+    check_int("and the new one is 12 & 10 = 8", Atomics::load(p), 8);
+    check_int("fetch_or gives the old value (8)", Atomics::fetch_or(p, 3), 8);
+    check_int("and the new one is 8 | 3 = 11", Atomics::load(p), 11);
+    check_int("fetch_xor gives the old value (11)", Atomics::fetch_xor(p, 5), 11);
+    check_int("and the new one is 11 xor 5 = 14", Atomics::load(p), 14);
+    check_int("max with a smaller value gives the old and changes nothing", Atomics::max(p, 3), 14);
+    check_int("still 14", Atomics::load(p), 14);
+    check_int("max with a bigger value gives the old", Atomics::max(p, 99), 14);
+    check_int("and the new one is 99", Atomics::load(p), 99);
+    check_int("min with a bigger value gives the old and changes nothing", Atomics::min(p, 500), 99);
+    check_int("min with a smaller value gives the old", Atomics::min(p, 0 - 4), 99);
+    check_int("and the new one is -4", Atomics::load(p), 0 - 4);
+    check_int("max of a negative number", Atomics::max(p, 0 - 9), 0 - 4);
+    check_int("-4 stays (-9 is smaller)", Atomics::load(p), 0 - 4);
+    p[1] = 0;
+    check_true("flag_set the first time: it was not set", !Atomics::flag_set(@p[1]));
+    check_true("flag_set the second time: it was set", Atomics::flag_set(@p[1]));
+    Atomics::store(@p[1], 0);
+    check_true("after store 0 the flag is free again", !Atomics::flag_set(@p[1]));
+    // the largest numbers
+    p[2] = 9223372036854775807;
+    check_int("add wraps round at 2^63: max + 1", Atomics::add(@p[2], 1), 0 - 9223372036854775807 - 1);
+
+    // 4 threads on one memory
+    shared = (i64^)Mem::alloc(128);
+    for i in 0..16 { shared[i] = 0; }
+    shared[6] = 1000000000;
+    shared[2] = 0 - 1;
+    Thread ts[4];
+    for k in 0..4 { ts[k] = Thread::create(worker, (void^)k); }
+    for k in 0..4 { ts[k].join(); }
+    check_int("4 threads x 5000 inc = 20000", shared[0], 20000);
+    // the bits: thread id, i % 8 -> bit id * 8 + i % 8: 32 bits, all set
+    check_int("the bits that every thread or-ed in are all there (32 bits)", shared[1], 4294967295);
+    check_int("the maximum of id * 100000 + i is 3 * 100000 + 4999", shared[2], 304999);
+    check_int("the minimum of 1000000 - id * 100000 - i is 1000000 - 300000 - 4999", shared[6], 695001);
+    check_int("a counter made by compare and swap loses no step", shared[3], 20000);
+    check_int("xor of 1, 20000 times (an even number) is 0", shared[7], 0);
+    check_int("sub of 2, 20000 times is -40000", shared[8], 0 - 40000);
+    check_int("the flag is won by exactly one thread (the winners are counted)", shared[5], 1);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
