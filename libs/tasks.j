@@ -1,4 +1,4 @@
-// tasks 0.2.0 -- a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>).   #import <cpu>  #import <tasks>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// tasks 0.3.0 -- a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>).   #import <cpu>  #import <tasks>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 //   int square(void^ arg) { int n = (int)arg; return n * n; }
 //   Task t = Task::run(square, (void^)12);       // starts at once on a new thread
 //   ...other work...
@@ -177,3 +177,65 @@ R spawnw3<R>(void^ f, i64 a, i64 b, i64 c) { Task<R> t = spawn3<R>(f, a, b, c); 
 R spawnw4<R>(void^ f, i64 a, i64 b, i64 c, i64 d) { Task<R> t = spawn4<R>(f, a, b, c, d); return t.wait(); }
 R spawnw5<R>(void^ f, i64 a, i64 b, i64 c, i64 d, i64 e) { Task<R> t = spawn5<R>(f, a, b, c, d, e); return t.wait(); }
 R spawnw6<R>(void^ f, i64 a, i64 b, i64 c, i64 d, i64 e, i64 g) { Task<R> t = spawn6<R>(f, a, b, c, d, e, g); return t.wait(); }
+
+// ---------------------------------------------------------------- Chan<T>: what `chan<T> name(n)` gives (a queue between tasks, spec 130.4)
+// `chan<T> c(n);` is `Chan<T> c = Chan<T>::make(n);`. `await c.send(x)` waits while the queue holds n values and gives true (false: the channel is
+// closed); `await c.recv()` waits for a value and gives Option<T> (None when the channel is closed and empty). They wait by sleeping 1 ms between
+// looks (the same as Channel<T>): a scheduler will make them cheaper. n = 0 is taken as 1 (a real hand-over is not made yet).
+struct Sent {
+    bool ok;
+    bool wait(self) { return self.ok; }
+}
+
+struct Recvd<T> {
+    Option<T> v;
+    Option<T> wait(self) { return self.v; }
+}
+
+struct Chan<T> {
+    Channel<T> q;
+    i64 cap;
+
+    static Chan<T> make(i64 cap) {
+        Chan<T> c;
+        c.q = Channel<T>::make();
+        c.cap = cap;
+        if c.cap < 1 { c.cap = 1; }
+        return c;
+    }
+
+    i64 len(self) { return self.q.items.len - self.q.head[0]; }
+
+    Sent send(self, T v) {
+        Sent r;
+        r.ok = true;
+        while self.len() >= self.cap {
+            if self.q.is_closed() { r.ok = false; return r; }
+            Thread::sleep(1);
+        }
+        if self.q.is_closed() { r.ok = false; return r; }
+        self.q.send(v);
+        return r;
+    }
+
+    Recvd<T> recv(self) {
+        Recvd<T> r;
+        while true {
+            bool got = false;
+            T v = self.q.try_receive(@got);
+            if got { r.v = Option<T>::Some(v); return r; }
+            if self.q.is_closed() {
+                bool again = false;
+                T v2 = self.q.try_receive(@again);
+                if again { r.v = Option<T>::Some(v2); return r; }
+                r.v = Option<T>::None;
+                return r;
+            }
+            Thread::sleep(1);
+        }
+        return r;
+    }
+
+    void close(self) { self.q.close(); }
+    bool is_closed(self) { return self.q.is_closed(); }
+}

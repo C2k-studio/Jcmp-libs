@@ -80,7 +80,7 @@ sprite 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/sp
 spritebatch 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/spritebatch.j d4a222c9800d8d7cd2b33002b403a2e6737abde314c6a024e42a0949fd1b7264
 stats 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/stats.j f8e547b2894955a5698e126040fccd770ea7511917ef30bbc64b949ab81834f1
 table 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/table.j c82e8db477a0add9e4820e0dbe6b530e3798a740c5d4a586619a0ea6358febc9
-tasks 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tasks.j 57189e80496aace4d6851e7b689954e49163bd808cd131a173b883893f268a58
+tasks 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tasks.j d17da122907cb8e0e319a2f1efdbc99ee119ad46a6f9ecf560a91c08ae5d8d93
 telegram 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/telegram.j c82342ea6b52eb8f29acf41d8aeffd80917fc49d62719825f9a4f1c7f99785d2
 template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/template.j 0eb01aa8cc84e3446744908092cb719f2dabed50a9f17e4e4e69b40a1fe445a7
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
