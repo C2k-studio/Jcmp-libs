@@ -1,0 +1,76 @@
+// the cases of stats 0.10.0 (sorted, sample_variance, sample_stddev, percentile, mode, covariance, correlation, skewness, cumsum, moving_average, histogram, fit_line). Expected values come from outside:
+// numpy (var with ddof=1, percentile, unique, corrcoef, polyfit, convolve, histogram, cumsum, sort) on 40 random lists (tests/fixtures/stats_cases.txt), then small cases by hand.
+#import <stdlib>
+#import <stats>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_near(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } double aw = want; if aw < 0.0 { aw = 0.0 - aw; } double lim = 0.000000001 * (1.0 + aw); if d > lim { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+double[] dl(String t) { double[] r = arr(8); if t == "-" { return r; } String[] p = t.split(","); for i in 0..p.len { r.push(p[i].to_double()); } return r; }
+void near_list(String name, double[] got, String want) { double[] w = dl(want); check_int(name + ": length", got.len, w.len); if got.len == w.len { for i in 0..w.len { check_near(name + " [" + stg(i) + "]", got[i], w[i]); } } }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/stats_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/stats_cases.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    i64 cases = 0;
+    for li in 0..ls.len {
+        String[] f = ls[li].split("|");
+        if f.len < 17 { continue; }
+        double[] xs = dl(f[1]);
+        double[] ys = dl(f[2]);
+        String tag = "case " + stg(cases);
+        check_near("sample_variance " + tag, Stats::sample_variance(xs), f[3].to_double());
+        check_near("sample_stddev " + tag, Stats::sample_stddev(xs), f[4].to_double());
+        double[] ps = dl(f[5]);
+        double[] pq = dl("0,10,25,50,90,100,33.3");
+        for k in 0..ps.len { check_near("percentile " + stg(k) + " " + tag, Stats::percentile(xs, pq[k]), ps[k]); }
+        check_near("mode " + tag, Stats::mode(xs), f[6].to_double());
+        check_near("covariance " + tag, Stats::covariance(xs, ys), f[7].to_double());
+        check_near("correlation " + tag, Stats::correlation(xs, ys), f[8].to_double());
+        check_near("skewness " + tag, Stats::skewness(xs), f[9].to_double());
+        double[] fl = Stats::fit_line(xs, ys);
+        check_near("fit_line a " + tag, fl[0], f[10].to_double());
+        check_near("fit_line b " + tag, fl[1], f[11].to_double());
+        near_list("moving_average " + tag, Stats::moving_average(xs, f[12].to_int()), f[13]);
+        i64[] h = Stats::histogram(xs, 5, 0.0 - 50.0, 50.0);
+        String hs = "";
+        for k in 0..h.len { if k > 0 { hs.push(','); } hs = hs + stg(h[k]); }
+        check_true("histogram " + tag + " " + hs, hs == f[14]);
+        near_list("cumsum " + tag, Stats::cumsum(xs), f[15]);
+        near_list("sorted " + tag, Stats::sorted(xs), f[16]);
+        cases += 1;
+    }
+    check_int("all the cases were read", cases, 40);
+    // by hand
+    double[] e = arr(1);
+    check_near("empty percentile", Stats::percentile(e, 50.0), 0.0);
+    check_near("empty mode", Stats::mode(e), 0.0);
+    check_near("empty sample variance", Stats::sample_variance(e), 0.0);
+    check_int("empty histogram with 3 bins is 3 zeros", Stats::histogram(e, 3, 0.0, 1.0).len, 3);
+    check_int("0 bins is empty", Stats::histogram(e, 0, 0.0, 1.0).len, 0);
+    check_int("moving average of a window over the length is empty", Stats::moving_average(dl("1,2"), 3).len, 0);
+    check_int("moving average of a window of 0 is empty", Stats::moving_average(dl("1,2"), 0).len, 0);
+    check_near("percentile of 1..5 at 50 is 3", Stats::percentile(dl("1,2,3,4,5"), 50.0), 3.0);
+    check_near("percentile at 100 is the biggest", Stats::percentile(dl("1,2,3,4,5"), 100.0), 5.0);
+    check_near("percentile over 100 is cut", Stats::percentile(dl("1,2,3,4,5"), 250.0), 5.0);
+    check_near("percentile below 0 is cut", Stats::percentile(dl("1,2,3,4,5"), 0.0 - 5.0), 1.0);
+    check_near("percentile 25 of 1..5 is 2", Stats::percentile(dl("1,2,3,4,5"), 25.0), 2.0);
+    check_near("percentile 10 of 1,2,3,4 is 1.3", Stats::percentile(dl("1,2,3,4"), 10.0), 1.3);
+    check_near("mode of a tie is the smallest", Stats::mode(dl("3,1,3,1,2")), 1.0);
+    check_near("correlation of a line is 1", Stats::correlation(dl("1,2,3"), dl("2,4,6")), 1.0);
+    check_near("correlation of a falling line is -1", Stats::correlation(dl("1,2,3"), dl("6,4,2")), 0.0 - 1.0);
+    check_near("correlation with no spread is 0", Stats::correlation(dl("1,1,1"), dl("1,2,3")), 0.0);
+    check_near("lists of different lengths: covariance 0", Stats::covariance(dl("1,2"), dl("1")), 0.0);
+    double[] line = Stats::fit_line(dl("0,1,2,3"), dl("1,3,5,7"));
+    check_near("fit_line a of y = 1 + 2 x", line[0], 1.0);
+    check_near("fit_line b of y = 1 + 2 x", line[1], 2.0);
+    check_near("a symmetric list has skewness 0", Stats::skewness(dl("1,2,3,4,5")), 0.0);
+    check_near("sample variance of 2,4,4,4,5,5,7,9 is 32/7", Stats::sample_variance(dl("2,4,4,4,5,5,7,9")), 32.0 / 7.0);
+    i64[] h1 = Stats::histogram(dl("10"), 5, 0.0, 10.0);
+    check_int("histogram: a number equal to hi goes in the last bin", h1[4], 1);
+    i64[] h2 = Stats::histogram(dl("0"), 5, 1.0, 10.0);
+    check_int("histogram: a number below lo is not counted", h2[0], 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

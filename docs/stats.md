@@ -73,3 +73,45 @@ Stats: numbers about a list of numbers (double[]). #import <math>   using math::
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Numbers about a list of numbers (`double[]`): sum, mean, spread, percentiles, mode, correlation, a fitted line, a histogram, moving averages. Checked against numpy.
+
+## The first minute
+
+```
+#import <stats>
+double[] xs = arr(3);  xs.push(2.0);  xs.push(4.0);  xs.push(9.0);
+jout << Stats::mean(xs) << " " << Stats::percentile(xs, 90.0) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `sum` `mean` `min` `max` `median` | the basics |
+| `variance` `stddev` | of the whole list (divided by n) |
+| `sample_variance` `sample_stddev` | divided by n - 1 |
+| `percentile(xs, p)` | p from 0 to 100, linear between neighbours (numpy) |
+| `mode(xs)` | the commonest, the smallest on a tie |
+| `covariance(xs, ys)` `correlation(xs, ys)` | Pearson r |
+| `skewness(xs)` | third standardised moment |
+| `fit_line(xs, ys)` | `[a, b]` of y = a + b x |
+| `moving_average(xs, w)` `cumsum(xs)` `sorted(xs)` | new lists |
+| `histogram(xs, bins, lo, hi)` | counts for each step |
+
+## Mistakes that people make
+
+* `variance` divides by n, `sample_variance` by n - 1: pick the one you mean.
+* Lists of different lengths give 0.0 for `covariance` and `correlation`, not an error.
+* The lists you get back (`sorted`, `cumsum`, `moving_average`, `histogram`) are new: free them.
+* An empty list gives 0.0 (an empty list for the list calls).
+
+## Memory
+
+The calls that give a list make a new one; `percentile`, `mode` and `median` make a sorted copy and free it.
+
+## Cost
+
+Sorting is an insertion sort: fine for thousands of numbers, slow for millions.

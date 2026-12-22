@@ -102,7 +102,6 @@ socwifi: no lesson
 sprite: headings missing
 sprite: no example
 sprite: no lesson
-stats: headings missing
 table: headings missing
 table: no lesson
 tasks: headings missing

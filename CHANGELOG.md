@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **stats 0.9.188 -> 0.10.0 (new capabilities)**: `sorted`, `sample_variance`, `sample_stddev`, `percentile` (numpy linear), `mode`, `covariance`, `correlation`, `skewness`, `cumsum`, `moving_average`, `histogram`, `fit_line`. `tests/stats_more_test.jex` `PASS 2082/2082` against numpy on 40 random lists (`tests/lb7_stats_gen.py`) and small cases by hand (empty lists, cut percentiles, ties, no spread, different lengths). The old calls are unchanged (`tests/stats_test.jex` still passes). Docs page and lesson completed.
 * **Docs (no code change): `cli`, `canvas`, `png`, `tilemap`, `retrieve`, `qr`** got the 7 headings and a lesson; the docscheck baseline is shorter.
 * **Tools: `tools/docscheck.py`** (new): every library must have `docs/NAME.md` with the 7 headings, a row in `docs/README.md`, `lessons/NAME.md`, `examples/NAME.jex` and a test; the 139 old gaps are in `tools/docscheck-baseline.txt`, a NEW gap fails `--check`. `tools/check.sh` now runs `stylecheck --check` and `docscheck --check` before the tests, and `tools/add.sh` prints what the added library still lacks. Run `--baseline` after you close old gaps.
 * **Docs (no code change): `args`, `ansi`, `glob`, `heap`, `ini`, `ring`, `rng`, `semver`, `url`, `uuid`** got the 7 headings and a lesson (written from the headers and the function lists; `ring` says that `at` throws on a missing place). Still missing: `reports/DOCS-CHECK.md`.
