@@ -1,0 +1,13 @@
+// prints the settings of a Config with the prefix JEXCFG, defaults a.b = d1, c = d2 and plain = d3, after load_env (used by tests/config_env_test.py)
+#import <stdlib>
+#import <config>
+fnv main() {
+    Config c = Config::make("JEXCFG");
+    c.default_value("a.b", "d1");
+    c.default_value("c-d", "d2");
+    c.default_value("plain", "d3");
+    c.default_value("empty", "d4");
+    c.load_env();
+    jout << c.dump();
+    c.free();
+}

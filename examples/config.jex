@@ -1,0 +1,18 @@
+// settings from the defaults, a settings text and the command line (the environment is read the same way with load_env)
+#import <stdlib>
+#import <config>
+
+fnv main() {
+    Config c = Config::make("DEMO");
+    c.default_value("screen.width", "80");
+    c.default_value("colour", "on");
+    c.load_ini("[screen]\nwidth = 100\n");
+    String[] argv = arr(4);
+    argv.push("demo");
+    argv.push("--colour=off");
+    argv.push("file.txt");
+    c.load_args(argv);
+    jout << c.dump();
+    jout << "width as a number: " << c.get_int("screen.width", 0) << ", colour: " << c.get_bool("colour", true) << ", plain words: " << c.rest.len << "\n";
+    c.free();
+}

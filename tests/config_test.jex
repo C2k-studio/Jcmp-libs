@@ -1,0 +1,77 @@
+// the cases of config: the order of the four places (default, file, env, arg) and which wins, the ini text with sections, the forms of the command line (--a=b, --a b, --flag, --no-flag, --, plain words),
+// the readers (text, whole number, decimal, bool words of any case) and the sources. The environment is set from outside: tests/config_env_test.py runs tests/config_probe.jex with variables set.
+#import <stdlib>
+#import <config>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String[] words(String line) { String[] w = arr(8); String[] p = line.split(" "); for i in 0..p.len { w.push(p[i]); } return w; }
+
+fnv main() {
+    Config c = Config::make("TESTAPP_NEVER_SET");
+    c.default_value("screen.width", "80");
+    c.default_value("colour", "on");
+    c.default_value("name", "none");
+    check_text("a default", c.get("screen.width", "?"), "80");
+    check_text("its source", c.source("screen.width"), "default");
+    check_text("a name that is not there gives the fallback", c.get("nope", "fb"), "fb");
+    check_text("and has no source", c.source("nope"), "");
+    check_true("has", c.has("colour"));
+    check_true("has not", !c.has("nope"));
+    c.load_ini("# a note\ntop = 1\n[screen]\nwidth = 100\n; another note\nheight=50\n\n[other]\nflag = yes\n");
+    check_text("the file replaces the default", c.get("screen.width", "?"), "100");
+    check_text("and is the source", c.source("screen.width"), "file");
+    check_text("a new name from the file", c.get("screen.height", "?"), "50");
+    check_text("a name before any section has no dot", c.get("top", "?"), "1");
+    check_text("a second section", c.get("other.flag", "?"), "yes");
+    check_text("a name that the file did not mention keeps its default", c.get("colour", "?"), "on");
+    check_text("and its source", c.source("colour"), "default");
+    c.load_env();
+    check_text("the environment with no variable set changes nothing", c.get("screen.width", "?"), "100");
+    c.load_args(words("prog --screen.width=140 plain --colour --no-sound --name Ann -- --not-an-option last"));
+    check_text("--a=b", c.get("screen.width", "?"), "140");
+    check_text("its source is arg", c.source("screen.width"), "arg");
+    check_text("a flag is true", c.get("colour", "?"), "true");
+    check_text("--no-x is false", c.get("sound", "?"), "false");
+    check_text("--name value for a known name", c.get("name", "?"), "Ann");
+    check_int("plain words are kept: plain, --not-an-option, last", c.rest.len, 3);
+    check_text("the first plain word", c.rest[0], "plain");
+    check_text("after -- an option is a plain word", c.rest[1], "--not-an-option");
+    // readers
+    c.put("n", "42", "file");
+    c.put("neg", "-7", "file");
+    c.put("bad", "4x", "file");
+    c.put("d", "2.5", "file");
+    c.put("d2", "-0.75", "file");
+    c.put("d3", "1.2.3", "file");
+    c.put("b1", "TRUE", "file");
+    c.put("b2", "Off", "file");
+    c.put("b3", "maybe", "file");
+    check_int("get_int", c.get_int("n", 0), 42);
+    check_int("get_int of a negative number", c.get_int("neg", 0), 0 - 7);
+    check_int("get_int of text that is not a number gives the fallback", c.get_int("bad", 5), 5);
+    check_int("get_int of a missing name", c.get_int("missing", 9), 9);
+    check_true("get_double", Math::abs(c.get_double("d", 0.0) - 2.5) < 0.000000000001);
+    double neg = 0.0 - 0.75;
+    double gd = c.get_double("d2", 0.0);
+    check_true("get_double of a negative (to 1e-12: the parser of the std library is not exact, see FOR-A C10)", Math::abs(gd - neg) < 0.000000000001);
+    check_true("get_double of 1.2.3 gives the fallback", c.get_double("d3", 8.0) == 8.0);
+    check_true("get_bool TRUE", c.get_bool("b1", false));
+    check_true("get_bool Off", !c.get_bool("b2", true));
+    check_true("get_bool of maybe gives the fallback true", c.get_bool("b3", true));
+    check_true("and the fallback false", !c.get_bool("b3", false));
+    // later place wins, and dump
+    c.put("x", "1", "default");
+    c.put("x", "2", "arg");
+    check_text("the last put wins", c.get("x", "?"), "2");
+    check_true("dump has a line with the source", c.dump().find("x = 2  (arg)") >= 0);
+    check_text("the env name", Config::env_name("MYAPP", "screen.width"), "MYAPP_SCREEN_WIDTH");
+    check_text("the env name of a dash", Config::env_name("MYAPP", "dark-mode"), "MYAPP_DARK_MODE");
+    check_text("the env name with no prefix", Config::env_name("", "a.b"), "A_B");
+    c.free();
+    c.free();
+    check_true("free twice is harmless", true);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
