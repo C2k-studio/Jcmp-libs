@@ -80,3 +80,38 @@ exit code: 2
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+The wrong-word part of the command line standard: which word was meant, and which level (command, subcommand, flag, value) is wrong. The message marks the word with `^` and lists what is valid there.
+
+## The first minute
+
+```
+#import <cli>
+jout << Cli::nearest("lsit", "list add login") << "\n";   // list
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Cli::cost(a, b)` | letters to change to get one word from the other |
+| `Cli::nearest(word, list)` | the word probably meant, or "" |
+| `Cli::wrong(tool, level, line_before, word, valid_words, help)` | prints the message, returns 2 |
+| `Cli::wrap(text, width)` | cut at spaces, indent kept |
+| `Cli::COMMAND() SUB() FLAG() VALUE()` | the levels |
+
+## Mistakes that people make
+
+* `wrong` returns 2: use it as the exit code of the tool.
+* A word is "near" at 2 letters away (1 for words up to 3 letters): a very different word gets no suggestion.
+* For a general measure of likeness use `<fuzzy>`.
+
+## Memory
+
+Small Strings.
+
+## Cost
+
+`cost` is the product of two word lengths (at most 40 letters each).

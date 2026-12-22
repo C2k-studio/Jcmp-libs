@@ -10,10 +10,6 @@ busy: no lesson
 canvas2d: headings missing
 canvas2d: no example
 canvas2d: no lesson
-canvas: headings missing
-canvas: no lesson
-cli: headings missing
-cli: no lesson
 complex: headings missing
 compute: headings missing
 compute: no example
@@ -90,13 +86,10 @@ os: headings missing
 os: no lesson
 pe: headings missing
 pe: no lesson
-png: headings missing
 pool: headings missing
 pool: no lesson
 profile: headings missing
-qr: headings missing
 quat: headings missing
-retrieve: headings missing
 savedata: headings missing
 savedata: no lesson
 shaders: headings missing
@@ -119,8 +112,6 @@ template: headings missing
 template: no lesson
 test: headings missing
 test: no lesson
-tilemap: headings missing
-tilemap: no lesson
 timer: headings missing
 timer: no lesson
 tween: headings missing

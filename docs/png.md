@@ -67,3 +67,37 @@ A picture with Adam7 interlacing gives ok = false (it comes later). The bytes li
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Reads PNG pictures: all kinds without interlacing (grey, grey + alpha, red green blue, with alpha, palettes with tRNS, 1 to 16 bits). A picture with Adam7 interlacing gives ok = false.
+
+## The first minute
+
+```
+#import <png>
+bool ok;
+Image im = Png::decode(Fs::read_bytes("hero.png").unwrap(), @ok);
+jout << im.w << "x" << im.h << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Png::decode(bytes, @ok)` | an `Image`: `w`, `h`, `px` (4 bytes for each dot: red, green, blue, alpha) |
+
+## Mistakes that people make
+
+* Check `ok` before you use `im`.
+* `px` is a String: a byte is `s[i] & 255`.
+* 16 bits for each part are cut to 8; interlaced pictures are refused.
+* It needs `<deflate>`.
+
+## Memory
+
+`w * h * 4` bytes.
+
+## Cost
+
+Linear in the size of the picture.

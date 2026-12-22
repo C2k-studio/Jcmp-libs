@@ -93,3 +93,38 @@ What it prints:
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Drawing with characters, with a depth buffer: a grid of characters where the nearest thing drawn in a place wins. Points are 3D (`vec3`).
+
+## The first minute
+
+```
+#import <canvas>
+Canvas c = Canvas::make(100, 37);
+c.clear();  c.text(2, 1, "hello");  c.show();
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Canvas::make(w, h)` | the grid |
+| `c.clear()` `c.show()` | start and print |
+| `c.plot(p, ch)` `c.ball(p, r, ramp)` | a point / a ball shaded with the characters of `ramp` |
+| `c.text(x, y, text)` | text |
+
+## Mistakes that people make
+
+* x goes right, y down, z away from the viewer; `plot` looks at points in perspective.
+* `show()` prints to the terminal: use a terminal wide enough for `w`.
+* Nothing is drawn until `show()`.
+
+## Memory
+
+`w * h` characters and depths.
+
+## Cost
+
+A pass over the grid for each `clear` and `show`.

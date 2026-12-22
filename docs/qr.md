@@ -144,3 +144,33 @@ size: 21
 ## Memory
 
 Call `Qr::free()` when you are done to give back the tables.
+
+## What it is
+
+Reads QR codes from a picture (dots in, text out) and makes them (text in, dots out). Versions 1 to 40, four error-correction levels, any turning and a little tilt.
+
+## The first minute
+
+```
+#import <qr>
+bool ok;
+String text = Qr::scan(im.px, im.w, im.h, @ok);
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Qr::scan(px, w, h, @ok)` | the text of the code; ok false when none was found |
+| `Qr::error()` | why it failed |
+| `Qr::make(text, level)` | makes a code at an error-correction level (see the header) and gives a number; read the grid with `Qr::dark` |
+
+## Mistakes that people make
+
+* Not yet: mirrored codes, white on black, Kanji mode, strong perspective.
+* `px` is 4 bytes for each dot (the `Image` of `<png>`).
+* Always check `ok`.
+
+## Cost
+
+A scan costs a few passes over the picture.

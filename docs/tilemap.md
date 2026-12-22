@@ -105,3 +105,35 @@ dirty (3,10):  false
 ## Memory
 
 `TileMap` frees itself; it is moved, not copied (pass a pointer).
+
+## What it is
+
+The world of a 2D game made of tiles: layers, chunks of 16 x 16, a mark of what changed, saving and loading.
+
+## The first minute
+
+```
+#import <tilemap>
+TileMap m = TileMap::make(2000, 600, 2);
+m.set(0, 10, 20, 5);
+jout << m.get(0, 10, 20) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `TileMap::make(w, h, layers)` | an empty world |
+| `m.set(layer, x, y, tile)` `m.get(layer, x, y)` | a tile is 0..65535; 0 is empty |
+| `m.dirty(layer, x, y)` `m.clean()` | which chunks changed |
+| `m.save(path)` `TileMap::load(path, @ok)` | the world on disk |
+
+## Mistakes that people make
+
+* Outside the world every tile is 0 and `set` does nothing.
+* The numbers mean what your game says.
+* A chunk that was never changed takes no room: a big empty world is small.
+
+## Cost
+
+One chunk lookup for each tile.

@@ -134,3 +134,36 @@ files.md: How to open a file and read the text in it.
 ## Memory
 
 `Retrieve` and `Hits` free themselves; they are moved, not copied.
+
+## What it is
+
+Search in your own texts (BM25): documents, READMEs, examples. Thai text without spaces is cut into pairs of characters so a Thai question finds a Thai passage.
+
+## The first minute
+
+```
+#import <retrieve>
+Retrieve r = Retrieve::make();
+r.add("a.md", text);
+r.build();
+Hits h = r.search("how do I open a file", 3);
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Retrieve::make()` | an empty index |
+| `r.add(name, text)` | cut into passages at blank lines and `#` lines |
+| `r.build()` | once, after the last `add` |
+| `r.search(question, n)` | `Hits`: `names`, `scores`, `texts`, `n` |
+
+## Mistakes that people make
+
+* Call `build()` after the last `add` and before `search`.
+* A word that is in every passage counts for nothing.
+* It matches words, not meaning.
+
+## Cost
+
+`search` looks at the passages that share a word with the question.
