@@ -1,0 +1,207 @@
+// the cases of deflate (Crc32, Deflate::compress / decompress, Gzip::pack / unpack). Expected values come from Python, never from the library:
+//   the raw deflate streams (fixed codes, stored block, dynamic codes), the CRC32 values and the .gz files are made by zlib / gzip of Python
+//   (python3 -I tests/lb2_batch4_gen.py DIR makes the data blocks below: zlib.compressobj(level, wbits=-15), zlib.crc32, gzip.compress(mtime=0));
+//   0xCBF43926 is the check value of CRC-32 for "123456789" (RFC 1952 / the CRC catalogue). What the library writes (compress, pack) is checked by its own
+//   fixed rules (RFC 1951 first byte, RFC 1952 header and trailer) and by round trips; that Python reads it back is checked by the commands in reports/LB-2-batch4.md.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+// the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+// two byte strings are the same (length and every byte)
+bool same(String a, String b) {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    return true;
+}
+#import <deflate>
+String dz_e_plain() { return unhex(""); }
+String dz_e_raw() { return unhex("0300"); }
+String dz_a_plain() { return unhex("61"); }
+String dz_a_raw() { return unhex("4b0400"); }
+String dz_hello_plain() { return unhex("68656c6c6f2068656c6c6f2068656c6c6f2068656c6c6f"); }
+String dz_hello_raw() { return unhex("cb48cdc9c957c8402701"); }
+String dz_a1000_plain() { return unhex("61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161"); }
+String dz_a1000_raw() { return unhex("4b4c1c05a360140c770000"); }
+String dz_stored_plain() { return unhex("a54dca182530bb1d6d132cded6237b2ed91e3f721fcb1971174494d6493c9d5c3460be31201e69fedaa0eee8b9997f5c7c2999fdafe593253cd654af4dfad71427a0aeb3fee9232f8af2211f9ee491c5b10becb5563bfc1e6f93427ecbc8fe2955e5cd8e46dc8ed4b7c2764d2a5a4d767706f85d8690024ad6bda3401be9c8cbccc935f6cd1f61226ae15338ae1a34004d33ba0d246ac04c81b1baf23e3bf9eef5f79f2b4934af87f5520b69b94b0d982e85bb55b672a872637acd7466fcb60e0e8ff18463b0e4b2ba29703474f064ac68f700f5b02b3dc666f45bdeaa2ccaedcd2b5157410e4dee4af2b34f430a073447de636c0e806c957ba684d6431fb5ead7424d09e15d024c5848f23d1fa6f7361d7f618d1532e70e20e2a6668de7f47e8467e546d53ec8e2a1257bdb"); }
+String dz_stored_raw() { return unhex("012c01d3fea54dca182530bb1d6d132cded6237b2ed91e3f721fcb1971174494d6493c9d5c3460be31201e69fedaa0eee8b9997f5c7c2999fdafe593253cd654af4dfad71427a0aeb3fee9232f8af2211f9ee491c5b10becb5563bfc1e6f93427ecbc8fe2955e5cd8e46dc8ed4b7c2764d2a5a4d767706f85d8690024ad6bda3401be9c8cbccc935f6cd1f61226ae15338ae1a34004d33ba0d246ac04c81b1baf23e3bf9eef5f79f2b4934af87f5520b69b94b0d982e85bb55b672a872637acd7466fcb60e0e8ff18463b0e4b2ba29703474f064ac68f700f5b02b3dc666f45bdeaa2ccaedcd2b5157410e4dee4af2b34f430a073447de636c0e806c957ba684d6431fb5ead7424d09e15d024c5848f23d1fa6f7361d7f618d1532e70e20e2a6668de7f47e8467e546d53ec8e2a1257bdb"); }
+String dz_text_plain() { return unhex("54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d70212054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e205061636b206d7920626f782077697468206669766520646f7a656e206c6971756f72206a7567732e20486f7720766578696e676c7920717569636b2064616674207a6562726173206a756d702120537068696e78206f6620626c61636b2071756172747a2c206a75646765206d7920766f772e"); }
+String dz_text_raw() { return unhex("edcd491282301005d0ab7cf716e77069955c2091cea0210d2103e4f406cb1bb8cdfa0f6f348435d9e71b3270f150bce395e66503670a882d76a21e98580fb88bd69b0fc8562a361a289ba945953c9c5d1387b6d5db801b1764daadd7eef8dd4f42455492416c5fe082b1d39dee74a73bfd1ffd588cf53b5841baf3784d22c47a6de9a4e9643297e103"); }
+String dz_bytes_plain() { return unhex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"); }
+String dz_bytes_raw() { return unhex("6360646266616563e7e0e4e2e6e1e5e3171014121611151397909492969195935750545256515553d7d0d4d2d6d1d5d33730343236313533b7b0b4b2b6b1b5b37770747276717573f7f0f4f2f6f1f5f30f080c0a0e090d0b8f888c8a8e898d8b4f484c4a4e494d4bcfc8cccacec9cdcb2f282c2a2e292d2bafa8acaaaea9adab6f686c6a6e696d6befe8eceaeee9edeb9f3071d2e42953a74d9f3173d6ec3973e7cd5fb070d1e2254b972d5fb172d5ea356bd7addfb071d3e62d5bb76ddfb173d7ee3d7bf7ed3f70f0d0e123478f1d3f71f2d4e93367cf9dbf70f1d2e52b57af5dbf71f3d6ed3b77efdd7ff0f0d1e3274f9f3d7ff1f2d5eb376fdfbdfff0f1d3e72f5fbf7dfff1f3d7ef3f7ffffd6718f5ffa8ff47b0ff01"); }
+String dz_ab300_plain() { return unhex("616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162"); }
+String dz_ab300_raw() { return unhex("4b4c4a1c85a390ea1000"); }
+i64 crc_want_0() { return 0; }
+i64 crc_want_1() { return 3904355907; }
+i64 crc_want_2() { return 3421780262; }
+i64 crc_want_3() { return 2369606115; }
+i64 crc_want_4() { return 688229491; }
+i64 crc_want_5() { return 2587417091; }
+String gz_hello() { return unhex("1f8b08000000000002ffcb48cdc9c957c8402701e3513d8d17000000"); }
+String gz_named_text() { return unhex("1f8b08080000000002ff782e74787400edcd491282301005d0ab7cf716e77069955c2091cea0210d2103e4f406cb1bb8cdfa0f6f348435d9e71b3270f150bce395e66503670a882d76a21e98580fb88bd69b0fc8562a361a289ba945953c9c5d1387b6d5db801b1764daadd7eef8dd4f42455492416c5fe082b1d39dee74a73bfd1ffd588cf53b5841baf3784d22c47a6de9a4e9643297e1031acd7115e9050000"); }
+String gz_empty() { return unhex("1f8b08000000000002ff03000000000000000000"); }
+
+// a stream decoded by the library must be the original that Python compressed
+void case_inflate(String name, String plain, String z) {
+    bool ok = false;
+    String d = Deflate::decompress(z, @ok);
+    check_true("inflate " + name + ": ok", ok);
+    check_true("inflate " + name + ": the bytes are the original (" + stg(plain.len) + ")", same(d, plain));
+}
+// a simple generator of test bytes: an LCG (the constants of Numerical Recipes), `alpha` different byte values
+String make_bytes(i64 n, i64 alpha, i64 seed) {
+    String o = "";
+    i64 x = seed;
+    for i in 0..n { x = (x * 1664525 + 1013904223) & 4294967295; o.push((char)((x >> 16) % alpha)); }
+    return o;
+}
+
+void check_same(String name, bool ok, String got, String want) { check_true(name, ok && got.len == want.len); if ok { check_true(name + " (bytes)", same(got, want)); } }
+
+fnv main() {
+    // ---- inflate: streams made by Python's zlib (raw deflate, wbits = -15): fixed codes, stored blocks, dynamic codes
+    case_inflate("empty", dz_e_plain(), dz_e_raw());
+    case_inflate("one byte", dz_a_plain(), dz_a_raw());
+    case_inflate("hello x4 (a match)", dz_hello_plain(), dz_hello_raw());
+    case_inflate("a * 1000 (overlapping matches of 258)", dz_a1000_plain(), dz_a1000_raw());
+    case_inflate("stored block (level 0, 300 random bytes)", dz_stored_plain(), dz_stored_raw());
+    case_inflate("text, level 9 (dynamic codes)", dz_text_plain(), dz_text_raw());
+    case_inflate("0..255 x 4", dz_bytes_plain(), dz_bytes_raw());
+    case_inflate("ab x 300 (distance 2)", dz_ab300_plain(), dz_ab300_raw());
+    check_int("the stored stream is 5 bytes longer than the data (3 bits + LEN NLEN)", dz_stored_raw().len, 300 + 5);
+    String tz = dz_text_raw();
+    String sz = dz_stored_raw();
+    check_int("the text stream is a dynamic block: BTYPE (bits 1-2 of byte 0) is 2", (tz[0] >> 1) & 3, 2);
+    check_int("the stored stream is BTYPE 0", (sz[0] >> 1) & 3, 0);
+
+    // ---- wrong input to inflate
+    bool ok = true;
+    String r = Deflate::decompress("", @ok);
+    check_true("inflate of nothing: not ok", !ok);
+    String cut = dz_text_raw();
+    cut.pop();
+    cut.pop();
+    r = Deflate::decompress(cut, @ok);
+    check_true("inflate of a cut stream: not ok", !ok);
+    r = Deflate::decompress(unhex("07"), @ok);                       // BFINAL 1, BTYPE 3 (reserved)
+    check_true("block type 3 is refused", !ok);
+    r = Deflate::decompress(unhex("010500faff"), @ok);               // stored block that says 5 bytes but has none
+    check_true("a stored block longer than the data: not ok", !ok);
+    // fixed code, distance before the start of the data: literal 'a' (0x31 + ...) is not needed: a match first, 0 bytes written yet
+    r = Deflate::decompress(unhex("0343000000"), @ok);               // a length symbol first: the distance points before the start
+    check_true("a match before any data: not ok", !ok);
+
+    // ---- compress: what the compressor writes is a valid deflate stream (round trip), and shorter for repeated data
+    String z = Deflate::compress("");
+    r = Deflate::decompress(z, @ok);
+    check_true("compress of empty: round trip ok", ok && r.len == 0);
+    z = Deflate::compress(dz_a1000_plain());
+    r = Deflate::decompress(z, @ok);
+    check_same("a * 1000: round trip", ok, r, dz_a1000_plain());
+    check_true("a * 1000 is stored in less than 40 bytes (about 4 matches of 258)", z.len < 40);
+    z = Deflate::compress(dz_text_plain());
+    r = Deflate::decompress(z, @ok);
+    check_same("text: round trip", ok, r, dz_text_plain());
+    check_true("text is 1000+ bytes of repeated sentences: compresses to under a third", z.len * 3 < dz_text_plain().len);
+    z = Deflate::compress(dz_stored_plain());
+    r = Deflate::decompress(z, @ok);
+    check_same("300 random bytes: round trip", ok, r, dz_stored_plain());
+    z = Deflate::compress(dz_bytes_plain());
+    r = Deflate::decompress(z, @ok);
+    check_same("0..255 x 4: round trip (a match of distance 256)", ok, r, dz_bytes_plain());
+    String xz = Deflate::compress("xyz");
+    check_int("the compressor writes BFINAL 1 and BTYPE 1 (fixed codes): first byte & 7 is 3", xz[0] & 7, 3);
+
+    // property: round trip of 60 inputs of length 0..540 over alphabets of 1, 2, 4, 16, 256 byte values
+    i64 alphas[5];
+    alphas[0] = 1; alphas[1] = 2; alphas[2] = 4; alphas[3] = 16; alphas[4] = 256;
+    i64 fails = 0;
+    i64 k = 0;
+    while k < 60 {
+        i64 n = (k * 97 + 13) % 541;
+        String in = make_bytes(n, alphas[k % 5], k + 1);
+        String zz = Deflate::compress(in);
+        bool good = false;
+        String back = Deflate::decompress(zz, @good);
+        if !good || !same(back, in) { fails += 1; jout << "FAIL round trip k=" << k << " n=" << n << "\n"; }
+        k += 1;
+    }
+    check_int("property: 60 round trips, all equal", fails, 0);
+    // a longer input: 40000 bytes of a 7-value alphabet (matches reach back more than 32 KiB are not made; the window is 32768)
+    String big = make_bytes(40000, 7, 99);
+    String bz = Deflate::compress(big);
+    String bb = Deflate::decompress(bz, @ok);
+    check_same("40000 bytes: round trip", ok, bb, big);
+    // the same 100 bytes at 0 and at 36000 (farther than the window)
+    String far = make_bytes(100, 256, 5);
+    String fin = far;
+    fin.append(make_bytes(36000, 256, 77));
+    fin.append(far);
+    String fz = Deflate::compress(fin);
+    String fb = Deflate::decompress(fz, @ok);
+    check_same("a repeat farther than the window: round trip", ok, fb, fin);
+
+    // ---- Crc32 (zlib.crc32)
+    check_int("crc32 of empty", Crc32::of(""), 0);
+    check_int("crc32 of a", Crc32::of("a"), crc_want_1());
+    check_int("crc32 of 123456789 = 0xCBF43926", Crc32::of("123456789"), 3421780262);
+    check_int("crc32 of 123456789 (zlib)", Crc32::of("123456789"), crc_want_2());
+    check_int("crc32 of hello x4", Crc32::of(dz_hello_plain()), crc_want_3());
+    String r256 = "";
+    for i in 0..256 { r256.push((char)i); }
+    check_int("crc32 of the bytes 0..255", Crc32::of(r256), crc_want_4());
+    check_int("crc32 of a * 1000", Crc32::of(dz_a1000_plain()), crc_want_5());
+    check_int("crc32 is 0 for the empty one (zlib)", crc_want_0(), 0);
+
+    // ---- gzip (Python's gzip.compress, mtime 0)
+    String g = gz_hello();
+    String gd = Gzip::unpack(g, @ok);
+    check_true("gzip unpack of Python's file: ok", ok);
+    check_true("gzip unpack: the bytes", same(gd, dz_hello_plain()));
+    gd = Gzip::unpack(gz_named_text(), @ok);
+    check_true("gzip with a file name (FNAME flag): ok", ok);
+    check_true("gzip with a file name: the bytes", same(gd, dz_text_plain()));
+    gd = Gzip::unpack(gz_empty(), @ok);
+    check_true("gzip of nothing: ok and empty", ok && gd.len == 0);
+    // pack: the fixed parts of RFC 1952 (magic 1f 8b, method 8, flags 0, xfl, os) and the trailer CRC32 + ISIZE, both little endian
+    String p = Gzip::pack(dz_hello_plain());
+    check_int("pack: byte 0 is 0x1f", p[0] & 255, 31);
+    check_int("pack: byte 1 is 0x8b", p[1] & 255, 139);
+    check_int("pack: method 8", p[2] & 255, 8);
+    check_int("pack: no flags", p[3] & 255, 0);
+    i64 tail = p.len - 8;
+    i64 crc = (p[tail] & 255) | ((p[tail + 1] & 255) << 8) | ((p[tail + 2] & 255) << 16) | ((p[tail + 3] & 255) << 24);
+    check_int("pack: the trailer CRC32 is zlib's", crc, crc_want_3());
+    check_int("pack: ISIZE is 23", (p[tail + 4] & 255) | ((p[tail + 5] & 255) << 8), 23);
+    gd = Gzip::unpack(p, @ok);
+    check_same("pack then unpack", ok, gd, dz_hello_plain());
+    gd = Gzip::unpack(Gzip::pack(dz_text_plain()), @ok);
+    check_same("pack then unpack of the text", ok, gd, dz_text_plain());
+
+    // ---- wrong gzip input
+    String bad = gz_hello();
+    bad[0] = (char)0;
+    gd = Gzip::unpack(bad, @ok);
+    check_true("gzip: a wrong magic is refused", !ok);
+    bad = gz_hello();
+    bad[bad.len - 8] = (char)((bad[bad.len - 8] & 255) xor 1);
+    gd = Gzip::unpack(bad, @ok);
+    check_true("gzip: a wrong CRC is refused", !ok);
+    gd = Gzip::unpack(unhex("1f8b0800"), @ok);
+    check_true("gzip: a file of 4 bytes is refused", !ok);
+    gd = Gzip::unpack("", @ok);
+    check_true("gzip: an empty input is refused", !ok);
+    bad = gz_hello();
+    bad[2] = (char)7;
+    gd = Gzip::unpack(bad, @ok);
+    check_true("gzip: a method other than 8 is refused", !ok);
+    bad = gz_hello();
+    bad.pop();
+    gd = Gzip::unpack(bad, @ok);
+    check_true("gzip: a file with the trailer cut is refused", !ok);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
