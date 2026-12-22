@@ -1,4 +1,5 @@
-// bigint 0.1.1 -- whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number.   #import <bigint>   (license: MPL-2.0)
+// bigint 0.1.2 -- whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number.   #import <bigint>   (license: MPL-2.0)
+//   using Bigint;   // the short form: then write the calls without Bigint::   (the full form Bigint::name(...) always works)
 //   using BigInt;   // the short form: then write the calls without BigInt::   (the full form BigInt::name(...) always works)
 //   BigInt a = BigInt::parse("123456789012345678901234567890");
 //   BigInt b = BigInt::from(42);

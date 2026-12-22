@@ -1,6 +1,6 @@
 # `<keymap>` — say what a key does by a name, so the player can change the keys
 
-Version 0.1.1 · source: [`libs/keymap.j`](../libs/keymap.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/keymap.j`](../libs/keymap.j) · license MPL-2.0
 
 ## Install and use
 

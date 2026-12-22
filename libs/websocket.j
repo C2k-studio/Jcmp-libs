@@ -1,4 +1,5 @@
-// websocket 0.3.0 -- a WebSocket client (RFC 6455) over ws and wss.   #import <websocket>   (needs <net>; license: MPL-2.0)
+// websocket 0.3.1 -- a WebSocket client (RFC 6455) over ws and wss.   #import <websocket>   (needs <net>; license: MPL-2.0)
+//   using Websocket;   // the short form: then write the calls without Websocket::   (the full form Websocket::name(...) always works)
 //   WebSocket ws = Ws::connect("wss://gateway.discord.gg/?v=10&encoding=json", "")?;
 //   ws.send_text("{\"op\":1}");
 //   WsMessage m = ws.recv()?;           // m.kind: 1 text, 2 binary, 8 closed (m.text = the reason); pings are answered by recv itself

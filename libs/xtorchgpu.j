@@ -1,4 +1,5 @@
-// xtorchgpu 0.1.0 -- the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16).   #import <xtorchgpu>
+// xtorchgpu 0.1.1 -- the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16).   #import <xtorchgpu>
+//   using Xtorchgpu;   // the short form: then write the calls without Xtorchgpu::   (the full form Xtorchgpu::name(...) always works)
 //   XtorchGpu::enable(16000000);  // from now on Tensor32.matmul (and so Graph.matmul, Linear, Gpt) uses the GPU for products with m * k * n >= 16000000
 //   XtorchGpu::disable();         // back to the CPU
 // The limit is in multiply-adds (m * k * n). On a Kirin 990 the GPU wins from about 256 x 256 x 256 (16.7 million; 1.5 times faster, 2.4 times at 512);

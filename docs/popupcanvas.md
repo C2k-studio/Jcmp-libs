@@ -1,6 +1,6 @@
 # `<popupcanvas>` — the screen window of cmf as a canvas
 
-Version 0.1.4 · source: [`libs/popupcanvas.j`](../libs/popupcanvas.j) · license MPL-2.0
+Version 0.1.5 · source: [`libs/popupcanvas.j`](../libs/popupcanvas.j) · license MPL-2.0
 
 ## Install and use
 

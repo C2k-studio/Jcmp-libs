@@ -1,4 +1,5 @@
-// softcanvas 0.2.1 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
+// softcanvas 0.2.2 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface   #import <softcanvas>   (license: MPL-2.0)
+//   using Softcanvas;   // the short form: then write the calls without Softcanvas::   (the full form Softcanvas::name(...) always works)
 // (save_ppm) and for apps that need a bitmap. Edges are smooth (coverage of a pixel), colours are 0xAARRGGBB and are blended over what is there.
 // load() and image() work too (a PNG file; for the pictures of <font>).
 //   SoftCanvas sc;  sc.make(400, 800);  Ui u;  u.start();  ...  u.begin(@sc, 400.0, 800.0); ... u.end();   sc.save_ppm("shot.ppm");

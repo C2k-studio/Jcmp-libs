@@ -1,6 +1,6 @@
 # `<ui>` — the screens of an app: buttons, switches, sliders, progress bars, tabs and lists, with a modern look: rounded corners, soft shadows,
 
-Version 0.2.1 · source: [`libs/ui.j`](../libs/ui.j) · license MPL-2.0
+Version 0.2.2 · source: [`libs/ui.j`](../libs/ui.j) · license MPL-2.0
 
 ## Install and use
 

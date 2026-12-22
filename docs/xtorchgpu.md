@@ -1,6 +1,6 @@
 # `<xtorchgpu>` — the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16)
 
-Version 0.1.0 · source: [`libs/xtorchgpu.j`](../libs/xtorchgpu.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/xtorchgpu.j`](../libs/xtorchgpu.j) · license MPL-2.0
 
 ## Install and use
 

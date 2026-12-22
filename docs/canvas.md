@@ -1,6 +1,6 @@
 # `<canvas>` — drawing with characters, with a depth buffer
 
-Version 0.9.190 · source: [`libs/canvas.j`](../libs/canvas.j) · license MPL-2.0
+Version 0.9.191 · source: [`libs/canvas.j`](../libs/canvas.j) · license MPL-2.0
 
 ## Install and use
 

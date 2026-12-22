@@ -1,6 +1,6 @@
 # `<spritebatch>` — many sprites drawn in order: a texture atlas and a batch
 
-Version 0.1.2 · source: [`libs/spritebatch.j`](../libs/spritebatch.j) · license MPL-2.0
+Version 0.1.3 · source: [`libs/spritebatch.j`](../libs/spritebatch.j) · license MPL-2.0
 
 ## Install and use
 

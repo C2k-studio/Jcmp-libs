@@ -1,6 +1,6 @@
 # `<quat>` — rotations in 3D (quaternions)
 
-Version 0.9.188 · source: [`libs/quat.j`](../libs/quat.j) · license MPL-2.0
+Version 0.9.189 · source: [`libs/quat.j`](../libs/quat.j) · license MPL-2.0
 
 ## Install and use
 

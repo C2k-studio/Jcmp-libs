@@ -1,6 +1,6 @@
 # `<stats>` — numbers about a list of numbers
 
-Version 0.9.187 · source: [`libs/stats.j`](../libs/stats.j) · license MPL-2.0
+Version 0.9.188 · source: [`libs/stats.j`](../libs/stats.j) · license MPL-2.0
 
 ## Install and use
 

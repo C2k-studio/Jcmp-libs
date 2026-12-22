@@ -1,4 +1,4 @@
-// canvas 0.9.190
+// canvas 0.9.191 -- drawing with characters, with a depth buffer.   #import <canvas>   (license: MPL-2.0)
 //   using Canvas;   // the short form: then write the calls without Canvas::   (the full form Canvas::name(...) always works)
 // Canvas: a grid of characters to draw on, with a depth buffer (the nearest thing drawn in a place wins).
 //   #import <gfx>   using gfx::canvas;

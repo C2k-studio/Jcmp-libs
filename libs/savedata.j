@@ -1,4 +1,5 @@
-// savedata 0.1.0 -- save and load a game: names with values in a text file that can be read by eye.   #import <savedata>   (license: MPL-2.0)
+// savedata 0.1.1 -- save and load a game: names with values in a text file that can be read by eye.   #import <savedata>   (license: MPL-2.0)
+//   using Savedata;   // the short form: then write the calls without Savedata::   (the full form Savedata::name(...) always works)
 //   SaveData s = SaveData::make();
 //   s.set_int("day", 12);   s.set("name", "Lan");   s.set_bool("rain", true);
 //   bool ok = s.save("farm.save");                 // written to farm.save.tmp first, then renamed: a crash cannot leave half a file

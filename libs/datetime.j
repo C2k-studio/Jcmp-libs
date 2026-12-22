@@ -1,4 +1,5 @@
-// datetime 0.1.0 -- ISO 8601 dates with fixed UTC offsets.   #import <datetime>   (license: MPL-2.0)
+// datetime 0.1.1 -- ISO 8601 dates with fixed UTC offsets.   #import <datetime>   (license: MPL-2.0)
+//   using Datetime;   // the short form: then write the calls without Datetime::   (the full form Datetime::name(...) always works)
 //   needs: jexcmp 1.2.48.0 or newer.  The calls that make a DateTime are in the struct Dt (a struct cannot give a Result of itself).
 //   DateTime d = Dt::parse("1970-01-02T07:00:00+07:00").unwrap();  d.to_unix().unwrap(); // 86400
 //   d.format_iso()          // 1970-01-02T07:00:00+07:00

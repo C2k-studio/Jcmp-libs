@@ -1,6 +1,6 @@
 # `<bigint>` — whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number
 
-Version 0.1.1 · source: [`libs/bigint.j`](../libs/bigint.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/bigint.j`](../libs/bigint.j) · license MPL-2.0
 
 ## Install and use
 

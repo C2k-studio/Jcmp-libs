@@ -1,4 +1,5 @@
-// keymap 0.1.1 -- say what a key does by a name, so the player can change the keys.   #import <keymap>   (license: MPL-2.0)
+// keymap 0.1.2 -- say what a key does by a name, so the player can change the keys.   #import <keymap>   (license: MPL-2.0)
+//   using Keymap;   // the short form: then write the calls without Keymap::   (the full form Keymap::name(...) always works)
 //   KeyMap k = KeyMap::make();
 //   k.bind("left", 'a');  k.bind("left", 260);  k.bind("quit", 'q');      // 257 up 258 down 259 right 260 left (Input::key)
 //   String act = k.action(Input::key());          // "" when the key does nothing

@@ -1,6 +1,6 @@
 # `<websocket>` — a WebSocket client (RFC 6455) over ws and wss
 
-Version 0.3.0 · source: [`libs/websocket.j`](../libs/websocket.j) · license MPL-2.0
+Version 0.3.1 · source: [`libs/websocket.j`](../libs/websocket.j) · license MPL-2.0
 
 ## Install and use
 

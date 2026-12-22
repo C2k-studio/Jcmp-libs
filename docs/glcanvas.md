@@ -1,6 +1,6 @@
 # `<glcanvas>` — the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call
 
-Version 0.2.2 · source: [`libs/glcanvas.j`](../libs/glcanvas.j) · license MPL-2.0
+Version 0.2.3 · source: [`libs/glcanvas.j`](../libs/glcanvas.j) · license MPL-2.0
 
 ## Install and use
 

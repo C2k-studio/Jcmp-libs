@@ -1,4 +1,4 @@
-// menu 0.1.2 -- interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings
+// menu 0.1.3 -- interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings   #import <menu>   (license: MPL-2.0)
 //   using Menu;   // the short form: then write the calls without Menu::   (the full form Menu::name(...) always works)
 // with a mark to turn on and off (Space).   #import <menu>
 // Items are a String of lines ("label" or "label<TAB>quiet words"); a question is answered by the number of the line (0 first) or -1 when the person leaves.

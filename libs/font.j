@@ -1,4 +1,4 @@
-// font 0.1.1 -- real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...),
+// font 0.1.2 -- real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...),   #import <font>   (license: MPL-2.0)
 //   using Font;   // the short form: then write the calls without Font::   (the full form Font::name(...) always works)
 // draws the letters with smooth edges at any size, and puts them on a <canvas2d> (every backend). Latin, numbers, signs and Thai (the marks
 // of Thai go over and under their letter). The shape of a letter is made once (a small PNG in a cache folder) and then drawn as a picture.

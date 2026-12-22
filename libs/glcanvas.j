@@ -1,4 +1,5 @@
-// glcanvas 0.2.2 -- the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call.   #import <opengl3> <canvas2d> <glcanvas>   (license: MPL-2.0)
+// glcanvas 0.2.3 -- the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call.   #import <opengl3> <canvas2d> <glcanvas>   (license: MPL-2.0)   #import <glcanvas>
+//   using Glcanvas;   // the short form: then write the calls without Glcanvas::   (the full form Glcanvas::name(...) always works)
 //   0.2.1: image_rot (a picture turned about its middle; a method of GlCanvas, not of the interface).
 //   0.2.0: pictures (load a PNG, image()), the same code on an OpenGL ES 2 context (Gl::open(w, h, 2, 0)): no vertex arrays, shaders of GLSL 100.
 //   Gl gl = Gl::open(320, 180, 3, 1);                      // off-screen; in an app: Gl::attach(w, h)

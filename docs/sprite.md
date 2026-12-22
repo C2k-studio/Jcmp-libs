@@ -1,6 +1,6 @@
 # `<sprite>` — pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled
 
-Version 0.1.3 · source: [`libs/sprite.j`](../libs/sprite.j) · license MPL-2.0
+Version 0.1.4 · source: [`libs/sprite.j`](../libs/sprite.j) · license MPL-2.0
 
 ## Install and use
 

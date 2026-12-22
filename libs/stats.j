@@ -1,4 +1,5 @@
-// Stats: numbers about a list of numbers (double[]). #import <math>   using math::stats;
+// stats 0.9.188 -- numbers about a list of numbers (double[]): sum, mean, spread, extremes.   #import <stats>   (license: MPL-2.0)
+//   using Stats;   // the short form: then write the calls without Stats::   (the full form Stats::name(...) always works)
 //   double[] xs = arr(3);   xs.push(2.0);   xs.push(4.0);   xs.push(9.0);   double m = Stats::mean(xs);
 struct Stats {
     static double sum(double[] xs) {

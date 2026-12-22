@@ -1,4 +1,5 @@
-// popupcanvas 0.1.4 -- the screen window of cmf as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+// popupcanvas 0.1.5 -- the screen window of cmf as a canvas: draw with any code written for <canvas2d> / <draw2d>, then present().   #import <popupcanvas>
+//   using Popupcanvas;   // the short form: then write the calls without Popupcanvas::   (the full form Popupcanvas::name(...) always works)
 // (needs jexcmp 1.2.41.0 or newer and the libraries canvas2d and softcanvas; license: MPL-2.0)
 //
 //   PopupCanvas win = PopupCanvas::open(480, 270);          // the window of the app; win.ok is false when this is not cmf (win.why says it)

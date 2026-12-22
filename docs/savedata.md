@@ -1,6 +1,6 @@
 # `<savedata>` — save and load a game: names with values in a text file that can be read by eye
 
-Version 0.1.0 · source: [`libs/savedata.j`](../libs/savedata.j) · license MPL-2.0
+Version 0.1.1 · source: [`libs/savedata.j`](../libs/savedata.j) · license MPL-2.0
 
 ## Install and use
 

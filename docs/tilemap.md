@@ -1,6 +1,6 @@
 # `<tilemap>` — the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving
 
-Version 0.2.1 · source: [`libs/tilemap.j`](../libs/tilemap.j) · license MPL-2.0
+Version 0.2.2 · source: [`libs/tilemap.j`](../libs/tilemap.j) · license MPL-2.0
 
 ## Install and use
 

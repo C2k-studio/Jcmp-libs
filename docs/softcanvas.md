@@ -1,6 +1,6 @@
 # `<softcanvas>` — a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 
-Version 0.2.1 · source: [`libs/softcanvas.j`](../libs/softcanvas.j) · license MPL-2.0
+Version 0.2.2 · source: [`libs/softcanvas.j`](../libs/softcanvas.j) · license MPL-2.0
 
 ## Install and use
 
