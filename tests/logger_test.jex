@@ -1,0 +1,83 @@
+// the cases of logger on files: levels, fields that stay, JSON mode, the file turned over when it is big (the numbers of old files, the lines that are kept), one line for each call. The format of a
+// line is checked against Python in tests/logger_format_test.py; here the expected values are worked by hand (a line is about 70 bytes; the file is turned over when it is 200 bytes or more).
+#import <stdlib>
+#import <host>
+#import <logger>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 lines_of(String path) { Result<String, Error> r = Fs::read_text(path); switch r { Result::Ok(t): { if t.len == 0 { return 0; } return t.split("\n").len - 1; } Result::Err(e): return 0 - 1; } return 0 - 1; }
+String text_of(String path) { Result<String, Error> r = Fs::read_text(path); switch r { Result::Ok(t): return t; Result::Err(e): return ""; } return ""; }
+
+fnv main() {
+    String d = Host::temp_dir("logtest");
+    String f = Path::join(d, "app.log");
+    Logger log = Logger::make("app");
+    log.to_file(f, 0, 0);
+    log.debug("hidden");
+    check_int("debug is hidden at the default level (info)", lines_of(f), 0 - 1);
+    log.info("one");
+    log.warn("two");
+    log.error("three");
+    check_int("info, warn and error are written: 3 lines", lines_of(f), 3);
+    String t = text_of(f);
+    check_true("the first line has the level", t.find("level=info") >= 0);
+    check_true("and the message", t.find("msg=\"one\"") >= 0);
+    check_true("the lines have the name", t.find("logger=app") >= 0);
+    log.set_level(0);
+    log.debug("shown now");
+    check_int("at level 0 debug is written", lines_of(f), 4);
+    log.set_level(3);
+    log.warn("not shown");
+    log.error("shown");
+    check_int("at level 3 only errors: 5 lines", lines_of(f), 5);
+    log.set_level(1);
+    // fields
+    log.field("request", "42");
+    log.info("with a field");
+    check_true("a field stays on later lines", text_of(f).find("request=42") >= 0);
+    log.field("request", "43");
+    log.info("changed");
+    String t2 = text_of(f);
+    check_true("a second call with the same key changes it", t2.find("request=43") >= 0);
+    log.with_kv(2, "disk", "free mb", "310");
+    check_true("a field of one line only: the key is made safe (free_mb)", text_of(f).find("free_mb=310") >= 0);
+    // json
+    String g = Path::join(d, "j.log");
+    log.to_file(g, 0, 0);
+    log.json(true);
+    log.info("as json");
+    String jt = text_of(g);
+    check_true("a JSON line starts with {", jt.starts_with("{\"ts\":\""));
+    check_true("and has the message", jt.find("\"msg\":\"as json\"") >= 0);
+    check_true("and the field", jt.find("\"request\":\"43\"") >= 0);
+    check_int("one line", lines_of(g), 1);
+    log.free();
+    // turning the file over: 200 bytes, keep 2
+    Logger r = Logger::make("rot");
+    String rf = Path::join(d, "rot.log");
+    r.to_file(rf, 200, 2);
+    for i in 0..30 { r.info("a line of some length number " + stg(i)); }
+    check_true("the file is there", Host::is_file(rf));
+    check_true("and the first old file", Host::is_file(rf + ".1"));
+    check_true("and the second", Host::is_file(rf + ".2"));
+    check_true("but not a third (keep is 2)", !Host::is_file(rf + ".3"));
+    i64 total = lines_of(rf) + lines_of(rf + ".1") + lines_of(rf + ".2");
+    check_true("the newest lines are kept: some but not all 30", total > 5 && total < 30);
+    check_true("the size of the live file is under 200 + one line", Host::size(rf) < 320);
+    check_true("the last line written is in the live file", text_of(rf).find("number 29") >= 0);
+    String all = text_of(rf) + text_of(rf + ".1") + text_of(rf + ".2");
+    check_true("the oldest line is gone", all.find("number 0\"") < 0);
+    r.free();
+    // keep 0: the old file is removed
+    Logger z = Logger::make("z");
+    String zf = Path::join(d, "z.log");
+    z.to_file(zf, 100, 0);
+    for i in 0..10 { z.info("a line of some length number " + stg(i)); }
+    check_true("keep 0: no old files", !Host::is_file(zf + ".1"));
+    check_true("and the file is smaller than all 10 lines (about 700 bytes)", Host::size(zf) < 400);
+    z.free();
+    Host::remove_all(d);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

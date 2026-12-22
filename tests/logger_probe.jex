@@ -1,0 +1,24 @@
+// reads cases from the file named by the first argument and prints, for each, the line that Logger::format makes (used by tests/logger_format_test.py).
+// A case line: MS LEVEL JSON(0/1) NAMEHEX MSGHEX NKEYS KEYHEX VALHEX ...   (a hex of "." is the empty text)
+#import <stdlib>
+#import <logger>
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+fnv main() {
+    String[] a = Env::args();
+    Result<String, Error> r = Fs::read_text(a[1]);
+    String[] ls = r.take().split("\n");
+    for li in 0..ls.len {
+        String[] f = ls[li].split(" ");
+        if f.len < 6 { continue; }
+        i64 nk = f[5].to_int();
+        String[] ks = arr(nk + 1);
+        String[] vs = arr(nk + 1);
+        for k in 0..nk { ks.push(unhex(f[6 + 2 * k])); vs.push(unhex(f[7 + 2 * k])); }
+        String line = Logger::format(f[0].to_int(), f[1].to_int(), unhex(f[3]), unhex(f[4]), ks, vs, f[2] == "1");
+        String hex = "0123456789abcdef";
+        String o = "";
+        for i in 0..line.len { i64 v = line[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); }
+        jout << Logger::iso(f[0].to_int()) << " " << o << "\n";
+    }
+}

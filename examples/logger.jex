@@ -1,0 +1,14 @@
+// the same event as a line of logfmt and as a line of JSON (the time is the clock, so only the format is shown)
+#import <stdlib>
+#import <logger>
+
+fnv main() {
+    String[] keys = arr(2);
+    String[] vals = arr(2);
+    keys.push("request");
+    vals.push("42");
+    keys.push("path");
+    vals.push("/a b");
+    jout << Logger::format(1766484930123, 1, "app", "started \"now\"", keys, vals, false) << "\n";
+    jout << Logger::format(1766484930123, 2, "app", "slow", keys, vals, true) << "\n";
+}
