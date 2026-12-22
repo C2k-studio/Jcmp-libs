@@ -1,0 +1,243 @@
+// the cases of zipcore (CRC-32, inflate_raw, deflate_raw, ZipCrypto, zip_list, zip_extract, zw_start / zw_add / zw_finish, read_bin). Expected values come from Python, never from the library:
+//   python3 -I tests/lb2b5_zip_gen.py makes the data blocks below: archives written by `zipfile` (stored, deflated, empty file, directory, a Thai file name, bzip2), crc values of
+//   `zlib.crc32`, a ZipCrypto archive written by the algorithm of APPNOTE.TXT (coded in the generator on its own), and a raw deflate stream of `zlib`.
+//   What the library writes (zw_*) is read back by the library and checked against the fixed layout of the format (signatures, counts, offsets); that Python's `zipfile` reads it
+//   (also with a password) is checked by the commands in reports/LB-2-batch5.md.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+// the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+// two byte strings are the same (length and every byte)
+bool same(String a, String b) {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    return true;
+}
+#import <zipcore>
+String z_py() { return unhex("504b0304140000000000000021008ea373240c0000000c0000000a00000073746f7265642e74787468656c6c6f2073746f726564504b030414000000080000002100e64a66b037000000840300000c0000006465666c617465642e7478740bc94855282ccd4cce56482aca2fcf5348cbaf50c82acd2d2856c82f4b2d5228014ae72456552aa4e4a7eb29848c2a1e553caa98da8a01504b03041400000000000000210000000000000000000000000009000000656d7074792e62696e504b03041400000000000000210000000000000000000000000002000000642f504b030414000000080000002100738c052905010000000100000b000000642f696e6e65722e62696e010001fffe000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff504b030414000008000000002100a4aad4f409000000090000000d000000e0b984e0b897e0b8a22e74787474686169206e616d65504b01021403140000000000000021008ea373240c0000000c0000000a000000000000000000000080010000000073746f7265642e747874504b0102140314000000080000002100e64a66b037000000840300000c00000000000000000000008001340000006465666c617465642e747874504b0102140314000000000000002100000000000000000000000000090000000000000000000000800195000000656d7074792e62696e504b0102140314000000000000002100000000000000000000000000020000000000000000001000ed41bc000000642f504b0102140314000000080000002100738c052905010000000100000b00000000000000000000008001dc000000642f696e6e65722e62696e504b0102140314000008000000002100a4aad4f409000000090000000d000000000000000000000080010a020000e0b984e0b897e0b8a22e747874504b050600000000060006004d0100003e0200000000"); }
+String zp_name0() { return unhex("73746f7265642e747874"); }
+String zp_data0() { return unhex("68656c6c6f2073746f726564"); }
+i64 zp_crc0() { return 611558286; }
+i64 zp_method0() { return 0; }
+String zp_name1() { return unhex("6465666c617465642e747874"); }
+String zp_data1() { return unhex("54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e20"); }
+i64 zp_crc1() { return 2959493862; }
+i64 zp_method1() { return 8; }
+String zp_name2() { return unhex("656d7074792e62696e"); }
+String zp_data2() { return unhex(""); }
+i64 zp_crc2() { return 0; }
+i64 zp_method2() { return 0; }
+String zp_name3() { return unhex("642f"); }
+String zp_data3() { return unhex(""); }
+i64 zp_crc3() { return 0; }
+i64 zp_method3() { return 0; }
+String zp_name4() { return unhex("642f696e6e65722e62696e"); }
+String zp_data4() { return unhex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"); }
+i64 zp_crc4() { return 688229491; }
+i64 zp_method4() { return 8; }
+String zp_name5() { return unhex("e0b984e0b897e0b8a22e747874"); }
+String zp_data5() { return unhex("74686169206e616d65"); }
+i64 zp_crc5() { return 4107578020; }
+i64 zp_method5() { return 0; }
+String z_bzip2() { return unhex("504b03042e0000000c004094965d55e0c0223b0000006e00000005000000622e747874425a68393141592653593ece53c200001d99804000100034204410200020a5534635083262349a4e275389b2626275313f1772453850903ece53c2504b01022e032e0000000c004094965d55e0c0223b0000006e000000050000000000000000000000800100000000622e747874504b05060000000001000100330000005e0000000000"); }
+String z_crypto() { return unhex("504b030414000100000000002100bc723bf63d0000003100000005000000732e7478743e7991ee1a5a19f43c8c4052a93b91bc48add904169cc0d72ffa76a62c585a87258696fcf02b24fbc2df0170d9e850d0d3c2d7c3d196027a3390197c11504b0102140314000100000000002100bc723bf63d00000031000000050000000000000000000000808100000000732e747874504b0506000000000100010033000000600000000000"); }
+String z_secret() { return unhex("746f702073656372657420746578742c20746f702073656372657420746578742c20746f70207365637265742074657874"); }
+i64 z_secret_crc() { return 4131091132; }
+String zc_stream() { return unhex("3e7991ee1a5a19f43c8c4052a93b91bc48add904169cc0d72ffa76a62c585a87258696fcf02b24fbc2df0170d9e850d0d3c2d7c3d196027a3390197c11"); }
+i64 zc_check() { return 246; }
+String raw_text() { return unhex("54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e2054686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f672e20"); }
+String raw_deflated() { return unhex("0bc94855282ccd4cce56482aca2fcf5348cbaf50c82acd2d2856c82f4b2d5228014ae72456552aa4e4a7eb29848c2a1e553caa98da8a01"); }
+
+bool has(String s, String t) {
+    if t.len > s.len { return false; }
+    for i in 0..(s.len - t.len + 1) {
+        bool m = true;
+        for j in 0..t.len { if s[i + j] != t[j] { m = false; break; } }
+        if m { return true; }
+    }
+    return false;
+}
+void check_bytes(String name, String got, String want) { n_run += 1; if !same(got, want) { jout << "FAIL " << name << " got " << got.len << " bytes want " << want.len << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+i64 blob_byte(i64 i) { if i % 7 == 0 { return 0; } return i % 256; }
+
+fnv main() {
+    // ---- CRC-32 (zlib.crc32; 0xCBF43926 is the check value for "123456789")
+    check_int("crc32 of nothing", crc32_of("", 0, 0), 0);
+    check_int("crc32 of 123456789", crc32_of("123456789", 0, 9), 3421780262);
+    check_int("crc32 of a part (from 3 to 6 of 123456789 = 456)", crc32_of("123456789", 3, 6), crc32_of("456", 0, 3));
+    check_int("crc32 of the text (zlib)", crc32_of(raw_text(), 0, raw_text().len), zp_crc1());
+
+    // ---- inflate_raw and deflate_raw
+    bool ok = false;
+    String rd = raw_deflated();
+    String back = inflate_raw(rd, 0, rd.len, @ok);
+    check_true("inflate of zlib's stream: ok", ok);
+    check_bytes("inflate of zlib's stream: the text", back, raw_text());
+    String padded = "XX";
+    padded.append(rd);
+    padded.append("YY");
+    back = inflate_raw(padded, 2, padded.len - 2, @ok);
+    check_true("inflate of a part of a string (from, to): ok", ok);
+    check_bytes("inflate of a part of a string", back, raw_text());
+    String cutz = "";
+    for i in 0..(rd.len - 3) { cutz.push(rd[i]); }
+    back = inflate_raw(cutz, 0, cutz.len, @ok);
+    check_true("inflate of a cut stream: not ok", !ok);
+    String mine = deflate_raw(raw_text());
+    back = inflate_raw(mine, 0, mine.len, @ok);
+    check_true("deflate then inflate: ok", ok);
+    check_bytes("deflate then inflate: the text", back, raw_text());
+    check_true("deflate of repeated text is shorter than a third", mine.len * 3 < raw_text().len);
+    back = inflate_raw(deflate_raw(""), 0, deflate_raw("").len, @ok);
+    check_true("deflate of nothing then inflate: ok, empty", ok && back.len == 0);
+
+    // ---- ZipCrypto: the stream of the generator (12 header bytes + the text), password "pass"
+    String zs = zc_stream();
+    zc_start("pass");
+    String dec = zc_decrypt(zs, 0, zs.len);
+    check_int("ZipCrypto: the check byte (byte 11) is the high byte of the CRC (APPNOTE)", dec[11] & 255, zc_check());
+    String body = "";
+    for i in 12..dec.len { body.push(dec[i]); }
+    check_bytes("ZipCrypto: the text after the 12 header bytes", body, z_secret());
+    zc_start("pass");
+    String again = zc_encrypt(dec);
+    check_bytes("ZipCrypto: encrypt(decrypt(x)) is x", again, zs);
+
+    // ---- zip_list and zip_extract on the archive of Python's zipfile
+    String z = z_py();
+    check_true("zip_list: is a zip", zip_list(z));
+    check_int("zip_list: 6 entries", zn_name.len, 6);
+    check_text("name 0", zn_name[0], zp_name0());
+    check_text("name 1", zn_name[1], zp_name1());
+    check_text("name 2", zn_name[2], zp_name2());
+    check_text("name 3 (a folder ends with /)", zn_name[3], zp_name3());
+    check_text("name 4", zn_name[4], zp_name4());
+    check_text("name 5 (Thai, UTF-8)", zn_name[5], zp_name5());
+    check_int("method 0 stored", zn_method[0], 0);
+    check_int("method 1 deflated", zn_method[1], 8);
+    check_int("method 4 deflated", zn_method[4], 8);
+    check_int("usize 0", zn_usize[0], zp_data0().len);
+    check_int("usize 1", zn_usize[1], zp_data1().len);
+    check_int("usize 2 (empty)", zn_usize[2], 0);
+    check_int("usize 4", zn_usize[4], 256);
+    check_int("csize 0 of a stored file is its size", zn_csize[0], zn_usize[0]);
+    check_true("csize 1 of the text is smaller", zn_csize[1] < zn_usize[1]);
+    check_int("crc 0 (zlib)", zn_crc[0], zp_crc0());
+    check_int("crc 1 (zlib)", zn_crc[1], zp_crc1());
+    check_int("crc 4 (zlib)", zn_crc[4], zp_crc4());
+    check_int("crc 2 of an empty file is 0", zn_crc[2], 0);
+    check_int("flags: not encrypted", zn_flags[0] & 1, 0);
+    check_int("flags: the UTF-8 name flag for the Thai name (bit 11)", (zn_flags[5] >> 11) & 1, 1);
+    String e = zip_extract(z, 0, "");
+    check_text("extract 0 error", zip_err, "");
+    check_bytes("extract 0 stored", e, zp_data0());
+    e = zip_extract(z, 1, "");
+    check_text("extract 1 error", zip_err, "");
+    check_bytes("extract 1 deflated", e, zp_data1());
+    e = zip_extract(z, 2, "");
+    check_true("extract 2 empty file", zip_err == "" && e.len == 0);
+    e = zip_extract(z, 3, "");
+    check_true("extract 3 folder: nothing", zip_err == "" && e.len == 0);
+    e = zip_extract(z, 4, "");
+    check_bytes("extract 4 (0..255)", e, zp_data4());
+    e = zip_extract(z, 5, "");
+    check_bytes("extract 5", e, zp_data5());
+
+    // ---- an encrypted entry
+    check_true("zip_list of the ZipCrypto archive", zip_list(z_crypto()));
+    check_int("one entry", zn_name.len, 1);
+    check_int("the entry has flag bit 0 (encrypted)", zn_flags[0] & 1, 1);
+    e = zip_extract(z_crypto(), 0, "");
+    check_text("no password: err is password", zip_err, "password");
+    e = zip_extract(z_crypto(), 0, "wrong");
+    check_text("a wrong password: err is password", zip_err, "password");
+    e = zip_extract(z_crypto(), 0, "pass");
+    check_text("the right password: no error", zip_err, "");
+    check_bytes("the right password: the text", e, z_secret());
+    check_int("the check sum of the text", crc32_of(e, 0, e.len), z_secret_crc());
+
+    // ---- not supported and damaged
+    check_true("zip_list of a bzip2 archive", zip_list(z_bzip2()));
+    e = zip_extract(z_bzip2(), 0, "");
+    check_text("bzip2 (method 12) is not supported", zip_err, "method 12 is not supported");
+    String bad = z_py();
+    check_true("zip_list again", zip_list(bad));
+    i64 data_at = zip_data_at(bad, 0);
+    bad[data_at] = (char)((bad[data_at] & 255) xor 255);
+    e = zip_extract(bad, 0, "");
+    check_true("a changed byte of a stored file: the check sum is wrong", has(zip_err, "check sum"));
+    bad = z_py();
+    zip_list(bad);
+    i64 d1 = zip_data_at(bad, 1);
+    bad[d1 + 5] = (char)((bad[d1 + 5] & 255) xor 255);
+    e = zip_extract(bad, 1, "");
+    check_true("a changed byte of a deflated file is refused", zip_err != "");
+    check_true("not a zip: text", !zip_list("this is not a zip file, only some text of a fair length ........"));
+    check_true("not a zip: empty", !zip_list(""));
+    String cut = "";
+    String zz = z_py();
+    for i in 0..(zz.len - 30) { cut.push(zz[i]); }
+    check_true("a zip with the end cut (no end record)", !zip_list(cut));
+
+    // ---- the writer: add entries, finish, read them back with the reader
+    zw_start();
+    zw_add("a.txt", "hello", false, "");
+    zw_add("dir/", "", true, "");
+    zw_add("big.txt", raw_text(), false, "");
+    zw_add("sec.txt", z_secret(), false, "pw1");
+    zw_add("short.bin", "tiny", false, "");
+    String out = zw_finish();
+    check_int("the end record signature (at -22): PK 05 06", le32(out, out.len - 22), 101010256);
+    check_int("the entry count in the end record", le16(out, out.len - 12), 5);
+    check_int("the first local header signature", le32(out, 0), 67324752);
+    check_true("zip_list of what was written", zip_list(out));
+    check_int("5 entries", zn_name.len, 5);
+    check_text("name 0", zn_name[0], "a.txt");
+    check_text("name 1", zn_name[1], "dir/");
+    check_text("name 2", zn_name[2], "big.txt");
+    check_int("a short file (5 bytes) is stored: method 0", zn_method[0], 0);
+    check_int("the big text is deflated: method 8", zn_method[2], 8);
+    check_true("and smaller", zn_csize[2] < zn_usize[2]);
+    check_int("crc of a.txt is zlib's value of hello", zn_crc[0], 907060870);
+    check_int("the folder has crc 0 and size 0", zn_crc[1] + zn_usize[1], 0);
+    check_int("sec.txt is flagged encrypted", zn_flags[3] & 1, 1);
+    check_true("sec.txt: stored size is more than 12", zn_csize[3] > 12);
+    e = zip_extract(out, 0, "");
+    check_bytes("read back a.txt", e, "hello");
+    e = zip_extract(out, 2, "");
+    check_bytes("read back big.txt", e, raw_text());
+    e = zip_extract(out, 3, "");
+    check_text("sec.txt without a password: password", zip_err, "password");
+    e = zip_extract(out, 3, "pw1");
+    check_bytes("sec.txt with the password", e, z_secret());
+    e = zip_extract(out, 3, "pw2");
+    check_true("sec.txt with another password is refused (the check byte or the check sum)", zip_err != "");
+    e = zip_extract(out, 4, "");
+    check_bytes("read back short.bin", e, "tiny");
+    zw_start();
+    String none = zw_finish();
+    check_int("an empty archive is the 22 bytes of the end record", none.len, 22);
+    check_true("an empty archive lists as a zip", zip_list(none));
+    check_int("an empty archive has no entries", zn_name.len, 0);
+
+    // ---- read_bin: bytes with zero bytes inside, a missing file
+    String path = Env::get("TMPDIR").or("/tmp") + "/zipcore_test_bin.dat";
+    String blob = "";
+    for i in 0..300 { blob.push((char)blob_byte(i)); }
+    Fs::write_bytes(path, blob);
+    bool rok = false;
+    String rb = read_bin(path, @rok);
+    check_true("read_bin: ok", rok);
+    check_bytes("read_bin: the same 300 bytes, zero bytes too", rb, blob);
+    rb = read_bin("/no/such/dir/file.bin", @rok);
+    check_true("read_bin of a missing file: not ok, empty", !rok && rb.len == 0);
+    Fs::remove(path);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
