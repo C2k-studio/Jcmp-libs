@@ -100,6 +100,17 @@ fnv main() {
     for q in 0..named.len { if KeyMap::code(KeyMap::name_of(named[q])) != named[q] { named_ok = false; } }
     check_true("property: code(name_of(key)) = key for the nine named keys", named_ok);
 
+    // round trip of every key that has a name (up down right left enter esc space tab backspace comma): bind + text() + load() into a new KeyMap
+    i64[] nk = arr(12);
+    nk.push(257); nk.push(258); nk.push(259); nk.push(260); nk.push(10); nk.push(27); nk.push(32); nk.push(9); nk.push(127); nk.push(44);
+    KeyMap rt = KeyMap::make();
+    for q in 0..nk.len { rt.bind("act" + stg(q), nk[q]); }
+    KeyMap rt2 = KeyMap::make();
+    check_int("named keys: load of the saved text has no bad word", rt2.load(rt.text()), 0);
+    bool named_rt = true;
+    for q in 0..nk.len { if rt2.action(nk[q]) != "act" + stg(q) { named_rt = false; } }
+    check_true("named keys: every one of the 10 named keys comes back with its action", named_rt);
+
     // property: bind many keys to three actions by a counter, save with text(), load into a new map: every key gives the same action (the comma is left out: KNOWN BUG case below)
     KeyMap big = KeyMap::make();
     String[] act = arr(4);

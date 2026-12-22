@@ -1,4 +1,4 @@
-// geom 0.1.1 -- shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers).   #import <geom>   (license: MPL-2.0)
+// geom 0.1.2 -- shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers).   #import <geom>   (license: MPL-2.0)
 //   using Geom;   // the short form: then write the calls without Geom::   (the full form Geom::name(...) always works)
 //   bool hit = Geom::rect_hit(ax, ay, aw, ah, bx, by, bw, bh);            // two boxes (x, y = the top left corner; y grows downwards)
 //   Push p = Geom::rect_push(ax, ay, aw, ah, bx, by, bw, bh);             // how far box a must move to leave box b: p.hit, p.x, p.y (the shorter way)
@@ -146,7 +146,8 @@ struct Geom {
         return inside;
     }
 
-    // the area of a polygon (positive when the points go the usual way round, negative the other way)
+    // the area of a polygon: the trapezoid sum of (x[j] + x[i]) * (y[j] - y[i]) / 2. Positive when the points go clockwise with y pointing UP (counter-clockwise on a screen where y points down),
+    // negative the other way: the square (0,0) (4,0) (4,4) (0,4) gives -16. Take the absolute value when only the size matters.
     static double polygon_area(double^ xs, double^ ys, i64 n) {
         double a = 0.0;
         i64 j = n - 1;

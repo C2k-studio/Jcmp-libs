@@ -1,6 +1,6 @@
 # `<geom>` — shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers)
 
-Version 0.1.1 · source: [`libs/geom.j`](../libs/geom.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/geom.j`](../libs/geom.j) · license MPL-2.0
 
 ## Install and use
 
@@ -21,7 +21,7 @@ Build: `jexcmp program.jex -o program`
 ## About (the header of the library)
 
 ```
-geom 0.1.1 -- shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers).   #import <geom>   (license: MPL-2.0)
+geom 0.1.2 -- shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers).   #import <geom>   (license: MPL-2.0)
 using Geom;   // the short form: then write the calls without Geom::   (the full form Geom::name(...) always works)
 bool hit = Geom::rect_hit(ax, ay, aw, ah, bx, by, bw, bh);            // two boxes (x, y = the top left corner; y grows downwards)
 Push p = Geom::rect_push(ax, ay, aw, ah, bx, by, bw, bh);             // how far box a must move to leave box b: p.hit, p.x, p.y (the shorter way)

@@ -43,7 +43,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<font>`](font.md) | 0.1.1 | real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...), |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |
 | [`<gamelib>`](gamelib.md) | 0.3.7 | JARIC ENGINE, a small game engine for the terminal and the Jaric app |
-| [`<geom>`](geom.md) | 0.1.1 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
+| [`<geom>`](geom.md) | 0.1.2 | shapes that touch: boxes, circles, segments, rays and polygons (for games, physics, pickers) |
 | [`<gguf>`](gguf.md) | 0.2.4 | a reader of GGUF model files (the format of llama.cpp): metadata, the tokens, and the tensors as float32 |
 | [`<glapp>`](glapp.md) | 0.2.1 | a game that is a shared library inside an Android app: the app (a GLSurfaceView) owns the screen and the OpenGL ES context |
 | [`<glcanvas>`](glcanvas.md) | 0.2.2 | the Canvas2d interface on OpenGL ES 3 (and on ES 2): every shape of a frame goes into one buffer and is drawn with ONE call |
@@ -55,7 +55,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<jobs>`](jobs.md) | 0.1.3 | run many small jobs on several threads |
 | [`<jpeg>`](jpeg.md) | 0.1.1 | reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers) |
 | [`<kdf>`](kdf.md) | 0.1.1 | passwords to keys: PBKDF2 (RFC 8018) with HMAC-SHA-256 / 384 / 512 |
-| [`<keymap>`](keymap.md) | 0.1.1 | say what a key does by a name, so the player can change the keys |
+| [`<keymap>`](keymap.md) | 0.1.2 | say what a key does by a name, so the player can change the keys |
 | [`<kvstore>`](kvstore.md) | 0.1.0 | a small key-value store in one file (an append-only log) |
 | [`<lists>`](lists.md) | 0.1.1 | the things done to a list again and again: add up, find, turn round, no doubles, join |
 | [`<llama>`](llama.md) | 0.2.3 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
