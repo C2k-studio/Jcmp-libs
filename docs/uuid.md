@@ -81,3 +81,35 @@ not an id: false
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Random identifiers (version 4) for saved things that must not clash.
+
+## The first minute
+
+```
+#import <uuid>
+jout << Uuid::v4() << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Uuid::v4()` | a new id from the random bytes of the system |
+| `Uuid::from_seed(n)` | the same id for the same seed (tests, worlds) |
+| `Uuid::valid(text)` | is it an id |
+
+## Mistakes that people make
+
+* `from_seed` ids are not secret and not unique across seeds you reuse.
+* Compare ids as text, in lower case.
+
+## Memory
+
+A String of 36 bytes.
+
+## Cost
+
+One read of random bytes.

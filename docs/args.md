@@ -105,3 +105,40 @@ files:   2
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Read the command line of a tool without writing the loop again: flags, options with a value, plain words.
+
+## The first minute
+
+```
+#import <args>
+Args a = Args::parse(Env::args());
+if a.flag("-v") { jout << "verbose\n"; }
+String out = a.value("-o", "a.out");
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Args::parse(words)` | the parsed line |
+| `a.flag(name)` | true when the flag is there |
+| `a.value(name, default)` | the word after the option (or `-o=file`) |
+| `a.number(name, default)` `a.is_number(name)` | the value as a number; ask first without a throw |
+| the plain words | the rest, in order |
+
+## Mistakes that people make
+
+* `number` throws "not a number" for `-n abc`: ask `is_number` first when the user types the value.
+* Words after the program name only: `Env::args()` index 0 is the program.
+* A flag and an option with the same name are the same word to the parser.
+
+## Memory
+
+A few arrays of the words.
+
+## Cost
+
+One pass over the words.

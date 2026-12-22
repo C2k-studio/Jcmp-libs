@@ -83,3 +83,34 @@ a?.png: a1.png a2.png
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Does a name fit a pattern with `*`, `?` and `[abc]` / `[a-z]`? The whole name must fit, like the shell.
+
+## The first minute
+
+```
+#import <glob>
+jout << Glob::matches("*.jex", "main.jex") << "\n";   // true
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Glob::matches(pattern, name)` | true when the whole name fits |
+
+## Mistakes that people make
+
+* The whole name must fit: `*.jex` does not match `main.jex.bak`.
+* Capitals count.
+* It matches one name; to find files use `Host::walk` and filter with it.
+
+## Memory
+
+None.
+
+## Cost
+
+Linear in the pattern and the name.

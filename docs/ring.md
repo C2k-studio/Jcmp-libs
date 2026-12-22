@@ -100,3 +100,38 @@ after clear: 0
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+A ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player).
+
+## The first minute
+
+```
+#import <ring>
+Ring<String> log = Ring<String>::make(100);
+log.push("door open");
+jout << log.newest() << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Ring<T>::make(size)` | an empty ring |
+| `push(x)` | add; the oldest goes when full |
+| `size()` `full()` `clear()` | the state |
+| `at(0)` `newest()` | the oldest / the last added |
+
+## Mistakes that people make
+
+* `at(0)` is the oldest, not the newest.
+* `at` and `newest` throw "ring: no such place" on a place that is not there (an empty ring): test `size()` first.
+
+## Memory
+
+The size you asked for, made once.
+
+## Cost
+
+Every call takes a few steps.

@@ -113,3 +113,38 @@ a%20b%26c%3Dd
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Take an address apart (`https://host:8080/path?x=1#top`) and the `%20` escapes.
+
+## The first minute
+
+```
+#import <url>
+Url u = Url::parse("https://example.com:8080/a?x=1#top");
+jout << u.host << " " << u.port << " " << u.param("x") << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Url::parse(text)` | `scheme host port path query fragment` |
+| `u.param(name)` | a query value |
+| `Url::encode(s)` `Url::decode(s)` | percent escapes |
+| `u.ok` | false for a bad port |
+
+## Mistakes that people make
+
+* `port` is -1 when not written, not 80.
+* `param` returns "" for a missing name and for an empty value: test the query text if the difference matters.
+* `encode` is for one part, not a whole address.
+
+## Memory
+
+Small Strings.
+
+## Cost
+
+Linear in the text.

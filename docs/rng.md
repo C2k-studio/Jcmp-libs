@@ -97,3 +97,38 @@ shuffled: 5 2 1 0 3 4
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Random numbers that you own: each `Rng` has its own series and the same seed gives the same series (for games, tests, AI). SplitMix64.
+
+## The first minute
+
+```
+#import <rng>
+Rng r = Rng::make(42);
+jout << r.range(1, 7) << " " << r.unit() << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Rng::make(seed)` | a series |
+| `range(a, b)` | a..b-1 |
+| `unit()` | 0 up to but not 1 |
+| `normal(mean, spread)` `chance(p)` | bell curve / true with probability p |
+| `shuffle(list, n)` `pick(n)` | a new order / an index |
+
+## Mistakes that people make
+
+* The same seed gives the same numbers on every machine: do not seed from a fixed number when you want a different game each time.
+* It is not for secrets (use `<kdf>` / `Sys::random`).
+
+## Memory
+
+Eight bytes of state.
+
+## Cost
+
+A few operations for each number.

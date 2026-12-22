@@ -109,3 +109,37 @@ orange
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Colours, the cursor, a progress bar and questions for programs in a terminal.
+
+## The first minute
+
+```
+#import <ansi>
+jout << Ansi::red("no") << " " << Ansi::green("yes") << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `red` `green` `bold` ... `rgb(r, g, b)` `reset()` | colour codes |
+| `clear()` `move(row, col)` | screen and cursor |
+| `bar(done, total, width)` | `[#####.....]  37%` |
+| `yes(question, default)` | asks; Enter takes the default |
+
+## Mistakes that people make
+
+* Always `reset()` after a colour that is not wrapped by a helper.
+* A file or a pipe does not want colour codes: test `Term` before you print them.
+* `yes` waits for a key: do not call it in a script with no terminal.
+
+## Memory
+
+Strings of a few bytes.
+
+## Cost
+
+Nothing but string building.

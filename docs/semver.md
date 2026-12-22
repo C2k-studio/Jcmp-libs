@@ -98,3 +98,37 @@ an update is available
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Version numbers like 1.2.3 and 1.2.3-beta.1 (semantic versioning 2.0.0): parse, compare, write back.
+
+## The first minute
+
+```
+#import <semver>
+Semver v = Semver::parse("v1.2.3-beta.1");
+jout << Semver::text(v) << " " << Semver::compare(v, Semver::parse("1.2.3")) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Semver::parse(text)` | the version; `v.ok` false for bad text |
+| `Semver::compare(a, b)` | -1, 0 or 1 |
+| `Semver::text(v)` | `1.2.3-beta.1` |
+
+## Mistakes that people make
+
+* Check `v.ok` before you compare.
+* A pre-release (`-beta`) is lower than the release.
+* A leading `v` is accepted and dropped.
+
+## Memory
+
+Small Strings.
+
+## Cost
+
+Linear in the text.

@@ -53,3 +53,37 @@ A block has a header of 16 bytes in front of it (its size and whether it is used
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Alloc and free on a machine without an OS: blocks of any size from the heap range of a `#target`, freed one at a time (first fit, neighbours are joined).
+
+## The first minute
+
+```
+#import <heap>
+i64^ a = (i64^)Heap::alloc(80);
+Heap::free(a);
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Heap::alloc(n)` | a zeroed block, 16-byte aligned, or null |
+| `Heap::free(p)` | gives it back |
+| `Heap::left()` | bytes still free |
+
+## Mistakes that people make
+
+* Only for a `#target` program (see `docs/BARE.md`); a normal program uses the runtime allocator.
+* Always test for null.
+* A block freed twice is a mistake of the caller.
+
+## Memory
+
+The heap range of the target.
+
+## Cost
+
+First fit: a search of the free list.

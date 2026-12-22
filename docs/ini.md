@@ -106,3 +106,38 @@ colour = yes
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Settings files with `[sections]` and `name = value` lines.
+
+## The first minute
+
+```
+#import <ini>
+Ini c = Ini::parse("[screen]\nwidth = 80\n");
+jout << c.get_int("screen", "width", 40) << "\n";
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Ini::parse(text)` | the settings |
+| `c.get(section, name, default)` `get_int` `get_bool` | a value |
+| `c.set(section, name, value)` | change one |
+| `c.text()` | the file again |
+
+## Mistakes that people make
+
+* Names before any `[section]` are in the section "".
+* Lines that start with `#` or `;` are notes and are not kept by `text()`.
+* A missing name gives the default, not an error.
+
+## Memory
+
+One entry for each line.
+
+## Cost
+
+Linear in the text; a lookup walks the list.
