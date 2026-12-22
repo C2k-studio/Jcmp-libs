@@ -1,0 +1,104 @@
+// the cases of native (reading and writing the memory of the process, the bits of a float, and the loading of libraries). Expected values come from outside: the little-endian bytes of
+// integers (written out below by hand), IEEE 754 binary32 (Python struct.pack("<f", x): 1.0 = 0x3F800000, -2.5 = 0xC0200000, 0.15625 = 0x3E200000, 3.4028234663852886e38 = 0x7F7FFFFF,
+// 1.401298464324817e-45 = 0x00000001, -0.0 = 0x80000000), and what strlen of the C library gives for "hello" (5) when this program can load libraries (a program built with -dyn).
+#import <stdlib>
+#import <native>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    // a buffer of 32 bytes, aligned to 16 by the allocator: bytes 01 02 03 ... 20
+    i64 base = (i64)Mem::alloc(64);
+    char^ p = (char^)base;
+    for i in 0..32 { p[i] = (char)(i + 1); }
+    check_int("rd8 of the first byte", native_rd8(base), 1);
+    check_int("rd8 of the byte 9", native_rd8(base + 8), 9);
+    check_int("rd16 little endian: bytes 01 02 -> 0x0201", native_rd16(base), 513);
+    check_int("rd32 little endian: 01 02 03 04 -> 0x04030201", native_rd32(base), 67305985);
+    check_int("rd64 little endian: 01 .. 08 -> 0x0807060504030201", native_rd64(base), 578437695752307201);
+    check_int("rd32 at an odd address: bytes 02 03 04 05 -> 0x05040302", native_rd32(base + 1), 84148994);
+    check_int("rd16 at an odd address: bytes 04 05 -> 0x0504", native_rd16(base + 3), 1284);
+    check_int("rd64 at an address that is not aligned: bytes 04 .. 0B", native_rd64(base + 3), 795458214266537220);
+    p[16] = (char)255;
+    p[17] = (char)255;
+    check_int("rd8 of 0xFF is 255 (not negative)", native_rd8(base + 16), 255);
+    check_int("rd16 of FF FF is 65535", native_rd16(base + 16), 65535);
+    for i in 0..8 { p[24 + i] = (char)255; }
+    check_int("rd32 of FF FF FF FF is 4294967295 (not -1)", native_rd32(base + 24), 4294967295);
+    check_int("Native::peek8", Native::peek8(base + 1), 2);
+    check_int("Native::peek32", Native::peek32(base), 67305985);
+    check_int("Native::peek64", Native::peek64(base), 578437695752307201);
+
+    // poke: aligned (one store) and not aligned (byte by byte)
+    Native::poke32(base, 287454020);                          // 0x11223344
+    check_int("poke32 aligned: byte 0 is 0x44", native_rd8(base), 68);
+    check_int("poke32 aligned: byte 3 is 0x11", native_rd8(base + 3), 17);
+    check_int("poke32 aligned: read back", Native::peek32(base), 287454020);
+    check_int("poke32 left the next byte alone", native_rd8(base + 4), 5);
+    Native::poke32(base + 1, 2864434397);                     // 0xAABBCCDD at an odd address
+    check_int("poke32 not aligned: byte 1 is 0xDD", native_rd8(base + 1), 221);
+    check_int("poke32 not aligned: byte 4 is 0xAA", native_rd8(base + 4), 170);
+    check_int("poke32 not aligned: read back", Native::peek32(base + 1), 2864434397);
+    check_int("poke32 not aligned: byte 0 is untouched (0x44)", native_rd8(base), 68);
+    check_int("poke32 not aligned: byte 5 is untouched (6)", native_rd8(base + 5), 6);
+    Native::poke64(base + 8, 1311768467463790320);            // 0x123456789ABCDEF0
+    check_int("poke64 aligned: read back", Native::peek64(base + 8), 1311768467463790320);
+    check_int("poke64 aligned: the lowest byte is 0xF0", native_rd8(base + 8), 240);
+    check_int("poke64 aligned: the highest byte is 0x12", native_rd8(base + 15), 18);
+    Native::poke64(base + 17, 0 - 2);
+    check_int("poke64 not aligned of -2: read back", Native::peek64(base + 17), 0 - 2);
+    check_int("poke64 not aligned of -2: the lowest byte is 0xFE", native_rd8(base + 17), 254);
+    Native::poke64(base + 8, 0);
+    check_int("poke64 of 0", Native::peek64(base + 8), 0);
+    Native::poke32(base, 4294967295);
+    check_int("poke32 of 0xFFFFFFFF", Native::peek32(base), 4294967295);
+
+    // text at an address
+    char^ t = (char^)(base + 32);
+    t[0] = 'h'; t[1] = 'e'; t[2] = 'l'; t[3] = 'l'; t[4] = 'o'; t[5] = 0;
+    check_text("text() reads a C string", Native::text(base + 32), "hello");
+    check_true("native_name_is: the same text", native_name_is(base + 32, "hello"));
+    check_true("native_name_is: a shorter text is not the name (the 0 must follow)", !native_name_is(base + 32, "hell"));
+    check_true("native_name_is: a longer text is not the name", !native_name_is(base + 32, "hellos"));
+    check_true("native_name_is: another text", !native_name_is(base + 32, "jello"));
+    t[0] = 0;
+    check_text("text() of an empty C string", Native::text(base + 32), "");
+    check_true("native_name_is of the empty text", native_name_is(base + 32, ""));
+
+    // the bits of a float (IEEE 754)
+    check_int("fbits(1.0) = 0x3F800000", native_fbits(1.0), 1065353216);
+    check_int("fbits(-2.5) = 0xC0200000", native_fbits(0.0 - 2.5), 3223322624);
+    check_int("fbits(0.15625) = 0x3E200000", native_fbits(0.15625), 1042284544);
+    check_int("fbits(0.0) = 0", native_fbits(0.0), 0);
+    check_int("fbits(2.0) = 0x40000000", native_fbits(2.0), 1073741824);
+    check_int("fbits(0.5) = 0x3F000000", native_fbits(0.5), 1056964608);
+    check_int("fbits(100.0) = 0x42C80000", native_fbits(100.0), 1120403456);
+    check_int("fbits(-1.0) = 0xBF800000", native_fbits(0.0 - 1.0), 3212836864);
+    check_int("fbits(3.4028235e38) = 0x7F7FFFFF (the largest float)", native_fbits(3.4028234663852886e38), 2139095039);
+    check_int("fbits(1e-45) = 1 (the smallest denormal float)", native_fbits(1.401298464324817e-45), 1);
+
+    // libraries: a static program has no libdl and Native::open gives 0; a dynamic one gives a handle, and strlen answers 5
+    i64 lib = Native::open("libc.so");
+    i64 lib2 = Native::open("libc.so.6");
+    i64 lib3 = Native::open("/no/such/library.so");
+    check_int("a library that does not exist: 0", lib3, 0);
+    check_int("sym of the handle 0 is 0", Native::sym(0, "strlen"), 0);
+    i64 h = lib;
+    if h == 0 { h = lib2; }
+    if h != 0 {
+        i64 fn = Native::sym(h, "strlen");
+        check_true("strlen is found in libc", fn != 0);
+        t[0] = 'h';
+        check_int("strlen(\"hello\") through call1 is 5", Native::call1(fn, base + 32), 5);
+        check_int("a name that is not in the library: 0", Native::sym(h, "no_such_function_xyz"), 0);
+        i64 fabsf_fn = Native::sym(h, "abs");
+        if fabsf_fn != 0 { check_int("abs(-7) through call1 is 7", Native::call1(fabsf_fn, 0 - 7) & 4294967295, 7); }
+    } else {
+        check_true("a static program cannot load a library (the header says so): the handle is 0", lib == 0 && lib2 == 0);
+    }
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
