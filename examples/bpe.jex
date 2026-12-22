@@ -1,0 +1,11 @@
+// learn the pieces of a text and turn text into numbers for a language model
+#import <stdlib>
+#import <bpe>
+
+fnv main() {
+    Bpe t = Bpe::train("low lower lowest low low newer newest", 12);
+    jout << "vocabulary " << t.vocab_size() << "\n";
+    i64[] ids = t.encode("lowest");
+    for i in 0..ids.len { jout << ids[i] << " "; }
+    jout << "\n" << t.decode(ids) << "\n";
+}

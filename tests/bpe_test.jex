@@ -1,0 +1,95 @@
+// the cases of bpe (Bpe::train, encode, decode, piece, vocab_size, save, load). Expected values come from outside: a naive Python version of byte pair encoding written from the description in the
+// head of bpe.j (python3 -I tests/lb6_bpe_gen.py > tests/fixtures/bpe_cases.txt: 12 training texts, 0 / 3 / 10 / 60 merges, up to 11 probe texts each: the merges learned and the ids of each probe must be
+// equal). Then properties that hold for any text: decode(encode(s)) is s (also bytes that are not UTF-8), a probe is not longer than its bytes, save then load gives the same merges.
+#import <stdlib>
+#import <bpe>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String ids_text(i64[] v) { if v.len == 0 { return "-"; } String s = ""; for i in 0..v.len { if i > 0 { s.push(','); } s = s + stg(v[i]); } return s; }
+String merges_text(i64[] l, i64[] r) { if l.len == 0 { return "-"; } String s = ""; for i in 0..l.len { if i > 0 { s.push(','); } s = s + stg(l[i]) + ":" + stg(r[i]); } return s; }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/bpe_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/bpe_cases.txt not found (make it with: python3 -I tests/lb6_bpe_gen.py > tests/fixtures/bpe_cases.txt)\n"; return; }
+    String[] ls = r.take().split("\n");
+    String last_train = "";
+    i64 last_merges = 0 - 1;
+    Bpe cur = Bpe::empty();
+    i64 cases = 0;
+    for li in 0..ls.len {
+        String[] f = ls[li].split(" ");
+        if f.len < 7 { continue; }
+        String train_text = unhex(f[1]);
+        i64 merges = f[2].to_int();
+        if train_text != last_train || merges != last_merges {
+            cur = Bpe::train(train_text, merges);
+            last_train = train_text + "";
+            last_merges = merges;
+            check_int("merges learned from <" + stg(train_text.len) + " bytes> with " + stg(merges) + " allowed: the number", cur.left.len, f[3].to_int());
+            check_text("the merges (left:right) of the same training", merges_text(cur.left, cur.right), f[4]);
+            check_int("vocab_size is 256 + the merges", cur.vocab_size(), 256 + f[3].to_int());
+        }
+        String probe = unhex(f[5]);
+        i64[] ids = cur.encode(probe);
+        check_text("encode <" + probe + "> after " + stg(merges) + " merges of a text of " + stg(train_text.len), ids_text(ids), f[6]);
+        check_text("decode(encode(<" + probe + ">)) is the probe", cur.decode(ids), probe);
+        check_true("an encoded probe is not longer than its bytes", ids.len <= probe.len);
+        cases += 1;
+    }
+    check_int("all the cases of the fixture were read", cases, 416);
+
+    // by hand: "aaaa" with 1 merge: the pair (97, 97) occurs 3 times (overlaps counted), it is written left to right: 256 256
+    Bpe a = Bpe::train("aaaa", 5);
+    check_int("aaaa: the first merge is (97, 97)", a.left[0] * 1000 + a.right[0], 97097);
+    check_int("aaaa: after (97, 97) the pair (256, 256) occurs once: no second merge", a.left.len, 1);
+    check_text("aaaa encodes to 256 256", ids_text(a.encode("aaaa")), "256,256");
+    check_text("aaa encodes to 256 97", ids_text(a.encode("aaa")), "256,97");
+    check_text("a piece of 256 is aa", a.piece(256), "aa");
+    check_text("a piece of a byte", a.piece(97), "a");
+    check_text("a piece of a number that does not exist is empty", a.piece(257), "");
+    check_text("a negative number too", a.piece(0 - 1), "");
+    check_text("the tie: two pairs with the same count, the smaller wins (ab, ba: ab is (97, 98))", ids_text(Bpe::train("abab", 1).encode("ab")), "256");
+    check_int("no pair twice: abc has no merge", Bpe::train("abc", 9).left.len, 0);
+    check_int("an empty text has no merge", Bpe::train("", 9).left.len, 0);
+    check_int("0 merges allowed", Bpe::train("aaaa", 0).left.len, 0);
+    check_int("a negative number of merges", Bpe::train("aaaa", 0 - 3).left.len, 0);
+    // bytes that are not UTF-8 go round
+    String raw = "";
+    for i in 0..256 { raw.push((char)i); }
+    Bpe rb = Bpe::train(raw + raw + raw, 40);
+    check_true("all 256 byte values: decode(encode) is the same", rb.decode(rb.encode(raw)) == raw);
+    check_true("also with the text it learned from", rb.decode(rb.encode(raw + raw)) == raw + raw);
+    check_true("the text of 3 x 256 bytes was merged (fewer numbers than bytes)", rb.encode(raw + raw + raw).len < 768);
+    // save and load
+    Bpe t = Bpe::train("low lower lowest low low newer newest", 12);
+    String saved = t.save();
+    bool ok = false;
+    Bpe u = Bpe::load(saved, @ok);
+    check_true("load of a saved text: ok", ok);
+    check_text("the same merges", merges_text(u.left, u.right), merges_text(t.left, t.right));
+    check_text("the same ids", ids_text(u.encode("lowest newer")), ids_text(t.encode("lowest newer")));
+    check_int("one line for each merge", saved.split("\n").len - 1, t.left.len);
+    Bpe e = Bpe::load("", @ok);
+    check_true("an empty text is no merge and ok", ok && e.left.len == 0);
+    Bpe b1 = Bpe::load("97\n", @ok);
+    check_true("a line of one number is refused", !ok);
+    Bpe b2 = Bpe::load("97 98 99\n", @ok);
+    check_true("a line of three numbers is refused", !ok);
+    Bpe b3 = Bpe::load("97 256\n", @ok);
+    check_true("a merge that uses a number that does not exist yet is refused", !ok);
+    Bpe b4 = Bpe::load("97 98\n256 99\n", @ok);
+    check_true("a merge of an earlier merge is fine", ok && b4.left.len == 2);
+    Bpe b5 = Bpe::load("97 x\n", @ok);
+    check_true("a word is refused", !ok);
+    Bpe b6 = Bpe::load("-1 97\n", @ok);
+    check_true("a negative number is refused", !ok);
+    Bpe b7 = Bpe::load("97 98\n\n  \n99 100\n", @ok);
+    check_true("blank lines are skipped", ok && b7.left.len == 2);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
