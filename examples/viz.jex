@@ -1,0 +1,10 @@
+// charts of the terminal as text: a spark line, a gauge, a level
+#import <stdlib>
+#import <viz>
+
+fnv main() {
+    jout << Viz::spark("3 8 2 9 5 7", 6) << "\n";
+    jout << Viz::gauge(53, 100, 12) << "\n";
+    jout << Viz::level(75, 100) << " " << Viz::level(95, 100) << "\n";
+    jout << "peak " << Viz::peak("3 8 2 9 5 7") << ", last " << Viz::last("3 8 2 9 5 7") << ", average " << Viz::average("3 8 2 9 5 7") << "\n";
+}

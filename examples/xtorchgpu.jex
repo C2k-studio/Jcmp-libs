@@ -1,0 +1,12 @@
+// the matrix product of xtorch on the GPU: it is switched on with a size, and off again (the product itself needs a GL context)
+#import <stdlib>
+#import <xtorch>
+#import <xtorchgpu>
+
+fnv main() {
+    jout << "gpu product on: " << nt_gpu_on << "\n";
+    XtorchGpu::enable(1000000);
+    jout << "gpu product on: " << nt_gpu_on << " from " << nt_gpu_min << " multiply-adds\n";
+    XtorchGpu::disable();
+    jout << "gpu product on: " << nt_gpu_on << "\n";
+}

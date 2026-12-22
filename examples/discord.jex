@@ -1,0 +1,9 @@
+// the header of a Discord call and the intents of the Gateway (nothing is sent: the calls need a token and a network)
+#import <stdlib>
+#import <discord>
+
+fnv main() {
+    Discord bot = Discord::bot("TOKEN");
+    jout << bot.auth() << "\n" << bot.base << "\n";
+    jout << "intents: " << Gw::intents() << "\n";
+}

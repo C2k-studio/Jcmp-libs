@@ -1,0 +1,19 @@
+// the services of a machine without an OS, on this machine: a heap and a pool (the console needs a #target)
+#define TARGET_CONSOLE 0
+#define TARGET_INPUT 0
+#define TARGET_INPUT_FLAGS 0
+#define TARGET_HEAP_START 0
+#define TARGET_HEAP_SIZE 0
+#import <stdlib>
+#import <os>
+
+fnv main() {
+    i64 raw = (i64)Mem::alloc(4096 + 32);
+    i64 base = (raw + 15) / 16 * 16;
+    Heap::init(base, 4096);
+    jout << "heap left: " << Heap::left() << "\n";
+    Pool p;
+    p.init(base, 64);
+    p.take(10);
+    jout << "pool left after 10 bytes (rounded to 16): " << p.left() << "\n";
+}

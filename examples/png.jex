@@ -1,0 +1,13 @@
+// read a PNG file into dots (red, green, blue, alpha)
+#import <stdlib>
+#import <deflate>
+#import <png>
+
+fnv main() {
+    Result<String, Error> r = Fs::read_bytes("tests/fixtures/rgba2x2.png");
+    if r.is_err() { jout << "run this from the root of the repository\n"; return; }
+    bool ok = false;
+    Image im = Png::decode(r.take(), @ok);
+    jout << "ok " << ok << ", " << im.w << " x " << im.h << "\n";
+    jout << "dot (0, 0): " << im.red(0, 0) << " " << im.green(0, 0) << " " << im.blue(0, 0) << " " << im.alpha(0, 0) << "\n";
+}

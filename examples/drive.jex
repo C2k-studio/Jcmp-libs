@@ -1,0 +1,9 @@
+// the drives of Chemora OS: names before a colon
+#import <stdlib>
+#import <drive>
+
+fnv main() {
+    jout << Drive::is_path("h:/docs") << " " << Drive::is_path("https://example.org") << "\n";
+    jout << Drive::reserved("h") << " " << Drive::reserved("music") << "\n";
+    jout << Drive::name_ok("music") << " " << Drive::name_ok("h") << "\n";
+}

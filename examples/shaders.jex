@@ -1,0 +1,12 @@
+// shader source from files: an #include, and a #define from the program
+#import <stdlib>
+#import <shaders>
+
+fnv main() {
+    String dir = Env::get("TMPDIR").or("/tmp");
+    Fs::write_text(dir + "/shader_demo_common.glsl", "float twice(float x) { return x * 2.0; }\n");
+    Fs::write_text(dir + "/shader_demo.frag", "#version 300 es\n#include \"shader_demo_common.glsl\"\nvoid main() { }\n");
+    ShaderFile s = ShaderFile::make(dir + "/shader_demo.frag");
+    s.define("TILE", "16");
+    jout << "ok: " << s.ok << "\n" << s.text();
+}

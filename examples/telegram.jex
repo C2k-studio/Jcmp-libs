@@ -1,0 +1,10 @@
+// the address of a Telegram call (nothing is sent: the calls need a token and a network)
+#import <stdlib>
+#import <telegram>
+
+fnv main() {
+    Telegram bot = Telegram::bot("123456:ABC-token");
+    jout << bot.url("getMe") << "\n";
+    Telegram test = Telegram::bot_at("http://127.0.0.1:8081", "123:ABC");
+    jout << test.url("sendMessage") << "\n";
+}

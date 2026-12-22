@@ -1,0 +1,20 @@
+// a heap of your own: take blocks of any size from a range of memory and give them back one at a time
+#define TARGET_HEAP_START 0
+#define TARGET_HEAP_SIZE 0
+#import <stdlib>
+#import <heap>
+
+fnv main() {
+    i64 raw = (i64)Mem::alloc(4096 + 32);
+    i64 base = (raw + 15) / 16 * 16;
+    Heap::init(base, 4096);
+    jout << "free at the start: " << Heap::left() << "\n";
+    i64^ a = (i64^)Heap::alloc(40);
+    i64^ b = (i64^)Heap::alloc(100);
+    a[0] = 42;
+    jout << "free after two blocks: " << Heap::left() << "\n";
+    Heap::free((void^)a);
+    jout << "free after giving the first back: " << Heap::left() << "\n";
+    Heap::free((void^)b);
+    jout << "free after giving both back (joined): " << Heap::left() << "\n";
+}

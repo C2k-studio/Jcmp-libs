@@ -1,0 +1,11 @@
+// what the app cmf can do for a program: outside the app every call says so
+#import <stdlib>
+#import <exapi>
+
+fnv main() {
+    jout << "inside cmf: " << Ex::inside() << "\n";
+    ExResult r = Ex::ask1("version");
+    jout << r.ok << " <" << r.text << ">\n";
+    String[] w = ex_words("say \"hello world\" now");
+    jout << w.len << " words, the second is <" << w[1] << ">\n";
+}

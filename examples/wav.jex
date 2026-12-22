@@ -1,0 +1,18 @@
+// make a WAV file in memory and read it back
+#import <stdlib>
+#import <wav>
+
+fnv main() {
+    Wav w;
+    w.rate = 8000;
+    w.ch = 1;
+    w.n = 4;
+    w.s = arr(5);
+    w.s.push(0.0); w.s.push(0.5); w.s.push(0.0 - 0.5); w.s.push(1.0);
+    String bytes = wav_encode(w);
+    jout << "the file is " << bytes.len << " bytes\n";
+    Wav back;
+    String err = wav_decode(bytes, @back);
+    jout << "error: <" << err << "> rate " << back.rate << " frames " << back.n << "\n";
+    jout << "peak " << wav_peak(back) << "\n";
+}

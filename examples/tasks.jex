@@ -1,0 +1,17 @@
+// a function on its own thread (Task), and a queue between threads (Channel)
+#import <stdlib>
+#import <cpu>
+#import <tasks>
+
+i64 square(void^ arg) { i64 n = (i64)arg; return n * n; }
+
+fnv main() {
+    Task t = Task::run(square, (void^)12);
+    jout << "12 squared: " << t.wait() << "\n";
+    Channel<i64> c = Channel<i64>::make();
+    c.send(5);
+    c.send(7);
+    jout << "received " << c.receive() << " then " << c.receive() << "\n";
+    c.close();
+    jout << "closed and empty gives " << c.receive() << "\n";
+}

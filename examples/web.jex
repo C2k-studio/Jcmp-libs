@@ -1,0 +1,9 @@
+// the text of a query: letters, digits and - _ . ~ stay, the other bytes become %XX (the requests need a network: see tests/web_cases.jex for a local server)
+#import <stdlib>
+#import <web>
+
+fnv main() {
+    jout << Web::url_encode("a b&c=d") << "\n";
+    jout << Web::url_encode("100%") << "\n";
+    jout << Web::url_encode("safe-_.~") << "\n";
+}

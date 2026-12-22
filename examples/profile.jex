@@ -1,0 +1,15 @@
+// timers by name: add the time of a run, then read the count, the total and the report
+#import <stdlib>
+#import <cpu>
+#import <profile>
+
+fnv main() {
+    Profile p = Profile::make_exact();
+    p.add_ns("physics", 1000000);
+    p.add_ns("physics", 1400000);
+    p.add_ns("physics", 600000);
+    p.add_ns("draw", 1000000);
+    p.frame();
+    jout << "physics: " << p.calls("physics") << " calls, " << p.total_us("physics") << " us, average " << p.average_us("physics") << " us\n";
+    jout << p.report();
+}

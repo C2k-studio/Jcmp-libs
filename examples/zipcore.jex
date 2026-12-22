@@ -1,0 +1,17 @@
+// a ZIP file in memory: write two entries, list them, read one back
+#import <stdlib>
+#import <zipcore>
+
+fnv main() {
+    zw_start();
+    zw_add("hello.txt", "hello hello hello hello hello", false, "");
+    zw_add("dir/", "", true, "");
+    String z = zw_finish();
+    jout << "the archive is " << z.len << " bytes\n";
+    if zip_list(z) {
+        for i in 0..zn_name.len { jout << zn_name[i] << " (" << zn_usize[i] << " bytes)\n"; }
+        String d = zip_extract(z, 0, "");
+        jout << "hello.txt: " << d << "\n";
+    }
+    jout << "crc32 of 123456789: " << crc32_of("123456789", 0, 9) << "\n";
+}
