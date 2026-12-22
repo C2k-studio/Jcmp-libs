@@ -1,5 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
+## Unreleased
+* **cgate 0.6.7: the radar and the spinner are off** (owner, 2026-12-22: "only the [ ] bar"): `Cgate::look("radar")` sets no scene (same as `none`), `Cgate::scene(on)` sets none, the spinner (`Anim::spinner("braille")`) in front of the file that is coming is gone from the lines of `Cgate::get_many` (two places); `docs/cgate.md`, `docs/anim.md`, `docs/README.md` say so. Tests: `cgate_test` 32 / 32, `anim_test` 203 / 203 (the library anim itself keeps its radar for airc, compass and busy).
+
 ## 2026-12-21 (o): web 0.1.4 and telegram 0.1.4 need jexcmp 1.2.49.10
 * **Changed: `web` 0.1.4 no longer has its own `HttpResponse`**: the type is in `<net>` since jexcmp 1.2.49.10 (the same fields: `status`, `head`, `body`, `header(name)`; and `ok()` and `free(self)`); the header says so (`needs jexcmp 1.2.49.10 or newer`). **A program that uses `web` needs that compiler.** Tested with the released compiler: `t545_web_client` (web) and `t546_telegram` pass; `discord` uses `web` the same way (its tests t547 and t550 passed in the whole suite of the compiler).
 * **Changed: `telegram` 0.1.4 takes the answer from a call** (`HttpResponse resp = rr.unwrap();`): a value that frees itself can only be moved out of a call or a local variable, not out of the name of a `switch`.

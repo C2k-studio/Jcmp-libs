@@ -37,8 +37,8 @@ All of them are pure (the same time gives the same picture) and return lines joi
 | **satellite** (default) | `Anim::satellite(t, w, h, pct, rate)` | a communication satellite `_[=]_` crosses the sky; from it packets `↓` come down a beam to a ground station; more packets the faster the download (`rate` 0..3); the tank under the station fills with the percent |
 | **wave** | `Anim::wave(t, w, h, done, total)` | a wave slides along; the water `▒` rises under it as far as the download has come |
 | **stream** | `Anim::stream(t, w, pct, rate)` | `server ▓═══▓═══▓═══▶ [█████░░░] 64%`: blocks of data flow through a pipe into a tank |
-| **radar** | `Cgate::look("radar")` | the radar of the scan, a dot for each file (the combo) |
-`Cgate::look("satellite" \| "wave" \| "stream" \| "radar" \| "none")` chooses what `Cgate::get_many` draws over its bars (the percent and the speed are those of all the files); every line is cut to the width of the screen. In `cnf` the variable `CNF_LOOK` chooses (satellite by default).
+| **radar** | `Cgate::look("radar")` | off since cgate 0.6.7: the same as `none` (only the bars) |
+`Cgate::look("satellite" \| "wave" \| "stream" \| "radar" \| "none")` chooses what `Cgate::get_many` draws over its bars (the percent and the speed are those of all the files); every line is cut to the width of the screen. In `cnf` the variable `CNF_LOOK` chooses (none by default: only the bars; cnf does not read it any more).
 
 ## More scenes (owner, 2026-12-15: "anim should have all kinds of animations")
 `Anim::scenes()` lists the names, `Anim::scene(name, t, w, h, pct, rate)` draws one by its name (pure: the same t, the same picture; no line wider than w):

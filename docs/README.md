@@ -22,7 +22,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<busy>`](busy.md) | 0.3.5 | a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build) |
 | [`<canvas>`](canvas.md) | 0.9.190 | drawing with characters, with a depth buffer |
 | [`<canvas2d>`](canvas2d.md) | 0.2.0 | one interface for drawing 2D, so that a game is written once and runs on every graphics backend |
-| [`<cgate>`](cgate.md) | 0.6.6 | libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too) |
+| [`<cgate>`](cgate.md) | 0.6.7 | libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too) |
 | [`<cli>`](cli.md) | 0.2.1 | which word was meant when a command line has a wrong word |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |

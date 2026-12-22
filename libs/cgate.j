@@ -1,4 +1,4 @@
-// cgate 0.6.6 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.6.7 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   using Cgate;   // the short form: then write the calls without Cgate::   (the full form Cgate::name(...) always works)
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
@@ -312,13 +312,14 @@ struct Cgate {
     }
     // the look: 0 the block of four lines for one or two downloads (the default), 1 always a line for each file
     static void style(i64 v) { g_cgate_style = v; }
-    static void scene(bool on) { if on { g_cgate_scene = 1; } else { g_cgate_scene = 0; } }
+    static void scene(bool on) { g_cgate_scene = 0; }          // the radar is off (owner, 2026-12-22): only the [ ] bar
     // the look of a download (owner, 2026-12-15): "satellite" (a communication satellite sends the data down), "wave" (a wave that rises with the percent), "stream" (blocks of data
     // flow through a pipe into a tank), "radar" (the combo) or "none" (only the bars)
     static void look(String name) {
         g_cgate_scene = 0;
         g_cgate_look = "";
-        if name == "radar" { g_cgate_scene = 1; }
+        // the radar is off (owner, 2026-12-22: "only the [ ] bar, take the radar out"): "radar" is the same as "none"
+        if name == "radar" { g_cgate_scene = 0; }
         else if name == "satellite" { g_cgate_scene = 2; }
         else if name == "wave" { g_cgate_scene = 3; }
         else if name == "stream" { g_cgate_scene = 4; }
@@ -557,7 +558,6 @@ struct Cgate {
                         String[] bl = Cgate::block(shown, got[i], total[i], speed[i], tick, bw).split("\n");
                         for q in 0..bl.len {
                             String one = bl[q] + "";
-                            if q == 0 && state[i] == 1 { one = Anim::spinner("braille", tick * 90) + " " + one; }          // a spinner turns in front of the file that is coming
                             if one.len > cols - 1 && q != 1 { one = Cgate::cut_letters(one, cols - 1); }
                             jerr << "\x1b[2K" << one << "\n"; drawn += 1;
                         }
@@ -585,7 +585,7 @@ struct Cgate {
                         if Cgate::vlen(line) > cols - 1 { line = name + " " + b + " " + pc + eta; }
                         if Cgate::vlen(line) > cols - 1 { line = Cgate::cut_visible(line, cols - 1); }
                     }
-                    if state[i] == 1 { line = Anim::spinner("braille", tick * 90) + " " + line; if Cgate::vlen(line) > cols - 1 { line = Cgate::cut_visible(line, cols - 1); } }
+                    
                     jerr << "\x1b[2K" << line << "\n";
                     drawn += 1;
                 }
