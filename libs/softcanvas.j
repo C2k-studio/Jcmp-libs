@@ -1,4 +1,4 @@
-// softcanvas 0.2.0 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
+// softcanvas 0.2.1 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 // (save_ppm) and for apps that need a bitmap. Edges are smooth (coverage of a pixel), colours are 0xAARRGGBB and are blended over what is there.
 // load() and image() work too (a PNG file; for the pictures of <font>).
 //   SoftCanvas sc;  sc.make(400, 800);  Ui u;  u.start();  ...  u.begin(@sc, 400.0, 800.0); ... u.end();   sc.save_ppm("shot.ppm");
@@ -243,11 +243,11 @@ struct SoftCanvas impl Canvas2d {
 
     // a binary PPM file (P6, width up to 4096); any viewer or `convert` makes a PNG of it. Returns true when the file was written.
     bool save_ppm(self, String path) {
+        if self.w > 4096 { return false; }                       // before the file is opened: no header-only file is left behind
         i64 fd = Sys::open_write(path.c());
         if fd < 0 { return false; }
         String head = "P6\n" + stg(self.w) + " " + stg(self.h) + "\n255\n";
         Sys::write(fd, (void^)head.c(), head.len);
-        if self.w > 4096 { Sys::close(fd); return false; }
         char row[12288];
         for y in 0..self.h {
             i64 n = 0;

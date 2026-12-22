@@ -1,6 +1,6 @@
 # `<softcanvas>` — a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 
-Version 0.1.0 · source: [`libs/softcanvas.j`](../libs/softcanvas.j) · license MPL-2.0
+Version 0.2.1 · source: [`libs/softcanvas.j`](../libs/softcanvas.j) · license MPL-2.0
 
 ## Install and use
 
@@ -26,7 +26,7 @@ It uses: [`<canvas2d>`](canvas2d.md), [`<deflate>`](deflate.md), [`<png>`](png.m
 ## About (the header of the library)
 
 ```
-softcanvas 0.1.0 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
+softcanvas 0.2.1 -- a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface
 (save_ppm) and for apps that need a bitmap. Edges are smooth (coverage of a pixel), colours are 0xAARRGGBB and are blended over what is there.
 load() and image() work too (a PNG file; for the pictures of <font>).
 SoftCanvas sc;  sc.make(400, 800);  Ui u;  u.start();  ...  u.begin(@sc, 400.0, 800.0); ... u.end();   sc.save_ppm("shot.ppm");

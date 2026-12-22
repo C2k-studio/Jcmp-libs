@@ -214,7 +214,7 @@ fnv main() {
     wide.make(4097, 1);
     String path2 = Env::get("TMPDIR").or("/tmp") + "/softcanvas_test_wide_" + stg(Time::mono_ns()) + ".ppm";
     check_true("save_ppm of a picture wider than 4096 returns false", !wide.save_ppm(path2));
-    check_true("KNOWN BUG save_ppm that returns false because of the width leaves no file behind", !Fs::exists(path2));
+    check_true("save_ppm that returns false because of the width leaves no file behind", !Fs::exists(path2));
     Fs::remove(path2);
 
     // make again: a new size replaces the old picture
