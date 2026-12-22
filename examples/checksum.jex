@@ -1,0 +1,13 @@
+// the checksum of a text, in one piece and in two
+#import <stdlib>
+#import <checksum>
+
+fnv main() {
+    i64 c = Checksum::crc32("123456789");
+    jout << "crc32   " << Checksum::hex(c, 8) << "\n";
+    i64 part = Checksum::crc32_update(0, "1234");
+    part = Checksum::crc32_update(part, "56789");
+    jout << "pieces  " << Checksum::hex(part, 8) << "\n";
+    jout << "crc32c  " << Checksum::hex(Checksum::crc32c("123456789"), 8) << "\n";
+    jout << "adler32 " << Checksum::hex(Checksum::adler32("Wikipedia"), 8) << "\n";
+}

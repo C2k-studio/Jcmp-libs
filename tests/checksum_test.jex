@@ -1,0 +1,52 @@
+// the cases of checksum. Expected values come from outside: Python zlib.crc32 / zlib.adler32 and plain Python versions of CRC-32C, CRC-16/CCITT-FALSE, CRC-16/MODBUS and Fletcher-16
+// (tests/fixtures/checksum_cases.txt: 48 byte strings, empty, one byte, "123456789", Thai text, all bytes, 1000 x "a", random), then the published check values of "123456789" and the
+// update in pieces (every cut of a text gives the same CRC-32), and hex.
+#import <stdlib>
+#import <checksum>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/checksum_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/checksum_cases.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    i64 cases = 0;
+    for li in 0..ls.len {
+        String[] f = ls[li].split(" ");
+        if f.len < 8 { continue; }
+        String d = unhex(f[1]);
+        String tag = "of " + stg(d.len) + " bytes (" + stg(li) + ")";
+        check_int("crc32 " + tag, Checksum::crc32(d), f[2].to_int());
+        check_int("crc32c " + tag, Checksum::crc32c(d), f[3].to_int());
+        check_int("crc16 " + tag, Checksum::crc16(d), f[4].to_int());
+        check_int("crc16_modbus " + tag, Checksum::crc16_modbus(d), f[5].to_int());
+        check_int("adler32 " + tag, Checksum::adler32(d), f[6].to_int());
+        check_int("fletcher16 " + tag, Checksum::fletcher16(d), f[7].to_int());
+        if d.len >= 2 {
+            i64 cut = d.len / 2;
+            i64 part = Checksum::crc32_update(0, d.slice(0, cut));
+            check_int("crc32 in two pieces " + tag, Checksum::crc32_update(part, d.slice(cut, d.len)), f[2].to_int());
+        }
+        cases += 1;
+    }
+    check_int("all the cases were read", cases, 48);
+    // the check values of the catalogue of CRCs (reveng): "123456789"
+    check_int("CRC-32 check value 0xCBF43926", Checksum::crc32("123456789"), 3421780262);
+    check_int("CRC-32C check value 0xE3069283", Checksum::crc32c("123456789"), 3808858755);
+    check_int("CRC-16/CCITT-FALSE check value 0x29B1", Checksum::crc16("123456789"), 10673);
+    check_int("CRC-16/MODBUS check value 0x4B37", Checksum::crc16_modbus("123456789"), 19255);
+    check_int("Adler-32 of Wikipedia (0x11E60398)", Checksum::adler32("Wikipedia"), 300286872);
+    check_int("empty crc32", Checksum::crc32(""), 0);
+    check_int("empty adler32", Checksum::adler32(""), 1);
+    check_text("hex of the check value", Checksum::hex(3421780262, 8), "cbf43926");
+    check_text("hex pads with zeros", Checksum::hex(255, 8), "000000ff");
+    check_text("hex of 0", Checksum::hex(0, 4), "0000");
+    check_text("hex of 0 with no width", Checksum::hex(0, 0), "0");
+    check_text("hex wider than the width", Checksum::hex(4294967295, 2), "ffffffff");
+    check_text("hex of a negative number is 0", Checksum::hex(0 - 5, 2), "00");
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

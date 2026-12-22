@@ -15,6 +15,7 @@ camera 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ca
 canvas 0.9.191 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas.j 71bfce94387704acab588e8e7696fa9ae59e1a98b93935d73d5dc65d5201f5f1
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603
 cgate 0.6.7 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cgate.j 28a61bf8d24a568918a754ca1c91f7a6d5d344fec492a5eb8f22270dd534e23f
+checksum 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/checksum.j f284ee960a319ace6de709f4d63476ca891353a39a26efc499eac7aaf5f1d4c3
 cli 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cli.j bff3cd90a58f8a1889a7cec2d7f3d69a3087a3e6520ac956b56112da3b5e65b7
 collide 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/collide.j 79d54086f5eeaaaf357bc58d863bbf3cc8b0019c87ef527d24b853d5843c9c00
 complex 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/complex.j 7ae9a3fc6f62b4bdd4357eb12a22d5cf510cb666f42603d1c540f38c56e07820

@@ -25,6 +25,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<canvas2d>`](canvas2d.md) | 0.2.0 | one interface for drawing 2D, so that a game is written once and runs on every graphics backend |
 | [`<camera>`](camera.md) | 0.1.0 | the camera of the phone for a program: the permission, a picture as dots, and <vision> |
 | [`<cgate>`](cgate.md) | 0.6.7 | libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too) |
+| [`<checksum>`](checksum.md) | 0.1.0 | CRC-32, CRC-32C, CRC-16, Adler-32 and Fletcher-16 checksums |
 | [`<cli>`](cli.md) | 0.2.1 | which word was meant when a command line has a wrong word |
 | [`<collide>`](collide.md) | 0.1.0 | do two shapes touch: boxes, circles, points, segments and rays, for games |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
