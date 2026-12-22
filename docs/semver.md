@@ -118,6 +118,8 @@ jout << Semver::text(v) << " " << Semver::compare(v, Semver::parse("1.2.3")) << 
 | `Semver::parse(text)` | the version; `v.ok` false for bad text |
 | `Semver::compare(a, b)` | -1, 0 or 1 |
 | `Semver::text(v)` | `1.2.3-beta.1` |
+| `Semver::satisfies(v, range)` | `^1.2.3`, `~1.2.3`, `>=1.0.0 <2.0.0`, `1.2.x`, `*`, sets joined by `||` (as npm; checked against it) |
+| `Semver::bump_major(v)` `bump_minor` `bump_patch` | the next version |
 
 ## Mistakes that people make
 

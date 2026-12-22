@@ -1,0 +1,38 @@
+// the cases of semver 0.2.0 (bump_major / bump_minor / bump_patch, satisfies). Expected values come from outside: the semver package of npm (tests/lb7_semver_gen.js, tests/fixtures/semver_cases.txt):
+// 34 ranges x 22 versions for satisfies, 12 for inc. Ranges that npm accepts but that are not written in the header of semver.j (hyphen ranges, partial ^ and ~) are not in the fixture.
+#import <stdlib>
+#import <semver>
+int n_bad = 0;
+int n_run = 0;
+int n_skip = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/semver_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/semver_cases.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    for li in 0..ls.len {
+        String[] f = ls[li].split(";");
+        if f.len < 4 { continue; }
+        if f[0] == "sat" {
+            Semver v = Semver::parse(f[1]);
+            bool got = Semver::satisfies(v, f[2]);
+            String g = "0";
+            if got { g = "1"; }
+            check_text("satisfies " + f[1] + " " + f[2], g, f[3]);
+        } else {
+            Semver v = Semver::parse(f[2]);
+            Semver b = v;
+            if f[1] == "major" { b = Semver::bump_major(v); }
+            if f[1] == "minor" { b = Semver::bump_minor(v); }
+            if f[1] == "patch" { b = Semver::bump_patch(v); }
+            check_text("bump " + f[1] + " of " + f[2], Semver::text(b), f[3]);
+        }
+    }
+    Semver bad = Semver::parse("nonsense");
+    check_true("a bad version satisfies nothing", !Semver::satisfies(bad, "*"));
+    check_true("a range that is not understood is false", !Semver::satisfies(Semver::parse("1.2.3"), "banana"));
+    check_true("an empty range is *", Semver::satisfies(Semver::parse("1.2.3"), ""));
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
