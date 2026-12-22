@@ -18,6 +18,36 @@ In your program:
 
 Build: `jexcmp program.jex -o program`
 
+## What it is
+
+Plane geometry for games and tools: distances, areas, intersections of segments, circles and rectangles, a point in a polygon.
+
+## The first minute
+
+```
+#import <geom>
+double d = Geom::dist(0.0, 0.0, 3.0, 4.0);       // 5
+bool in = Geom::point_in_polygon(...);
+```
+See `docs/geom.md` (the page that is generated from the header) for the calls.
+
+## The calls you need
+
+Every public function of `Geom` has a case in `tests/geom_test.jex` (79 checks): read it as the list of what is promised and how each call answers on its edges.
+
+## Mistakes that people make
+
+* `polygon_area` gives a positive number for points that go clockwise with y up (counter-clockwise on a screen where y points down) and a negative one the other way: take `abs` for an area.
+* Intersections of parallel or touching segments follow the rules written in the header; check the edge cases you need in the test.
+
+## Memory
+
+Plain numbers: no allocation in the single calls.
+
+## Cost
+
+Each call is a handful of multiplications; `point_in_polygon` is linear in the number of points.
+
 ## About (the header of the library)
 
 ```

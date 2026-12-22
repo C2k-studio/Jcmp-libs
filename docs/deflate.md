@@ -20,6 +20,42 @@ Build: `jexcmp program.jex -o program`
 
 Compress and decompress data in memory, make and open `.gz` data.
 
+## What it is
+
+CRC-32, DEFLATE (RFC 1951: inflate and a compressor with the fixed codes) and gzip (RFC 1952). Bytes live in a `String`.
+
+## The first minute
+
+```
+#import <deflate>
+String z = Deflate::compress("hello hello hello");
+bool ok; String d = Deflate::decompress(z, @ok);
+String g = Gzip::pack("text");   String t = Gzip::unpack(g, @ok);
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Deflate::compress(data)` | a raw deflate stream |
+| `Deflate::decompress(z, @ok)` | the data; `ok` false for a bad stream |
+| `Gzip::pack(data)` / `Gzip::unpack(g, @ok)` | a .gz file; the CRC and the length are checked |
+| `Crc32::of(data)` | the CRC-32 (0xCBF43926 for "123456789") |
+
+## Mistakes that people make
+
+* The compressor writes one block with the fixed codes: it is valid, but bigger than zlib's.
+* `decompress` of a cut stream gives `ok = false` and an empty string, not the part that was read.
+* The decoder keeps its state in global variables: one stream at a time (not from two threads).
+
+## Memory
+
+The output string grows as it is made; the compressor allocates a hash table of 65536 numbers and a chain of 32768.
+
+## Cost
+
+Inflate is linear; the compressor looks at up to 48 earlier places for each byte.
+
 ## About (the header of the library)
 
 ```

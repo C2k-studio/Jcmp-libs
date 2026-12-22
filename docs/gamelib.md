@@ -18,6 +18,50 @@ In your program:
 
 Build: `jexcmp program.jex -o program`
 
+## What it is
+
+A small game engine for the terminal and the Jaric app: a picture of pixels (`g.w` x `g.h`), drawing calls (clear, pixel, rect, line, circle, text, art), keys, touch and a frame clock. Each text cell of the terminal is two pixels. `GAME_FRAMES=N` runs N frames with no terminal (for tests).
+
+## The first minute
+
+```
+#import <gamelib>
+Game g = Game::open("Pong");
+while g.running() {
+    g.begin();
+    g.clear(Game::rgb(16, 24, 32));
+    g.rect(10, 10, 8, 4, Game::rgb(255, 255, 255));
+    g.end();
+}
+g.close();
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Game::open(title)` | the game (80 x 48 pixels in a headless run) |
+| `g.begin()` / `g.end()` | keys and `g.dt` / draw the frame and wait |
+| `g.clear c` `g.pixel` `g.rect` `g.frame_rect` `g.line` `g.circle` | drawing (colours 0xRRGGBB) |
+| `g.text(x, y, s, c)` | the 3 x 5 letters, capitals (small letters are drawn as capitals) |
+| `g.hit(k)` / `g.held(k)` | pressed since the last frame / seen in the last 180 ms |
+| `Game::overlap(...)` | two boxes overlap |
+
+## Mistakes that people make
+
+* A terminal has no key-up message: `held` is "repeated within 0.18 s", not "is down".
+* `g.dt` is cut to 0.1 s: a long pause does not throw things through walls, so do not count time with it.
+* A `Game` passed to a function by value is moved: keep it in a global or call its methods.
+* `Game::overlap` says a box of size 0 inside another one overlaps it (strict comparisons).
+
+## Memory
+
+`w * h` numbers of 8 bytes for the picture and the same for the previous frame (80 x 48: about 61 KB; 160 x 90 in the Jaric app: about 230 KB).
+
+## Cost
+
+`end()` draws only the cells that changed since the last frame and sleeps to the frame time (16 ms). Drawing is plain loops: a `circle` of radius r costs about r * r * 4 steps.
+
 ## About (the header of the library)
 
 ```

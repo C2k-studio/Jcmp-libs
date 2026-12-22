@@ -10,7 +10,7 @@ ROOT=$PWD
 JC=${JCMP:-$HOME/Jcmp/bin/jcmp}
 W=$(mktemp -d "${TMPDIR:-/tmp}/runtests.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
-SLOW=" websocket_test "   # websocket_test.sh starts a local fake server and sleeps 1 s before the run
+SLOW=" websocket_test camera_app_test exapi_app_test web_server_test "   # websocket_test.sh starts a local fake server and sleeps 1 s before the run
 SELF=" websocket_test.jex "  # needs the fake server: run through websocket_test.sh, not alone
 np=0; nf=0; ns=0
 build() { JCMP_LIB=$HOME/Jcmp/Library J2K_PATH=$ROOT/libs "$JC" "$1" -o "$2" > "$W/build.log" 2>&1; }

@@ -1,4 +1,4 @@
-// vision 0.1.0 -- pictures for a program that looks: grey, resize, blur, edges, threshold, integral image, and a Haar cascade detector (faces and other shapes, as OpenCV does it).   #import <vision>   (license: MPL-2.0)
+// vision 0.1.0 -- pictures for a program that looks: grey, resize, blur, edges, Otsu, integral image, a Haar cascade detector.   #import <vision>   (license: MPL-2.0)
 //   using Vision;   // the short form: then write  grey(px, w, h)  without  Vision::   (the full form Vision::name(...) always works)
 //   (a Gray owns its numbers: its operations are methods, g.blur(2), so that g is not moved away by a call; give a Gray to detect() with @g)
 //   Image im = Png::decode(bytes, @ok);                       // <png> or <jpeg>: w, h, px (4 bytes a dot: red green blue alpha)
@@ -331,26 +331,29 @@ struct Vision {
     static i64 luma(i64 r, i64 g, i64 b) { return (19595 * (r & 255) + 38470 * (g & 255) + 7471 * (b & 255) + 32768) >> 16; }
 }
 
-struct Weak {
-    double thr;                       // the threshold of the feature
-    double left;                      // the answer when the value is under the threshold
-    double right;
-    i64 nr;                           // the rectangles of the feature
-    i64[] rx;
-    i64[] ry;
-    i64[] rw;
-    i64[] rh;
-    double[] wt;
-}
-
 struct Cascade {
     i64 w;                            // the window of the training
     i64 h;
     i64 nstages;
     double[] stage_thr;
     i64[] stage_first;                // the number of the first weak classifier of a stage; the last entry is the total
-    Weak[] weaks;
+    double[] wthr;                    // the weak classifiers, one number in each list: the threshold of the feature,
+    double[] wleft;                   // the answer under the threshold,
+    double[] wright;                  // the answer at or over it,
+    i64[] wfirst;                     // the number of its first rectangle in the lists below,
+    i64[] wnr;                        // how many rectangles it has
+    i64[] rx;                         // the rectangles of all the features, x y w h and the weight
+    i64[] ry;
+    i64[] rw;
+    i64[] rh;
+    double[] rwt;
     String error;
+
+    void free(self) {
+        self.stage_thr.free(); self.stage_first.free(); self.error.free();
+        self.wthr.free(); self.wleft.free(); self.wright.free(); self.wfirst.free(); self.wnr.free();
+        self.rx.free(); self.ry.free(); self.rw.free(); self.rh.free(); self.rwt.free();
+    }
 
     // reads the text format (see the head of the file); error is "" when it worked
     static Cascade parse(String text) {
@@ -360,13 +363,14 @@ struct Cascade {
         c.nstages = 0;
         c.stage_thr = arr(8);
         c.stage_first = arr(8);
-        c.weaks = arr(8);
+        c.wthr = arr(8); c.wleft = arr(8); c.wright = arr(8); c.wfirst = arr(8); c.wnr = arr(8);
+        c.rx = arr(8); c.ry = arr(8); c.rw = arr(8); c.rh = arr(8); c.rwt = arr(8);
         c.error = "";
         String[] lines = text.split("\n");
         i64 li = 0;
         i64 need_weak = 0;           // weak classifiers still to read in the stage
         while li < lines.len {
-            String line = lines[li].trim() + "";
+            String line = lines[li].trim();
             li += 1;
             if line.len == 0 || line.starts_with("#") { continue; }
             String[] f = line.split(" ");
@@ -381,33 +385,33 @@ struct Cascade {
                 if w.len < 3 { c.error = "line " + stg(li) + ": stage needs THRESHOLD and N"; return c; }
                 if need_weak != 0 { c.error = "line " + stg(li) + ": the stage before has fewer weak classifiers than it said"; return c; }
                 c.stage_thr.push(w[1].to_double());
-                c.stage_first.push(c.weaks.len);
+                c.stage_first.push(c.wthr.len);
                 need_weak = w[2].to_int();
                 c.nstages += 1;
             } else if w[0] == "weak" {
                 if c.nstages == 0 || need_weak <= 0 { c.error = "line " + stg(li) + ": a weak classifier outside a stage"; return c; }
                 if w.len < 5 { c.error = "line " + stg(li) + ": weak needs THRESHOLD LEFT RIGHT R"; return c; }
-                Weak k;
-                k.thr = w[1].to_double();
-                k.left = w[2].to_double();
-                k.right = w[3].to_double();
-                k.nr = w[4].to_int();
-                k.rx = arr(4); k.ry = arr(4); k.rw = arr(4); k.rh = arr(4); k.wt = arr(4);
-                for r in 0..k.nr {
+                i64 nr = w[4].to_int();
+                c.wthr.push(w[1].to_double());
+                c.wleft.push(w[2].to_double());
+                c.wright.push(w[3].to_double());
+                c.wfirst.push(c.rx.len);
+                c.wnr.push(nr);
+                for r in 0..nr {
                     if li >= lines.len { c.error = "the text ends inside a feature"; return c; }
-                    String[] rf = lines[li].trim().split(" ");
+                    String rl = lines[li].trim();
+                    String[] rf = rl.split(" ");
                     li += 1;
                     if rf.len < 5 { c.error = "line " + stg(li) + ": a rectangle is x y w h weight"; return c; }
-                    k.rx.push(rf[0].to_int()); k.ry.push(rf[1].to_int()); k.rw.push(rf[2].to_int()); k.rh.push(rf[3].to_int()); k.wt.push(rf[4].to_double());
+                    c.rx.push(rf[0].to_int()); c.ry.push(rf[1].to_int()); c.rw.push(rf[2].to_int()); c.rh.push(rf[3].to_int()); c.rwt.push(rf[4].to_double());
                 }
-                c.weaks.push(k);
                 need_weak -= 1;
             } else { c.error = "line " + stg(li) + ": I do not know " + w[0]; return c; }
         }
         if need_weak != 0 { c.error = "the last stage has fewer weak classifiers than it said"; return c; }
         if c.w < 1 || c.h < 1 { c.error = "no cascade line with the size of the window"; return c; }
         if c.nstages == 0 { c.error = "no stage"; return c; }
-        c.stage_first.push(c.weaks.len);
+        c.stage_first.push(c.wthr.len);
         return c;
     }
 
@@ -425,15 +429,15 @@ struct Cascade {
             double total = 0.0;
             for k in self.stage_first[s]..self.stage_first[s + 1] {
                 double v = 0.0;
-                for r in 0..self.weaks[k].nr {
-                    i64 rx = x + (i64)((double)self.weaks[k].rx[r] * sc + 0.5);
-                    i64 ry = y + (i64)((double)self.weaks[k].ry[r] * sc + 0.5);
-                    i64 rw = (i64)((double)self.weaks[k].rw[r] * sc + 0.5);
-                    i64 rh = (i64)((double)self.weaks[k].rh[r] * sc + 0.5);
-                    v += self.weaks[k].wt[r] * (double)ii^.sum(rx, ry, rw, rh);
+                for r in self.wfirst[k]..self.wfirst[k] + self.wnr[k] {
+                    i64 rx = x + (i64)((double)self.rx[r] * sc + 0.5);
+                    i64 ry = y + (i64)((double)self.ry[r] * sc + 0.5);
+                    i64 rw = (i64)((double)self.rw[r] * sc + 0.5);
+                    i64 rh = (i64)((double)self.rh[r] * sc + 0.5);
+                    v += self.rwt[r] * (double)ii^.sum(rx, ry, rw, rh);
                 }
                 v = v / (area * sd);
-                if v < self.weaks[k].thr { total += self.weaks[k].left; } else { total += self.weaks[k].right; }
+                if v < self.wthr[k] { total += self.wleft[k]; } else { total += self.wright[k]; }
             }
             if total < self.stage_thr[s] { return false; }
         }

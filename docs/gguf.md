@@ -44,6 +44,46 @@ switch Gg::open("model.gguf") {
 * Tested on a small file with all four tensor types, a Thai name, arrays, and a file that is not GGUF.
 * 0.2.0: `load_mat(i)` gives a `QMat` (int8 values and scales) for Q8_0 / Q4_0 tensors without making float32 first; `load` still gives float32.
 
+## What it is
+
+A reader of GGUF model files (the format of llama.cpp): the metadata, the vocabulary, and the tensors as float32. It reads F32, F16, BF16, Q8_0 and Q4_0; the quantised matrices can be kept as int8 with a scale for every 32 weights (`load_mat`).
+
+## The first minute
+
+```
+#import <gguf>
+switch Gguf::open("model.gguf") {
+    Result::Ok(f): { jout << f.meta("general.architecture") << " " << f.tensor_count() << "\n"; }
+    Result::Err(e): { jout << e.message << "\n"; }
+}
+```
+
+## The calls you need
+
+| call | what it gives |
+|---|---|
+| `Gguf::open(path)` | `Result<GgufFile, Error>` (the header, up to 64 MB) |
+| `f.meta(key)` `f.meta_int` `f.meta_double` | metadata as text / numbers (an array shows as `[array of N]`) |
+| `f.tokens` `f.merges` `f.scores` | the vocabulary |
+| `f.name(i)` `f.shape_text(i)` `f.type_name(i)` `f.find(name)` | the tensors |
+| `f.load(name, @ok)` | a `Tensor32` of floats |
+| `f.load_mat(name, @ok)` | a `QMat` (int8 + scales, or floats) |
+
+## Mistakes that people make
+
+* The shape of a loaded tensor is `[ne_last .. ne1, ne0]`, the other way round from the file; a 4 dimension tensor of 1 x 2 x 2 x 2 has 4 rows.
+* A type that is not read (Q4_1, Q5, K-quants) loads with `ok = false`: look at `f.supported(i)` first.
+* A float64 metadata value is shown as `[double]` and skipped.
+* The header of a file is read whole (up to 64 MB): a file with a huge vocabulary needs memory.
+
+## Memory
+
+The header is kept in memory as text; a tensor is read from the file when it is loaded (float32: 4 bytes a number, a Q8_0 matrix: about 1.1 bytes a weight with `load_mat`).
+
+## Cost
+
+`open` reads and parses the header once; `load` reads the bytes of one tensor and converts them (a half float is made by `pow`: slow for millions of numbers).
+
 ## About (the header of the library)
 
 ```

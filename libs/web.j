@@ -1,4 +1,4 @@
-// web 0.1.4 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net> and jexcmp 1.2.49.10 or newer, which has the type HttpResponse; license: MPL-2.0)
+// web 0.1.4 -- an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https.   #import <web>   (needs <net>, jexcmp 1.2.49.10; license: MPL-2.0)
 //   using Web;   // the short form: then write the calls without Web::   (the full form Web::name(...) always works)
 //   HttpResponse r = Web::request("POST", "https://api.example.org/x", "Authorization: Bearer KEY", "{\"a\":1}")?;
 //   jout << r.status << " " << r.body << "\n";          // r.header("content-type") reads a header of the answer

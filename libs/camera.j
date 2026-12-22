@@ -21,6 +21,7 @@ struct Frame {
     i64 h;
     String px;                       // w * h * 4 bytes
 
+    void free(self) { self.px.free(); }
     // the picture as grey dots for <vision>
     Gray grey(self) { return Gray::from_rgba(self.px, self.w, self.h); }
     // the dot (x, y): red, green, blue, alpha packed as 0xAARRGGBB; 0 outside the picture
@@ -70,7 +71,7 @@ struct Camera {
         ok[0] = false;
         w[0] = 0;
         h[0] = 0;
-        String t = text.trim() + "";
+        String t = text.trim();
         i64 b = t.len;
         i64 sp2 = 0 - 1;
         i64 sp1 = 0 - 1;
@@ -80,9 +81,9 @@ struct Camera {
             k -= 1;
         }
         if sp1 < 1 { return "the answer of the app is not  PATH W H : " + t; }
-        String path = t.slice(0, sp1) + "";
-        String ws = t.slice(sp1 + 1, sp2) + "";
-        String hs = t.slice(sp2 + 1, b) + "";
+        String path = t.slice(0, sp1);
+        String ws = t.slice(sp1 + 1, sp2);
+        String hs = t.slice(sp2 + 1, b);
         for i in 0..ws.len { if ws[i] < '0' || ws[i] > '9' { return "the width is not a number: " + ws; } }
         for i in 0..hs.len { if hs[i] < '0' || hs[i] > '9' { return "the height is not a number: " + hs; } }
         if ws.len == 0 || hs.len == 0 || ws.len > 5 || hs.len > 5 { return "the size is not a number: " + ws + " " + hs; }
@@ -115,7 +116,9 @@ struct Camera {
         f.h = fh;
         f.px = rb.take();
         if f.px.len != fw * fh * 4 {
-            return Result<Frame, Error>::Err(Error::make(ErrorKind::Parse, "the picture file has " + stg(f.px.len) + " bytes, " + stg(fw) + " x " + stg(fh) + " x 4 = " + stg(fw * fh * 4) + " are needed"));
+            String why = "the picture file has " + stg(f.px.len) + " bytes, " + stg(fw) + " x " + stg(fh) + " x 4 = ";
+            why = why + stg(fw * fh * 4) + " are needed";
+            return Result<Frame, Error>::Err(Error::make(ErrorKind::Parse, why));
         }
         return Result<Frame, Error>::Ok(f);
     }

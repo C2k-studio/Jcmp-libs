@@ -218,9 +218,11 @@ fnv main() {
     check_text("the good cascade parses", ok1.error, "");
     check_int("window 8 x 8", ok1.w * 100 + ok1.h, 808);
     check_int("2 stages", ok1.nstages, 2);
-    check_int("3 weak classifiers", ok1.weaks.len, 3);
+    check_int("3 weak classifiers", ok1.wthr.len, 3);
     check_int("the first stage starts at 0, the second at 1, the end is 3", ok1.stage_first[0] * 100 + ok1.stage_first[1] * 10 + ok1.stage_first[2], 13);
-    check_int("the second weak has 2 rectangles", ok1.weaks[1].nr, 2);
+    check_int("the second weak has 2 rectangles", ok1.wnr[1], 2);
+    check_int("5 rectangles in all", ok1.rx.len, 5);
+    check_int("the second weak starts at the rectangle 2", ok1.wfirst[1], 2);
     check_int("a comment line and blank lines are skipped", Cascade::parse("# only\n\ncascade 4 4\nstage 0 1\nweak 0 0 0 1\n0 0 1 1 1\n").nstages, 1);
 
     // ---- the detector against the Python version of the rule

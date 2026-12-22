@@ -20,6 +20,46 @@ Build: `jexcmp program.jex -o program`
 
 Two dots share one character cell (half blocks), 24-bit colour.
 
+## What it is
+
+A picture of colour dots (0xRRGGBB) shown in the terminal with the upper half block: two dots in one character cell. It has drawing (line, rect, circle, gradient) and effects (glow, vignette, scanlines, brightness, invert).
+
+## The first minute
+
+```
+#import <screen>
+Screen s = Screen::make(Term::cols(), (Term::rows() - 1) * 2);
+s.clear(0, 0, 0);
+s.set(10, 5, 255, 120, 40);
+s.glow(0.6);
+s.show();
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Screen::make(w, h)` | the picture (h is made even) |
+| `s.set` `s.add` `s.blend` `s.get` | one dot (colours are cut to 0..255) |
+| `s.line` `s.rect` `s.fill_rect` `s.circle` `s.fill_circle` | shapes (Bresenham, midpoint) |
+| `s.gradient_v` `s.vignette` `s.scanlines` `s.brightness` `s.invert` `s.glow` | effects on the whole picture |
+| `s.frame()` / `s.show()` | the text with the colour codes / write it |
+
+## Mistakes that people make
+
+* `glow` was not symmetric before 0.9.189 (a bug fixed): use a current version.
+* A dot outside the picture is ignored, not an error; `get` outside gives 0.
+* `show()` moves the cursor to the top left each time: call `begin()` once to clear the terminal, and `end()` to give the colours back.
+* A `Screen` passed by value is moved.
+
+## Memory
+
+8 bytes a dot: 100 x 80 dots is 64 KB. `glow` makes two more pictures of the same size while it runs.
+
+## Cost
+
+`glow` blurs three times along x and y: about 14 reads a dot per round. `frame()` builds the whole text (up to 30 bytes a cell); write it with one call.
+
 ## About (the header of the library)
 
 ```
