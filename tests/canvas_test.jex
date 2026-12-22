@@ -1,0 +1,185 @@
+// the cases of canvas (the grid of characters with a depth buffer). Every expected cell is worked out by hand from the rule of plot():
+//   persp = view / (view + z);  sx = (int)(w / 2 + x * persp * wide);  sy = (int)(h / 2 + y * persp)      (view 60, wide 2 by default)
+// On a 10 x 6 canvas the middle is (5, 3):  (0,0,0) -> (5,3);  (1,1,0) -> (5 + 2, 3 + 1) = (7,4);  (4,2,60): persp 0.5 -> (5 + 4, 3 + 1) = (9,4).
+// The ball is checked by what must be there (its shape, the order of the ramp from the light) not cell by cell: the shading is a formula of the library.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n  got  [" << got << "]\n  want [" << want << "]\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <canvas>
+
+// how many cells are not a space
+i64 inked(Canvas^ c) {
+    i64 n = 0;
+    for y in 0..c^.h { for x in 0..c^.w { if c^.get(x, y) != ' ' { n += 1; } } }
+    return n;
+}
+i64 ramp_index(String ramp, char ch) {
+    for i in 0..ramp.len { if ramp[i] == ch { return i; } }
+    return 0 - 1;
+}
+
+fnv main() {
+    Canvas c = Canvas::make(10, 6);
+    check_int("width", c.w, 10);
+    check_int("height", c.h, 6);
+    check_int("a new canvas is all spaces", inked(@c), 0);
+    check_true("view is 60 by default", c.view == 60.0);
+    check_true("wide is 2 by default", c.wide == 2.0);
+
+    c.put(2, 1, 'A');
+    check_true("put then get", c.get(2, 1) == 'A');
+    c.put(0 - 1, 0, 'B');
+    c.put(10, 0, 'B');
+    c.put(0, 6, 'B');
+    c.put(0, 0 - 1, 'B');
+    check_int("put outside the grid writes nothing (4 tries)", inked(@c), 1);
+    check_true("get outside is a space (right)", c.get(10, 0) == ' ');
+    check_true("get outside is a space (negative)", c.get(0 - 1, 0 - 1) == ' ');
+    c.clear();
+    check_int("clear empties the canvas", inked(@c), 0);
+
+    c.text(2, 1, "hello");
+    check_true("text: first letter", c.get(2, 1) == 'h');
+    check_true("text: last letter at x = 6", c.get(6, 1) == 'o');
+    check_true("text: nothing after it", c.get(7, 1) == ' ');
+    c.clear();
+    c.text(7, 0, "hello");
+    check_true("text cut at the right edge: 'h' at 7", c.get(7, 0) == 'h');
+    check_true("text cut at the right edge: 'l' at 9", c.get(9, 0) == 'l');
+    check_int("text cut at the right edge: 3 letters kept", inked(@c), 3);
+    c.clear();
+    c.text(0 - 2, 0, "hello");
+    check_true("text starting left of the grid: the third letter lands on x = 0", c.get(0, 0) == 'l');
+    check_int("text starting left of the grid: 3 letters kept", inked(@c), 3);
+    c.clear();
+
+    vec3 o = {0.0, 0.0, 0.0};
+    c.plot(o, 'O');
+    check_true("plot (0,0,0) lands on (5,3)", c.get(5, 3) == 'O');
+    check_int("plot: one cell", inked(@c), 1);
+    vec3 a = {1.0, 1.0, 0.0};
+    c.plot(a, 'a');
+    check_true("plot (1,1,0): x is doubled by wide: (7,4)", c.get(7, 4) == 'a');
+    vec3 b = {4.0, 2.0, 60.0};
+    c.plot(b, 'b');
+    check_true("plot (4,2,60): perspective 0.5: (9,4)", c.get(9, 4) == 'b');
+    vec3 n = {0.0 - 1.0, 0.0 - 1.0, 0.0};
+    c.plot(n, 'n');
+    check_true("plot (-1,-1,0): (5 - 2, 3 - 1) = (3,2)", c.get(3, 2) == 'n');
+    vec3 out = {50.0, 0.0, 0.0};
+    c.plot(out, 'X');
+    vec3 out2 = {0.0, 0.0 - 50.0, 0.0};
+    c.plot(out2, 'X');
+    check_int("plot outside the grid draws nothing", inked(@c), 4);
+
+    // depth: the nearer point (smaller z) wins whatever the order
+    Canvas d = Canvas::make(10, 6);
+    vec3 near = {0.0, 0.0, 0.0};
+    vec3 far = {0.0, 0.0, 5.0};         // persp = 60 / 65 = 0.923: x = 0 stays on (5,3)
+    d.plot(near, 'N');
+    d.plot(far, 'F');
+    check_true("depth: the near point stays when the far one comes later", d.get(5, 3) == 'N');
+    Canvas e = Canvas::make(10, 6);
+    e.plot(far, 'F');
+    e.plot(near, 'N');
+    check_true("depth: the near point replaces the far one", e.get(5, 3) == 'N');
+    Canvas f = Canvas::make(10, 6);
+    f.plot(near, 'N');
+    f.plot(near, 'M');
+    check_true("depth: the same z does not replace (the first one stays)", f.get(5, 3) == 'N');
+    f.clear();
+    f.plot(far, 'F');
+    check_true("clear resets the depth: a far point can be drawn again", f.get(5, 3) == 'F');
+    d.put(5, 3, 'P');
+    check_true("put ignores the depth", d.get(5, 3) == 'P');
+
+    // line: from (-2,0,0) to (2,0,0): length 4, n = (int)(4 * 2) + 1 = 9 steps of 0.5; x = -2, -1.5, ... 2 -> cells 5 + 2x = 1, 2, ... 9 on row 3
+    Canvas l = Canvas::make(10, 6);
+    vec3 la = {0.0 - 2.0, 0.0, 0.0};
+    vec3 lb = {2.0, 0.0, 0.0};
+    l.line(la, lb, '-');
+    bool row_ok = true;
+    for x in 1..10 { if l.get(x, 3) != '-' { row_ok = false; } }
+    check_true("line: cells 1 to 9 of row 3 are drawn", row_ok);
+    check_true("line: cell 0 is not", l.get(0, 3) == ' ');
+    check_int("line: only 9 cells", inked(@l), 9);
+    Canvas l2 = Canvas::make(10, 6);
+    l2.line(o, o, '*');
+    check_true("line of no length is the point", l2.get(5, 3) == '*');
+    check_int("line of no length: one cell", inked(@l2), 1);
+    Canvas l3 = Canvas::make(10, 6);
+    vec3 va = {0.0, 0.0 - 2.0, 0.0};
+    vec3 vb = {0.0, 2.0, 0.0};
+    l3.line(va, vb, '|');
+    bool col_ok = true;
+    for y in 1..6 { if l3.get(5, y) != '|' { col_ok = false; } }
+    check_true("line down: the column 5 from row 1 to 5 (y from -2 to 2 is 3 +- 2)", col_ok);
+    check_int("line down: 5 cells", inked(@l3), 5);
+
+    // frame: ESC [ H, then each row and a new line
+    Canvas g = Canvas::make(3, 2);
+    g.text(0, 0, "ab");
+    g.put(2, 1, 'z');
+    String fr = g.frame();
+    String want = "";
+    want.push((char)27);
+    want.append("[Hab \n  z\n");
+    check("frame: home code, the rows, a new line after each", fr, want);
+    check_int("frame length: 3 + 2 * (3 + 1) = 11", fr.len, 11);
+
+    // ball: radius 3 in the middle of a 40 x 20 canvas, ramp of 9 characters (dark ... bright)
+    String ramp = ".:-=+*#%@";
+    Canvas ball = Canvas::make(40, 20);
+    vec3 mid = {0.0, 0.0, 0.0};
+    ball.ball(mid, 3.0, ramp);
+    i64 cells = inked(@ball);
+    // the disc is an ellipse of 3 * 2 = 6 cells half-width and 3 half-height: area pi * 6 * 3 = 56.5 cells, found by steps of 0.5: between 40 and 75 cells
+    check_true("ball: the number of cells is about the area of the ellipse (40 .. 75)", cells >= 40 && cells <= 75);
+    check_true("ball: the middle cell is drawn", ball.get(20, 10) != ' ');
+    check_true("ball: far from the middle nothing is drawn (0,0)", ball.get(0, 0) == ' ');
+    check_true("ball: left of the ellipse (13,10) is empty (7 cells left of the middle)", ball.get(13, 10) == ' ');
+    check_true("ball: above the ellipse (20,6) is empty", ball.get(20, 6) == ' ');
+    bool in_ramp = true;
+    for y in 0..20 { for x in 0..40 { char ch = ball.get(x, y); if ch != ' ' && ramp_index(ramp, ch) < 0 { in_ramp = false; } } }
+    check_true("ball: every cell drawn is a character of the ramp", in_ramp);
+    // lit from the upper left: a cell at the upper left of the ball is a later (brighter) character than one at the lower right
+    i64 ul = ramp_index(ramp, ball.get(18, 8));
+    i64 lr = ramp_index(ramp, ball.get(22, 12));
+    check_true("ball: the upper left (18,8) is brighter than the lower right (22,12)", ul >= 0 && lr >= 0 && ul > lr);
+    check_true("ball: the faintest character exists on the side away from the light", ramp_index(ramp, ball.get(23, 12)) <= 1 || ramp_index(ramp, ball.get(22, 12)) <= 1);
+    // lit from the right: the right side is brighter than the left
+    Canvas lit = Canvas::make(40, 20);
+    vec3 from_right = {1.0, 0.0, 0.0 - 0.1};
+    lit.ball_lit(mid, 3.0, ramp, from_right);
+    i64 right = ramp_index(ramp, lit.get(24, 10));
+    i64 left = ramp_index(ramp, lit.get(16, 10));
+    check_true("ball_lit from the right: (24,10) is brighter than (16,10)", right >= 0 && left >= 0 && right > left);
+    // a ball of ramp length 1 draws only that character
+    Canvas one = Canvas::make(40, 20);
+    one.ball(mid, 2.0, "#");
+    bool all_hash = true;
+    for y in 0..20 { for x in 0..40 { char ch = one.get(x, y); if ch != ' ' && ch != '#' { all_hash = false; } } }
+    check_true("ball with a ramp of one character", all_hash);
+    check_true("ball with a ramp of one character: the middle", one.get(20, 10) == '#');
+    // a ball behind another is hidden by the depth: a near small ball in front of a bigger far one
+    Canvas two = Canvas::make(40, 20);
+    vec3 farp = {0.0, 0.0, 10.0};
+    vec3 nearp = {0.0, 0.0, 0.0};
+    two.ball(nearp, 2.0, "N");
+    two.ball(farp, 3.0, "F");
+    check_true("two balls: the near one is in front in the middle", two.get(20, 10) == 'N');
+    bool has_f = false;
+    for y in 0..20 { for x in 0..40 { if two.get(x, y) == 'F' { has_f = true; } } }
+    check_true("two balls: the far ball shows round the near one", has_f);
+
+    // clear_screen and show write to the terminal: not called here (they print)
+    // free: a canvas can be made again after free
+    Canvas h = Canvas::make(4, 4);
+    h.put(1, 1, 'q');
+    check_true("a second canvas does not share cells with the first", c.get(1, 1) == ' ');
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

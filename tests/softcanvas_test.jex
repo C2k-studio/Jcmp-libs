@@ -1,0 +1,227 @@
+// the cases of softcanvas (a Canvas2d that draws into memory). The pictures are small (up to 10 x 10) and every expected pixel is worked out by hand from the rule of the
+// header (coverage of a pixel 0..1 scales the alpha, blend = colour * a + old * (1 - a), +0.5 and cut); each case says how. White over black gives the grey 255 * coverage:
+//   coverage 1/2 -> 127.5 + 0.5 = 128 -> 0x80, coverage 1/4 -> 63.75 + 0.5 = 64 -> 0x40, coverage 6/9 -> 170 + 0.5 -> 0xAA.
+// The picture 'image' case uses tests/fixtures/rgba2x2.png (made by Python zlib, see sprite_test); the number 0xFF682324 of the scaled dot is worked out by a separate
+// Python calculation of the four-dot mix: weights 0.5625 0.1875 0.1875 0.0625, alpha 183.375 / 255 = 0.71912, then blended over black.
+// Run from the root of the repository.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <softcanvas>
+
+i64 BLACK = 0xff000000;
+i64 WHITE = 0xffffffff;
+i64 grey(i64 v) { return 0xff000000 | (v << 16) | (v << 8) | v; }
+
+fnv main() {
+    SoftCanvas sc;
+    sc.make(4, 3);
+    check_int("make: width", sc.w, 4);
+    check_int("make: height", sc.h, 3);
+    check_int("make: every pixel is opaque black", sc.get(2, 1), BLACK);
+    check_int("get outside: 0 (x too big)", sc.get(4, 0), 0);
+    check_int("get outside: 0 (y too big)", sc.get(0, 3), 0);
+    check_int("get outside: 0 (negative)", sc.get(0 - 1, 0), 0);
+    check_true("has_instancing is false", !sc.has_instancing());
+    check_true("has_shaders is false", !sc.has_shaders());
+
+    sc.clear(0x123456);
+    check_int("clear makes the colour opaque", sc.get(3, 2), 0xff123456);
+    sc.clear(BLACK);
+
+    sc.put(1, 1, WHITE, 1.0);
+    check_int("put: a solid colour", sc.get(1, 1), WHITE);
+    sc.put(0, 0, 0xffff0000, 0.0);
+    check_int("put: coverage 0 changes nothing", sc.get(0, 0), BLACK);
+    sc.put(0, 0, 0x00ff0000, 1.0);
+    check_int("put: alpha 0 changes nothing", sc.get(0, 0), BLACK);
+    sc.put(2, 0, 0x80ff0000, 1.0);       // alpha 128: 255 * 128/255 = 128 exactly, +0.5 -> 128
+    check_int("put: alpha 128 red over black = 0xFF800000", sc.get(2, 0), 0xff800000);
+    sc.put(3, 0, WHITE, 0.5);
+    check_int("put: coverage 0.5 of white over black = 0xFF808080", sc.get(3, 0), grey(128));
+    sc.put(3, 0, WHITE, 0.5);            // over the grey 128: 255*0.5 + 128*0.5 = 191.5 + 0.5 = 192
+    check_int("put: the same again blends over the grey: 192", sc.get(3, 0), grey(192));
+    sc.put(0 - 1, 0, WHITE, 1.0);
+    sc.put(4, 0, WHITE, 1.0);
+    sc.put(0, 3, WHITE, 1.0);
+    check_int("put outside the picture does not crash or wrap", sc.get(0, 0), BLACK);
+
+    // rect
+    SoftCanvas r;
+    r.make(6, 6);
+    r.rect(1.0, 1.0, 2.0, 2.0, WHITE);
+    check_int("rect whole: (1,1)", r.get(1, 1), WHITE);
+    check_int("rect whole: (2,2)", r.get(2, 2), WHITE);
+    check_int("rect whole: (3,3) is outside the box", r.get(3, 3), BLACK);
+    check_int("rect whole: (0,1) is outside the box", r.get(0, 1), BLACK);
+    i64 lit = 0;
+    for y in 0..6 { for x in 0..6 { if r.get(x, y) == WHITE { lit += 1; } } }
+    check_int("rect whole: exactly 4 white pixels", lit, 4);
+    SoftCanvas hf;
+    hf.make(4, 2);
+    hf.rect(0.5, 0.0, 1.0, 1.0, WHITE);  // half of pixel 0 and half of pixel 1
+    check_int("rect half pixel: (0,0) coverage 1/2 -> 0x80", hf.get(0, 0), grey(128));
+    check_int("rect half pixel: (1,0) coverage 1/2 -> 0x80", hf.get(1, 0), grey(128));
+    check_int("rect half pixel: (2,0) untouched", hf.get(2, 0), BLACK);
+    check_int("rect half pixel: (0,1) untouched", hf.get(0, 1), BLACK);
+    SoftCanvas q;
+    q.make(3, 3);
+    q.rect(0.5, 0.5, 1.0, 1.0, WHITE);   // the four pixels (0,0) (1,0) (0,1) (1,1) each get 1/4
+    check_int("rect on a crossing: coverage 1/4 -> 0x40 at (0,0)", q.get(0, 0), grey(64));
+    check_int("rect on a crossing: coverage 1/4 -> 0x40 at (1,1)", q.get(1, 1), grey(64));
+    check_int("rect on a crossing: (2,2) untouched", q.get(2, 2), BLACK);
+    SoftCanvas neg;
+    neg.make(3, 3);
+    neg.rect(0.0 - 2.0, 0.0 - 2.0, 3.0, 3.0, WHITE);   // covers the pixel (0,0) only
+    check_int("rect partly outside on the left and top: (0,0) is white", neg.get(0, 0), WHITE);
+    check_int("rect partly outside: (1,0) is black", neg.get(1, 0), BLACK);
+    SoftCanvas big;
+    big.make(3, 3);
+    big.rect(0.0 - 10.0, 0.0 - 10.0, 100.0, 100.0, WHITE);
+    check_int("rect bigger than the picture: the corner", big.get(2, 2), WHITE);
+    SoftCanvas empty;
+    empty.make(3, 3);
+    empty.rect(1.0, 1.0, 0.0, 0.0, WHITE);
+    empty.rect(1.0, 1.0, 0.0 - 1.0, 1.0, WHITE);
+    check_int("rect of no size draws nothing", empty.get(1, 1), BLACK);
+
+    // triangle (0,0) (4,0) (0,4) on 4 x 4: a pixel is covered by 3 x 3 samples
+    SoftCanvas t;
+    t.make(4, 4);
+    t.tri(0.0, 0.0, 4.0, 0.0, 0.0, 4.0, WHITE);
+    check_int("tri: (0,0) is inside, coverage 1", t.get(0, 0), WHITE);
+    check_int("tri: (1,1) is inside, coverage 1", t.get(1, 1), WHITE);
+    // (3,0): the samples with sx + sy = 2 lie exactly ON the long side x + y = 4, so whether they count is decided by rounding: the answer is 3/9 .. 6/9 (85 .. 170), no more precise
+    check_true("tri: (3,0) on the long side: between 3/9 and 6/9", (t.get(3, 0) & 255) >= 85 && (t.get(3, 0) & 255) <= 170);
+    check_true("tri: (0,3) on the long side: between 3/9 and 6/9", (t.get(0, 3) & 255) >= 85 && (t.get(0, 3) & 255) <= 170);
+    check_int("tri: (2,2) is beyond the long side: 0", t.get(2, 2), BLACK);
+    check_int("tri: (3,3) is outside", t.get(3, 3), BLACK);
+    SoftCanvas t2;
+    t2.make(4, 4);
+    t2.tri(0.0, 4.0, 0.0, 0.0, 4.0, 0.0, WHITE);        // the same triangle, the points in the other order
+    check_int("tri: the other order gives the same (0,0)", t2.get(0, 0), WHITE);
+    // a triangle whose long side x + y = 3.5 has no sample on it: the pixel (3,0) has x + y = 3 + (sx + sy + 1) / 3 <= 3.5 only for sx = sy = 0: 1/9 -> 255/9 = 28.3 + 0.5 -> 0x1C;
+    // the pixel (2,0): x + y = 2 + (sx + sy + 1) / 3 <= 3.5 for every sample except sx = sy = 2: 8/9 -> 226.7 + 0.5 -> 0xE3; (2,1) is 1/9 like (3,0)
+    SoftCanvas t4;
+    t4.make(4, 4);
+    t4.tri(0.0, 0.0, 3.5, 0.0, 0.0, 3.5, WHITE);
+    check_int("tri 3.5: (3,0) coverage 1/9 -> 0x1C", t4.get(3, 0), grey(28));
+    check_int("tri 3.5: (0,3) is the same by symmetry", t4.get(0, 3), grey(28));
+    check_int("tri 3.5: (2,0) coverage 8/9 -> 0xE3", t4.get(2, 0), grey(227));
+    check_int("tri 3.5: (0,2) is the same by symmetry", t4.get(0, 2), grey(227));
+    check_int("tri 3.5: (2,1) coverage 1/9 -> 0x1C", t4.get(2, 1), grey(28));
+    // (1,1): x + y = 2 + (sx + sy + 1) / 3 <= 3.5 except for sx = sy = 2 (3.67): 8/9 -> 0xE3
+    check_int("tri 3.5: (1,1) coverage 8/9 -> 0xE3", t4.get(1, 1), grey(227));
+    check_int("tri 3.5: (0,0) is inside whole", t4.get(0, 0), WHITE);
+    SoftCanvas t3;
+    t3.make(4, 4);
+    t3.tri(5.0, 5.0, 8.0, 5.0, 5.0, 8.0, WHITE);        // wholly outside the picture
+    check_int("tri outside the picture draws nothing", t3.get(3, 3), BLACK);
+
+    // line: from (1, 5.5) to (8, 5.5) width 1 on a 10 x 10; the centres of the pixels of row 5 are on the line
+    SoftCanvas ln;
+    ln.make(10, 10);
+    ln.line(1.0, 5.5, 8.0, 5.5, 1.0, WHITE);
+    check_int("line: the middle of the line is white (4,5)", ln.get(4, 5), WHITE);
+    check_int("line: (1,5) white", ln.get(1, 5), WHITE);
+    check_int("line: (7,5) white", ln.get(7, 5), WHITE);
+    check_int("line: the end (0,5) is 1/2 (the round cap, distance 0.5)", ln.get(0, 5), grey(128));
+    check_int("line: the end (8,5) is 1/2", ln.get(8, 5), grey(128));
+    check_int("line: (9,5) is 1.5 from the end: 0", ln.get(9, 5), BLACK);
+    check_int("line: the row above (4,4) is 1 away: 0", ln.get(4, 4), BLACK);
+    check_int("line: the row below (4,6) is 1 away: 0", ln.get(4, 6), BLACK);
+    SoftCanvas pt;
+    pt.make(5, 5);
+    pt.line(2.5, 2.5, 2.5, 2.5, 1.0, WHITE);             // a line of no length is a dot
+    check_int("line of no length: the dot (2,2) is white", pt.get(2, 2), WHITE);
+    check_int("line of no length: (3,2) is not", pt.get(3, 2), BLACK);
+
+    // circle at (5,5) radius 3 on 10 x 10: the pixel centres (4.5,4.5) (5.5,5.5) ... are 0.707 from the centre -> coverage 1
+    SoftCanvas c;
+    c.make(10, 10);
+    c.circle(5.0, 5.0, 3.0, WHITE);
+    check_int("circle: (5,5) inside", c.get(5, 5), WHITE);
+    check_int("circle: (4,4) = (5,5) by symmetry", c.get(4, 4), c.get(5, 5));
+    check_int("circle: (4,5) = (5,4) by symmetry", c.get(4, 5), c.get(5, 4));
+    check_int("circle: the corner (0,0) is outside", c.get(0, 0), BLACK);
+    check_int("circle: (1,5): the centre of the pixel (1.5, 5.5) is 3.54 away: 3 - 3.54 + 0.5 < 0 -> outside", c.get(1, 5), BLACK);
+    // (2,5): the centre of the pixel (2.5, 5.5) is sqrt(2.5^2 + 0.5^2) = 2.5495 from (5,5): coverage 3 - 2.5495 + 0.5 = 0.9505 -> 242.4 + 0.5 -> 0xF2
+    check_int("circle: (2,5): distance 2.5495, coverage 0.9505 -> 0xF2", c.get(2, 5), grey(242));
+    check_int("circle: (5,2): the same distance (0.5, -2.5) -> 0xF2", c.get(5, 2), grey(242));
+    check_int("circle: (8,5): the centre (8.5, 5.5) is 3.5355 away: coverage < 0 -> black", c.get(8, 5), BLACK);
+    check_int("circle: (5,8): black for the same reason", c.get(5, 8), BLACK);
+    double area = 0.0;
+    for y in 0..10 { for x in 0..10 { area += (double)(c.get(x, y) & 255) / 255.0; } }
+    check_true("circle: the sum of the coverage is about pi * 9 = 28.27 (27.5 .. 29.0)", area > 27.5 && area < 29.0);
+
+    // images: the PNG made by Python
+    SoftCanvas im;
+    im.make(4, 4);
+    i64 pic = im.load("tests/fixtures/rgba2x2.png");
+    check_int("load: the first picture is number 0", pic, 0);
+    check_int("load of a missing file: -1", im.load("tests/fixtures/no_such_file.png"), 0 - 1);
+    check_int("load of a file that is not a PNG: -1", im.load("tests/softcanvas_test.jex"), 0 - 1);
+    check_int("sample at the centre of dot (0,0): red 255", (i64)(im.sample(pic, 0.5, 0.5, 0) + 0.5), 255);
+    check_int("sample at the centre of dot (1,0): alpha 128", (i64)(im.sample(pic, 1.5, 0.5, 3) + 0.5), 128);
+    check_int("sample at the corner between four dots: alpha (255 + 128 + 0 + 255) / 4 = 159.5", (i64)(im.sample(pic, 1.0, 1.0, 3) * 2.0 + 0.5), 319);
+    check_int("sample outside the picture: 0", (i64)im.sample(pic, 20.0, 20.0, 0), 0);
+    im.image(pic, 0.0, 0.0, 2.0, 2.0, WHITE);
+    check_int("image 1:1: dot (0,0) is red", im.get(0, 0), 0xffff0000);
+    check_int("image 1:1: dot (1,0) is green with alpha 128 over black: 255 * 128/255 = 128 -> 0xFF008000", im.get(1, 0), 0xff008000);
+    check_int("image 1:1: dot (0,1) has alpha 0: stays black", im.get(0, 1), BLACK);
+    check_int("image 1:1: dot (1,1) is 0xFF0A141E", im.get(1, 1), 0xff0a141e);
+    check_int("image 1:1: outside the box stays black", im.get(2, 2), BLACK);
+    SoftCanvas ti;
+    ti.make(2, 2);
+    ti.image(0, 0.0, 0.0, 2.0, 2.0, WHITE);           // no picture loaded here: number 0 does not exist
+    check_int("image with a picture number that does not exist draws nothing", ti.get(0, 0), BLACK);
+    SoftCanvas tn;
+    tn.make(2, 2);
+    pic = tn.load("tests/fixtures/rgba2x2.png");
+    tn.image(pic, 0.0, 0.0, 2.0, 2.0, 0xff808080);    // tint 128/255 on every colour channel: 255 * 0.50196 + 0.5 = 128.5 -> 128
+    check_int("image with a grey tint: red 255 becomes 128", tn.get(0, 0), 0xff800000);
+    tn.image(pic, 0.0, 0.0, 0.0, 0.0, WHITE);
+    tn.image(0 - 1, 0.0, 0.0, 2.0, 2.0, WHITE);
+    check_int("image of no size or of picture -1 draws nothing more", tn.get(0, 0), 0xff800000);
+    SoftCanvas sg;
+    sg.make(4, 4);
+    pic = sg.load("tests/fixtures/rgba2x2.png");
+    sg.image(pic, 0.0, 0.0, 4.0, 4.0, WHITE);          // the picture made twice as big: the pixel (1,1) mixes four dots with weights 9/16 3/16 3/16 1/16
+    check_int("image 2x: the mixed pixel (1,1) = 0xFF682324 (separate Python calculation)", sg.get(1, 1), 0xff682324);
+
+    // save_ppm: a 3 x 2 picture; the header is "P6\n3 2\n255\n" (11 bytes), then 18 bytes of red, green, blue
+    SoftCanvas pp;
+    pp.make(3, 2);
+    pp.put(0, 0, 0xff102030, 1.0);
+    pp.put(2, 1, 0xfffffffe, 1.0);
+    String path = Env::get("TMPDIR").or("/tmp") + "/softcanvas_test_" + stg(Time::mono_ns()) + ".ppm";
+    check_true("save_ppm returns true", pp.save_ppm(path));
+    Result<String, Error> rd = Fs::read_bytes(path);
+    String data = rd.take();
+    Fs::remove(path);
+    check_int("ppm: 11 + 18 bytes", data.len, 29);
+    check_true("ppm: the header text", data.slice(0, 11) == "P6\n3 2\n255\n");
+    check_int("ppm: first pixel red 0x10", (i64)data[11] & 255, 16);
+    check_int("ppm: first pixel green 0x20", (i64)data[12] & 255, 32);
+    check_int("ppm: first pixel blue 0x30", (i64)data[13] & 255, 48);
+    check_int("ppm: the second pixel is black", (i64)data[14] & 255, 0);
+    check_int("ppm: the last pixel blue is 0xFE", (i64)data[28] & 255, 254);
+    check_int("ppm: the last pixel red is 0xFF", (i64)data[26] & 255, 255);
+    check_true("save_ppm into a folder that does not exist returns false", !pp.save_ppm(Env::get("TMPDIR").or("/tmp") + "/no_such_folder_x/a.ppm"));
+    SoftCanvas wide;
+    wide.make(4097, 1);
+    String path2 = Env::get("TMPDIR").or("/tmp") + "/softcanvas_test_wide_" + stg(Time::mono_ns()) + ".ppm";
+    check_true("save_ppm of a picture wider than 4096 returns false", !wide.save_ppm(path2));
+    check_true("KNOWN BUG save_ppm that returns false because of the width leaves no file behind", !Fs::exists(path2));
+    Fs::remove(path2);
+
+    // make again: a new size replaces the old picture
+    sc.make(2, 2);
+    check_int("make again: new width", sc.w, 2);
+    check_int("make again: black", sc.get(1, 1), BLACK);
+    check_int("make again: the old size is gone", sc.get(3, 0), 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

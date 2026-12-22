@@ -1,0 +1,135 @@
+// the cases of canvas2d: Color::rgb / Color::rgba (worked out by hand: shifts of 24, 16, 8, 0) and canvas_text through a recording canvas (a struct that says impl Canvas2d
+// and only writes down the boxes that it is asked to draw). The glyphs asked for are the ones whose shape is known from outside (the plain 3 x 5 forms of I, L, T, H, '-', '.'):
+// a glyph is five rows of three bits, written here as five digits 0..7 (row digit 7 = three dots, 2 = the middle dot, 5 = the two sides, 4 = the left dot).
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_near(String name, double got, double want) {
+    n_run += 1;
+    double d = got - want;
+    if d < 0.0 { d = 0.0 - d; }
+    if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; }
+}
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <canvas2d>
+
+struct Rec impl Canvas2d {
+    i64[] rx;                     // the boxes, x and y in tenths of a dot (whole numbers: no rounding in the compare)
+    i64[] ry;
+    i64[] rs;                     // the size of the box, in tenths
+    i64[] rc;
+    void init(self) { self.rx = arr(16); self.ry = arr(16); self.rs = arr(16); self.rc = arr(16); }
+    void begin(self) { }
+    void end(self) { }
+    void clear(self, i64 argb) { }
+    void rect(self, double x, double y, double w, double h, i64 argb) {
+        self.rx.push((i64)(x * 10.0 + 0.5));
+        self.ry.push((i64)(y * 10.0 + 0.5));
+        self.rs.push((i64)(w * 10.0 + 0.5));
+        self.rc.push(argb);
+    }
+    void tri(self, double x0, double y0, double x1, double y1, double x2, double y2, i64 argb) { }
+    void line(self, double x0, double y0, double x1, double y1, double width, i64 argb) { }
+    void circle(self, double cx, double cy, double r, i64 argb) { }
+    bool has_instancing(self) { return false; }
+    bool has_shaders(self) { return false; }
+    i64 load(self, String path) { return 0 - 1; }
+    void image(self, i64 pic, double x, double y, double w, double h, i64 tint) { }
+    // is there a box at (x, y) (in dots, whole)
+    bool has(self, i64 x, i64 y) {
+        for i in 0..self.rx.len { if self.rx[i] == x * 10 && self.ry[i] == y * 10 { return true; } }
+        return false;
+    }
+}
+
+fnv main() {
+    check_int("rgb red", Color::rgb(255, 0, 0), 4294901760);                   // 0xFFFF0000
+    check_int("rgb green", Color::rgb(0, 255, 0), 4278255360);                 // 0xFF00FF00
+    check_int("rgb blue", Color::rgb(0, 0, 255), 4278190335);                  // 0xFF0000FF
+    check_int("rgb black is opaque: 0xFF000000", Color::rgb(0, 0, 0), 4278190080);
+    check_int("rgb mixed 10,20,30: 255*2^24 + 10*65536 + 20*256 + 30", Color::rgb(10, 20, 30), 4278850590);
+    check_int("rgb cuts a channel to 8 bits: 256 is 0, 257 is 1", Color::rgb(256, 257, 511), 4278190080 + 1 * 256 + 255);
+    check_int("rgba alpha 128: 0x80FF0000", Color::rgba(255, 0, 0, 128), 2164195328);
+    check_int("rgba alpha 0 keeps the colour: 0x00123456", Color::rgba(18, 52, 86, 0), 1193046);
+    check_int("rgba alpha 255 equals rgb", Color::rgba(1, 2, 3, 255), Color::rgb(1, 2, 3));
+
+    Rec r;
+    r.init();
+    double x_after = canvas_text(@r, 10.0, 20.0, "I", 2.0, 4294967295);
+    check_near("text: the x after one letter is x + 4 * scale", x_after, 18.0);
+    check_int("text I: 3 + 1 + 1 + 1 + 3 = 9 boxes (rows 7, 2, 2, 2, 7)", r.rx.len, 9);
+    check_true("text I: top row left (10,20)", r.has(10, 20));
+    check_true("text I: top row middle (12,20)", r.has(12, 20));
+    check_true("text I: top row right (14,20)", r.has(14, 20));
+    check_true("text I: the stem in row 2 is the middle (12,24)", r.has(12, 24));
+    check_true("text I: no box on the left in row 2 (10,24)", !r.has(10, 24));
+    check_true("text I: bottom row (14,28)", r.has(14, 28));
+    check_int("text I: the size of a box is the scale (2.0 = 20 tenths)", r.rs[0], 20);
+    check_int("text I: the colour is passed", r.rc[0], 4294967295);
+
+    Rec l;
+    l.init();
+    canvas_text(@l, 0.0, 0.0, "L", 1.0, 1);
+    check_int("text L: 1 + 1 + 1 + 1 + 3 = 7 boxes (rows 4, 4, 4, 4, 7)", l.rx.len, 7);
+    check_true("text L: the left column down to row 3 (0,3)", l.has(0, 3));
+    check_true("text L: the bottom row right (2,4)", l.has(2, 4));
+    check_true("text L: no box at the right of row 0 (2,0)", !l.has(2, 0));
+
+    Rec t;
+    t.init();
+    canvas_text(@t, 0.0, 0.0, "T", 1.0, 1);
+    check_int("text T: 3 + 1 + 1 + 1 + 1 = 7 boxes (rows 7, 2, 2, 2, 2)", t.rx.len, 7);
+    check_true("text T: the stem at the bottom (1,4)", t.has(1, 4));
+    check_true("text T: nothing at the bottom left (0,4)", !t.has(0, 4));
+
+    Rec h;
+    h.init();
+    canvas_text(@h, 0.0, 0.0, "H", 1.0, 1);
+    check_int("text H: 2 + 2 + 3 + 2 + 2 = 11 boxes (rows 5, 5, 7, 5, 5)", h.rx.len, 11);
+    check_true("text H: the bar in the middle row (1,2)", h.has(1, 2));
+    check_true("text H: no middle in row 0 (1,0)", !h.has(1, 0));
+
+    Rec d;
+    d.init();
+    canvas_text(@d, 0.0, 0.0, "-", 1.0, 1);
+    check_int("text '-': 3 boxes in the middle row", d.rx.len, 3);
+    check_true("text '-': the row is row 2 (0,2)", d.has(0, 2));
+    Rec dot;
+    dot.init();
+    canvas_text(@dot, 0.0, 0.0, ".", 1.0, 1);
+    check_int("text '.': one box", dot.rx.len, 1);
+    check_true("text '.': at the bottom middle (1,4)", dot.has(1, 4));
+    Rec sp;
+    sp.init();
+    double xs = canvas_text(@sp, 5.0, 5.0, " ", 3.0, 1);
+    check_int("text space: no box", sp.rx.len, 0);
+    check_near("text space: the x moves by 4 * scale = 12", xs, 17.0);
+
+    Rec two;
+    two.init();
+    double x2 = canvas_text(@two, 0.0, 0.0, "II", 1.0, 1);
+    check_near("text II: the x after two letters", x2, 8.0);
+    check_int("text II: 18 boxes", two.rx.len, 18);
+    check_true("text II: the second letter starts at x = 4 (4,0)", two.has(4, 0));
+    Rec low;
+    low.init();
+    canvas_text(@low, 0.0, 0.0, "i", 1.0, 1);
+    check_int("text: a small letter is drawn as its capital (i = I: 9 boxes)", low.rx.len, 9);
+    Rec none;
+    none.init();
+    double x0 = canvas_text(@none, 7.0, 0.0, "", 1.0, 1);
+    check_near("text of an empty string: x unchanged", x0, 7.0);
+    check_int("text of an empty string: no box", none.rx.len, 0);
+    Rec q;
+    q.init();
+    String odd = "";
+    odd.push((char)200);
+    canvas_text(@q, 0.0, 0.0, odd, 1.0, 1);
+    Rec qm;
+    qm.init();
+    canvas_text(@qm, 0.0, 0.0, "?", 1.0, 1);
+    check_int("text: a character that the font has not is drawn as '?'", q.rx.len, qm.rx.len);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

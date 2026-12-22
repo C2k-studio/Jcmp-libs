@@ -1,0 +1,222 @@
+// the cases of draw2d, drawn on a SoftCanvas (memory) so that the pixels can be read back. Every expected number is worked out by hand and the working is in the case:
+//   draw_mix: each of the four channels is (int)(a + (b - a) * t + 0.5);  draw_sides: (int)(r * 1.5) + 12, at most 120;
+//   a gradient of n strips has the colour of the middle of each strip, t = (i + 0.5) / n, and a strip is 0.5 dot wider than its step, so the next strip paints over the overlap
+//   (opaque colours: the last strip that reaches a pixel decides its colour).
+// The round shapes (ellipse, ring, rrect, arc, bezier) are checked by what must be lit and what must be dark (centres, holes, the far corners), by symmetry, and by the sum of the lit area
+// against the area of the shape worked out by hand (pi r^2); they are not compared pixel by pixel with a picture, because the library makes them of triangles.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <softcanvas>
+#import <draw2d>
+
+i64 BLACK = 0xff000000;
+i64 WHITE = 0xffffffff;
+i64 grey(i64 v) { return 0xff000000 | (v << 16) | (v << 8) | v; }
+// how many pixels are not black, and the sum of (red / 255) over the picture (the lit area, for a white shape on black)
+i64 lit(SoftCanvas^ c) {
+    i64 n = 0;
+    for y in 0..c^.h { for x in 0..c^.w { if (c^.get(x, y) & 255) != 0 { n += 1; } } }
+    return n;
+}
+double area(SoftCanvas^ c) {
+    double a = 0.0;
+    for y in 0..c^.h { for x in 0..c^.w { a += (double)(c^.get(x, y) & 255) / 255.0; } }
+    return a;
+}
+
+fnv main() {
+    check_int("draw_mix t = 0 gives a", draw_mix(0xff102030, 0xffa0b0c0, 0.0), 0xff102030);
+    check_int("draw_mix t = 1 gives b", draw_mix(0xff102030, 0xffa0b0c0, 1.0), 0xffa0b0c0);
+    check_int("draw_mix t = 0.5 black to white: 255 * 0.5 + 0.5 = 128 on every channel", draw_mix(0xff000000, 0xffffffff, 0.5), 0xff808080);
+    // a = 0x00FF0000, b = 0xFF0000FF, t = 0.25: alpha 0 + 255 * 0.25 = 63.75 + 0.5 -> 64; red 255 - 255 * 0.25 = 191.25 + 0.5 -> 191; green 0; blue 63.75 + 0.5 -> 64
+    check_int("draw_mix mixes alpha too: 0x40BF0040", draw_mix(0x00ff0000, 0xff0000ff, 0.25), 0x40bf0040);
+    check_int("draw_mix: t below 0 is 0", draw_mix(0xff102030, 0xffa0b0c0, 0.0 - 3.0), 0xff102030);
+    check_int("draw_mix: t above 1 is 1", draw_mix(0xff102030, 0xffa0b0c0, 7.0), 0xffa0b0c0);
+    check_int("draw_mix: the same colour twice is that colour", draw_mix(0xff336699, 0xff336699, 0.37), 0xff336699);
+
+    check_int("draw_sides r = 0 is 12", draw_sides(0.0), 12);
+    check_int("draw_sides r = 10 is 15 + 12 = 27", draw_sides(10.0), 27);
+    check_int("draw_sides r = 72 is 108 + 12 = 120 (the limit)", draw_sides(72.0), 120);
+    check_int("draw_sides r = 100 is cut to 120", draw_sides(100.0), 120);
+
+    // a stroke of a box: the border of the box (1,1)-(5,5) one dot wide on a 6 x 6
+    SoftCanvas s;
+    s.make(6, 6);
+    draw_rect_stroke(@s, 1.0, 1.0, 4.0, 4.0, 1.0, WHITE);
+    check_int("stroke: the corner (1,1)", s.get(1, 1), WHITE);
+    check_int("stroke: the corner (4,4)", s.get(4, 4), WHITE);
+    check_int("stroke: the top side (3,1)", s.get(3, 1), WHITE);
+    check_int("stroke: the left side (1,3)", s.get(1, 3), WHITE);
+    check_int("stroke: the inside (2,2) is empty", s.get(2, 2), BLACK);
+    check_int("stroke: the inside (3,3) is empty", s.get(3, 3), BLACK);
+    check_int("stroke: outside (0,0) is empty", s.get(0, 0), BLACK);
+    check_int("stroke: 12 dots in the ring of a 4 x 4 box (16 - 4)", lit(@s), 12);
+
+    // gradients: 4 strips of one dot, the colours are black to white at t = 0.125, 0.375, 0.625, 0.875
+    //   255 * 0.125 = 31.875 + 0.5 -> 32;  95.625 + 0.5 -> 96;  159.375 + 0.5 -> 159;  223.125 + 0.5 -> 223
+    SoftCanvas gh;
+    gh.make(4, 1);
+    draw_gradient_h(@gh, 0.0, 0.0, 4.0, 1.0, BLACK, WHITE);
+    check_int("gradient_h: pixel 0", gh.get(0, 0), grey(32));
+    check_int("gradient_h: pixel 1", gh.get(1, 0), grey(96));
+    check_int("gradient_h: pixel 2", gh.get(2, 0), grey(159));
+    check_int("gradient_h: pixel 3", gh.get(3, 0), grey(223));
+    SoftCanvas gv;
+    gv.make(1, 4);
+    draw_gradient_v(@gv, 0.0, 0.0, 1.0, 4.0, BLACK, WHITE);
+    check_int("gradient_v: the top is the dark end", gv.get(0, 0), grey(32));
+    check_int("gradient_v: row 1", gv.get(0, 1), grey(96));
+    check_int("gradient_v: row 2", gv.get(0, 2), grey(159));
+    check_int("gradient_v: the bottom is the light end", gv.get(0, 3), grey(223));
+    SoftCanvas gw;
+    gw.make(6, 2);
+    draw_gradient_h(@gw, 1.0, 0.0, 4.0, 2.0, 0xff0000ff, 0xffff0000);
+    check_int("gradient_h: left of the box is untouched", gw.get(0, 0), BLACK);
+    check_int("KNOWN BUG gradient_h: right of the box is untouched (the last strip is 0.5 dot too wide)", gw.get(5, 1), BLACK);
+    check_int("gradient_h: it fills the rows of the box (row 1)", gw.get(2, 1), gw.get(2, 0));
+    // a box of width 0.4 gets one strip (n < 1 is made 1): t = 0.5: red 255 * 0.5 + 0.5 = 128 for a = black, b = red
+    SoftCanvas g1;
+    g1.make(2, 1);
+    draw_gradient_h(@g1, 0.0, 0.0, 0.4, 1.0, BLACK, 0xffff0000);
+    check_int("KNOWN BUG gradient_h of a box 0.4 wide: coverage 0.4 (the strip is 0.9 wide)", g1.get(0, 0), 0xff000000 | (((i64)(128.0 * 0.4 + 0.5)) << 16));
+
+    // an ellipse: a circle of radius 5 at (10,10) on 20 x 20. Area pi * 25 = 78.5
+    SoftCanvas e;
+    e.make(20, 20);
+    draw_ellipse(@e, 10.0, 10.0, 5.0, 5.0, WHITE);
+    check_int("ellipse: the centre (10,10)", e.get(10, 10), WHITE);
+    check_int("ellipse: (9,9) = (10,10) by symmetry", e.get(9, 9), e.get(10, 10));
+    check_int("ellipse: (9,10) = (10,9) by symmetry", e.get(9, 10), e.get(10, 9));
+    check_int("ellipse: the corner (0,0) is dark", e.get(0, 0), BLACK);
+    check_int("ellipse: (16,10), the centre of it is 6.5 away: dark", e.get(16, 10), BLACK);
+    check_int("ellipse: (13,10), 3.5 away: lit", e.get(13, 10), WHITE);
+    check_true("ellipse: the lit area is about pi * 25 = 78.5 (72 .. 86)", area(@e) > 72.0 && area(@e) < 86.0);
+    SoftCanvas wide;
+    wide.make(30, 20);
+    draw_ellipse(@wide, 15.0, 10.0, 12.0, 3.0, WHITE);
+    check_true("ellipse 12 x 3: far right on the axis (25,10) is lit (above 200: the tip is thin, 3 x 3 samples)", (wide.get(25, 10) & 255) > 200);
+    check_int("ellipse 12 x 3: the same height 5 above the centre (15,5) is dark", wide.get(15, 5), BLACK);
+    check_true("ellipse 12 x 3: the lit area is about pi * 12 * 3 = 113 (104 .. 122)", area(@wide) > 104.0 && area(@wide) < 122.0);
+    SoftCanvas tr;
+    tr.make(20, 20);
+    draw_ellipse(@tr, 10.0, 10.0, 5.0, 5.0, 0x80ffffff);
+    check_true("ellipse with a see-through colour: the centre is grey, not white", (tr.get(10, 10) & 255) > 100 && (tr.get(10, 10) & 255) < 160);
+
+    // a ring: r_in 3, r_out 6 at (10,10): the hole is dark, the band is lit. Area pi * (36 - 9) = 84.8
+    SoftCanvas r;
+    r.make(20, 20);
+    draw_ring(@r, 10.0, 10.0, 3.0, 6.0, WHITE);
+    check_int("ring: the hole (10,10) is dark", r.get(10, 10), BLACK);
+    check_int("ring: the hole (9,9) is dark", r.get(9, 9), BLACK);
+    check_int("ring: the band (14,10) is lit (4.5 away)", r.get(14, 10), WHITE);
+    check_true("ring: the band (10,15) is lit (5.5 away: still inside 6; above 200, a seam may dim a dot)", (r.get(10, 15) & 255) > 200);
+    check_int("ring: (17,10), 7.5 away, is dark", r.get(17, 10), BLACK);
+    check_true("ring: the lit area is about pi * (36 - 9) = 84.8 (78 .. 92)", area(@r) > 78.0 && area(@r) < 92.0);
+
+    // a box with round corners at (2,2) 10 x 10, radius 4, on 14 x 14: the pixel (2,2) is outside the round corner (its centre is 4.95 from (6,6))
+    SoftCanvas rr;
+    rr.make(14, 14);
+    draw_rrect(@rr, 2.0, 2.0, 10.0, 10.0, 4.0, WHITE);
+    check_int("rrect: the middle (7,7)", rr.get(7, 7), WHITE);
+    check_int("rrect: the middle of the top side (7,2)", rr.get(7, 2), WHITE);
+    check_int("rrect: the middle of the left side (2,7)", rr.get(2, 7), WHITE);
+    check_int("rrect: the corner pixel (2,2) is cut", rr.get(2, 2), BLACK);
+    check_int("rrect: the corner pixel (11,11) is cut", rr.get(11, 11), BLACK);
+    check_int("rrect: the corner pixel (2,11) is cut", rr.get(2, 11), BLACK);
+    check_int("rrect: outside the box (1,7)", rr.get(1, 7), BLACK);
+    // area: 100 - (4 - pi) * 16 = 100 - 13.7 = 86.3
+    check_true("rrect: the lit area is about 100 - (4 - pi) * 16 = 86.3 (82 .. 92)", area(@rr) > 82.0 && area(@rr) < 92.0);
+    SoftCanvas r0;
+    r0.make(14, 14);
+    draw_rrect(@r0, 2.0, 2.0, 10.0, 10.0, 0.0, WHITE);
+    check_int("rrect with radius 0 is a plain box: the corner (2,2)", r0.get(2, 2), WHITE);
+    SoftCanvas rb;
+    rb.make(14, 14);
+    draw_rrect(@rb, 2.0, 2.0, 10.0, 6.0, 50.0, WHITE);
+    check_int("rrect with a radius that is too big is cut to half of the short side (3): the top left corner pixel is dark", rb.get(2, 2), BLACK);
+    check_int("rrect with a big radius: the middle is lit", rb.get(7, 5), WHITE);
+
+    // an arc: the lower half (0 to pi: sin is positive, y grows downwards) of the circle r 6 at (10,10), width 2
+    SoftCanvas a;
+    a.make(20, 20);
+    draw_arc(@a, 10.0, 10.0, 6.0, 0.0, draw_pi(), 2.0, WHITE);
+    check_true("arc: the bottom (10,16) is lit", (a.get(10, 16) & 255) > 128 || (a.get(10, 15) & 255) > 128);
+    check_int("arc: the top (10,4) is dark", a.get(10, 4), BLACK);
+    check_int("arc: the centre is dark", a.get(10, 10), BLACK);
+    check_true("arc: the right end (16,10) is lit", (a.get(16, 10) & 255) > 100 || (a.get(15, 10) & 255) > 100);
+    check_true("arc: the left end (4,10) is lit", (a.get(4, 10) & 255) > 100 || (a.get(5, 10) & 255) > 100);
+    check_int("arc: the upper half (10,5) is dark", a.get(10, 5), BLACK);
+    // length of a half circle r 6 = pi * 6 = 18.8 dots of a line 2 wide: area about 37.7 (the round joints add a little)
+    check_true("arc: the lit area is about 37.7 (30 .. 48)", area(@a) > 30.0 && area(@a) < 48.0);
+
+    // a bezier with the control points on the line y = 5: the curve is the straight line from (0,5) to (15,5)
+    SoftCanvas bz;
+    bz.make(16, 10);
+    draw_bezier(@bz, 0.0, 5.5, 5.0, 5.5, 10.0, 5.5, 15.0, 5.5, 1.0, WHITE);
+    check_true("bezier straight: the start (0,5) is lit", (bz.get(0, 5) & 255) > 100);
+    check_int("bezier straight: the middle (7,5)", bz.get(7, 5), WHITE);
+    check_int("bezier straight: the row above is dark (7,4)", bz.get(7, 4), BLACK);
+    check_int("bezier straight: the row below is dark (7,6)", bz.get(7, 6), BLACK);
+    // (0,0) (0,10) (10,10) (10,0): the middle t = 0.5 is x = 0.125*0 + 0.375*0 + 0.375*10 + 0.125*10 = 5, y = 0 + 3.75 + 3.75 + 0 = 7.5
+    SoftCanvas bc;
+    bc.make(12, 12);
+    draw_bezier(@bc, 0.0, 0.0, 0.0, 10.0, 10.0, 10.0, 10.0, 0.0, 2.0, WHITE);
+    check_true("bezier curve: the middle point (5, 7.5) is lit: pixel (5,7) or (4,7)", (bc.get(5, 7) & 255) > 128 || (bc.get(4, 7) & 255) > 128);
+    check_int("bezier curve: above the middle (5,2) is dark", bc.get(5, 2), BLACK);
+    check_true("bezier curve: the start (0,0) is lit", (bc.get(0, 0) & 255) > 100);
+    check_true("bezier curve: the end (10,0) is lit", (bc.get(10, 0) & 255) > 100 || (bc.get(9, 0) & 255) > 100);
+
+    // a polygon: the square (2,2) (8,2) (8,8) (2,8), opaque, area 36
+    alloc<double px>(4);
+    alloc<double py>(4);
+    px[0] = 2.0; px[1] = 8.0; px[2] = 8.0; px[3] = 2.0;
+    py[0] = 2.0; py[1] = 2.0; py[2] = 8.0; py[3] = 8.0;
+    SoftCanvas p;
+    p.make(10, 10);
+    draw_polygon(@p, px, py, 4, WHITE);
+    check_int("polygon: (3,5) inside, away from the seam", p.get(3, 5), WHITE);
+    check_int("polygon: (5,3) inside, away from the seam", p.get(5, 3), WHITE);
+    check_int("KNOWN BUG polygon: (7,7) is inside the square (whole dot) but is dim: the fan leaves a gap on the diagonal and at the right edge", p.get(7, 7), WHITE);
+    check_int("KNOWN BUG polygon: (7,5) is inside the square (whole dot) but is dim (170)", p.get(7, 5), WHITE);
+    check_int("KNOWN BUG polygon: (6,8) is outside the square but is lit (a triangle is turned out of the shape)", p.get(6, 8), BLACK);
+    check_int("polygon: (1,1) outside", p.get(1, 1), BLACK);
+    check_int("polygon: (8,8) outside", p.get(8, 8), BLACK);
+    check_true("polygon: the lit area is about 36 (34 .. 38)", area(@p) > 34.0 && area(@p) < 38.0);
+    alloc<double qx>(4);
+    alloc<double qy>(4);
+    qx[0] = 2.0; qx[1] = 2.0; qx[2] = 8.0; qx[3] = 8.0;          // the same square, the points the other way round
+    qy[0] = 2.0; qy[1] = 8.0; qy[2] = 8.0; qy[3] = 2.0;
+    SoftCanvas p2;
+    p2.make(10, 10);
+    draw_polygon(@p2, qx, qy, 4, WHITE);
+    check_int("polygon, the other way round: (3,5) inside", p2.get(3, 5), WHITE);
+    check_int("polygon, the other way round: (1,1) outside", p2.get(1, 1), BLACK);
+    check_true("polygon, the other way round: the same area (34 .. 38)", area(@p2) > 34.0 && area(@p2) < 38.0);
+    alloc<double tx>(3);
+    alloc<double ty>(3);
+    tx[0] = 1.0; tx[1] = 9.0; tx[2] = 1.0;
+    ty[0] = 1.0; ty[1] = 1.0; ty[2] = 9.0;
+    SoftCanvas p3;
+    p3.make(10, 10);
+    draw_polygon(@p3, tx, ty, 3, WHITE);
+    check_int("polygon of three points: (2,2) inside", p3.get(2, 2), WHITE);
+    check_int("polygon of three points: (8,8) outside", p3.get(8, 8), BLACK);
+    check_true("polygon of three points: the area is about 32 (30 .. 34)", area(@p3) > 30.0 && area(@p3) < 34.0);
+
+    // radial gradient: white in the middle, black at the border, radius 8 at (10,10) on 20 x 20
+    SoftCanvas gr;
+    gr.make(20, 20);
+    draw_gradient_radial(@gr, 10.0, 10.0, 8.0, WHITE, BLACK);
+    i64 c0 = gr.get(10, 10) & 255;
+    i64 c3 = gr.get(13, 10) & 255;
+    i64 c6 = gr.get(16, 10) & 255;
+    check_true("radial: the middle is the brightest and the border is darker (centre >= 3 away >= 6 away)", c0 >= c3 && c3 >= c6);
+    check_true("radial: the middle is bright (above 200)", c0 > 200);
+    check_true("radial: 6 away is dark (below 100)", c6 < 100);
+    check_int("radial: the corner (0,0) is untouched", gr.get(0, 0), BLACK);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
