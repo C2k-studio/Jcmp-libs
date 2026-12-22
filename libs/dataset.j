@@ -1,4 +1,4 @@
-// dataset 0.1.0 -- the table of numbers that a model learns from: read it from CSV, scale the columns, one-hot labels, mix and split the rows, cut it in batches.   #import <dataset>   (license: MPL-2.0)
+// dataset 0.1.0 -- the table of numbers that a model learns from: CSV, scaling, one-hot, mix and split, batches.   #import <dataset>   (license: MPL-2.0)
 //   using Dataset;   // the short form: then write the calls without Dataset::   (the full form Dataset::name(...) always works)
 //   A table is a double[] of rows * cols numbers, row by row (no struct: it goes to <xtorch> Tensor32::from_list(rows, cols, table) or to <kmeans> as it is).
 //   bool ok; i64 rows; i64 cols;  double[] x = Dataset::from_csv(text, true, @rows, @cols, @ok);     // a CSV of numbers (the first line is a header when true); ok false: a field is not a number

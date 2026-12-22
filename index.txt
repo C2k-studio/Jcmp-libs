@@ -14,13 +14,13 @@ canvas 0.9.191 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603
 cgate 0.6.7 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cgate.j 28a61bf8d24a568918a754ca1c91f7a6d5d344fec492a5eb8f22270dd534e23f
 cli 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cli.j bff3cd90a58f8a1889a7cec2d7f3d69a3087a3e6520ac956b56112da3b5e65b7
-collide 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/collide.j 1e29423c64c69ff8bc521fd8918646f54eda47f28ccf5c07d1f37e2e09e28e86
+collide 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/collide.j 79d54086f5eeaaaf357bc58d863bbf3cc8b0019c87ef527d24b853d5843c9c00
 complex 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/complex.j 7ae9a3fc6f62b4bdd4357eb12a22d5cf510cb666f42603d1c540f38c56e07820
 compute 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/compute.j fa15baf51f0f90b6f5ac3999cc2b08218fd718504c7aa994ee593143bf36dd7d
 console 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/console.j 8fdfcace9820e52690ed43c478df4156be99fa01a08fb6acabf7d48385706f9b
 cpuinfo 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/cpuinfo.j 6508310e625bd59652aeba75f0afc4dded5ed5f56e98bbd3c56daac3aeb3d3b8
 csvx 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/csvx.j f1eef711156a6681a43e6e51010b1bb0edffe200a14b2aca788d824872fea123
-dataset 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dataset.j 45fb60655160202263fb86f57b0a2f51d82f156cf81fb7f3cbf882e149d9b581
+dataset 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/dataset.j 8d235a69f05ef0ceac618659f49f1dcc0ff588583be8afbaf9ef2c5e5ce65677
 datetime 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/datetime.j d55a2b748566d9a0dae99b84ffb81fb4091f0bda7fbf92ce6b8e508382302f5d
 deflate 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/deflate.j 1fe14d5da1164822a8575c302b7ce662a6f0d49c1087fc8a0da3d0f55dafbc88
 detect 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/detect.j 525dc002e4e089ae48c19fa4c212bd4e83852564a3f011bc9a97fa3f8afb02fd
@@ -49,7 +49,7 @@ jobs 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jobs
 jpeg 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/jpeg.j 75a94765eff098a37a79bd2fa6dbc5496506b404874b34d2c8db8b8024e3fb3e
 kdf 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kdf.j d01ffa01a7ca0313ca33d7d31adebc107df346b8cb7fe321ade0f786fc700271
 keymap 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/keymap.j 5b1891ceb812bbc33f6d46c80826229a1ec7420c9e234bf62b9860be9c8fb6e3
-kmeans 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kmeans.j cc9ed0cb45e209baa10c41720072ba9d6c075bfea28587ae3edcae638f360f75
+kmeans 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kmeans.j 188b4de3a3d74fb675ccf978ace969acae622aa0b6759a7d459512963933f107
 kvstore 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/kvstore.j aeafa75d948568ceff57324dc1ccaaec418c5fda6ac36625a6d725bed1806148
 lists 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/lists.j 6528e3f708b2396c1dcaeb17ad77d09b33b61b2deb2d253147ff03f0cf99733d
 llama 0.2.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/llama.j f5d35ae08320456275f0ed789a2572edb7da3887f5064a35d4a3d952a9b37e59

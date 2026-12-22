@@ -6,7 +6,7 @@
 //   Collide::point_rect(px, py, rx, ry, rw, rh)   Collide::point_circle(px, py, cx, cy, r)         // a point is inside when it is on the left / top edge or inside; not on the right / bottom edge
 //   Collide::segment_rect(x0, y0, x1, y1, rx, ry, rw, rh)      // a line from (x0, y0) to (x1, y1) touches the box (also when it only crosses a corner, or lies inside)
 //   Collide::segments(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1)  // two segments cross or touch
-//   double t = Collide::ray_rect(ox, oy, dx, dy, rx, ry, rw, rh);   // a ray from (ox, oy) in the direction (dx, dy): the distance t (in lengths of (dx, dy)) where it enters the box, or -1.0 when it misses
+//   double t = Collide::ray_rect(ox, oy, dx, dy, rx, ry, rw, rh);   // a ray from (ox, oy) along (dx, dy): t (in lengths of (dx, dy)) where it enters the box, or -1.0 for a miss
 // All numbers are double. The y axis may point up or down: nothing here depends on it. A box with w or h of 0 or less is empty: it touches nothing. Cost: a few multiplications each.
 #import <stdlib>
 

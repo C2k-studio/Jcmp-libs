@@ -5,7 +5,7 @@
 //   m.labels[i] is the cluster of row i;  m.centers[c * cols + j] the middle of cluster c;  m.inertia the sum of the squared distances to the middles;  m.rounds how many rounds it took
 //   i64 c = m.predict_one(row);    i64[] cs = m.predict(more_x, more_rows);        // the nearest middle (the lowest cluster number on a tie)
 // The start is "farthest first": the first middle is row 0, each next one is the row that is farthest from the middles chosen so far (the lowest row on a tie): the same table always gives
-// the same answer, and two rows that are equal never start two clusters when another row is farther. The rounds stop when no row changes its cluster. A cluster that loses all its rows keeps its middle.
+// the same answer. The rounds stop when no row changes its cluster. A cluster that loses all its rows keeps its middle.
 // Cost: rows * k * cols for each round. The mistakes of the caller (k under 1 or over the rows, a table of the wrong size) stop the program with a message.
 #import <stdlib>
 
