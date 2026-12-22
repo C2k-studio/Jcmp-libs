@@ -1,0 +1,179 @@
+// the cases of geom. Every expected value is worked out by hand (the working is in the comment of the case); there is no other source for plain geometry.
+// The last block compares rect_hit and point_in_polygon with a second, simple way (a brute-force walk over the points of a half-step grid).
+// y grows downwards for the boxes (as the header says); the polygon area is the formula of the library: the sign is checked as the formula gives it (see "area").
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_near(String name, double got, double want) {
+    n_run += 1;
+    double d = got - want;
+    if d < 0.0 { d = 0.0 - d; }
+    if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; }
+}
+#import <geom>
+
+void fill(double^ v, double a, double b, double c, double d, double e, double f, double g, double h) {
+    v[0] = a; v[1] = b; v[2] = c; v[3] = d; v[4] = e; v[5] = f; v[6] = g; v[7] = h;
+}
+
+fnv main() {
+    check_near("dist 3-4-5", Geom::dist(0.0, 0.0, 3.0, 4.0), 5.0);
+    check_near("dist the same point", Geom::dist(2.0, 2.0, 2.0, 2.0), 0.0);
+    check_near("sqr", Geom::sqr(0.0 - 1.5), 2.25);
+
+    check_true("point in rect inside", Geom::point_in_rect(2.0, 2.0, 0.0, 0.0, 4.0, 4.0));
+    check_true("point on the corner counts", Geom::point_in_rect(4.0, 4.0, 0.0, 0.0, 4.0, 4.0));
+    check_true("point outside", !Geom::point_in_rect(4.1, 2.0, 0.0, 0.0, 4.0, 4.0));
+    check_true("point in circle: (3,4) on the circle of radius 5", Geom::point_in_circle(3.0, 4.0, 0.0, 0.0, 5.0));
+    check_true("point out of the circle of radius 4.99", !Geom::point_in_circle(3.0, 4.0, 0.0, 0.0, 4.99));
+
+    // boxes (x, y, w, h)
+    check_true("rect_hit overlap", Geom::rect_hit(0.0, 0.0, 4.0, 4.0, 3.0, 3.0, 4.0, 4.0));
+    check_true("rect_hit touching edges count", Geom::rect_hit(0.0, 0.0, 4.0, 4.0, 4.0, 0.0, 4.0, 4.0));
+    check_true("rect_hit apart on x", !Geom::rect_hit(0.0, 0.0, 4.0, 4.0, 4.5, 0.0, 4.0, 4.0));
+    check_true("rect_hit apart on y", !Geom::rect_hit(0.0, 0.0, 4.0, 4.0, 0.0, 5.0, 4.0, 4.0));
+    check_true("rect_hit one inside the other", Geom::rect_hit(0.0, 0.0, 10.0, 10.0, 2.0, 2.0, 1.0, 1.0));
+
+    check_true("circle_hit touching (distance 5 = 1 + 4)", Geom::circle_hit(0.0, 0.0, 1.0, 3.0, 4.0, 4.0));
+    check_true("circle_hit apart (1 + 3.99 < 5)", !Geom::circle_hit(0.0, 0.0, 1.0, 3.0, 4.0, 3.99));
+
+    // circle and box: box (1,1) to (3,3); the corner (1,1) is sqrt(2) = 1.414 from the centre (0,0)
+    check_true("circle_rect corner: r 1.5 hits", Geom::circle_rect(0.0, 0.0, 1.5, 1.0, 1.0, 2.0, 2.0));
+    check_true("circle_rect corner: r 1.4 misses", !Geom::circle_rect(0.0, 0.0, 1.4, 1.0, 1.0, 2.0, 2.0));
+    check_true("circle_rect side: box (3,0)-(5,2), r 3 touches at (3,0)", Geom::circle_rect(0.0, 0.0, 3.0, 3.0, 0.0, 2.0, 2.0));
+    check_true("circle_rect side: r 1 misses", !Geom::circle_rect(0.0, 0.0, 1.0, 3.0, 0.0, 2.0, 2.0));
+    check_true("circle_rect centre inside the box", Geom::circle_rect(2.0, 2.0, 0.1, 0.0, 0.0, 4.0, 4.0));
+
+    // rect_push: a = (0,0,4,4)
+    Push p = Geom::rect_push(0.0, 0.0, 4.0, 4.0, 3.0, 1.0, 4.0, 4.0);   // b = (3,1,4,4): left = 3 - 4 = -1, right = 7, up = 1 - 4 = -3, down = 5: x is shorter -> x = -1
+    check_true("rect_push x way: hit", p.hit);
+    check_near("rect_push x way: x = -1", p.x, 0.0 - 1.0);
+    check_near("rect_push x way: y = 0", p.y, 0.0);
+    p = Geom::rect_push(0.0, 0.0, 4.0, 4.0, 1.0, 3.0, 2.0, 4.0);       // b = (1,3,2,4): left = 1 - 4 = -3, right = 3, up = 3 - 4 = -1, down = 7: y is shorter -> y = -1
+    check_near("rect_push y way: x = 0", p.x, 0.0);
+    check_near("rect_push y way: y = -1", p.y, 0.0 - 1.0);
+    p = Geom::rect_push(0.0, 0.0, 4.0, 4.0, 10.0, 10.0, 1.0, 1.0);
+    check_true("rect_push apart: no hit", !p.hit);
+    check_near("rect_push apart: x 0", p.x, 0.0);
+    check_near("rect_push apart: y 0", p.y, 0.0);
+    p = Geom::rect_push(0.0, 0.0, 4.0, 4.0, 4.0, 0.0, 4.0, 4.0);       // touching: left = 4 - 4 = 0, so the move is 0
+    check_true("rect_push touching: hit, move 0", p.hit && p.x == 0.0 && p.y == 0.0);
+
+    // distance point-segment: the segment (0,0)-(10,0)
+    check_near("dist_point_segment side", Geom::dist_point_segment(5.0, 3.0, 0.0, 0.0, 10.0, 0.0), 3.0);
+    check_near("dist_point_segment before the start: (-3,4) -> 5", Geom::dist_point_segment(0.0 - 3.0, 4.0, 0.0, 0.0, 10.0, 0.0), 5.0);
+    check_near("dist_point_segment after the end: (13,4) -> 5", Geom::dist_point_segment(13.0, 4.0, 0.0, 0.0, 10.0, 0.0), 5.0);
+    check_near("dist_point_segment on the segment", Geom::dist_point_segment(7.0, 0.0, 0.0, 0.0, 10.0, 0.0), 0.0);
+    check_near("dist_point_segment of a segment that is one point: (5,6) to (2,2) = 5", Geom::dist_point_segment(5.0, 6.0, 2.0, 2.0, 2.0, 2.0), 5.0);
+
+    // segments
+    check_true("segments cross like an X", Geom::segments_hit(0.0, 0.0, 4.0, 4.0, 0.0, 4.0, 4.0, 0.0));
+    check_true("segments parallel", !Geom::segments_hit(0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 4.0, 1.0));
+    check_true("segments T: the end of one on the other", Geom::segments_hit(0.0, 0.0, 4.0, 0.0, 2.0, 0.0, 2.0, 3.0));
+    check_true("segments collinear overlap", Geom::segments_hit(0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 3.0, 0.0));
+    check_true("segments collinear apart", !Geom::segments_hit(0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 0.0));
+    check_true("segments end to end", Geom::segments_hit(0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 2.0, 0.0));
+    check_true("segments apart (x ranges 0..1 and 2..3)", !Geom::segments_hit(0.0, 0.0, 1.0, 1.0, 2.0, 0.0, 3.0, 5.0));
+    check_true("segments the lines cross but the segments stop short", !Geom::segments_hit(0.0, 0.0, 1.0, 1.0, 0.0, 4.0, 4.0, 0.0));
+    check_near("cross: (1,0) then (0,1) is +1 (left turn)", Geom::cross(0.0, 0.0, 1.0, 0.0, 0.0, 1.0), 1.0);
+
+    // ray against a box (10,0)-(14,10)
+    check_near("ray_rect straight: t = 10", Geom::ray_rect(0.0, 5.0, 1.0, 0.0, 10.0, 0.0, 4.0, 10.0), 10.0);
+    check_near("ray_rect direction of length 2: t = 5", Geom::ray_rect(0.0, 5.0, 2.0, 0.0, 10.0, 0.0, 4.0, 10.0), 5.0);
+    check_near("ray_rect starts inside: 0", Geom::ray_rect(11.0, 5.0, 1.0, 0.0, 10.0, 0.0, 4.0, 10.0), 0.0);
+    check_near("ray_rect passes above: -1", Geom::ray_rect(0.0, 20.0, 1.0, 0.0, 10.0, 0.0, 4.0, 10.0), 0.0 - 1.0);
+    check_near("ray_rect points away: -1", Geom::ray_rect(20.0, 5.0, 1.0, 0.0, 10.0, 0.0, 4.0, 10.0), 0.0 - 1.0);
+    check_near("ray_rect diagonal into the corner (2,2): t = 2", Geom::ray_rect(0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0), 2.0);
+    check_near("ray_rect diagonal passing the box (5,0)-(7,2): -1", Geom::ray_rect(0.0, 0.0, 1.0, 1.0, 5.0, 0.0, 2.0, 2.0), 0.0 - 1.0);
+    check_near("ray_rect vertical down: t = 3", Geom::ray_rect(12.0, 0.0 - 3.0, 0.0, 1.0, 10.0, 0.0, 4.0, 10.0), 3.0);
+
+    // ray against a circle (0,0) r 2
+    check_near("ray_circle straight: enters at x = -2, t = 3", Geom::ray_circle(0.0 - 5.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0), 3.0);
+    check_near("ray_circle direction of length 2: t = 1.5", Geom::ray_circle(0.0 - 5.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0), 1.5);
+    check_near("ray_circle tangent at y = 2: t = 5", Geom::ray_circle(0.0 - 5.0, 2.0, 1.0, 0.0, 0.0, 0.0, 2.0), 5.0);
+    check_near("ray_circle misses at y = 3: -1", Geom::ray_circle(0.0 - 5.0, 3.0, 1.0, 0.0, 0.0, 0.0, 2.0), 0.0 - 1.0);
+    check_near("ray_circle circle behind the start: -1", Geom::ray_circle(5.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0), 0.0 - 1.0);
+    check_near("ray_circle starts inside: 0", Geom::ray_circle(1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0), 0.0);
+    check_near("ray_circle no direction (0,0), outside: -1", Geom::ray_circle(0.0 - 5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0), 0.0 - 1.0);
+
+    // polygons. square (0,0) (4,0) (4,4) (0,4)
+    alloc<double sx>(8); fill(sx, 0.0, 4.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    alloc<double sy>(8); fill(sy, 0.0, 0.0, 4.0, 4.0, 0.0, 0.0, 0.0, 0.0);
+    check_true("polygon: inside the square", Geom::point_in_polygon(2.0, 2.0, sx, sy, 4));
+    check_true("polygon: right of the square", !Geom::point_in_polygon(5.0, 2.0, sx, sy, 4));
+    check_true("polygon: left of the square", !Geom::point_in_polygon(0.0 - 1.0, 2.0, sx, sy, 4));
+    check_true("polygon: above the square", !Geom::point_in_polygon(2.0, 5.0, sx, sy, 4));
+    check_true("polygon: no points is never inside", !Geom::point_in_polygon(2.0, 2.0, sx, sy, 0));
+    // area of the square by hand: terms (xj + xi)(yj - yi) for (j,i) = (3,0) 0, (0,1) (0+4)*0 = 0, (1,2) (4+4)*(0-4) = -32, (2,3) (4+0)*(4-4) = 0 -> -32 / 2 = -16
+    check_near("area of the square (the formula gives -16 for this order of points)", Geom::polygon_area(sx, sy, 4), 0.0 - 16.0);
+    alloc<double rx>(8); fill(rx, 0.0, 0.0, 4.0, 4.0, 0.0, 0.0, 0.0, 0.0);
+    alloc<double ry>(8); fill(ry, 0.0, 4.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    check_near("area of the square the other way round: +16", Geom::polygon_area(rx, ry, 4), 16.0);
+    // the triangle (0,0) (6,0) (0,6): base 6 x height 6 / 2 = 18
+    alloc<double tx>(8); fill(tx, 0.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    alloc<double ty>(8); fill(ty, 0.0, 0.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    check_near("area of a triangle: 18 (sign as the formula gives it: -18)", Geom::polygon_area(tx, ty, 3), 0.0 - 18.0);
+    check_near("area of no points: 0", Geom::polygon_area(tx, ty, 0), 0.0);
+    // an L shape (0,0) (4,0) (4,2) (2,2) (2,4) (0,4): area 4*2 + 2*2 = 12; the notch (3,3) is outside
+    alloc<double lx>(8); fill(lx, 0.0, 4.0, 4.0, 2.0, 2.0, 0.0, 0.0, 0.0);
+    alloc<double ly>(8); fill(ly, 0.0, 0.0, 2.0, 2.0, 4.0, 4.0, 0.0, 0.0);
+    check_true("L shape: (1,3) inside", Geom::point_in_polygon(1.0, 3.0, lx, ly, 6));
+    check_true("L shape: (3,1) inside", Geom::point_in_polygon(3.0, 1.0, lx, ly, 6));
+    check_true("L shape: (3,3) in the notch is outside", !Geom::point_in_polygon(3.0, 3.0, lx, ly, 6));
+    double ar = Geom::polygon_area(lx, ly, 6);
+    if ar < 0.0 { ar = 0.0 - ar; }
+    check_near("L shape area 12", ar, 12.0);
+    // a bow tie that crosses itself (0,0) (4,4) (4,0) (0,4): two triangles meet at (2,2)
+    alloc<double bx>(8); fill(bx, 0.0, 4.0, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    alloc<double by>(8); fill(by, 0.0, 4.0, 0.0, 4.0, 0.0, 0.0, 0.0, 0.0);
+    check_true("bow tie: (3,2) in the right triangle", Geom::point_in_polygon(3.0, 2.0, bx, by, 4));
+    check_true("bow tie: (1,2) in the left triangle", Geom::point_in_polygon(1.0, 2.0, bx, by, 4));
+    check_true("bow tie: (2,3) between the two is outside", !Geom::point_in_polygon(2.0, 3.0, bx, by, 4));
+    check_true("bow tie: (2,1) outside", !Geom::point_in_polygon(2.0, 1.0, bx, by, 4));
+
+    // property: boxes on a grid of whole numbers 0..5 (w, h 1..3), compared with a walk over the points of a half-step grid:
+    // two closed boxes share a point exactly when some point (i/2, j/2) lies in both (whole-number sides: the shared part is a whole-number box)
+    bool all_ok = true;
+    bool all_sym = true;
+    i64 cases = 0;
+    for k in 0..1296 {
+        double ax = (double)(k % 6);
+        double ay = (double)((k / 6) % 6);
+        double aw = (double)(1 + (k / 36) % 3);
+        double ah = (double)(1 + (k / 108) % 3);
+        double bxx = (double)((k * 7 + 1) % 6);
+        double byy = (double)((k * 5 + 2) % 6);
+        double bw = (double)(1 + (k / 3) % 3);
+        double bh = (double)(1 + (k / 9) % 3);
+        bool brute = false;
+        for gi in 0..21 {
+            for gj in 0..21 {
+                double qx = (double)gi * 0.5;
+                double qy = (double)gj * 0.5;
+                if Geom::point_in_rect(qx, qy, ax, ay, aw, ah) && Geom::point_in_rect(qx, qy, bxx, byy, bw, bh) { brute = true; }
+            }
+        }
+        if brute != Geom::rect_hit(ax, ay, aw, ah, bxx, byy, bw, bh) { all_ok = false; }
+        if Geom::rect_hit(ax, ay, aw, ah, bxx, byy, bw, bh) != Geom::rect_hit(bxx, byy, bw, bh, ax, ay, aw, ah) { all_sym = false; }
+        cases += 1;
+    }
+    check_true("property: rect_hit equals the brute-force walk (1296 pairs)", all_ok);
+    check_true("property: rect_hit is the same with a and b swapped (1296 pairs)", all_sym);
+    check_true("property: 1296 pairs were tried", cases == 1296);
+
+    // property: a point of the half-step grid is in the 4x4 square by point_in_polygon when it is strictly inside (the edge is not asked: the rule at the edge is not fixed)
+    bool poly_ok = true;
+    for gi in 0..21 {
+        for gj in 0..21 {
+            double qx = (double)gi * 0.5 - 2.5;
+            double qy = (double)gj * 0.5 - 2.5;
+            bool want = qx > 0.0 && qx < 4.0 && qy > 0.0 && qy < 4.0;
+            bool edge = qx == 0.0 || qx == 4.0 || qy == 0.0 || qy == 4.0;
+            if !edge && Geom::point_in_polygon(qx, qy, sx, sy, 4) != want { poly_ok = false; }
+        }
+    }
+    check_true("property: point_in_polygon of the square equals the plain test (441 points, edges left out)", poly_ok);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

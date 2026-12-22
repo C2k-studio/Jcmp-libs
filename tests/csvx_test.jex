@@ -1,0 +1,103 @@
+// the cases of csvx. Expected values: a separate Python program (reports/LB-2-1-csv_ref.py, run  python3 -I reports/LB-2-1-csv_ref.py ) feeds the same texts to the
+// Python csv module (default dialect, RFC 4180 rules, lineterminator '') and prints every "check" line of the two blocks below; the rules are those of RFC 4180
+// (quotes, commas and line breaks inside quotes, a doubled quote is one quote, CRLF or LF ends a row). A row is shown as <field><field>, rows are joined by ";",
+// a line break inside a field is shown as \n or \r. The last block is a property test: write then parse gives the fields back (many fields made by a counter).
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n  got  [" << got << "]\n  want [" << want << "]\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <csvx>
+
+String esc(String f) {
+    String o = "";
+    for i in 0..f.len {
+        if f[i] == '\n' { o += "\\n"; } else if f[i] == '\r' { o += "\\r"; } else { o.push(f[i]); }
+    }
+    return o;
+}
+String ser(String[][] rows) {
+    String o = "";
+    for r in 0..rows.len {
+        if r > 0 { o.push(';'); }
+        for c in 0..rows[r].len { o += "<" + esc(rows[r][c]) + ">"; }
+    }
+    return o;
+}
+String[] mk(i64 n, String a, String b, String c) {
+    String[] f = arr(4);
+    f.push(a + "");
+    if n > 1 { f.push(b + ""); }
+    if n > 2 { f.push(c + ""); }
+    return f;
+}
+String ser1(String[] row) {
+    String o = "";
+    for c in 0..row.len { o += "<" + esc(row[c]) + ">"; }
+    return o;
+}
+
+fnv main() {
+    check("parse: plain two rows", ser(csv_parse("a,b,c\n1,2,3\n")), "<a><b><c>;<1><2><3>");
+    check("parse: crlf", ser(csv_parse("a,b\r\nc,d\r\n")), "<a><b>;<c><d>");
+    check("parse: quoted comma", ser(csv_parse("a,\"b,c\",d\n")), "<a><b,c><d>");
+    check("parse: doubled quote", ser(csv_parse("a,\"say \"\"hi\"\"\",b\n")), "<a><say \"hi\"><b>");
+    check("parse: empty middle", ser(csv_parse("a,,c\n")), "<a><><c>");
+    check("parse: all empty", ser(csv_parse(",,\n")), "<><><>");
+    check("parse: newline in quotes", ser(csv_parse("a,\"line1\nline2\",b\n")), "<a><line1\\nline2><b>");
+    check("parse: crlf in quotes", ser(csv_parse("a,\"x\r\ny\"\n")), "<a><x\\r\\ny>");
+    check("parse: no final newline", ser(csv_parse("a,b\nc,d")), "<a><b>;<c><d>");
+    check("parse: empty quoted", ser(csv_parse("\"\",a\n")), "<><a>");
+    check("parse: trailing empty", ser(csv_parse("a,\n")), "<a><>");
+    check("parse: one quoted", ser(csv_parse("\"a\"\n")), "<a>");
+    check("parse: quote inside unquoted", ser(csv_parse("x,y\"z\n")), "<x><y\"z>");
+    check("parse: unterminated quote", ser(csv_parse("\"unterminated,a\nb")), "<unterminated,a\\nb>");
+    check("parse: empty text", ser(csv_parse("")), "");
+    check("parse: utf8", ser(csv_parse("é,ü\n")), "<é><ü>");
+    check("parse: text after closing quote", ser(csv_parse("a,\"b\"c\n")), "<a><bc>");
+    check("parse: space kept", ser(csv_parse(" a , b \n")), "< a >< b >");
+    check("parse: quoted quote only", ser(csv_parse("\"\"\"\"\n")), "<\">");
+    check("parse: three rows", ser(csv_parse("1\n2\n3\n")), "<1>;<2>;<3>");
+    check("write: <a><b><c>", csv_write_line(mk(3, "a", "b", "c")), "a,b,c");
+    check("write: <a,b><c>", csv_write_line(mk(2, "a,b", "c", "")), "\"a,b\",c");
+    check("write: <say \"hi\"><x>", csv_write_line(mk(2, "say \"hi\"", "x", "")), "\"say \"\"hi\"\"\",x");
+    check("write: <line1\\nline2>", csv_write_line(mk(1, "line1\nline2", "", "")), "\"line1\nline2\"");
+    check("write: <> KNOWN BUG (Python and the csv writers quote a lone empty field so that the line is not blank)", csv_write_line(mk(1, "", "", "")), "\"\"");
+    check("write: <><>", csv_write_line(mk(2, "", "", "")), ",");
+    check("write: <a><><c>", csv_write_line(mk(3, "a", "", "c")), "a,,c");
+    check("write: < a >< >", csv_write_line(mk(2, " a ", " ", "")), " a , ");
+    check("write: <é>", csv_write_line(mk(1, "é", "", "")), "é");
+    check("write: <\">", csv_write_line(mk(1, "\"", "", "")), "\"\"\"\"");
+    check("write: <\\r>", csv_write_line(mk(1, "\r", "", "")), "\"\r\"");
+    check("write: <a\\r\\nb>", csv_write_line(mk(1, "a\r\nb", "", "")), "\"a\r\nb\"");
+
+    // csv_parse_line: the first row only; an empty text is one empty field (header); a quoted field with a comma stays one field
+    check("parse_line: a,\"b,c\"", ser1((csv_parse_line("a,\"b,c\""))), "<a><b,c>");
+    check("parse_line: empty text is one empty field", ser1((csv_parse_line(""))), "<>");
+    check("parse_line: only the first row", ser1((csv_parse_line("a,b\nc,d\n"))), "<a><b>");
+
+    // property: write then parse gives the same fields. Fields are made from the pieces below by a counter (1 to 3 fields of 0 to 3 pieces).
+    String[] piece = arr(8);
+    piece.push("a"); piece.push(","); piece.push("\""); piece.push("\n"); piece.push("\r"); piece.push(" "); piece.push("é"); piece.push("");
+    bool round_ok = true;
+    i64 tried = 0;
+    for k in 0..4000 {
+        String[] f = arr(4);
+        i64 nf = 1 + k % 3;
+        i64 seed = k * 2654435761 % 4294967296;
+        for q in 0..nf {
+            String s = "";
+            i64 np = (seed >> (q * 3)) % 4;
+            for z in 0..np { s += piece[(seed >> (q * 7 + z * 3 + 5)) % 8]; }
+            f.push(s);
+        }
+        if nf == 1 && f[0].len == 0 { continue; }   // a lone empty field is a separate case (see the KNOWN BUG line)
+        String[] back = csv_parse_line(csv_write_line(f));
+        if back.len != f.len { round_ok = false; } else { for q in 0..f.len { if back[q] != f[q] { round_ok = false; } } }
+        tried += 1;
+    }
+    check_true("property: write then parse_line returns the same fields (3620 cases)", round_ok);
+    check_true("property: at least 3500 cases were tried (3620 when written)", tried >= 3500);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

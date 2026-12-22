@@ -1,0 +1,78 @@
+// the cases of noise. Expected values come from a separate Python program (scratch copy kept in reports/LB-2-1-noise_ref.py) that follows the hash of the
+// header: h = (x*374761393 + y*668265263 + seed*1274126177) & 0xFFFFFFFF; h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF; h ^= h >> 16; v = (h & 65535) / 65535;
+// fade t*t*(3-2t); the blend of the four corners; fbm = sum(amp*at) / sum(amp), amp halves and the point doubles each layer.
+//   python3 -I reports/LB-2-1-noise_ref.py     (prints every number below)
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, int got, int want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_near(String name, double got, double want) {
+    n_run += 1;
+    double d = got - want;
+    if d < 0.0 { d = 0.0 - d; }
+    if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; }
+}
+#import <noise>
+
+// the lattice value as a whole number 0 .. 65535 (so that it is compared exactly)
+i64 lat(Noise n, i64 x, i64 y) { return (i64)(n.lattice(x, y) * 65535.0 + 0.5); }
+
+fnv main() {
+    Noise n = Noise::make(42);
+    check_int("lattice seed 42 (0,0)", lat(n, 0, 0), 2912);
+    check_int("lattice seed 42 (1,0)", lat(n, 1, 0), 45412);
+    check_int("lattice seed 42 (0,1)", lat(n, 0, 1), 40309);
+    check_int("lattice seed 42 (2,5)", lat(n, 2, 5), 24189);
+    check_int("lattice seed 7 (3,-2) negative y", lat(Noise::make(7), 3, 0 - 2), 36440);
+    check_int("lattice seed 0 (-1,-1) negative x and y", lat(Noise::make(0), 0 - 1, 0 - 1), 48113);
+    check_int("make keeps the seed", n.seed, 42);
+
+    check_near("fade 0", Noise::fade(0.0), 0.0);
+    check_near("fade 1", Noise::fade(1.0), 1.0);
+    check_near("fade 0.5", Noise::fade(0.5), 0.5);
+    check_near("fade 0.25 = 3*0.0625 - 2*0.015625 (by hand)", Noise::fade(0.25), 0.15625);
+
+    check_near("at seed 42 (0.5,0.5)", n.at(0.5, 0.5), 0.452231632);
+    check_near("at seed 42 (0.25,0.75)", n.at(0.25, 0.75), 0.520836403);
+    check_near("at seed 1 (-0.3,2.6) negative x", Noise::make(1).at(0.0 - 0.3, 2.6), 0.594616837);
+    check_near("at seed 99 (10.1,-4.9)", Noise::make(99).at(10.1, 0.0 - 4.9), 0.716187602);
+    check_near("at on a whole point is the lattice value", n.at(3.0, 4.0), 0.827954528);
+    check_near("at (1,0) equals lattice (1,0)", n.at(1.0, 0.0), n.lattice(1, 0));
+    check_near("at1 seed 42 t=1.7 is at(1.7, 0.5)", n.at1(1.7), 0.306155123);
+
+    check_near("fbm 1 layer is at", n.fbm(0.5, 0.5, 1), 0.452231632);
+    check_near("fbm 4 layers seed 42 (0.5,0.5)", n.fbm(0.5, 0.5, 4), 0.426355383);
+    check_near("fbm 3 layers seed 5 (1.3,2.2)", Noise::make(5).fbm(1.3, 2.2, 3), 0.556365695);
+    double z = n.fbm(0.5, 0.5, 0);
+    check_true("fbm 0 layers is 0/0 (not a number: wrong input, kept as is)", z != z);
+
+    Noise a = Noise::make(5);
+    Noise b = Noise::make(5);
+    Noise c = Noise::make(6);
+    bool same = true;
+    bool differ = false;
+    bool inside = true;
+    bool inside_f = true;
+    bool smooth = true;
+    for i in 0..400 {
+        double x = (double)(i % 20) * 0.37 - 3.0;
+        double y = (double)(i / 20) * 0.53 - 4.0;
+        double v = a.at(x, y);
+        if v != b.at(x, y) { same = false; }
+        if v != c.at(x, y) { differ = true; }
+        if v < 0.0 || v > 1.0 { inside = false; }
+        double f = a.fbm(x, y, 4);
+        if f < 0.0 || f > 1.0 { inside_f = false; }
+        double step = a.at(x + 0.001, y) - v;
+        if step < 0.0 { step = 0.0 - step; }
+        if step > 0.01 { smooth = false; }   // the slope of the fade is at most 1.5, the corners differ by at most 1: 0.001 * 1.5 * 2 < 0.01
+    }
+    check_true("the same seed gives the same values (400 points)", same);
+    check_true("another seed gives other values", differ);
+    check_true("at stays in 0 .. 1 (400 points, negatives too)", inside);
+    check_true("fbm stays in 0 .. 1 (400 points)", inside_f);
+    check_true("a small step gives a small change (smooth, 400 points)", smooth);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

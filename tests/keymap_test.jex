@@ -1,0 +1,121 @@
+// the cases of keymap. The expected values are the table that the header promises: 257 up, 258 down, 259 right, 260 left (the header line "257 up 258 down 259 right 260 left"),
+// the names enter / esc / space / tab / backspace are the ASCII codes 10, 27, 32, 9, 127 (ASCII table: LF, ESC, SPACE, TAB, DEL), a letter or a digit is its ASCII code
+// ('a' = 97, 'Z' = 90, '5' = 53, 'q' = 113), the line form is "action = key, key" and an unknown word is counted, never bound.
+// The last block is a property test: for every printable key, text() then load() into a new map gives back the same action (a second, simple way: the same bindings read back).
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n  got  [" << got << "]\n  want [" << want << "]\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <keymap>
+
+fnv main() {
+    check_int("code up", KeyMap::code("up"), 257);
+    check_int("code down", KeyMap::code("down"), 258);
+    check_int("code right", KeyMap::code("right"), 259);
+    check_int("code left", KeyMap::code("left"), 260);
+    check_int("code enter", KeyMap::code("enter"), 10);
+    check_int("code esc", KeyMap::code("esc"), 27);
+    check_int("code space", KeyMap::code("space"), 32);
+    check_int("code tab", KeyMap::code("tab"), 9);
+    check_int("code backspace", KeyMap::code("backspace"), 127);
+    check_int("code a", KeyMap::code("a"), 97);
+    check_int("code Z", KeyMap::code("Z"), 90);
+    check_int("code 5", KeyMap::code("5"), 53);
+    check_int("code unknown word", KeyMap::code("jump"), 0 - 1);
+    check_int("code is case sensitive: UP", KeyMap::code("UP"), 0 - 1);
+    check_int("code empty text", KeyMap::code(""), 0 - 1);
+
+    check("name_of 257", KeyMap::name_of(257), "up");
+    check("name_of 258", KeyMap::name_of(258), "down");
+    check("name_of 259", KeyMap::name_of(259), "right");
+    check("name_of 260", KeyMap::name_of(260), "left");
+    check("name_of 10", KeyMap::name_of(10), "enter");
+    check("name_of 27", KeyMap::name_of(27), "esc");
+    check("name_of 32", KeyMap::name_of(32), "space");
+    check("name_of 9", KeyMap::name_of(9), "tab");
+    check("name_of 127", KeyMap::name_of(127), "backspace");
+    check("name_of 113", KeyMap::name_of(113), "q");
+
+    KeyMap k = KeyMap::make();
+    check("a new map does nothing", k.action(97), "");
+    k.bind("left", 97);
+    k.bind("left", 260);
+    k.bind("quit", 113);
+    check("bind a letter", k.action(97), "left");
+    check("bind an arrow", k.action(260), "left");
+    check("bind quit", k.action(113), "quit");
+    check("a key that is not bound", k.action(1), "");
+    check_true("is: true for the bound action", k.is("quit", 113));
+    check_true("is: false for another action", !k.is("left", 113));
+    check_true("is: false for a key that is not bound", !k.is("left", 1));
+    k.bind("quit", 97);
+    check("binding a key again moves it", k.action(97), "quit");
+    check_true("the old action lost that key", !k.is("left", 97));
+    check("the other key of the old action stays", k.action(260), "left");
+
+    KeyMap m = KeyMap::make();
+    check_int("load the header example: no bad word", m.load("left = a, left\nquit = q, esc\n"), 0);
+    check("load: a", m.action(97), "left");
+    check("load: left", m.action(260), "left");
+    check("load: q", m.action(113), "quit");
+    check("load: esc", m.action(27), "quit");
+    check("text of the header example", m.text(), "left = a, left\nquit = q, esc\n");
+
+    KeyMap u = KeyMap::make();
+    check_int("load: one unknown word is counted", u.load("jump = x, wibble,\nthis line has no equals sign\n\n  fire  =  space  \n"), 1);
+    check("load: the good key of that line is bound", u.action(120), "jump");
+    check("load: spaces round the names are cut", u.action(32), "fire");
+    check_int("load: an empty text binds nothing and counts 0", KeyMap::make().load(""), 0);
+    check_int("load: two unknown words count 2", KeyMap::make().load("a = foo, bar\n"), 2);
+    KeyMap v = KeyMap::make();
+    v.bind("old", 97);
+    v.load("new = a\n");
+    check("load over a bound key moves it", v.action(97), "new");
+
+    KeyMap t = KeyMap::make();
+    t.bind("left", 97);
+    t.bind("quit", 113);
+    t.bind("left", 260);
+    check("text groups the keys of one action in the order of first use", t.text(), "left = a, left\nquit = q\n");
+    check("text of an empty map", KeyMap::make().text(), "");
+
+    // property: every printable key (33 .. 126) and the named ones keep their name through code(name_of(key)); the comma is the one that does not (see below)
+    bool names_ok = true;
+    for key in 33..127 { if KeyMap::code(KeyMap::name_of(key)) != key { names_ok = false; } }
+    check_true("property: code(name_of(key)) = key for 33 .. 126 (94 keys)", names_ok);
+    bool named_ok = true;
+    i64[] named = arr(10);
+    named.push(257); named.push(258); named.push(259); named.push(260); named.push(10); named.push(27); named.push(32); named.push(9); named.push(127);
+    for q in 0..named.len { if KeyMap::code(KeyMap::name_of(named[q])) != named[q] { named_ok = false; } }
+    check_true("property: code(name_of(key)) = key for the nine named keys", named_ok);
+
+    // property: bind many keys to three actions by a counter, save with text(), load into a new map: every key gives the same action (the comma is left out: KNOWN BUG case below)
+    KeyMap big = KeyMap::make();
+    String[] act = arr(4);
+    act.push("a1"); act.push("b2"); act.push("c3");
+    i64 bound = 0;
+    for key in 33..127 {
+        if key == 44 { continue; }
+        big.bind(act[key % 3], key);
+        bound += 1;
+    }
+    big.bind("a1", 257);
+    big.bind("b2", 27);
+    KeyMap back = KeyMap::make();
+    check_int("property: the saved text loads with no bad word", back.load(big.text()), 0);
+    bool same = true;
+    for key in 0..300 { if back.action(key) != big.action(key) { same = false; } }
+    check_true("property: text() then load() gives the same action for keys 0 .. 299 (93 printable keys and two named)", same);
+    check_int("property: 93 printable keys were bound", bound, 93);
+
+    // the comma as a key: text() writes "x = ," and load() splits on the comma, so the key is lost
+    KeyMap c = KeyMap::make();
+    c.bind("x", 44);
+    KeyMap c2 = KeyMap::make();
+    c2.load(c.text());
+    check("KNOWN BUG a key that is the comma does not survive text() then load()", c2.action(44), "x");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
