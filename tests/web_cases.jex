@@ -1,0 +1,186 @@
+// the cases of web (Web::request, get, post_json, post_form, url_encode), run by tests/web_test.sh against the fake server tools/web_fake.py on 127.0.0.1 (the port is the first argument;
+// no real network). Expected values come from the HTTP rules (RFC 9110, RFC 9112): the line of the request, the Host header (host:port), Content-Length of a body, the redirect codes
+// (301 302 303 turn a POST into a GET without a body; 307 308 keep the method and the body), the chunked coding of the body. The fake server writes down what it saw on the wire, so each
+// case compares the library's request with what the standard says it must look like. url_encode is compared with Python urllib.parse.quote_from_bytes(safe="-_.~") (the lines of the list).
+#import <stdlib>
+#import <web>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String base;
+
+// the value of a line "key=value" of the answer of /echo (the body is the last item: it may hold more lines)
+String field(String body, String key) {
+    String[] ls = body.split("\n");
+    for i in 0..ls.len {
+        if ls[i].starts_with(key + "=") { return ls[i].slice(key.len + 1, ls[i].len) + ""; }
+    }
+    return "<missing " + key + ">";
+}
+// one request: the answer, or a failure that is reported by the case
+HttpResponse ask(String method, String path, String headers, String body, bool^ ok) {
+    HttpResponse none;
+    none.status = 0; none.head = ""; none.body = "";
+    Result<HttpResponse, Error> r = Web::request(method, base + path, headers, body);
+    switch r {
+        Result::Ok(x): { }
+        Result::Err(e): { jout << "FAIL " << method << " " << path << " error " << e.message << "\n"; n_bad += 1; ok[0] = false; return none; }
+    }
+    ok[0] = true;
+    return r.unwrap();
+}
+String why(String method, String url) {
+    Result<HttpResponse, Error> r = Web::request(method, url, "", "");
+    switch r {
+        Result::Ok(x): { return "<no error: status " + stg(x.status) + ">"; }
+        Result::Err(e): { return e.message + ""; }
+    }
+    return "";
+}
+
+fnv main() {
+    String[] a = Env::args();
+    String port = a[1];
+    base = "http://127.0.0.1:" + port;
+    bool ok = false;
+
+    // ---- the request on the wire
+    HttpResponse r = ask("GET", "/echo?x=1&y=two", "", "", @ok);
+    check_int("GET: status 200", r.status, 200);
+    check_text("GET: the method", field(r.body, "method"), "GET");
+    check_text("GET: the path with its query", field(r.body, "path"), "/echo?x=1&y=two");
+    check_text("GET: Host is host:port", field(r.body, "host"), "127.0.0.1:" + port);
+    check_text("GET: the user agent", field(r.body, "ua"), "j2k-web");
+    check_text("GET: no Content-Length without a body", field(r.body, "clen"), "");
+    check_text("GET: no body", field(r.body, "body"), "");
+    r = ask("POST", "/echo", "Authorization: Bearer KEY", "{\"a\":1}", @ok);
+    check_text("POST: the method", field(r.body, "method"), "POST");
+    check_text("POST: a header of the caller", field(r.body, "auth"), "Bearer KEY");
+    check_text("POST: Content-Length is the length of the body (7)", field(r.body, "clen"), "7");
+    check_text("POST: the body", field(r.body, "body"), "{\"a\":1}");
+    r = ask("POST", "/echo", "", "", @ok);
+    check_text("POST without a body: Content-Length 0", field(r.body, "clen"), "0");
+    r = ask("PUT", "/echo", "X-Extra: 1\r\nAuthorization: x", "data", @ok);
+    check_text("PUT: the method", field(r.body, "method"), "PUT");
+    check_text("PUT: two headers of the caller (first)", field(r.body, "extra"), "1");
+    check_text("PUT: two headers of the caller (second)", field(r.body, "auth"), "x");
+    check_text("PUT: Content-Length 4", field(r.body, "clen"), "4");
+    r = ask("PATCH", "/echo", "", "pp", @ok);
+    check_text("PATCH: Content-Length 2", field(r.body, "clen"), "2");
+    r = ask("DELETE", "/echo", "", "", @ok);
+    check_text("DELETE: the method", field(r.body, "method"), "DELETE");
+    check_text("DELETE without a body: no Content-Length", field(r.body, "clen"), "");
+    r = ask("HEAD", "/echo", "", "", @ok);
+    check_int("HEAD: status 200", r.status, 200);
+    check_text("HEAD: no body comes", r.body, "");
+    r = ask("GET", "/echo", "", "", @ok);
+    check_true("the head of the answer holds the other header lines", r.head.contains("Content-Type: text/plain"));
+    r = ask("POST", "/echo", "", "hé", @ok);
+    check_text("a UTF-8 body: Content-Length counts bytes (h + 2 bytes = 3)", field(r.body, "clen"), "3");
+
+    // ---- get, post_json, post_form
+    Result<HttpResponse, Error> g = Web::get(base + "/echo?g=1", "X-Extra: g");
+    HttpResponse gr = g.unwrap();
+    check_text("get: the method", field(gr.body, "method"), "GET");
+    check_text("get: the header", field(gr.body, "extra"), "g");
+    Result<HttpResponse, Error> pj = Web::post_json(base + "/echo", "Authorization: t", "{\"k\":[1,2]}");
+    HttpResponse pr = pj.unwrap();
+    check_text("post_json: the method", field(pr.body, "method"), "POST");
+    check_text("post_json: the content type", field(pr.body, "ctype"), "application/json");
+    check_text("post_json: the caller's header too", field(pr.body, "auth"), "t");
+    check_text("post_json: Content-Length of {\"k\":[1,2]} is 11", field(pr.body, "clen"), "11");
+    check_text("post_json: the body", field(pr.body, "body"), "{\"k\":[1,2]}");
+    Result<HttpResponse, Error> pj2 = Web::post_json(base + "/echo", "", "{}");
+    HttpResponse pr2 = pj2.unwrap();
+    check_text("post_json without headers: the content type is still set", field(pr2.body, "ctype"), "application/json");
+    Result<HttpResponse, Error> pf = Web::post_form(base + "/echo", "", "a=1&b=2");
+    HttpResponse pfr = pf.unwrap();
+    check_text("post_form: the content type", field(pfr.body, "ctype"), "application/x-www-form-urlencoded");
+    check_text("post_form: Content-Length 7", field(pfr.body, "clen"), "7");
+    check_text("post_form: the body", field(pfr.body, "body"), "a=1&b=2");
+
+    // ---- statuses of 400 and more are answers, not errors
+    r = ask("GET", "/status/404", "", "", @ok);
+    check_int("404 is an answer", r.status, 404);
+    check_text("404: the body", r.body, "status 404");
+    r = ask("GET", "/status/500", "", "", @ok);
+    check_int("500 is an answer", r.status, 500);
+    r = ask("GET", "/status/204", "", "", @ok);
+    check_int("204", r.status, 204);
+    r = ask("GET", "/status/201", "", "", @ok);
+    check_int("201", r.status, 201);
+    r = ask("GET", "/json404", "", "", @ok);
+    check_int("a 404 with a JSON body: status", r.status, 404);
+    check_text("a 404 with a JSON body: the text of the API is in the body", r.body, "{\"error\":\"not here\"}");
+
+    // ---- redirects
+    r = ask("GET", "/redir/302", "", "", @ok);
+    check_int("302 on GET is followed to the echo", r.status, 200);
+    check_text("the followed path (relative Location)", field(r.body, "path"), "/echo?r=302");
+    r = ask("POST", "/redir/302", "", "payload", @ok);
+    check_text("302 on POST: the second request is a GET", field(r.body, "method"), "GET");
+    check_text("302 on POST: without the body", field(r.body, "body"), "");
+    r = ask("POST", "/redir/301", "", "payload", @ok);
+    check_text("301 on POST: GET", field(r.body, "method"), "GET");
+    r = ask("POST", "/redir/303", "", "payload", @ok);
+    check_text("303 on POST: GET", field(r.body, "method"), "GET");
+    r = ask("POST", "/redir/307", "", "payload", @ok);
+    check_text("307 on POST: the method is kept", field(r.body, "method"), "POST");
+    check_text("307 on POST: the body is kept", field(r.body, "body"), "payload");
+    r = ask("POST", "/redir/308", "", "payload", @ok);
+    check_text("308 on POST: the method is kept", field(r.body, "method"), "POST");
+    check_text("308 on POST: the body is kept", field(r.body, "body"), "payload");
+    r = ask("PUT", "/redir/302", "", "payload", @ok);
+    check_text("302 on PUT: GET", field(r.body, "method"), "GET");
+    r = ask("HEAD", "/redir/302", "", "", @ok);
+    check_int("302 on HEAD: followed", r.status, 200);
+    r = ask("GET", "/redirabs", "", "", @ok);
+    check_text("an absolute Location is followed", field(r.body, "path"), "/echo?r=abs");
+    r = ask("GET", "/redir/302", "X-Extra: kept", "", @ok);
+    check_text("the headers of the caller go to the followed request", field(r.body, "extra"), "kept");
+    check_text("a redirect loop stops", why("GET", base + "/loop"), "too many redirects");
+    r = ask("GET", "/noloc", "", "", @ok);
+    check_int("a 302 with no Location is returned as it is", r.status, 302);
+    check_text("and its body is there", r.body, "no location");
+
+    // ---- chunked and the header of the answer
+    r = ask("GET", "/chunked", "", "", @ok);
+    check_text("a chunked body is put together", r.body, "Hello, chunked world");
+    check_text("a damaged chunk is an error (the url in the message)", why("GET", base + "/badchunk"), "the chunks of " + base + "/badchunk are damaged");
+    r = ask("GET", "/multi", "", "", @ok);
+    check_text("header(x-custom)", r.header("x-custom"), "Value One");
+    check_text("header(X-CUSTOM) is the same (names are not case sensitive)", r.header("X-CUSTOM"), "Value One");
+    check_text("header(content-type)", r.header("content-type"), "Text/Plain; charset=utf-8");
+    check_text("a header that is not there", r.header("x-none"), "");
+    check_text("a header sent in lower case", r.header("X-Lower"), "low");
+    r = ask("GET", "/big", "", "", @ok);
+    check_int("a body of 100000 bytes", r.body.len, 100000);
+    check_int("and it is all 'a'", r.body[0] + r.body[99999] - 2 * 'a', 0);
+
+    // ---- bad answers and bad addresses
+    check_text("an answer that is not HTTP", why("GET", base + "/garbage"), "the answer of 127.0.0.1 is not HTTP");
+    check_text("an answer with no end of the header", why("GET", base + "/nohead"), "the answer of 127.0.0.1 has no header");
+    check_text("ftp is not accepted", why("GET", "ftp://example.org/x"), "not an http or https address: ftp://example.org/x");
+    check_text("no scheme", why("GET", "example.org/x"), "not an http or https address: example.org/x");
+    check_text("no host", why("GET", "http:///x"), "no host in http:///x");
+    check_text("a port that is not a number", why("GET", "http://127.0.0.1:12x/"), "bad port in http://127.0.0.1:12x/");
+    String refused = why("GET", "http://127.0.0.1:1/");
+    check_true("a connection that is refused is an error with a reason", refused.len > 0 && !refused.starts_with("<no error"));
+
+    // ---- url_encode against Python
+    String[] lines = unhex("200a3631363236333264356632653765353835393561333033313339206162632d5f2e7e58595a3031390a3631323036322061253230620a63336139202543332541390a36313236363233643633206125323662253344630a3331333033303235203130302532350a653062383831202545302542382538310a326633663233356235643430323132343237323832393261326232633362202532462533462532332535422535442534302532312532342532372532382532392532412532422532432533420a36633639366536353061363237323635363136623039373436313632206c696e65253041627265616b2530397461620a30303766666620253030253746254646").split("\n");
+    for i in 0..lines.len {
+        String[] f = lines[i].split(" ");
+        String input = "";
+        if f[0] != "" { input = unhex(f[0]); }
+        String want = "";
+        if f.len > 1 { want = f[1] + ""; }
+        check_text("url_encode #" + stg(i), Web::url_encode(input), want);
+    }
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
