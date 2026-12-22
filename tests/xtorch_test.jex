@@ -1,0 +1,483 @@
+// the cases of xtorch (Tensor, Tensor32, Graph with its operations and AdamW / clip / sgd, Sched::cosine, nt_exp, nt_tanh). Expected values come from outside the library:
+//   * numpy (python3 -I tests/lb2b10_xtorch_gen.py) computes in double precision the forward values of every operation of the graph (matmul, add, mul, relu, tanh, sigmoid, gelu, silu, layer_norm,
+//     rms_norm, causal attention, conv2d with strides and padding, maxpool, embed), the sums of products of 11 sizes (they cross the 4 x 8 blocks of the micro-kernel and the thread threshold),
+//     softmax, softmax_ce, mse, exp and tanh; the inputs are made by the generator of numbers below (an LCG written in both languages);
+//   * the gradient of every operation is checked against a numerical derivative made here by moving one input number up and down (central difference): a second way that does not use the formulas
+//     of the backward pass;
+//   * AdamW with a constant gradient moves a weight by exactly lr each step (the bias-corrected steps are 1 * lr: worked by hand: 1 -> 0.9 -> 0.8), clip scales gradients to the given norm
+//     (3, 4 -> norm 5 -> times 0.2), Sched::cosine by its formula at the points 0, half and end.
+#import <stdlib>
+#import <xtorch>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want, double tol) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > tol { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+// relative with a floor of 1: |got - want| <= tol * (1 + |want|)
+void check_rel(String name, double got, double want, double tol) { double w = want; if w < 0.0 { w = 0.0 - w; } check_dbl(name, got, want, tol * (1.0 + w)); }
+
+// the numbers of the generator (the same LCG as the Python of the generator)
+Tensor32 lcg(i64 rows, i64 cols, i64 seed, double scale) {
+    Tensor32 t = Tensor32::zeros(rows, cols);
+    i64 s = seed;
+    for i in 0..rows * cols {
+        s = (s * 1103515245 + 12345) & 2147483647;
+        t.d[i] = (float)(((double)((s >> 8) % 2001) / 1000.0 - 1.0) * scale);
+    }
+    return t;
+}
+
+Graph G;
+// lists written as text: "1,2,3"
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { r.push(p[i].to_int()); } return r; }
+double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { r.push(p[i].trim().to_double()); } return r; }
+// the inputs of a case: a, b, c as parameters of the graph; ints are the settings of the operation
+i64[] ids_of(i64[] ints) { i64[] r = arr(8); for i in 0..ints.len { r.push(ints[i]); } return r; }
+Tensor32 input_a(i64 op, i64[] sh, i64[] sd, i64[] ints) {
+    double sc = 1.0;
+    if op >= 4 && op <= 9 { sc = (double)ints[0] / 1000.0; }
+    return lcg(sh[0], sh[1], sd[0], sc);
+}
+Tensor32 input_b(i64 op, i64[] sh, i64[] sd, i64[] ints) {
+    Tensor32 t = lcg(sh[2], sh[3], sd[1], 1.0);
+    if op == 8 || op == 9 { for i in 0..t.d.len { t.d[i] = t.d[i] + (float)((double)ints[1] / 1000.0); } }
+    return t;
+}
+Tensor32 input_c(i64 op, i64[] sh, i64[] sd, i64[] ints) { return lcg(sh[4], sh[5], sd[2], 1.0); }
+
+// builds the node of the operation in G from the tensors a, b, c (as new parameters); returns the output node, and the numbers of the parameters in pn[0..2]
+i64 build(i64 op, Tensor32 a, Tensor32 b, Tensor32 c, i64[] ints, i64[] pn) {
+    pn[0] = G.param(a);
+    pn[1] = G.param(b);
+    pn[2] = G.param(c);
+    if op == 0 { return G.matmul(pn[0], pn[1]); }
+    if op == 1 { return G.add(pn[0], pn[1]); }
+    if op == 2 { return G.mul(pn[0], pn[1]); }
+    if op == 3 { return G.relu(pn[0]); }
+    if op == 4 { return G.tanh(pn[0]); }
+    if op == 5 { return G.sigmoid(pn[0]); }
+    if op == 6 { return G.gelu(pn[0]); }
+    if op == 7 { return G.silu(pn[0]); }
+    if op == 8 { return G.layer_norm(pn[0], pn[1], pn[2]); }
+    if op == 9 { return G.rms_norm(pn[0], pn[1]); }
+    if op == 10 { return G.attention(pn[0], pn[1], pn[2], ints[0]); }
+    if op == 11 { return G.conv2d(pn[0], pn[1], pn[2], ints[0], ints[1], ints[2], ints[3], ints[4], ints[5], ints[6]); }
+    if op == 12 { return G.maxpool(pn[0], ints[0], ints[1], ints[2], ints[3]); }
+    i64[] ids = ids_of(ints);
+    return G.embed(pn[0], ids);
+}
+Tensor32 fresh_graph() { return Tensor32::zeros(1, 1); }
+// is the parameter number i of this operation an input that matters (used by the operation)?
+bool used(i64 op, i64 i) {
+    if op == 0 || op == 1 || op == 2 { return i < 2; }
+    if op >= 3 && op <= 7 { return i == 0; }
+    if op == 8 { return true; }
+    if op == 9 { return i < 2; }
+    if op == 10 { return true; }
+    if op == 11 { return true; }
+    return i == 0;
+}
+
+void forward_case(String name, i64 op, String sh_s, String sd_s, String ints_s, String want_s) {
+    i64[] sh = il(sh_s);
+    i64[] sd = il(sd_s);
+    i64[] ints = il(ints_s);
+    double[] want = dl(want_s);
+    G = Graph::make();
+    i64[] pn = arr(4);
+    pn.push(0); pn.push(0); pn.push(0);
+    i64 y = build(op, input_a(op, sh, sd, ints), input_b(op, sh, sd, ints), input_c(op, sh, sd, ints), ints, pn);
+    Tensor32 v = G.value(y);
+    check_int(name + ": number of values", v.d.len, want.len);
+    i64 bad = 0;
+    double worst = 0.0;
+    for i in 0..want.len {
+        if i < v.d.len {
+            double d = (double)v.d[i] - want[i];
+            if d < 0.0 { d = 0.0 - d; }
+            double w = want[i];
+            if w < 0.0 { w = 0.0 - w; }
+            double r = d / (1.0 + w);
+            if r > worst { worst = r; }
+            if r > 0.0003 { bad += 1; }
+        }
+    }
+    check_int(name + ": values that differ from numpy by more than 3e-4 (relative, worst " + stg((i64)(worst * 1000000.0)) + "e-6)", bad, 0);
+}
+
+// the loss of a case with the inputs a, b, c: the mean squared error of the output against a fixed target
+double loss_of(i64 op, Tensor32 a, Tensor32 b, Tensor32 c, i64[] ints, double[] tgt, bool with_grad, Tensor32[] grads) {
+    G = Graph::make();
+    i64[] pn = arr(4);
+    pn.push(0); pn.push(0); pn.push(0);
+    i64 y = build(op, a, b, c, ints, pn);
+    Tensor32 t = Tensor32::zeros(1, G.value(y).d.len);
+    for i in 0..t.d.len { t.d[i] = (float)tgt[i]; }
+    i64 l = G.mse(y, t);
+    double v = (double)G.value(l).d[0];
+    if with_grad {
+        G.backward(l);
+        for k in 0..3 { grads.push(G.gradient(pn[k]).copy()); }
+    }
+    return v;
+}
+Tensor32 bump(Tensor32 t, i64 i, double h) { Tensor32 r = t.copy(); r.d[i] = r.d[i] + (float)h; return r; }
+
+void grad_case(String name, i64 op, String sh_s, String sd_s, String ints_s) {
+    i64[] sh = il(sh_s);
+    i64[] sd = il(sd_s);
+    i64[] ints = il(ints_s);
+    Tensor32 a = input_a(op, sh, sd, ints);
+    Tensor32 b = input_b(op, sh, sd, ints);
+    Tensor32 c = input_c(op, sh, sd, ints);
+    // the target: the output moved by a fixed amount (so the loss is not 0)
+    G = Graph::make();
+    i64[] pn0 = arr(4);
+    pn0.push(0); pn0.push(0); pn0.push(0);
+    i64 y0 = build(op, a, b, c, ints, pn0);
+    i64 n = G.value(y0).d.len;
+    double[] tgt = arr(n + 1);
+    for i in 0..n { tgt.push((double)G.value(y0).d[i] + 0.3 * (double)((i * 7) % 5 - 2)); }
+    Tensor32[] gr = arr(4);
+    double base = loss_of(op, a, b, c, ints, tgt, true, gr);
+    check_true(name + ": the loss is not 0 (" + stg(base) + ")", base > 0.0001);
+    double h = 0.005;
+    i64 bad = 0;
+    i64 tested = 0;
+    for p in 0..3 {
+        if !used(op, p) { continue; }
+        Tensor32 src = a;
+        if p == 1 { src = b; }
+        if p == 2 { src = c; }
+        i64 len = src.d.len;
+        i64 want = 10;
+        if len < want { want = len; }
+        for k in 0..want {
+            i64 idx = (k * 7 + p) % len;
+            double lp = 0.0;
+            double lm = 0.0;
+            Tensor32[] none = arr(1);
+            if p == 0 { lp = loss_of(op, bump(a, idx, h), b, c, ints, tgt, false, none); lm = loss_of(op, bump(a, idx, 0.0 - h), b, c, ints, tgt, false, none); }
+            if p == 1 { lp = loss_of(op, a, bump(b, idx, h), c, ints, tgt, false, none); lm = loss_of(op, a, bump(b, idx, 0.0 - h), c, ints, tgt, false, none); }
+            if p == 2 { lp = loss_of(op, a, b, bump(c, idx, h), ints, tgt, false, none); lm = loss_of(op, a, b, bump(c, idx, 0.0 - h), ints, tgt, false, none); }
+            double num = (lp - lm) / (2.0 * h);
+            double ana = 0.0;
+            if gr[p].d.len == len { ana = (double)gr[p].d[idx]; }
+            double diff = ana - num;
+            if diff < 0.0 { diff = 0.0 - diff; }
+            double mag = num;
+            if mag < 0.0 { mag = 0.0 - mag; }
+            tested += 1;
+            if diff > 0.03 * mag + 0.003 { bad += 1; jout << "  " << name << " input " << p << " number " << idx << ": analytic " << ana << " numeric " << num << "\n"; }
+        }
+    }
+    check_true(name + ": " + stg(tested) + " gradient numbers were checked", tested > 0);
+    check_int(name + ": gradients that differ from the numerical derivative", bad, 0);
+}
+
+void product_case(i64 m, i64 k, i64 n, double sum, double sumsq, double c00, double clast) {
+    Tensor32 a = lcg(m, k, 100 + m, 1.0);
+    Tensor32 b = lcg(k, n, 200 + n, 1.0);
+    String label = "product " + stg(m) + "x" + stg(k) + "x" + stg(n);
+    Tensor32 c = a.matmul(b);
+    double s = 0.0;
+    double sq = 0.0;
+    for i in 0..c.d.len { s += (double)c.d[i]; sq += (double)c.d[i] * (double)c.d[i]; }
+    check_int(label + ": Tensor32 rows", c.rows(), m);
+    check_int(label + ": Tensor32 cols", c.cols(), n);
+    check_rel(label + ": Tensor32 sum", s, sum, 0.0001 * (1.0 + (double)(k)));
+    check_rel(label + ": Tensor32 sum of squares", sq, sumsq, 0.0001 * (1.0 + (double)(k)));
+    check_rel(label + ": Tensor32 first", (double)c.d[0], c00, 0.0001);
+    check_rel(label + ": Tensor32 last", (double)c.d[c.d.len - 1], clast, 0.0001);
+    // the double tables
+    Tensor ad = Tensor::zeros(m, k);
+    Tensor bd = Tensor::zeros(k, n);
+    for i in 0..m * k { ad.d[i] = (double)a.d[i]; }
+    for i in 0..k * n { bd.d[i] = (double)b.d[i]; }
+    Tensor cd = ad.matmul(bd);
+    double sd2 = 0.0;
+    for i in 0..cd.d.len { sd2 += cd.d[i]; }
+    check_rel(label + ": Tensor (double) sum", sd2, sum, 0.0001 * (1.0 + (double)k));
+    Tensor cf = ad.matmul_fast(bd);
+    double sf = 0.0;
+    for i in 0..cf.d.len { sf += cf.d[i]; }
+    check_rel(label + ": matmul_fast sum", sf, sd2, 0.0001 * (1.0 + (double)k));
+    check_int(label + ": matmul_fast shape", cf.rows * 1000 + cf.cols, m * 1000 + n);
+}
+void exp_case(double x, double e, double t) {
+    check_rel("nt_exp(" + stg(x) + ") relative to exp", nt_exp(x), e, 0.0001);
+    check_dbl("nt_tanh(" + stg(x) + ")", nt_tanh(x), t, 0.0001);
+}
+
+fnv main() {
+    // ---- exp and tanh against Python math (the header says: below 1e-4)
+    exp_case(-30.0, 9.357622968840175e-14, -1.0);
+    exp_case(-20.0, 2.061153622438558e-09, -1.0);
+    exp_case(-10.0, 4.5399929762484854e-05, -0.9999999958776927);
+    exp_case(-5.0, 0.006737946999085467, -0.9999092042625951);
+    exp_case(-2.0, 0.1353352832366127, -0.9640275800758169);
+    exp_case(-1.0, 0.36787944117144233, -0.7615941559557649);
+    exp_case(-0.5, 0.6065306597126334, -0.46211715726000974);
+    exp_case(-0.1, 0.9048374180359595, -0.09966799462495582);
+    exp_case(-0.001, 0.999000499833375, -0.0009999996666668);
+    exp_case(0.0, 1.0, 0.0);
+    exp_case(0.001, 1.0010005001667084, 0.0009999996666668);
+    exp_case(0.1, 1.1051709180756477, 0.09966799462495582);
+    exp_case(0.5, 1.6487212707001282, 0.46211715726000974);
+    exp_case(1.0, 2.718281828459045, 0.7615941559557649);
+    exp_case(2.0, 7.38905609893065, 0.9640275800758169);
+    exp_case(5.0, 148.4131591025766, 0.9999092042625951);
+    exp_case(10.0, 22026.465794806718, 0.9999999958776927);
+    exp_case(20.0, 485165195.4097903, 1.0);
+    exp_case(30.0, 10686474581524.463, 1.0);
+
+    // ---- the forward values of every operation, against numpy
+    forward_case("matmul 3x4 @ 4x5", 0, "3,4,4,5,0,0", "11,12,0", "0", "0.6077130000000001,-0.5910519999999999,-0.7178900000000001,1.034045,-0.32170099999999996,-0.28076199999999996,0.44082400000000005,-0.35573000000000005,-0.07332400000000001,0.30730799999999997,0.24582199999999993,0.5374690000000001,0.33547599999999994,-0.154641,0.517419");
+    forward_case("add with a bias row", 1, "5,6,1,6,0,0", "21,22,0", "0", "0.81,-0.1349999999999999,0.8029999999999999,0.758,-1.218,0.13100000000000012,0.19600000000000006,-1.8199999999999998,-0.32200000000000006,0.7090000000000001,-0.957,-0.33999999999999997,1.383,-0.6329999999999999,0.477,0.8420000000000001,-0.803,-0.19899999999999995,0.663,-1.274,1.266,0.9220000000000002,-1.7469999999999999,-1.006,0.9990000000000001,-1.252,0.18199999999999994,-0.17099999999999993,-0.592,0.255");
+    forward_case("add of the same shape", 1, "5,6,5,6,0,0", "21,23,0", "0", "1.263,0.685,0.976,-0.639,0.4820000000000001,0.8650000000000002,-0.406,-1.2679999999999998,-0.9720000000000001,-0.5369999999999999,0.30699999999999994,0.28800000000000003,0.361,0.6260000000000001,-0.602,1.147,-0.522,0.28300000000000014,1.037,0.051999999999999935,0.28700000000000003,0.5530000000000002,-0.42500000000000004,-1.2189999999999999,1.328,-0.049000000000000044,-0.648,-1.467,-0.20599999999999996,-0.19799999999999995");
+    forward_case("mul", 2, "5,6,5,6,0,0", "21,23,0", "0", "0.339012,-0.03362600000000003,0.20821499999999998,-0.055131999999999966,-0.431919,0.1836340000000001,0.04063300000000001,0.29955599999999993,0.13122000000000003,-0.01582000000000001,-0.09998999999999995,0.005360000000000005,-0.57504,0.09156900000000004,0.006501000000000005,0.15874600000000003,0.02103200000000002,0.01964200000000002,0.19127999999999998,-0.18767999999999999,-0.381998,0.07519200000000005,-0.556244,0.370158,0.43315200000000004,-0.130082,0.10465200000000001,0.52398,-0.06229100000000001,-0.49999499999999997");
+    forward_case("relu", 3, "4,6,0,0,0,0", "31,0,0", "0", "0.8300000000000001,0.8520000000000001,0.040999999999999925,0.5309999999999999,0.952,0.0,0.845,0.0,0.0,0.0,0.4830000000000001,0.841,0.752,0.613,0.0,0.0,0.5369999999999999,0.383,0.0,0.7649999999999999,0.0,0.931,0.0,0.0");
+    forward_case("tanh (inputs x 3)", 4, "4,6,0,0,0,0", "31,0,0", "3000", "0.9863457351557237,0.9880240974664266,0.12238344189440854,0.9206080400985969,0.9934096803101097,-0.9104245939004265,0.9875136045009669,-0.47924214215804417,-0.7482645159667902,-0.9154204563159325,0.8954949623654883,0.9872122452385083,0.9782853797333628,0.9506990632785526,-0.9035085808427195,-0.9288576214547277,0.9233076682138948,0.8174225286870628,-0.4094913959961821,0.9798983722330525,-0.7402354374925993,0.9925280241014008,-0.9911142427843763,-0.9692040040101214");
+    forward_case("sigmoid (inputs x 3)", 5, "4,6,0,0,0,0", "31,0,0", "3000", "0.9234378026481879,0.9279755673273157,0.5307112905000478,0.8310377635037242,0.9456280030042419,0.17799368578624647,0.9265593156415015,0.3723846858469375,0.27507986828646896,0.17364664701900503,0.8098444853027387,0.9257385584682729,0.9051668277101853,0.8628303962577357,0.1837716803330295,0.16110894957658523,0.8335501769860233,0.759328215467323,0.3929330119282964,0.9084620937066751,0.27868375837405873,0.9422963830615955,0.0626202367766542,0.11115472765462628");
+    forward_case("gelu (inputs x 3)", 6, "4,6,0,0,0,0", "31,0,0", "3000", "2.4745323895392866,2.542924349190251,0.06752033893569782,1.5042737957261632,2.8503287076427477,-0.09661233216455381,2.521198041211439,-0.15705608082991396,-0.1612599419162257,-0.09283247907600346,1.3420263860661503,2.50876865246974,2.2291563891004476,1.7783546081501878,-0.10157901464907423,-0.08178854861443827,1.5244873624861053,1.004854852344905,-0.1443351375963428,2.270396339921985,-0.16256828577855,2.786173726359652,-0.008740604957622645,-0.038936884626398396");
+    forward_case("silu (inputs x 3)", 7, "4,6,0,0,0,0", "31,0,0", "3000", "2.299360128593988,2.371905550088619,0.06527748873150577,1.3238431572614324,2.7007135765801147,-0.27233033925295713,2.3488278651512062,-0.19438480601210142,-0.2665523923695884,-0.27088876934964784,1.1734646592036686,2.3356383830154526,2.0420563633141784,1.5867450987179759,-0.274003575376547,-0.2658297668013656,1.3428493351244835,0.872468119571954,-0.17092586018880895,2.0849205050568194,-0.2650282542137298,2.631833797891036,-0.16945036071762626,-0.23109067879396805");
+    forward_case("layer_norm (inputs x 2, gain + 1.5)", 8, "3,8,1,8,1,8", "41,42,43", "2000,1500", "0.22027647706409192,0.9247382593677941,-1.3561022987124411,-1.9920715411723178,2.0090144591800985,-1.0311494951232483,0.9392999595719509,0.5770707856935609,0.017524038755492133,-1.2079360869826181,-1.9417942858964286,0.6550077580813891,1.7084356618763978,3.398426632103387,-1.2610796218093572,1.3427583681143425,-0.8026100453527281,-1.236873620788348,-0.3232967330914261,2.691555796216833,3.8073964626435117,-0.08439424082375585,-0.9626052665141878,-0.031278438285297194");
+    forward_case("rms_norm (inputs x 2, gain + 1.5)", 9, "3,8,1,8,0,0", "41,42,0", "2000,1500", "1.1612130589474727,1.4275769073531879,-0.5619542768389688,-1.5129201959092486,2.571523673263187,0.28605536137899756,1.1477051868602464,0.3849266205300406,0.7433956304258759,-0.905061338304922,-1.915135159395302,0.18367186019290108,1.7059989465501724,3.6372903608535267,-1.8605911349670197,0.6233457689317936,-0.589068126211693,-1.3371709100024427,-1.1899767707635043,0.8272443468547092,1.8146896283122314,-1.3710740217732518,-2.629249932936646,-1.4049210025643082");
+    forward_case("attention causal, 5 positions, 2 heads", 10, "5,8,5,8,5,8", "51,52,53", "2", "-0.21199999999999997,-0.09799999999999998,-0.16100000000000003,-0.94,0.0009999999999998899,0.5409999999999999,0.28400000000000003,-0.394,0.17074725409422167,0.05722246632354835,0.19596111148021197,-0.8975287062828076,0.33536586362698695,0.10623820051594078,0.4985801547503087,-0.21561408821962288,-0.14975156933650458,-0.09380111406102246,-0.012802002175613288,-0.37415784576122946,0.3110397310842492,0.020179249423373156,0.4729108901735787,-0.4100223834273404,-0.37795008258216267,-0.10526787397970074,0.04296209151976819,-0.10978415013141606,-0.056428529746317575,0.18786458756332747,0.4037824643010929,-0.34779967874849077,-0.07067899462898848,-0.027470458787427706,-0.08821233581537324,-0.22376966896195183,-0.1432492818336364,0.21009984751615907,0.2095438238083298,-0.5596302464846961");
+    forward_case("conv2d 2 x (2 x 5 x 5), 3 filters of 3 x 3, stride 1, pad 1", 11, "2,50,3,18,1,3", "61,62,63", "2,5,5,3,3,1,1", "-0.1645150000000003,0.08677900000000016,-0.8676650000000001,2.7336869999999998,-0.21645899999999996,0.1873689999999998,0.48699799999999993,3.017912000000001,-0.9892909999999999,0.7322849999999999,0.8037590000000004,0.24309000000000008,-1.2732029999999996,1.2826319999999993,-0.6074219999999999,1.758664,0.7399489999999999,-0.5084740000000003,-0.37464499999999956,-0.3797379999999997,-0.49187100000000006,-0.3504529999999997,-1.373975,0.21358400000000027,2.301627,-0.13022800000000023,-0.8912630000000001,1.1286019999999997,-0.5751300000000001,0.9870459999999998,-0.8456940000000002,1.3485560000000003,-1.5496830000000006,2.5941409999999996,-1.003839,0.4439709999999998,1.380054,0.8172020000000002,-0.6281110000000003,1.250419,-0.025533000000000236,1.24115,-0.022376000000000035,-0.4985710000000002,0.8435099999999999,0.4634309999999998,-0.1104340000000002,0.13917900000000033,-0.3207660000000002,-0.645369,1.089922,-1.6459249999999999,-0.531336,-1.2500520000000002,0.7643779999999998,0.24025299999999983,0.30360699999999996,0.9892639999999999,-0.5847709999999997,-1.2265890000000002,-1.769696,0.5873320000000002,-1.5920100000000001,0.12001599999999968,-0.347112,-2.020841,1.5590570000000004,1.556963,-1.410339,-0.38874699999999995,-0.12647399999999975,-2.542487,0.9499419999999996,-0.9502760000000002,-0.14531499999999986,-0.35867400000000027,0.7626249999999998,-0.2705080000000001,2.3781219999999994,-0.44165100000000024,1.3112139999999997,-1.3935049999999998,3.3219770000000004,-1.694365,0.8508490000000002,-0.41313499999999925,2.346902,0.600036,-0.7626869999999997,1.487784,0.011463999999999863,-0.006724000000000202,-2.258489,2.972913,-1.243374,-0.958285,0.717216,0.5699719999999999,-0.7659679999999999,0.5933999999999998,1.0659649999999998,-2.369115,2.0108359999999994,-0.18881000000000014,0.5754139999999999,-1.105892,1.306466,-1.0050370000000004,1.834365,-0.6021240000000001,1.0722539999999998,-0.8027310000000003,0.24546999999999972,2.521279,-0.7804390000000002,-0.24142600000000003,0.6031859999999997,0.04142299999999985,0.2198119999999995,0.1522689999999999,-0.1618250000000001,-0.22909400000000002,-1.128731,1.7073369999999999,-1.4387969999999999,0.3172340000000001,-2.841802,1.7163519999999992,-1.5079309999999997,-0.6660850000000001,1.2475980000000002,-2.815651,-0.356779,1.2130219999999996,-1.2964589999999998,-0.5567070000000001,0.10091099999999953,-0.5362779999999997,0.17758900000000022,-1.856612,-0.004110000000000225,1.5612920000000001,-1.081301,1.5345959999999998,-1.4333339999999999,-0.38233500000000004,0.00020100000000000673,-0.7786800000000003,1.192287,-1.079119");
+    forward_case("conv2d stride 2, pad 0", 11, "2,50,3,18,1,3", "61,62,63", "2,5,5,3,3,2,0", "0.48699799999999993,-0.9892909999999999,0.7399489999999999,-0.37464499999999956,1.3485560000000003,2.5941409999999996,1.24115,-0.4985710000000002,0.30360699999999996,-0.5847709999999997,1.5590570000000004,-1.410339,-1.3935049999999998,-1.694365,-0.006724000000000202,2.972913,1.306466,1.834365,0.6031859999999997,0.2198119999999995,-2.815651,1.2130219999999996,1.5612920000000001,1.5345959999999998");
+    forward_case("conv2d 1 x 1 filters (a mix of the channels)", 11, "2,50,2,2,1,2", "61,64,65", "2,5,5,2,1,1,0", "0.877197,1.3895939999999998,1.006719,0.4713959999999999,1.065408,0.55383,0.13302599999999998,0.7949489999999999,1.4245469999999998,0.420813,1.906401,0.6206849999999999,0.8262569999999999,0.12089099999999997,0.6633299999999998,0.8022119999999999,0.783312,0.6485609999999999,1.8108179999999998,0.8601899999999999,1.5120449999999999,1.196256,0.545208,0.611667,0.472248,-0.47473599999999994,-0.884374,-0.029057999999999917,-1.12393,-0.542544,-0.619084,-0.64299,-0.528922,-0.5729960000000001,-1.119122,-0.3651039999999999,-0.619842,-0.773992,-1.249314,-1.397964,-1.0381340000000001,-1.19542,-0.71621,-0.548716,-0.047482000000000024,-0.5293899999999999,-1.14451,-0.41526599999999997,-0.24106400000000006,-1.0385659999999999,0.158841,0.587967,0.5482290000000001,0.6773069999999999,2.03889,-0.13326899999999997,1.466148,0.3984,0.9844109999999999,1.3200689999999997,0.6848819999999999,0.7046549999999999,1.582236,1.221654,0.658809,1.3165680000000002,1.180875,1.546251,0.30909299999999995,2.0155829999999995,0.569694,-0.20538599999999996,0.9658619999999999,0.03590700000000013,0.388224,-0.6280279999999999,-1.4213680000000002,-0.400142,-1.143676,-0.608656,-1.172526,-0.25045399999999995,-0.914306,-0.723174,-0.911728,-0.40535600000000005,-0.22526800000000002,-0.867332,-0.305904,-0.9634960000000001,-0.6970179999999999,-0.760724,-0.22543799999999992,-0.8158299999999999,-0.559454,-0.488056,-1.0137960000000001,-0.5027,-1.107078,-1.160624");
+    forward_case("maxpool 2 x (2 x 4 x 4), k = 2", 12, "2,32,0,0,0,0", "71,0,0", "2,4,4,2", "0.9199999999999999,0.9470000000000001,0.8700000000000001,0.9550000000000001,0.5209999999999999,0.702,0.847,-0.13,0.556,0.4590000000000001,0.819,0.5860000000000001,0.8140000000000001,0.879,0.5740000000000001,0.956");
+    forward_case("embed ids 3 0 3 5", 13, "6,4,0,0,0,0", "81,0,0", "3,0,3,5", "-0.29000000000000004,-0.657,0.31899999999999995,0.647,0.629,-0.96,0.673,-0.371,-0.29000000000000004,-0.657,0.31899999999999995,0.647,0.20999999999999996,0.375,-0.89,-0.9299999999999999");
+
+    // ---- the gradients of every operation, against a numerical derivative
+    grad_case("matmul 3x4 @ 4x5", 0, "3,4,4,5,0,0", "11,12,0", "0");
+    grad_case("add with a bias row", 1, "5,6,1,6,0,0", "21,22,0", "0");
+    grad_case("add of the same shape", 1, "5,6,5,6,0,0", "21,23,0", "0");
+    grad_case("mul", 2, "5,6,5,6,0,0", "21,23,0", "0");
+    grad_case("relu", 3, "4,6,0,0,0,0", "31,0,0", "0");
+    grad_case("tanh (inputs x 3)", 4, "4,6,0,0,0,0", "31,0,0", "3000");
+    grad_case("sigmoid (inputs x 3)", 5, "4,6,0,0,0,0", "31,0,0", "3000");
+    grad_case("gelu (inputs x 3)", 6, "4,6,0,0,0,0", "31,0,0", "3000");
+    grad_case("silu (inputs x 3)", 7, "4,6,0,0,0,0", "31,0,0", "3000");
+    grad_case("layer_norm (inputs x 2, gain + 1.5)", 8, "3,8,1,8,1,8", "41,42,43", "2000,1500");
+    grad_case("rms_norm (inputs x 2, gain + 1.5)", 9, "3,8,1,8,0,0", "41,42,0", "2000,1500");
+    grad_case("attention causal, 5 positions, 2 heads", 10, "5,8,5,8,5,8", "51,52,53", "2");
+    grad_case("conv2d 2 x (2 x 5 x 5), 3 filters of 3 x 3, stride 1, pad 1", 11, "2,50,3,18,1,3", "61,62,63", "2,5,5,3,3,1,1");
+    grad_case("conv2d stride 2, pad 0", 11, "2,50,3,18,1,3", "61,62,63", "2,5,5,3,3,2,0");
+    grad_case("conv2d 1 x 1 filters (a mix of the channels)", 11, "2,50,2,2,1,2", "61,64,65", "2,5,5,2,1,1,0");
+    grad_case("maxpool 2 x (2 x 4 x 4), k = 2", 12, "2,32,0,0,0,0", "71,0,0", "2,4,4,2");
+    grad_case("embed ids 3 0 3 5", 13, "6,4,0,0,0,0", "81,0,0", "3,0,3,5");
+
+    // ---- the products
+    product_case(1, 1, 1, 0.430195, 0.18506773802499998, 0.430195, 0.430195);
+    product_case(2, 3, 4, 0.13176300000000002, 2.807480742797, 0.07162899999999997, -1.317588);
+    product_case(3, 4, 5, -1.3418430000000001, 1.3854920514550002, 0.17986900000000006, -0.443742);
+    product_case(5, 7, 9, 5.299173999999999, 32.92050634101, -0.8999250000000001, -1.299587);
+    product_case(8, 8, 8, 1.9088059999999998, 62.79376180133, -0.4833999999999999, -0.3178700000000003);
+    product_case(17, 19, 23, 5.3061590000000045, 863.5341902007129, 1.5691269999999993, -0.569382);
+    product_case(32, 32, 32, 0.5108599999999832, 4068.196598197358, 1.4567060000000005, 1.6646710000000007);
+    product_case(33, 17, 65, -71.071133, 4503.795577376123, 2.1732290000000005, -0.05639500000000013);
+    product_case(64, 48, 40, -106.33527499999997, 13356.696820174733, -3.551075, -2.3050539999999993);
+    product_case(100, 100, 100, 186.27157799999972, 111119.83994822834, -3.5643860000000003, 1.044477000000001);
+    product_case(130, 70, 90, 19.340577999999944, 92277.74100683379, -0.2708989999999994, 0.3353849999999991);
+
+    // ---- Tensor32: small things by hand
+    double[] v6 = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+    Tensor32 t = Tensor32::from_list(2, 3, v6);
+    check_int("rows", t.rows(), 2);
+    check_int("cols", t.cols(), 3);
+    check_int("size", t.size(), 6);
+    check_dbl("get(1, 2)", t.get(1, 2), 6.0, 0.0);
+    t.set(0, 1, 9.5);
+    check_dbl("set then get", t.get(0, 1), 9.5, 0.0);
+    Tensor32 tr = t.transpose();
+    check_int("transpose rows", tr.rows(), 3);
+    check_int("transpose cols", tr.cols(), 2);
+    check_dbl("transpose (2, 0) is t(0, 2) = 3", tr.get(2, 0), 3.0, 0.0);
+    check_dbl("transpose (1, 1) is t(1, 1) = 5", tr.get(1, 1), 5.0, 0.0);
+    i64[] idx = [1, 0, 1];
+    Tensor32 gt = t.gather(idx);
+    check_int("gather: 3 rows", gt.rows(), 3);
+    check_dbl("gather: row 0 is row 1 of t (4)", gt.get(0, 0), 4.0, 0.0);
+    check_dbl("gather: row 1 is row 0 of t (1)", gt.get(1, 0), 1.0, 0.0);
+    check_dbl("gather: row 2 is row 1 again (6)", gt.get(2, 2), 6.0, 0.0);
+    Tensor32 cp = t.copy();
+    cp.set(0, 0, 100.0);
+    check_dbl("a copy is separate", t.get(0, 0), 1.0, 0.0);
+    i64[] shp = [3, 2];
+    Tensor32 rs = t.reshape(shp);
+    check_int("reshape: 3 rows", rs.rows(), 3);
+    check_dbl("reshape keeps the order: (1, 0) is the 3rd number (3)", rs.get(1, 0), 3.0, 0.0);
+    check_dbl("sum of 1, 9.5, 3, 4, 5, 6", t.sum(), 28.5, 0.0001);
+    check_dbl("mean", t.mean(), 4.75, 0.0001);
+    Tensor32 sc = t.scale(2.0);
+    check_dbl("scale 2: 6 becomes 12", sc.get(1, 2), 12.0, 0.0);
+    Tensor32 neg = Tensor32::from_list(1, 3, dl("-1.0, 0.0, 2.0"));
+    Tensor32 rl = neg.relu();
+    check_dbl("relu of -1 is 0", rl.get(0, 0), 0.0, 0.0);
+    check_dbl("relu of 2 is 2", rl.get(0, 2), 2.0, 0.0);
+    Tensor32 row = Tensor32::from_list(1, 3, dl("10.0, 20.0, 30.0"));
+    Tensor32 withbias = t.add(row);
+    check_dbl("add of one row to every row: (0, 0) = 1 + 10", withbias.get(0, 0), 11.0, 0.0);
+    check_dbl("add of one row: (1, 2) = 6 + 30", withbias.get(1, 2), 36.0, 0.0);
+    Tensor32 same = t.add(t);
+    check_dbl("add of the same shape: 2 * 5", same.get(1, 1), 10.0, 0.0);
+    Tensor32 prod = t.mul(t);
+    check_dbl("mul: 3 * 3", prod.get(0, 2), 9.0, 0.0);
+    Tensor32 rnd1 = Tensor32::random(3, 4, 5, 1.0);
+    Tensor32 rnd2 = Tensor32::random(3, 4, 5, 1.0);
+    check_int("random with the same seed gives the same numbers", (i64)(rnd1.sum() * 1000000.0), (i64)(rnd2.sum() * 1000000.0));
+    bool inrange = true;
+    for i in 0..rnd1.d.len { if rnd1.d[i] < -1.0 || rnd1.d[i] > 1.0 { inrange = false; } }
+    check_true("random numbers are inside -scale..scale", inrange);
+    Tensor32 rnd3 = Tensor32::random(3, 4, 6, 1.0);
+    check_true("another seed gives other numbers", (i64)(rnd1.sum() * 1000000.0) != (i64)(rnd3.sum() * 1000000.0));
+    Tensor32 z = lcg(4, 5, 91, 3.0);
+    Tensor32 sm = z.softmax();
+    double[] smw = [0.003565891605837827, 0.5426226389303608, 0.19160081561879663, 0.2586340485017785, 0.0035766053432261208, 0.06487454418291881, 0.055171985498920044, 0.040627911890230704, 0.8333513278534546, 0.0059742305744759855, 0.3822872038125361, 0.42207041848201904, 0.015850042291542115, 0.03075867808413502, 0.1490336573297677, 0.058374302296436045, 0.9113032919133797, 0.011043872660701854, 0.0051545290934616045, 0.014124004036020871];
+    i64 smbad = 0;
+    for i in 0..20 { double d = (double)sm.d[i] - smw[i]; if d < 0.0 { d = 0.0 - d; } if d > 0.0003 { smbad += 1; } }
+    check_int("softmax (numpy): values that differ by more than 3e-4", smbad, 0);
+    for r in 0..4 {
+        double rs2 = 0.0;
+        for j in 0..5 { rs2 += (double)sm.d[r * 5 + j]; }
+        check_dbl("softmax row " + stg(r) + " sums to 1", rs2, 1.0, 0.00001);
+    }
+    Tensor32 big = Tensor32::from_list(1, 3, dl("1000.0, 1001.0, 1002.0"));
+    Tensor32 sbig = big.softmax();
+    check_dbl("softmax of big numbers does not overflow: the same as of 0 1 2 (0.0900306)", (double)sbig.d[0], 0.0900306, 0.0001);
+    check_dbl("softmax of big numbers: the last (0.6652410)", (double)sbig.d[2], 0.6652410, 0.0001);
+    // the Tensor (double) kind
+    Tensor td = Tensor::zeros(2, 2);
+    td.set(0, 0, 1.0); td.set(0, 1, 2.0); td.set(1, 0, 3.0); td.set(1, 1, 4.0);
+    Tensor tdt = td.transpose();
+    check_dbl("Tensor transpose (0, 1) = 3", tdt.get(0, 1), 3.0, 0.0);
+    Tensor tdm = td.matmul(td);
+    check_dbl("Tensor matmul [[1,2],[3,4]]^2: (0,0) = 7", tdm.get(0, 0), 7.0, 0.0);
+    check_dbl("(0,1) = 10", tdm.get(0, 1), 10.0, 0.0);
+    check_dbl("(1,0) = 15", tdm.get(1, 0), 15.0, 0.0);
+    check_dbl("(1,1) = 22", tdm.get(1, 1), 22.0, 0.0);
+    Tensor tdb = Tensor::zeros(1, 2);
+    tdb.set(0, 0, 10.0); tdb.set(0, 1, 20.0);
+    Tensor tda = td.add(tdb);
+    check_dbl("Tensor add of a bias row: (1, 1) = 4 + 20", tda.get(1, 1), 24.0, 0.0);
+    Tensor tdr = td.relu();
+    check_dbl("Tensor relu keeps positive numbers", tdr.get(1, 0), 3.0, 0.0);
+    Tensor tds = td.softmax();
+    check_dbl("Tensor softmax of (1, 2): 1 / (1 + e) = 0.2689414", tds.get(0, 0), 0.2689414, 0.0001);
+    check_dbl("Tensor softmax of (1, 2): 0.7310586", tds.get(0, 1), 0.7310586, 0.0001);
+
+    // ---- softmax_ce and mse (numpy)
+    G = Graph::make();
+    i64 zin = G.param(lcg(4, 5, 91, 3.0));
+    i64[] cls = [2, 0, 4, 1];
+    i64 ce = G.softmax_ce(zin, cls);
+    check_rel("softmax_ce of the 4 x 5 scores, classes 2 0 4 1 (numpy)", (double)G.value(ce).d[0], 1.5960259364401095, 0.0003);
+    G.backward(ce);
+    Tensor32 gce = G.gradient(zin);
+    // the gradient of the mean cross entropy is (softmax - one hot) / rows: each row sums to 0
+    for r in 0..4 {
+        double rs3 = 0.0;
+        for j in 0..5 { rs3 += (double)gce.d[r * 5 + j]; }
+        check_dbl("softmax_ce gradient: row " + stg(r) + " sums to 0", rs3, 0.0, 0.00001);
+    }
+    check_true("softmax_ce gradient at the right class of row 0 is (p - 1) / 4: negative", gce.d[2] < 0.0);
+    G = Graph::make();
+    i64 zm = G.param(lcg(4, 5, 91, 3.0));
+    i64 ms = G.mse(zm, lcg(4, 5, 92, 1.0));
+    check_rel("mse of two tables (numpy)", (double)G.value(ms).d[0], 4.2346716, 0.0003);
+
+    // ---- AdamW, clip, sgd (worked by hand)
+    G = Graph::make();
+    Tensor32 w0 = Tensor32::from_list(1, 1, dl("1.0"));
+    i64 wp = G.param(w0);
+    G.mark();
+    G.give(wp, Tensor32::from_list(1, 1, dl("0.5")));
+    G.adamw(0.1, 0.0);
+    check_dbl("AdamW step 1 with g = 0.5 and no decay: 1 - 0.1 * (g / (|g| + 1e-8)) = 0.9", G.value(wp).get(0, 0), 0.9, 0.000001);
+    G.give(wp, Tensor32::from_list(1, 1, dl("0.0")));
+    G.grad[wp] = Tensor32::from_list(1, 1, dl("0.5"));
+    G.adamw(0.1, 0.0);
+    check_dbl("AdamW step 2 with the same gradient: 0.8", G.value(wp).get(0, 0), 0.8, 0.00001);
+    check_int("AdamW counts its steps", G.steps, 2);
+    G = Graph::make();
+    i64 wd = G.param(Tensor32::from_list(1, 1, dl("1.0")));
+    G.mark();
+    G.give(wd, Tensor32::from_list(1, 1, dl("0.5")));
+    G.adamw(0.1, 0.1);
+    check_dbl("AdamW with decay 0.1: 1 - 0.1 * (1 + 0.1 * 1) = 0.89", G.value(wd).get(0, 0), 0.89, 0.000001);
+    G = Graph::make();
+    i64 wn = G.param(Tensor32::from_list(1, 1, dl("1.0")));
+    G.mark();
+    G.give(wn, Tensor32::from_list(1, 1, dl("-0.5")));
+    G.adamw(0.1, 0.0);
+    check_dbl("AdamW with a negative gradient goes up: 1.1", G.value(wn).get(0, 0), 1.1, 0.000001);
+    // clip
+    G = Graph::make();
+    i64 cp1 = G.param(Tensor32::from_list(1, 2, dl("0.0, 0.0")));
+    G.mark();
+    G.give(cp1, Tensor32::from_list(1, 2, dl("3.0, 4.0")));
+    double nrm = G.clip(1.0);
+    check_dbl("clip returns the norm before: sqrt(9 + 16) = 5", nrm, 5.0, 0.00001);
+    check_dbl("clip scales the gradient to the norm 1: 3 * 0.2", (double)G.gradient(cp1).d[0], 0.6, 0.00001);
+    check_dbl("and 4 * 0.2", (double)G.gradient(cp1).d[1], 0.8, 0.00001);
+    nrm = G.clip(10.0);
+    check_dbl("clip with a limit above the norm changes nothing (the norm is now 1)", nrm, 1.0, 0.00001);
+    check_dbl("and the gradient stays", (double)G.gradient(cp1).d[0], 0.6, 0.00001);
+    // sgd
+    G = Graph::make();
+    i64 sg = G.param(Tensor32::from_list(1, 2, dl("1.0, 2.0")));
+    G.mark();
+    G.give(sg, Tensor32::from_list(1, 2, dl("0.5, -1.0")));
+    G.sgd(0.1);
+    check_dbl("sgd: 1 - 0.1 * 0.5", G.value(sg).get(0, 0), 0.95, 0.000001);
+    check_dbl("sgd: 2 - 0.1 * (-1)", G.value(sg).get(0, 1), 2.1, 0.000001);
+    // a graph that learns: y = 3 x + 1 by sgd on mse (one weight, one bias): 200 steps of 0.1 on the 5 points x = -1, -0.5, 0, 0.5, 1
+    G = Graph::make();
+    i64 lw = G.param(Tensor32::from_list(1, 1, dl("0.0")));
+    i64 lb = G.param(Tensor32::from_list(1, 1, dl("0.0")));
+    G.mark();
+    Tensor32 xs = Tensor32::from_list(5, 1, dl("-1.0, -0.5, 0.0, 0.5, 1.0"));
+    Tensor32 ys = Tensor32::from_list(5, 1, dl("-2.0, -0.5, 1.0, 2.5, 4.0"));
+    for step in 0..300 {
+        i64 xi = G.input(xs);
+        i64 pr = G.add(G.matmul(xi, lw), lb);
+        i64 ls = G.mse(pr, ys);
+        G.backward(ls);
+        G.sgd(0.2);
+        G.clear();
+    }
+    check_dbl("a line is learned by gradient descent: the weight is 3", G.value(lw).get(0, 0), 3.0, 0.01);
+    check_dbl("the bias is 1", G.value(lb).get(0, 0), 1.0, 0.01);
+
+    // ---- Sched::cosine
+    check_dbl("cosine without warm up at step 0 is the base", Sched::cosine(0, 100, 0, 0.1, 0.01), 0.1, 0.0000001);
+    check_dbl("cosine at the middle is (base + low) / 2", Sched::cosine(50, 100, 0, 0.1, 0.01), 0.055, 0.0000001);
+    check_dbl("cosine at the end is low", Sched::cosine(100, 100, 0, 0.1, 0.01), 0.01, 0.0000001);
+    check_dbl("cosine past the end stays at low", Sched::cosine(500, 100, 0, 0.1, 0.01), 0.01, 0.0000001);
+    check_dbl("warm up: step 0 of 10 is base / 10", Sched::cosine(0, 100, 10, 0.1, 0.01), 0.01, 0.0000001);
+    check_dbl("warm up: step 4 of 10 is base * 5 / 10", Sched::cosine(4, 100, 10, 0.1, 0.01), 0.05, 0.0000001);
+    check_dbl("after the warm up the cosine starts at the base", Sched::cosine(10, 100, 10, 0.1, 0.01), 0.1, 0.0000001);
+    check_dbl("a quarter of the way: low + (base - low) * 0.5 * (1 + cos(pi / 4)) = 0.01 + 0.09 * 0.853553", Sched::cosine(25, 100, 0, 0.1, 0.01), 0.01 + 0.09 * 0.85355339, 0.000001);
+
+    // ---- shuffled: a permutation, the same for the same seed
+    i64[] sh1 = shuffled(50, 3);
+    i64[] sh2 = shuffled(50, 3);
+    i64[] sh3 = shuffled(50, 4);
+    i64 seen[50];
+    for i in 0..50 { seen[i] = 0; }
+    for i in 0..50 { seen[sh1[i]] += 1; }
+    i64 notone = 0;
+    for i in 0..50 { if seen[i] != 1 { notone += 1; } }
+    check_int("shuffled(50): every number exactly once", notone, 0);
+    i64 same12 = 0;
+    i64 same13 = 0;
+    for i in 0..50 { if sh1[i] == sh2[i] { same12 += 1; } if sh1[i] == sh3[i] { same13 += 1; } }
+    check_int("the same seed gives the same order", same12, 50);
+    check_true("another seed gives another order", same13 < 50);
+    i64[] one_item = shuffled(1, 9);
+    check_int("shuffled(1) is [0]", one_item[0], 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
