@@ -15,3 +15,5 @@ echo "$NAME $VER $URL $SUM" >> index.txt.new
 ( grep '^#' index.txt.new; grep -v '^#' index.txt.new | grep -v '^$' | sort ) > index.txt
 rm -f index.txt.new
 echo "index.txt: $NAME $VER ($SUM)"
+# the standard: say at once what this library still lacks (docs page with 7 headings, a lesson, an example, a test)
+python3 -I tools/docscheck.py 2>/dev/null | grep "^$NAME:" | sed 's/^/add: STILL MISSING -> /'

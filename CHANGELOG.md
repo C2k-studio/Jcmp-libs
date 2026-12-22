@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **Tools: `tools/docscheck.py`** (new): every library must have `docs/NAME.md` with the 7 headings, a row in `docs/README.md`, `lessons/NAME.md`, `examples/NAME.jex` and a test; the 139 old gaps are in `tools/docscheck-baseline.txt`, a NEW gap fails `--check`. `tools/check.sh` now runs `stylecheck --check` and `docscheck --check` before the tests, and `tools/add.sh` prints what the added library still lacks. Run `--baseline` after you close old gaps.
 * **Docs (no code change): `args`, `ansi`, `glob`, `heap`, `ini`, `ring`, `rng`, `semver`, `url`, `uuid`** got the 7 headings and a lesson (written from the headers and the function lists; `ring` says that `at` throws on a missing place). Still missing: `reports/DOCS-CHECK.md`.
 * **Docs (no code change): a check of every library for docs, lessons, examples and tests** (list in `reports/DOCS-CHECK.md`). Fixed for the libraries of this session: `bpe` had no page (`docs/bpe.md`, README row, lesson); `shlex` and `textwrap` got the 7 headings; lessons for `atomics`, `threadpool`, `slab`, `udp`, `collide`, `difflib`, `kmeans`, `metrics`, `shlex`, `textwrap`.
 

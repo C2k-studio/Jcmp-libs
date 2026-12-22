@@ -21,5 +21,7 @@ done || bad=1
 dups="$(grep -v '^#' index.txt | grep -v '^[[:space:]]*$' | cut -d' ' -f1 | sort | uniq -d)"
 [ -z "$dups" ] || { echo "check: names twice: $dups"; bad=1; }
 [ "$bad" = 0 ] && echo "check: the index is good"
+python3 -I tools/stylecheck.py --check || bad=1      # the style of every library (old problems are in the baseline)
+python3 -I tools/docscheck.py --check || bad=1       # docs, lessons, examples and tests of every library (old gaps are in the baseline)
 [ "$bad" = 0 ] && { sh tools/run_tests.sh || bad=1; }   # LB-1: one command shows the tests too
 exit $bad
