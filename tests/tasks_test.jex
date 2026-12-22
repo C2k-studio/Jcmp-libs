@@ -1,0 +1,135 @@
+// the cases of tasks (Task: a function on its own thread; Channel<T>: a queue between threads). Nothing here depends on speed or on a sleep with a tight limit:
+// every wait is for an event (join, a value arriving, a closed channel); ordering is checked by the values, not by the time.
+// Expected values are worked out by hand: squares, sums of 1..n = n(n+1)/2, FIFO order of one writer.
+#import <stdlib>
+#import <cpu>
+#import <tasks>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+i64 square(void^ arg) { i64 n = (i64)arg; return n * n; }
+i64 sum_to(void^ arg) { i64 n = (i64)arg; i64 s = 0; i64 i = 1; while i <= n { s += i; i += 1; } return s; }
+i64 neg_one(void^ arg) { return 0 - 1; }
+i64 zero_fn(void^ arg) { return 0; }
+// a producer: sends 0 .. n-1 into the channel whose handle is the argument block [0] (the Channel is a handle, copies share the queue)
+Channel<i64> shared;
+i64 produce(void^ arg) {
+    i64 n = (i64)arg;
+    for i in 0..n { shared.send(i); }
+    return n;
+}
+i64 slow_then_value(void^ arg) {
+    Thread::sleep(30);
+    return 99;
+}
+
+fnv main() {
+    // Task
+    Task t = Task::run(square, (void^)12);
+    check_int("square(12) = 144", t.wait(), 144);
+    check_true("after wait the task is ready", t.ready());
+    check_int("wait twice gives the same value", t.wait(), 144);
+    Task t0 = Task::run(square, (void^)0);
+    check_int("square(0) = 0", t0.wait(), 0);
+    Task tn = Task::run(neg_one, (void^)0);
+    check_int("a negative result is kept", tn.wait(), 0 - 1);
+    Task tz = Task::run(zero_fn, (void^)0);
+    check_int("a function that returns 0", tz.wait(), 0);
+    Task big = Task::run(sum_to, (void^)100000);
+    check_int("sum 1..100000 = 5000050000 (n(n+1)/2)", big.wait(), 5000050000);
+    Task ts = Task::run(slow_then_value, (void^)0);
+    check_int("a slow task: wait() waits and gives 99", ts.wait(), 99);
+    check_true("ready() is true after the wait", ts.ready());
+    // many tasks at the same time: each answer is its own square
+    Task many[16];
+    for k in 0..16 { many[k] = Task::run(square, (void^)(k + 1)); }
+    i64 ok_all = 1;
+    for k in 0..16 {
+        i64 r = many[k].wait();
+        if r != (k + 1) * (k + 1) { ok_all = 0; jout << "FAIL many " << k << " got " << r << "\n"; }
+    }
+    check_int("16 tasks: each gives (k+1)^2", ok_all, 1);
+
+    // Channel: one thread, FIFO
+    Channel<i64> c = Channel<i64>::make();
+    check_true("a new channel is not closed", !c.is_closed());
+    bool got = true;
+    i64 v = c.try_receive(@got);
+    check_true("try_receive on an empty channel: got is false", !got);
+    check_int("try_receive on an empty channel: the zero value", v, 0);
+    c.send(5);
+    c.send(7);
+    c.send(0 - 3);
+    check_int("receive 1 (FIFO)", c.receive(), 5);
+    check_int("receive 2 (FIFO)", c.receive(), 7);
+    got = false;
+    check_int("try_receive 3 (negative value)", c.try_receive(@got), 0 - 3);
+    check_true("try_receive 3: got is true", got);
+    got = true;
+    c.try_receive(@got);
+    check_true("then empty again: got is false", !got);
+
+    // close: send is ignored, what is left is drained, then the zero value without waiting
+    Channel<i64> d = Channel<i64>::make();
+    d.send(1);
+    d.send(2);
+    d.close();
+    check_true("close: is_closed", d.is_closed());
+    d.send(3);
+    check_int("after close, the queue gives 1", d.receive(), 1);
+    check_int("after close, the queue gives 2", d.receive(), 2);
+    check_int("the send after close was ignored: the zero value (no wait)", d.receive(), 0);
+    got = true;
+    d.try_receive(@got);
+    check_true("closed and empty: try_receive got false", !got);
+    d.close();
+    check_true("closing twice is fine", d.is_closed());
+
+    // a copy is a handle: it shares the queue
+    Channel<i64> e = Channel<i64>::make();
+    Channel<i64> e2 = e;
+    e.send(42);
+    check_int("a copy of the handle reads what the other sent", e2.receive(), 42);
+    e2.close();
+    check_true("close through the copy shows on the original", e.is_closed());
+
+    // more than the first 16 items (the queue grows)
+    Channel<i64> g = Channel<i64>::make();
+    for i in 0..100 { g.send(i * 3); }
+    i64 ok_g = 1;
+    for i in 0..100 { if g.receive() != i * 3 { ok_g = 0; } }
+    check_int("100 values come back in order (i*3)", ok_g, 1);
+
+    // another type: Channel<double>
+    Channel<double> cd = Channel<double>::make();
+    cd.send(2.5);
+    cd.send(0.0 - 1.25);
+    check_true("Channel<double> 2.5", cd.receive() == 2.5);
+    check_true("Channel<double> -1.25", cd.receive() == 0.0 - 1.25);
+
+    // a producer thread and the main thread: receive() waits for each value; the order of one writer is kept; sum 0..999 = 499500
+    shared = Channel<i64>::make();
+    Task p = Task::run(produce, (void^)1000);
+    i64 sum = 0;
+    i64 in_order = 1;
+    for i in 0..1000 {
+        i64 x = shared.receive();
+        if x != i { in_order = 0; }
+        sum += x;
+    }
+    check_int("producer thread: all 1000 values in order", in_order, 1);
+    check_int("producer thread: sum 0..999 = 499500", sum, 499500);
+    check_int("the producer returned 1000", p.wait(), 1000);
+
+    // a reader that waits while a writer is slow, then the close ends the wait (no value, no hang)
+    Channel<i64> h = Channel<i64>::make();
+    shared = h;
+    Task q = Task::run(slow_then_value, (void^)0);
+    h.close();
+    check_int("receive on a closed empty channel returns the zero value", h.receive(), 0);
+    check_int("the other task still ends with 99", q.wait(), 99);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

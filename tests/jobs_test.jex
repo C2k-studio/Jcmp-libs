@@ -1,0 +1,79 @@
+// the cases of jobs (Jobs::run, Jobs::run_all, Jobs::cores). The result of a run does not depend on the order or the speed of the threads, so every case is a total:
+// each job number i is run exactly once: it adds its own bit to a table of counters (one slot a job, so no two threads write the same slot) and 1..n into a sum
+// with Atomic::add. Expected: each slot is 1; sum of 0..n-1 = n(n-1)/2 (hand calculation).
+#import <stdlib>
+#import <cpu>
+#import <jobs>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+i64^ slots;        // slots[i] counts how many times job i ran
+i64^ total;        // total[0] is the sum of the numbers of the jobs that ran, total[1] their count
+void job(void^ arg) {
+    i64 i = (i64)arg;
+    slots[i] += 1;                  // only this job writes slot i
+    Atomic::add(@total[0], i);
+    Atomic::add(@total[1], 1);
+}
+void job_nothing(void^ arg) { Atomic::add(@total[1], 1); }
+
+// run count jobs on `threads` threads, return 1 when every slot is 1 and the sum is n(n-1)/2
+i64 once_each(i64 count, i64 threads, bool all) {
+    slots = (i64^)Mem::alloc(count * 8 + 8);
+    Mem::set((void^)slots, 0, count * 8 + 8);
+    total[0] = 0;
+    total[1] = 0;
+    if all { Jobs::run_all(count, job); } else { Jobs::run(count, threads, job); }
+    i64 ok = 1;
+    for i in 0..count { if slots[i] != 1 { ok = 0; } }
+    if total[0] != count * (count - 1) / 2 { ok = 0; }
+    if total[1] != count { ok = 0; }
+    return ok;
+}
+
+fnv main() {
+    total = (i64^)Mem::alloc(16);
+    total[0] = 0;
+    total[1] = 0;
+
+    check_true("cores() >= 1", Jobs::cores() >= 1);
+    check_true("cores() < 1024", Jobs::cores() < 1024);
+
+    check_int("1 job on 1 thread", once_each(1, 1, false), 1);
+    check_int("2 jobs on 1 thread", once_each(2, 1, false), 1);
+    check_int("10 jobs on 1 thread (the caller only)", once_each(10, 1, false), 1);
+    check_int("10 jobs on 2 threads", once_each(10, 2, false), 1);
+    check_int("10 jobs on 4 threads", once_each(10, 4, false), 1);
+    check_int("1000 jobs on 4 threads", once_each(1000, 4, false), 1);
+    check_int("1000 jobs on 8 threads", once_each(1000, 8, false), 1);
+    check_int("5 jobs on 4 threads: sum 0..4 = 10, once each", once_each(5, 4, false), 1);
+    check_int("3 jobs on 16 threads (more threads than jobs)", once_each(3, 16, false), 1);
+    check_int("100 jobs on 64 threads (the limit of the table)", once_each(100, 64, false), 1);
+    check_int("100 jobs on 100 threads (above the limit of 64: still all once)", once_each(100, 100, false), 1);
+    check_int("1000 jobs with run_all", once_each(1000, 0, true), 1);
+    check_int("1 job with run_all", once_each(1, 0, true), 1);
+    check_int("a thread count of 0 is taken as 1", once_each(20, 0, false), 1);
+    check_int("a negative thread count is taken as 1", once_each(20, 0 - 3, false), 1);
+
+    // nothing to do: the function is never called, the call returns
+    total[1] = 0;
+    Jobs::run(0, 4, job_nothing);
+    check_int("0 jobs: nothing runs", total[1], 0);
+    Jobs::run(0 - 5, 4, job_nothing);
+    check_int("a negative count: nothing runs", total[1], 0);
+    Jobs::run_all(0, job_nothing);
+    check_int("run_all(0): nothing runs", total[1], 0);
+
+    // the count is exact for jobs that do nothing: 777 jobs = 777 calls
+    Jobs::run(777, 4, job_nothing);
+    check_int("777 empty jobs = 777 calls", total[1], 777);
+
+    // repeating a run gives the same answer each time (a race would show as a different number now and then)
+    i64 same = 1;
+    for r in 0..20 { if once_each(200, 4, false) != 1 { same = 0; } }
+    check_int("20 repeated runs of 200 jobs on 4 threads are always right", same, 1);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
