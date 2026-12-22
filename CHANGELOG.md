@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **url 0.1.2 -> 0.2.0 (new capability)**: `Url::join(base, ref)` (links on a page: RFC 3986 5.2, strict) and `Url::remove_dots(path)`. `tests/url_join_test.jex` `PASS 53/53`: every example of RFC 3986 5.4 (23 normal, 21 abnormal) with the answers the RFC prints, the dot cases of 5.2.4, and cases by hand. The old calls are unchanged.
 * **stats 0.9.188 -> 0.10.0 (new capabilities)**: `sorted`, `sample_variance`, `sample_stddev`, `percentile` (numpy linear), `mode`, `covariance`, `correlation`, `skewness`, `cumsum`, `moving_average`, `histogram`, `fit_line`. `tests/stats_more_test.jex` `PASS 2082/2082` against numpy on 40 random lists (`tests/lb7_stats_gen.py`) and small cases by hand (empty lists, cut percentiles, ties, no spread, different lengths). The old calls are unchanged (`tests/stats_test.jex` still passes). Docs page and lesson completed.
 * **Docs (no code change): `cli`, `canvas`, `png`, `tilemap`, `retrieve`, `qr`** got the 7 headings and a lesson; the docscheck baseline is shorter.
 * **Tools: `tools/docscheck.py`** (new): every library must have `docs/NAME.md` with the 7 headings, a row in `docs/README.md`, `lessons/NAME.md`, `examples/NAME.jex` and a test; the 139 old gaps are in `tools/docscheck-baseline.txt`, a NEW gap fails `--check`. `tools/check.sh` now runs `stylecheck --check` and `docscheck --check` before the tests, and `tools/add.sh` prints what the added library still lacks. Run `--baseline` after you close old gaps.

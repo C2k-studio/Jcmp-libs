@@ -1,0 +1,69 @@
+// the cases of Url::join and Url::remove_dots. Expected values are the examples of RFC 3986 section 5.4 (the base is http://a/b/c/d;p?q): the 23 normal and 21 abnormal references, with the answers
+// that the RFC prints (strict parsing), then the dot cases of section 5.2.4 and a few of our own worked by hand.
+#import <stdlib>
+#import <url>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void j(String ref, String want) { check_text("join <" + ref + ">", Url::join("http://a/b/c/d;p?q", ref), want); }
+
+fnv main() {
+    // RFC 3986 5.4.1 normal examples
+    j("g:h", "g:h");
+    j("g", "http://a/b/c/g");
+    j("./g", "http://a/b/c/g");
+    j("g/", "http://a/b/c/g/");
+    j("/g", "http://a/g");
+    j("//g", "http://g");
+    j("?y", "http://a/b/c/d;p?y");
+    j("g?y", "http://a/b/c/g?y");
+    j("#s", "http://a/b/c/d;p?q#s");
+    j("g#s", "http://a/b/c/g#s");
+    j("g?y#s", "http://a/b/c/g?y#s");
+    j(";x", "http://a/b/c/;x");
+    j("g;x", "http://a/b/c/g;x");
+    j("g;x?y#s", "http://a/b/c/g;x?y#s");
+    j("", "http://a/b/c/d;p?q");
+    j(".", "http://a/b/c/");
+    j("./", "http://a/b/c/");
+    j("..", "http://a/b/");
+    j("../", "http://a/b/");
+    j("../g", "http://a/b/g");
+    j("../..", "http://a/");
+    j("../../", "http://a/");
+    j("../../g", "http://a/g");
+    // 5.4.2 abnormal examples
+    j("../../../g", "http://a/g");
+    j("../../../../g", "http://a/g");
+    j("/./g", "http://a/g");
+    j("/../g", "http://a/g");
+    j("g.", "http://a/b/c/g.");
+    j(".g", "http://a/b/c/.g");
+    j("g..", "http://a/b/c/g..");
+    j("..g", "http://a/b/c/..g");
+    j("./../g", "http://a/b/g");
+    j("./g/.", "http://a/b/c/g/");
+    j("g/./h", "http://a/b/c/g/h");
+    j("g/../h", "http://a/b/c/h");
+    j("g;x=1/./y", "http://a/b/c/g;x=1/y");
+    j("g;x=1/../y", "http://a/b/c/y");
+    j("g?y/./x", "http://a/b/c/g?y/./x");
+    j("g?y/../x", "http://a/b/c/g?y/../x");
+    j("g#s/./x", "http://a/b/c/g#s/./x");
+    j("g#s/../x", "http://a/b/c/g#s/../x");
+    j("http:g", "http:g");
+    // 5.2.4: remove_dot_segments
+    check_text("/a/b/c/./../../g", Url::remove_dots("/a/b/c/./../../g"), "/a/g");
+    check_text("mid/content=5/../6", Url::remove_dots("mid/content=5/../6"), "mid/6");
+    check_text("/a/b/..", Url::remove_dots("/a/b/.."), "/a/");
+    check_text("/..", Url::remove_dots("/.."), "/");
+    check_text("/a/b/", Url::remove_dots("/a/b/"), "/a/b/");
+    // by hand: an authority with a port and a user, a base with no path, a base without a slash at the end
+    check_text("base with a host only", Url::join("http://h", "x/y"), "http://h/x/y");
+    check_text("base with a port and a user", Url::join("https://u:p@h:8080/a/b", "../c?z=1"), "https://u:p@h:8080/c?z=1");
+    check_text("an absolute reference replaces everything", Url::join("http://a/b", "https://c/d?e#f"), "https://c/d?e#f");
+    check_text("a base with a fragment loses it", Url::join("http://a/b#top", "c"), "http://a/c");
+    check_text("a reference with only a query keeps the path", Url::join("http://a/b/c?old", "?new"), "http://a/b/c?new");
+    check_text("a scheme-relative reference", Url::join("https://a/b", "//x/y"), "https://x/y");
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

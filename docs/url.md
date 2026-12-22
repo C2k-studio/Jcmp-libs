@@ -133,6 +133,8 @@ jout << u.host << " " << u.port << " " << u.param("x") << "\n";
 | `Url::parse(text)` | `scheme host port path query fragment` |
 | `u.param(name)` | a query value |
 | `Url::encode(s)` `Url::decode(s)` | percent escapes |
+| `Url::join(base, ref)` | the address a link means on the page `base` (RFC 3986 5.2) |
+| `Url::remove_dots(path)` | `/a/b/../c` becomes `/a/c` |
 | `u.ok` | false for a bad port |
 
 ## Mistakes that people make

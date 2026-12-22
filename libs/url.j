@@ -1,9 +1,10 @@
-// url 0.1.2 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
+// url 0.2.0 -- take an address apart (https://host:8080/path?x=1#top), and the %20 escapes.   #import <url>   (license: MPL-2.0)
 //   using Url;   // the short form: then write the calls without Url::   (the full form Url::name(...) always works)
 //   Url u = Url::parse("https://example.com:8080/a/b?x=1&y=two#top");
 //   u.scheme  u.host  u.port (-1 when not written)  u.path  u.query  u.fragment      // the parts as text ("" when missing)
 //   String v = u.param("y");                    // "two": a value of the query ("" when missing)
 //   String e = Url::encode("a b&c");  String d = Url::decode("a%20b");      // percent escapes
+//   String full = Url::join("http://a/b/c/d;p?q", "../g");     // http://a/b/g  (a link read on a page: RFC 3986 5.2, all the examples of 5.4 pass)   Url::remove_dots("/a/b/../c")  // /a/c
 //   if !u.ok { }                                // a bad port: ok is false and port is -1 (the other parts are still filled in)
 //   A port is digits only, 0 to 65535 ("host:" with nothing after it is allowed: port -1). Addresses with [ipv6] hosts are not supported.
 //   A Url frees its memory at the end of its block; so it is moved, not copied (pass a Url^ to a function that only reads it).
@@ -112,5 +113,98 @@ struct Url {
             } else { out.push(c); i += 1; }
         }
         return out;
+    }
+
+    // ---- 0.2.0: joining addresses, RFC 3986 section 5 ----
+    // the dots of a path taken out: /a/b/../c/./d becomes /a/c/d (a .. above the root is dropped)
+    static String remove_dots(String path) {
+        String[] parts = path.split("/");
+        String[] keep = arr(parts.len + 1);
+        bool dir_end = false;
+        for i in 0..parts.len {
+            String p = parts[i];
+            dir_end = false;
+            if p == "." { dir_end = true; continue; }
+            if p == ".." { if keep.len > 0 { keep.pop(); } dir_end = true; continue; }
+            if i == 0 && p.len == 0 { continue; }
+            keep.push(p);
+        }
+        String out = "";
+        if path.len > 0 && path[0] == '/' { out = "/"; }
+        for i in 0..keep.len { if i > 0 { out.push('/'); } out.append(keep[i]); }
+        if dir_end && keep.len > 0 { out.push('/'); }
+        if dir_end && keep.len == 0 && out.len == 0 { out = ""; }
+        return out;
+    }
+    // [scheme, has_authority "1"/"0", authority, path, has_query, query, has_fragment, fragment] of an address or a reference
+    static String[] split_parts(String s) {
+        String[] r = arr(8);
+        String rest = s;
+        String scheme = "";
+        i64 colon = rest.find(":");
+        if colon > 0 {
+            bool ok = (rest[0] >= 'A' && rest[0] <= 'Z') || (rest[0] >= 'a' && rest[0] <= 'z');
+            for k in 1..colon {
+                char c = rest[k];
+                if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.') { ok = false; }
+            }
+            if ok { scheme = rest.slice(0, colon); rest = rest.slice(colon + 1, rest.len); }
+        }
+        String frag = "";
+        String hasf = "0";
+        i64 h = rest.find("#");
+        if h >= 0 { frag = rest.slice(h + 1, rest.len); hasf = "1"; rest = rest.slice(0, h); }
+        String query = "";
+        String hasq = "0";
+        i64 q = rest.find("?");
+        if q >= 0 { query = rest.slice(q + 1, rest.len); hasq = "1"; rest = rest.slice(0, q); }
+        String auth = "";
+        String hasa = "0";
+        if rest.starts_with("//") {
+            hasa = "1";
+            String after = rest.slice(2, rest.len);
+            i64 sl = after.find("/");
+            if sl >= 0 { auth = after.slice(0, sl); rest = after.slice(sl, after.len); } else { auth = after; rest = ""; }
+        }
+        r.push(scheme); r.push(hasa); r.push(auth); r.push(rest); r.push(hasq); r.push(query); r.push(hasf); r.push(frag);
+        return r;
+    }
+    static String build_parts(String scheme, String hasa, String auth, String path, String hasq, String query, String hasf, String frag) {
+        String o = "";
+        if scheme.len > 0 { o = scheme + ":"; }
+        if hasa == "1" { o = o + "//" + auth; }
+        o = o + path;
+        if hasq == "1" { o = o + "?" + query; }
+        if hasf == "1" { o = o + "#" + frag; }
+        return o;
+    }
+    // the address that a reference (maybe relative) means when it is read from the page `base` (RFC 3986 5.2, strict): join("http://a/b/c/d;p?q", "../g") is "http://a/b/g"
+    static String join(String base, String ref) {
+        String[] b = Url::split_parts(base);
+        String[] r = Url::split_parts(ref);
+        if r[0].len > 0 { return Url::build_parts(r[0], r[1], r[2], Url::remove_dots(r[3]), r[4], r[5], r[6], r[7]); }
+        String auth = b[2]; String hasa = b[1]; String path = ""; String hasq = ""; String query = "";
+        if r[1] == "1" {
+            auth = r[2]; hasa = "1"; path = Url::remove_dots(r[3]); hasq = r[4]; query = r[5];
+        } else {
+            if r[3].len == 0 {
+                path = b[3]; hasq = b[4]; query = b[5];
+                if r[4] == "1" { hasq = "1"; query = r[5]; }
+            } else {
+                if r[3][0] == '/' { path = Url::remove_dots(r[3]); }
+                else {
+                    String merged = "";
+                    if b[1] == "1" && b[3].len == 0 { merged = "/" + r[3]; }
+                    else {
+                        i64 last = 0 - 1;
+                        for k in 0..b[3].len { if b[3][k] == '/' { last = k; } }
+                        if last >= 0 { merged = b[3].slice(0, last + 1) + r[3]; } else { merged = r[3]; }
+                    }
+                    path = Url::remove_dots(merged);
+                }
+                hasq = r[4]; query = r[5];
+            }
+        }
+        return Url::build_parts(b[0], hasa, auth, path, hasq, query, r[6], r[7]);
     }
 }
