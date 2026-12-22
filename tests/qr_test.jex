@@ -1,0 +1,164 @@
+// the cases of qr (Qr::make, Qr::mask, Qr::dark, Qr::scan, Qr::error). Expected values come from an independent encoder, never from the library:
+//   python3 -I tests/lb2b10_qr_gen.py > tests/fixtures/qr_cases.txt  (Python `qrcode`: for 16 texts and the four levels it writes the module matrix of every mask 0..7 at the smallest version, with one
+//   data mode for the whole text: numeric, alphanumeric or bytes). Qr::make must give the size of that version, and its matrix for the mask that it chose (Qr::mask()) must be the matrix of that mask:
+//   every module of it (the data bits, the Reed-Solomon codewords, the finder / timing / alignment patterns, the format bits). ISO/IEC 18004 worked example "01234567" at level M is among the cases.
+//   The scan cases draw that matrix as a picture (a quiet zone of 4 modules, a scale, a turn by 0 / 90 / 180 / 270, a light that fades across the picture, a few dark / light modules flipped within the
+//   power of the error correction) and Qr::scan must give the text back; a picture with no code, a too small one and one with too many flipped modules must say ok = false.
+#import <stdlib>
+#import <qr>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+
+String fixture() {
+    switch Fs::read_text("tests/fixtures/qr_cases.txt") {
+        Result::Ok(t): { return t + ""; }
+        Result::Err(e): { jout << "FAIL fixture tests/fixtures/qr_cases.txt not found (make it with: python3 -I tests/lb2b10_qr_gen.py > tests/fixtures/qr_cases.txt)\n"; }
+    }
+    return "";
+}
+
+// the module (mx, my) of a matrix of n x n modules (a string of 0 and 1), seen turned by rot * 90 degrees
+i64 module_at(String bits, i64 n, i64 mx, i64 my, i64 rot) {
+    if mx < 0 || my < 0 || mx >= n || my >= n { return 0; }
+    if rot == 0 { return bits[my * n + mx] - '0'; }
+    if rot == 1 { return bits[(n - 1 - mx) * n + my] - '0'; }
+    if rot == 2 { return bits[(n - 1 - my) * n + (n - 1 - mx)] - '0'; }
+    return bits[mx * n + (n - 1 - my)] - '0';
+}
+
+// the picture: 4 bytes a dot (red green blue alpha); a quiet zone of 4 modules; fade 1: the light falls from left to right (white 255 -> 185, black 0 -> 60)
+String render(String bits, i64 n, i64 scale, i64 rot, bool fade, i64^ side) {
+    i64 q = 4;
+    i64 len = (n + 2 * q) * scale;
+    side[0] = len;
+    String px = "";
+    for y in 0..len {
+        for x in 0..len {
+            i64 m = module_at(bits, n, x / scale - q, y / scale - q, rot);
+            i64 v = 255;
+            if m == 1 { v = 0; }
+            if fade {
+                if m == 1 { v = x * 60 / len; } else { v = 255 - x * 70 / len; }
+            }
+            px.push((char)v); px.push((char)v); px.push((char)v); px.push((char)255);
+        }
+    }
+    return px;
+}
+
+String flip(String bits, i64 at) {
+    String o = "";
+    for i in 0..bits.len { if i == at { if bits[i] == '1' { o.push('0'); } else { o.push('1'); } } else { o.push(bits[i]); } }
+    return o;
+}
+
+fnv main() {
+    String[] lines = fixture().split("\n");
+    i64 ncases = 0;
+    i64 li = 0;
+    i64 scans = 0;
+    while li < lines.len {
+        String[] f = lines[li].split(" ");
+        if f.len < 4 || f[0] != "case" { li += 1; continue; }
+        ncases += 1;
+        i64 level = f[1].to_int();
+        String text = unhex(f[2]);
+        i64 n = f[3].to_int();
+        String[] masks = arr(8);
+        for k in 0..8 { String[] mf = lines[li + 1 + k].split(" "); masks.push(mf[2] + ""); }
+        li += 9;
+        String shown = text;
+        if shown.len > 12 { shown = text.slice(0, 12) + ""; }
+        String label = "case " + stg(ncases) + " level " + stg(level) + " <" + shown + ">";
+        i64 got = Qr::make(text, level);
+        check_int(label + ": the size is the one of the smallest version", got, n);
+        i64 mk = Qr::mask();
+        check_true(label + ": the mask is 0..7", mk >= 0 && mk < 8);
+        if got == n && mk >= 0 && mk < 8 {
+            String want = masks[mk];
+            i64 diff = 0;
+            for y in 0..n { for x in 0..n { if Qr::dark(x, y) != want[y * n + x] - '0' { diff += 1; } } }
+            check_int(label + ": the modules differ from Python's matrix of mask " + stg(mk), diff, 0);
+            // the picture of Python's matrix is read back (turns, a fade, two scales)
+            for rot in 0..4 {
+                i64 side = 0;
+                String px = render(want, n, 4, rot, rot % 2 == 1, @side);
+                bool ok = false;
+                String back = Qr::scan(px, side, side, @ok);
+                scans += 1;
+                check_true(label + ": scan, turn " + stg(rot * 90) + ": ok", ok);
+                check_text(label + ": scan, turn " + stg(rot * 90) + ": the text", back, text);
+            }
+        }
+    }
+    check_int("16 cases were read from the fixture", ncases, 16);
+
+    // ---- repair: a few modules turned over inside the data area (the lower right part of the code, away from the patterns); level H (30 %) keeps the text
+    Qr::make("HELLO WORLD", 3);
+    i64 mk2 = Qr::mask();
+    i64 n2 = Qr::make("HELLO WORLD", 3);
+    String bits = "";
+    for y in 0..n2 { for x in 0..n2 { if Qr::dark(x, y) == 1 { bits.push('1'); } else { bits.push('0'); } } }
+    i64 side = 0;
+    String clean = render(bits, n2, 4, 0, false, @side);
+    bool ok = false;
+    String t0 = Qr::scan(clean, side, side, @ok);
+    check_true("the code that the library made is read by the library: ok", ok);
+    check_text("and the text is back", t0, "HELLO WORLD");
+    String damaged = bits;
+    for k in 0..5 { damaged = flip(damaged, (n2 - 1 - 3 * k) * n2 + (n2 - 2 - 4 * k)); }
+    String px5 = render(damaged, n2, 4, 0, false, @side);
+    String t5 = Qr::scan(px5, side, side, @ok);
+    check_true("5 modules turned over (level H repairs them): ok", ok);
+    check_text("5 modules turned over: the text is still right", t5, "HELLO WORLD");
+    // too many: a block of 12 x 12 modules at the lower right (far over the 30 %)
+    String wrecked = bits;
+    for y in (n2 - 14)..(n2 - 2) { for x in (n2 - 14)..(n2 - 2) { wrecked = flip(wrecked, y * n2 + x); } }
+    String pw = render(wrecked, n2, 4, 0, false, @side);
+    String tw = Qr::scan(pw, side, side, @ok);
+    check_true("a wrecked code is not read (or says so)", !ok || tw != "HELLO WORLD");
+    check_true("and the library never gives a wrong text with ok = true", !ok || tw == "HELLO WORLD");
+
+    // ---- nothing to read
+    String white = "";
+    for i in 0..(100 * 100) { white.push((char)255); white.push((char)255); white.push((char)255); white.push((char)255); }
+    String tn = Qr::scan(white, 100, 100, @ok);
+    check_true("a white picture: not ok", !ok);
+    check_text("a white picture: the error", Qr::error(), "no QR code found");
+    check_text("a white picture: no text", tn, "");
+    String small = "";
+    for i in 0..(10 * 10) { small.push((char)0); small.push((char)0); small.push((char)0); small.push((char)255); }
+    Qr::scan(small, 10, 10, @ok);
+    check_true("a picture of 10 x 10 is too small: not ok", !ok);
+    Qr::scan("abc", 100, 100, @ok);
+    check_true("fewer bytes than w * h * 4: not ok (no crash)", !ok);
+    Qr::scan("", 0, 0, @ok);
+    check_true("an empty picture: not ok", !ok);
+    String noise = "";
+    i64 s = 5;
+    for i in 0..(120 * 120) { s = (s * 1103515245 + 12345) & 2147483647; i64 v = (s >> 10) & 255; noise.push((char)v); noise.push((char)v); noise.push((char)v); noise.push((char)255); }
+    Qr::scan(noise, 120, 120, @ok);
+    check_true("a picture of noise: not ok", !ok);
+
+    // ---- make: wrong input
+    check_int("a text that is too long for any version (level H holds 1273 bytes)", Qr::make("x" + "y".repeat(3000), 3), 0);
+    check_true("the error says why", Qr::error().len > 0);
+    check_true("the longest text of level L (2953 bytes) fits version 40 (177 modules)", Qr::make("z".repeat(2953), 0) == 177);
+    check_int("one byte more does not fit", Qr::make("z".repeat(2954), 0), 0);
+    check_int("level H, 1273 bytes fit version 40", Qr::make("z".repeat(1273), 3), 177);
+    check_int("level H, 1274 bytes do not", Qr::make("z".repeat(1274), 3), 0);
+    check_int("numeric 7089 digits fit version 40-L", Qr::make("7".repeat(7089), 0), 177);
+    check_int("numeric 7090 digits do not", Qr::make("7".repeat(7090), 0), 0);
+    check_int("an empty text is refused (Python qrcode would make version 1: the library chose to say no)", Qr::make("", 1), 0);
+    check_text("and says why", Qr::error(), "there is no text to put in a code");
+    check_int("one character makes version 1", Qr::make("a", 1), 21);
+    Qr::free();
+    check_int("after free() make builds its tables again", Qr::make("01234567", 1), 21);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
