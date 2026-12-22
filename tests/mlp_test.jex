@@ -1,0 +1,195 @@
+// the cases of mlp (Mlp: a small network on top of xtorch). Expected values are worked out outside the library:
+//   * forward pass of a 2-2-1 net with the weights set by hand: W1 = [[1,-1],[2,0.5]], b1 = [0.5,-0.5], W2 = [1,-2]^T, b2 = 0.25, inputs (1,2) (0,1) (-1,0.5).
+//     Hidden before the activation: (5.5,-0.5) (2.5,0) (0.5,0.75). With relu the outputs are 5.75 2.75 -0.75 (worked out on paper: 5.5*1 + 0*(-2) + 0.25 ...);
+//     tanh, sigmoid and gelu (the tanh form 0.5 v (1 + tanh(sqrt(2/pi) (v + 0.044715 v^3)))) were computed with Python `math`, the numbers are in the cases (float32 tolerance 2e-4).
+//   * mean squared error against the targets (5, 3, -1): ((0.75)^2 + (0.25)^2 + (0.25)^2) / 3 = 0.229166...
+//   * training: a linear target y = 2 a - b + 0.5 (the truth is the formula) and two separable clusters: tests of what a person asks (the loss falls, the answer is near the truth,
+//     the accuracy is 1.0), with fixed seeds, so the runs repeat.
+//   * save / load: the files (graph and the .cfg line of "activation count sizes...") are checked by their text, and the loaded net gives the same outputs.
+#import <stdlib>
+#import <mlp>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want, double tol) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > tol { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+
+void check_f(String name, float got, double want, double tol) { check_dbl(name, (double)got, want, tol); }
+i64[] sizes_of(i64 a, i64 b, i64 c) { i64[] s = arr(4); s.push(a); s.push(b); s.push(c); return s; }
+Tensor32 table(i64 rows, i64 cols, double[] v) { return Tensor32::from_list(rows, cols, v); }
+double[] l3(double a, double b, double c) { double[] v = arr(4); v.push(a); v.push(b); v.push(c); return v; }
+double[] l2(double a, double b) { double[] v = arr(3); v.push(a); v.push(b); return v; }
+double[] list(double a, double b, double c, double d, double e, double f) { double[] v = arr(8); v.push(a); v.push(b); v.push(c); v.push(d); v.push(e); v.push(f); return v; }
+
+// the 2-2-1 net of the head with the weights set by hand
+Mlp hand_net(i64 act) {
+    Mlp n = Mlp::make(sizes_of(2, 2, 1), act, 1);
+    Tensor32 w1 = n.g.val[n.layers[0].w];
+    w1.d[0] = 1.0; w1.d[1] = 0.0 - 1.0; w1.d[2] = 2.0; w1.d[3] = 0.5;
+    Tensor32 b1 = n.g.val[n.layers[0].b];
+    b1.d[0] = 0.5; b1.d[1] = 0.0 - 0.5;
+    Tensor32 w2 = n.g.val[n.layers[1].w];
+    w2.d[0] = 1.0; w2.d[1] = 0.0 - 2.0;
+    Tensor32 b2 = n.g.val[n.layers[1].b];
+    b2.d[0] = 0.25;
+    return n;
+}
+Tensor32 inputs() { return table(3, 2, list(1.0, 2.0, 0.0, 1.0, 0.0 - 1.0, 0.5)); }
+
+fnv main() {
+    // activations (the constants of the header: the names exist and are different)
+    check_true("RELU TANH SIGMOID GELU are 4 different numbers", Mlp::RELU() != Mlp::TANH() && Mlp::TANH() != Mlp::SIGMOID() && Mlp::SIGMOID() != Mlp::GELU() && Mlp::RELU() != Mlp::GELU());
+
+    // the settings of a new net (the header: batch 32, decay 0.0, clip 5.0, every 0, cosine 0)
+    Mlp d = Mlp::make(sizes_of(2, 3, 1), Mlp::RELU(), 1);
+    check_int("default batch", d.batch, 32);
+    check_dbl("default decay", d.decay, 0.0, 0.0);
+    check_dbl("default clip", d.clip, 5.0, 0.0);
+    check_int("default every (silent)", d.every, 0);
+    check_int("default cosine", d.cosine, 0);
+    check_int("2 layers for 3 sizes", d.layers.len, 2);
+    check_int("sizes kept", d.sizes.len, 3);
+    check_int("layer 0 weights are 2 x 3: 6 numbers", d.g.val[d.layers[0].w].d.len, 6);
+    check_int("layer 0 bias has 3 numbers", d.g.val[d.layers[0].b].d.len, 3);
+    check_int("layer 1 weights are 3 x 1", d.g.val[d.layers[1].w].d.len, 3);
+
+    // forward pass worked by hand
+    Mlp a = hand_net(Mlp::RELU());
+    Tensor32 p = a.predict(inputs());
+    check_int("predict: 3 rows", p.rows(), 3);
+    check_int("predict: 1 column", p.cols(), 1);
+    check_f("relu row 0 = 5.75", p.d[0], 5.75, 0.00001);
+    check_f("relu row 1 = 2.75", p.d[1], 2.75, 0.00001);
+    check_f("relu row 2 = -0.75", p.d[2], 0.0 - 0.75, 0.00001);
+    Mlp b = hand_net(Mlp::TANH());
+    p = b.predict(inputs());
+    check_f("tanh row 0", p.d[0], 2.1742009116763232, 0.0002);
+    check_f("tanh row 1", p.d[1], 1.2366142981514303, 0.0002);
+    check_f("tanh row 2", p.d[2], 0.0 - 0.5581807475145648, 0.0002);
+    Mlp c = hand_net(Mlp::SIGMOID());
+    p = c.predict(inputs());
+    check_f("sigmoid row 0", p.d[0], 0.49084852468781315, 0.0002);
+    check_f("sigmoid row 1", p.d[1], 0.17414181997875655, 0.0002);
+    check_f("sigmoid row 2", p.d[2], 0.0 - 0.48589806714893136, 0.0002);
+    Mlp g = hand_net(Mlp::GELU());
+    p = g.predict(inputs());
+    check_f("gelu row 0", p.d[0], 6.058571974422072, 0.001);
+    check_f("gelu row 1", p.d[1], 2.734915733910001, 0.001);
+    check_f("gelu row 2", p.d[2], 0.0 - 0.5642071005060967, 0.001);
+    Tensor32 q = a.predict(inputs());
+    check_f("predict twice gives the same (the graph is cleared): row 0", q.d[0], 5.75, 0.00001);
+
+    // loss_on = mean squared error
+    Tensor32 y = table(3, 1, l3(5.0, 3.0, 0.0 - 1.0));
+    double loss = a.loss_on(inputs(), y);
+    check_dbl("loss_on = (0.75^2 + 0.25^2 + 0.25^2) / 3", loss, 0.22916666666666666, 0.00001);
+
+    // classify and accuracy: one layer 2 -> 3 with the identity on the first two classes and a bias for the third
+    i64[] two = arr(2);
+    two.push(2); two.push(3);
+    Mlp k = Mlp::make(two, Mlp::RELU(), 1);
+    check_int("one layer after pop", k.layers.len, 1);
+    Tensor32 kw = k.g.val[k.layers[0].w];
+    kw.d[0] = 1.0; kw.d[1] = 0.0; kw.d[2] = 0.0;
+    kw.d[3] = 0.0; kw.d[4] = 1.0; kw.d[5] = 0.0;
+    Tensor32 kb = k.g.val[k.layers[0].b];
+    kb.d[0] = 0.0; kb.d[1] = 0.0; kb.d[2] = 0.5;
+    // inputs (3,0) -> class 0; (0,3) -> class 1; (0.1,0.1) -> class 2 (0.5 beats 0.1)
+    Tensor32 cx = table(3, 2, list(3.0, 0.0, 0.0, 3.0, 0.1, 0.1));
+    check_int("classify row 0", k.classify_row(cx, 0), 0);
+    check_int("classify row 1", k.classify_row(cx, 1), 1);
+    check_int("classify row 2", k.classify_row(cx, 2), 2);
+    i64[] right = arr(3);
+    right.push(0); right.push(1); right.push(2);
+    check_dbl("accuracy 3 of 3", k.accuracy(cx, right), 1.0, 0.0000001);
+    i64[] wrong = arr(3);
+    wrong.push(0); wrong.push(1); wrong.push(0);
+    check_dbl("accuracy 2 of 3", k.accuracy(cx, wrong), 2.0 / 3.0, 0.0000001);
+
+    // training on a linear target y = 2a - b + 0.5 (the truth is the formula), 40 rows made by a counter
+    i64 seed = 7;
+    double[] xs = arr(81);
+    double[] ys = arr(41);
+    for i in 0..40 {
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        double u = (double)((seed >> 8) % 2001) / 1000.0 - 1.0;
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        double v = (double)((seed >> 8) % 2001) / 1000.0 - 1.0;
+        xs.push(u); xs.push(v);
+        ys.push(2.0 * u - v + 0.5);
+    }
+    Tensor32 tx = table(40, 2, xs);
+    Tensor32 ty = table(40, 1, ys);
+    Mlp t = Mlp::make(sizes_of(2, 8, 1), Mlp::TANH(), 3);
+    double before = t.loss_on(tx, ty);
+    double last = t.fit(tx, ty, 300, 0.02);
+    check_true("the loss falls: " + stg(before) + " -> " + stg(last), last < before / 10.0);
+    check_int("history has one number for each epoch", t.history.len, 300);
+    check_dbl("fit returns the last loss in the history", last, t.history[299], 0.0);
+    double after = t.loss_on(tx, ty);
+    check_true("the loss now is small (< 0.02): " + stg(after), after < 0.02);
+    Tensor32 probe = table(1, 2, l2(0.5, 0.25));
+    Tensor32 pp = t.predict(probe);
+    check_f("the answer for (0.5, 0.25) is near 2*0.5 - 0.25 + 0.5 = 1.25", pp.d[0], 1.25, 0.15);
+    // the same seed and data give the same run
+    Mlp t2 = Mlp::make(sizes_of(2, 8, 1), Mlp::TANH(), 3);
+    double last2 = t2.fit(tx, ty, 300, 0.02);
+    check_dbl("the same seed gives the same loss", last2, last, 0.0000001);
+
+    // classes: two clusters (around (-1,-1) = class 0 and (1,1) = class 1), 30 rows
+    double[] cxs = arr(61);
+    i64[] cls = arr(30);
+    for i in 0..30 {
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        double j1 = (double)((seed >> 8) % 401) / 1000.0 - 0.2;
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        double j2 = (double)((seed >> 8) % 401) / 1000.0 - 0.2;
+        i64 label = i % 2;
+        double centre = 0.0 - 1.0;
+        if label == 1 { centre = 1.0; }
+        cxs.push(centre + j1); cxs.push(centre + j2);
+        cls.push(label);
+    }
+    Tensor32 clx = table(30, 2, cxs);
+    Mlp cl = Mlp::make(sizes_of(2, 6, 2), Mlp::RELU(), 5);
+    cl.fit_classes(clx, cls, 100, 0.05);
+    check_dbl("two clusters: accuracy 1.0", cl.accuracy(clx, cls), 1.0, 0.0000001);
+
+    // cosine and every are settings; a run with cosine = 1 still falls
+    Mlp t3 = Mlp::make(sizes_of(2, 8, 1), Mlp::TANH(), 3);
+    t3.cosine = 1;
+    double last3 = t3.fit(tx, ty, 100, 0.02);
+    check_true("cosine schedule: the loss falls", last3 < before);
+    check_dbl("rate_at with cosine 0 is the rate", t.rate_at(5, 10, 0.02), 0.02, 0.0000001);
+    check_dbl("rate_at with cosine 1 at epoch 0 is the base rate", t3.rate_at(0, 100, 0.02), 0.02, 0.0000001);
+    check_true("rate_at with cosine 1 at the end is about a tenth (0.002)", t3.rate_at(100, 100, 0.02) < 0.0025);
+
+    // save and load
+    String path = Env::get("TMPDIR").or("/tmp") + "/mlp_test_net";
+    check_true("save works", t.save(path));
+    switch Fs::read_text(path + ".cfg") {
+        Result::Ok(txt): { check_text("the .cfg line: activation, count, sizes", txt.trim(), "1 3 2 8 1"); }
+        Result::Err(e): { check_true("the .cfg file exists", false); }
+    }
+    switch Fs::read_text(path) {
+        Result::Ok(txt): {
+            String[] ls = txt.split("\n");
+            check_text("the first line of the graph file", ls[0], "xtorch-graph 1");
+            check_text("the second line: 4 parameters (2 layers x weights, bias)", ls[1], "params 4");
+            check_text("the shape of the first parameter", ls[2], "2 8 ");
+        }
+        Result::Err(e): { check_true("the graph file exists", false); }
+    }
+    Mlp lo = Mlp::load(path);
+    Tensor32 po = lo.predict(probe);
+    check_f("the loaded net gives the same answer", po.d[0], (double)pp.d[0], 0.00001);
+    check_int("the loaded net has the same layers", lo.layers.len, 2);
+    check_int("the loaded net has the same activation", lo.act, 1);
+    Mlp none = Mlp::load("/no/such/dir/net");
+    check_int("load of a missing file gives a net with no layers", none.layers.len, 0);
+    Fs::remove(path);
+    Fs::remove(path + ".cfg");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
