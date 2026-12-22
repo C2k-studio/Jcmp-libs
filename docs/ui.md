@@ -254,3 +254,51 @@ frame 1: changed false
 frame 2: changed false
 after the switch was turned off and time moved: changed true
 ```
+
+## What it is
+
+The screens of an app: buttons, switches, sliders, progress bars, tabs and lists with a modern look (rounded corners, soft shadows, gradients, glow, a moving background, a light under the finger). Immediate mode: you call the widgets every frame, top down, and each draws itself and says what happened. It draws on any `Canvas2d` (SoftCanvas, GlCanvas, AppCanvas, TermCanvas).
+
+## The first minute
+
+```
+#import <ui>
+Ui u;  u.start();                       // once
+// every frame:
+u.begin(c, w, h);                       // paints the background; c is a Canvas2d^
+u.title("MY APP");
+if u.button("START") { play = true; }
+u.toggle("SOUND", @sound);
+u.end();
+if u.changed() { /* show the picture */ }
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `u.start()` `u.theme(n)` `u.fit(design_w)` | set up; 5 themes; a design width so sizes scale |
+| `u.touch(action, x, y)` | 1 down, 2 move, 3 up (from the touch event) |
+| `u.begin(c, w, h)` `u.end()` | one frame |
+| `u.title` `label` `caption` `separator` `spacer` | text and space |
+| `u.button(s)` `toggle(s, @bool)` `slider(s, @double, lo, hi)` `tabs(names, @sel)` `item(s, sub)` `progress(s, f)` | the widgets; they say what happened |
+| `u.cols(n)` `u.end_cols()` | a row of n columns |
+| `u.font(f, px)` | a font from `<font>` instead of the small letters |
+| `u.set_time(s)` | a manual clock (tests, pictures) |
+| `u.changed()` `u.frame_sig()` | did the frame change (0.3.0) |
+
+## Mistakes that people make
+
+* Call `begin` and `end` once in each frame and the widgets between them, in the order you want them from the top down: the number of a widget is its place in the order.
+* Pass `@var` to `toggle` and `slider`: they change your variable.
+* Without `u.fit(design_w)` a size is a dot of the surface; with it the picture scales to any surface.
+* Redrawing every frame costs power: skip showing a frame when `!u.changed()` (see "Known limit" below).
+* Do not pass a `Ui` to a function by value; use `Ui^`.
+
+## Memory
+
+A `Ui` holds the theme, 64 easing numbers for the widgets and a few numbers; it makes no big arrays.
+
+## Cost
+
+Every frame draws the whole screen: rounded boxes with gradients, glow and shadow are many small rectangles; `quality` of the theme (0 to 2) trades looks for speed.

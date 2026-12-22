@@ -113,7 +113,6 @@ timer: headings missing
 timer: no lesson
 tween: headings missing
 tween: no lesson
-ui: headings missing
 viz: headings missing
 viz: no lesson
 wav: headings missing
