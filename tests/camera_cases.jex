@@ -1,0 +1,138 @@
+// the cases of camera (Camera::allowed, ask, list, grab, parse_answer and Frame: grey, dot, mirror), run by tests/camera_test.sh against the fake app of tools/ex_fake.py (no real camera:
+// a unix socket answers the words of the protocol written in the head of camera.j). Expected values by hand: the picture of the fake app has the dot (x, y) of a W x H frame = red x * 255 / (W - 1),
+// green y * 255 / (H - 1), blue (x + y) & 255, alpha 255 (whole-number division); the grey of a dot is (19595 r + 38470 g + 7471 b + 32768) >> 16.
+// Run twice: inside the app (argument "app") and outside it (argument "none").
+#import <stdlib>
+#import <camera>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String sock;
+String why(String facing, i64 w, i64 h) {
+    Result<Frame, Error> r = Camera::grab(facing, w, h);
+    switch r {
+        Result::Ok(f): { return "<ok " + stg(f.w) + "x" + stg(f.h) + ">"; }
+        Result::Err(e): { return e.message + ""; }
+    }
+    return "";
+}
+
+fnv main() {
+    String[] a = Env::args();
+    if a[1] == "none" {
+        check_true("outside cmf: not allowed", !Camera::allowed());
+        check_true("outside cmf: ask() is false", !Camera::ask());
+        check_text("outside cmf: no list", Camera::list(), "");
+        check_text("outside cmf: grab says why", why("back", 8, 6), "the camera: this is not cmf (or the app is too old: cnf app update)");
+        if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+        return;
+    }
+    sock = Env::get("CMF_API").or("");
+
+    // ---- the permission
+    check_true("allowed: the app says granted", Camera::allowed());
+    Fs::write_text(sock + ".nocam", "1");
+    check_true("allowed: the app says denied", !Camera::allowed());
+    check_true("ask(): the person says no", !Camera::ask());
+    Fs::write_text(sock + ".allow", "1");
+    check_true("ask(): the person says yes", Camera::ask());
+    check_true("after a yes, allowed() is true", Camera::allowed());
+    Fs::remove(sock + ".allow");
+    check_text("list: the cameras, one a line", Camera::list(), "back 640x480\nfront 640x480");
+
+    // ---- parse_answer: "PATH W H"
+    i64 w = 0;
+    i64 h = 0;
+    bool ok = false;
+    String p = Camera::parse_answer("/data/x/frame.rgba 320 240", @w, @h, @ok);
+    check_true("a good answer", ok);
+    check_text("its path", p, "/data/x/frame.rgba");
+    check_int("its width", w, 320);
+    check_int("its height", h, 240);
+    p = Camera::parse_answer("  /my dir/f.rgba 1920 1080\n", @w, @h, @ok);
+    check_true("blanks round the answer and a space in the path", ok);
+    check_text("the path keeps its space", p, "/my dir/f.rgba");
+    check_int("the biggest width", w, 1920);
+    check_int("the biggest height", h, 1080);
+    p = Camera::parse_answer("f 1 1", @w, @h, @ok);
+    check_true("the smallest size", ok && w == 1 && h == 1);
+    p = Camera::parse_answer("no size here", @w, @h, @ok);
+    check_true("text without numbers: not ok", !ok);
+    check_text("and its message", p, "the width is not a number: size");
+    p = Camera::parse_answer("onlyone", @w, @h, @ok);
+    check_true("one word: not ok", !ok);
+    check_text("and the message", p, "the answer of the app is not  PATH W H : onlyone");
+    p = Camera::parse_answer("", @w, @h, @ok);
+    check_true("empty: not ok", !ok);
+    p = Camera::parse_answer("f 0 10", @w, @h, @ok);
+    check_true("width 0: not ok", !ok);
+    check_text("width 0: the message", p, "the size 0 x 10 is outside 1 x 1 .. 1920 x 1080");
+    p = Camera::parse_answer("f 10 1081", @w, @h, @ok);
+    check_true("height 1081: not ok", !ok);
+    p = Camera::parse_answer("f 1921 10", @w, @h, @ok);
+    check_true("width 1921: not ok", !ok);
+    p = Camera::parse_answer("f 12x 10", @w, @h, @ok);
+    check_true("a width that is not a number: not ok", !ok);
+    p = Camera::parse_answer("f 10 -4", @w, @h, @ok);
+    check_true("a negative height: not ok", !ok);
+    p = Camera::parse_answer("f 123456 10", @w, @h, @ok);
+    check_true("a number of 6 digits: not ok", !ok);
+    check_int("a refused answer gives w = 0", w, 0);
+
+    // ---- grab
+    Fs::remove(sock + ".nocam");
+    Result<Frame, Error> rr = Camera::grab("back", 8, 6);
+    switch rr {
+        Result::Ok(f): {
+            check_int("the frame is 8 wide", f.w, 8);
+            check_int("the frame is 6 high", f.h, 6);
+            check_int("8 * 6 * 4 bytes", f.px.len, 192);
+            check_int("the dot (0, 0) is black and opaque", f.dot(0, 0), 4278190080);
+            check_int("the dot (7, 0): red 255, green 0, blue 7", f.dot(7, 0), 4294901767);
+            check_int("the dot (0, 5): red 0, green 255, blue 5", f.dot(0, 5), 4278255365);
+            check_int("the dot (7, 5): red 255, green 255, blue 12", f.dot(7, 5), 4294967052);
+            check_int("the dot (3, 2): red 3 * 255 / 7 = 109, green 2 * 255 / 5 = 102, blue 5", f.dot(3, 2), 0xff000000 + 109 * 65536 + 102 * 256 + 5);
+            check_int("a dot outside the picture is 0", f.dot(8, 0) + f.dot(0 - 1, 0) + f.dot(0, 6), 0);
+            Gray g = f.grey();
+            check_int("the grey picture has the size", g.w * 100 + g.h, 806);
+            check_int("grey of (7, 0) = (255 r + 7 b) = 77", g.d[7], 77);
+            check_int("grey of (0, 5) = 255 * 38470 + 5 * 7471 >> 16 = 150", g.d[5 * 8], 150);
+            check_int("grey of (0, 0) is 0", g.d[0], 0);
+            Frame m = f.mirror();
+            check_int("mirror: the dot (0, 0) is the dot (7, 0) of the picture", m.dot(0, 0), f.dot(7, 0));
+            check_int("mirror: the dot (7, 5) is the dot (0, 5)", m.dot(7, 5), f.dot(0, 5));
+            check_int("mirror: the dot (2, 3) is the dot (5, 3)", m.dot(2, 3), f.dot(5, 3));
+            check_int("mirror: the size is the same", m.px.len, f.px.len);
+            Frame mm = m.mirror();
+            check_true("mirror twice is the picture", mm.px == f.px);
+        }
+        Result::Err(e): { check_true("grab back 8 x 6: " + e.message, false); }
+    }
+    check_text("front camera with another size", why("front", 3, 2), "<ok 3x2>");
+    check_text("1 x 1", why("back", 1, 1), "<ok 1x1>");
+    check_text("the biggest size is asked of the app", why("back", 1920, 1080), "<ok 1920x1080>");
+
+    // ---- the refusals before the app is asked and by the app
+    check_text("a camera that is not back or front", why("left", 8, 6), "the camera is \"back\" or \"front\", not left");
+    check_text("the empty name of a camera", why("", 8, 6), "the camera is \"back\" or \"front\", not ");
+    check_text("a width of 0", why("back", 0, 6), "the size is from 1 x 1 to 1920 x 1080 dots");
+    check_text("a height over 1080", why("back", 8, 1081), "the size is from 1 x 1 to 1920 x 1080 dots");
+    check_text("a negative size", why("back", 0 - 8, 6), "the size is from 1 x 1 to 1920 x 1080 dots");
+    Fs::write_text(sock + ".nocam", "1");
+    check_text("the app refuses: the camera is not allowed", why("back", 8, 6), "the camera: the camera is not allowed");
+    Fs::remove(sock + ".nocam");
+    Fs::write_text(sock + ".mode", "badsize");
+    check_text("a file of 3 bytes for 8 x 6", why("back", 8, 6), "the picture file has 3 bytes, 8 x 6 x 4 = 192 are needed");
+    Fs::write_text(sock + ".mode", "badanswer");
+    check_text("an answer that is not PATH W H", why("back", 8, 6), "the width is not a number: size");
+    Fs::write_text(sock + ".mode", "missingfile");
+    check_text("a file that is not there", why("back", 8, 6), "cannot read the picture /no/such/dir/frame.rgba");
+    Fs::write_text(sock + ".mode", "huge");
+    check_text("an answer with a size over the limit", why("back", 8, 6), "the size 5000 x 5000 is outside 1 x 1 .. 1920 x 1080");
+    Fs::remove(sock + ".mode");
+    check_text("and the app answers well again", why("back", 8, 6), "<ok 8x6>");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

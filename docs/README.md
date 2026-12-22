@@ -22,6 +22,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<busy>`](busy.md) | 0.3.5 | a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build) |
 | [`<canvas>`](canvas.md) | 0.9.190 | drawing with characters, with a depth buffer |
 | [`<canvas2d>`](canvas2d.md) | 0.2.0 | one interface for drawing 2D, so that a game is written once and runs on every graphics backend |
+| [`<camera>`](camera.md) | 0.1.0 | the camera of the phone for a program: the permission, a picture as dots, and <vision> |
 | [`<cgate>`](cgate.md) | 0.6.7 | libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too) |
 | [`<cli>`](cli.md) | 0.2.1 | which word was meant when a command line has a wrong word |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
@@ -103,6 +104,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<url>`](url.md) | 0.1.2 | take an address apart (https://host:8080/path?x=1#top), and the %20 escapes |
 | [`<utf8>`](utf8.md) | 0.2.2 | text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen |
 | [`<uuid>`](uuid.md) | 0.1.1 | random identifiers (version 4) for saved things that must not clash |
+| [`<vision>`](vision.md) | 0.1.0 | pictures for a program that looks: grey, resize, blur, edges, threshold, integral image and a Haar cascade detector |
 | [`<viz>`](viz.md) | 0.1.2 | charts of the terminal as PURE functions (they return text; nothing is written here) |
 | [`<vulkan>`](vulkan.md) | 0.3.5 | Vulkan on the real driver (first step) |
 | [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |

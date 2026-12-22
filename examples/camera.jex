@@ -1,0 +1,18 @@
+// take a picture with the camera of the phone (inside the app cmf) and say how bright it is
+#import <stdlib>
+#import <camera>
+
+fnv main() {
+    if !Ex::inside() { jout << "this needs the app cmf (the camera belongs to the app)\n"; return; }
+    if !Camera::allowed() {
+        if !Camera::ask() { jout << "the camera is not allowed\n"; return; }
+    }
+    Result<Frame, Error> r = Camera::grab("back", 160, 120);
+    switch r {
+        Result::Ok(f): {
+            Gray g = f.grey();
+            jout << "picture " << f.w << " x " << f.h << ", mean grey " << g.mean() << ", otsu " << g.otsu() << "\n";
+        }
+        Result::Err(e): { jout << e.message << "\n"; }
+    }
+}

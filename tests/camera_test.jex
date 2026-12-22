@@ -1,0 +1,82 @@
+// the cases of camera that need no app: parse_answer (the answer "PATH W H" of the app), Frame (dot, grey, mirror) made by hand, and what every call says outside the app cmf.
+// The flow with an app (the permission, the frames, the refusals) is run by tests/camera_app_test.sh against a fake app. Expected values by hand: the grey of a dot is
+// (19595 r + 38470 g + 7471 b + 32768) >> 16; a mirrored picture has its columns turned.
+#import <stdlib>
+#import <camera>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+fnv main() {
+    i64 w = 0;
+    i64 h = 0;
+    bool ok = false;
+    String p = Camera::parse_answer("/data/x/frame.rgba 320 240", @w, @h, @ok);
+    check_true("a good answer", ok);
+    check_text("its path", p, "/data/x/frame.rgba");
+    check_int("its width", w * 1000 + h, 320240);
+    p = Camera::parse_answer("  /my dir/f.rgba 1920 1080\n", @w, @h, @ok);
+    check_text("a space in the path and blanks round the answer", p, "/my dir/f.rgba");
+    check_int("the biggest size", w * 10000 + h, 19201080);
+    p = Camera::parse_answer("f 1 1", @w, @h, @ok);
+    check_true("the smallest size", ok && w == 1 && h == 1);
+    for k in 0..8 {
+        String bad = "";
+        String want = "";
+        if k == 0 { bad = "no size here"; want = "the width is not a number: size"; }
+        if k == 1 { bad = "onlyone"; want = "the answer of the app is not  PATH W H : onlyone"; }
+        if k == 2 { bad = ""; want = "the answer of the app is not  PATH W H : "; }
+        if k == 3 { bad = "f 0 10"; want = "the size 0 x 10 is outside 1 x 1 .. 1920 x 1080"; }
+        if k == 4 { bad = "f 10 1081"; want = "the size 10 x 1081 is outside 1 x 1 .. 1920 x 1080"; }
+        if k == 5 { bad = "f 1921 10"; want = "the size 1921 x 10 is outside 1 x 1 .. 1920 x 1080"; }
+        if k == 6 { bad = "f 12x 10"; want = "the width is not a number: 12x"; }
+        if k == 7 { bad = "f 123456 10"; want = "the size is not a number: 123456 10"; }
+        String why = Camera::parse_answer(bad, @w, @h, @ok);
+        check_true("refused: <" + bad + ">", !ok);
+        check_text("the message for <" + bad + ">", why, want);
+        check_int("a refused answer gives the size 0", w + h, 0);
+    }
+    // a frame of 3 x 2 dots made by hand: (255,0,0) (0,255,0) (0,0,255) / (10,20,30) (40,50,60) (70,80,90), alpha 255
+    Frame f;
+    f.w = 3;
+    f.h = 2;
+    f.px = unhex("ff0000ff00ff00ff0000ffff0a141eff28323cff46505aff");
+    check_int("dot (0, 0) is red", f.dot(0, 0), 4294901760);
+    check_int("dot (2, 0) is blue", f.dot(2, 0), 4278190335);
+    check_int("dot (1, 1) is (40, 50, 60)", f.dot(1, 1), 0xff000000 + 40 * 65536 + 50 * 256 + 60);
+    check_int("outside the picture: 0", f.dot(3, 0) + f.dot(0, 2) + f.dot(0 - 1, 0), 0);
+    Gray g = f.grey();
+    check_int("grey of red: 76", g.d[0], 76);
+    check_int("grey of green: 150", g.d[1], 150);
+    check_int("grey of blue: 29", g.d[2], 29);
+    check_int("grey of (10, 20, 30): (195950 + 769400 + 224130 + 32768) >> 16 = 18", g.d[3], 18);
+    check_int("grey of (70, 80, 90) = 78", g.d[5], 78);
+    Frame m = f.mirror();
+    check_int("mirror: (0, 0) is the old (2, 0)", m.dot(0, 0), f.dot(2, 0));
+    check_int("mirror: (1, 1) stays", m.dot(1, 1), f.dot(1, 1));
+    check_int("mirror: (2, 1) is the old (0, 1)", m.dot(2, 1), f.dot(0, 1));
+    check_true("mirror twice is the picture", m.mirror().px == f.px);
+    // outside the app (no CMF_API in the test run): every call says so
+    check_true("not allowed outside the app", !Camera::allowed());
+    check_true("ask() is false outside the app", !Camera::ask());
+    check_text("list is empty outside the app", Camera::list(), "");
+    Result<Frame, Error> r = Camera::grab("back", 8, 6);
+    switch r {
+        Result::Ok(fr): { check_true("grab outside the app is an error", false); }
+        Result::Err(e): { check_true("grab outside the app: the message starts with 'the camera: '", e.message.starts_with("the camera: ")); }
+    }
+    Result<Frame, Error> r2 = Camera::grab("up", 8, 6);
+    switch r2 {
+        Result::Ok(fr): { check_true("a camera named up is an error", false); }
+        Result::Err(e): { check_text("a wrong facing", e.message, "the camera is \"back\" or \"front\", not up"); }
+    }
+    Result<Frame, Error> r3 = Camera::grab("back", 0, 6);
+    switch r3 {
+        Result::Ok(fr): { check_true("a width 0 is an error", false); }
+        Result::Err(e): { check_text("a wrong size", e.message, "the size is from 1 x 1 to 1920 x 1080 dots"); }
+    }
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
