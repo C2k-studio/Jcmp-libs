@@ -1,0 +1,51 @@
+// the cases of heap: a region of 4096 bytes from the system is the heap (Heap::init); the sizes follow from the rules in the header (a block has a header of 16 bytes, sizes are rounded up to 16, first fit, a rest of 32 bytes or more is cut into a block of its own, free blocks next to each other join)
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, int got, int want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+// Heap::ensure names the heap of a #target; here Heap::init is called first, so the two names only have to exist
+#define TARGET_HEAP_START 0
+#define TARGET_HEAP_SIZE 0
+#import <heap>
+
+fnv main() {
+    void^ region = Sys::mmap(8192);
+    i64 base = ((i64)region + 4095) / 4096 * 4096;                 // 4096 bytes that start on a page
+    Heap::init(base, 4096);
+    check_int("the whole region is free: 4096 - 16 (one header)", Heap::left(), 4080);
+    void^ a = Heap::alloc(10);
+    check_true("an alloc gives a block", a != null);
+    check_int("the block is 16-byte aligned", (i64)a % 16, 0);
+    check_int("the block is after the heap start + one header", (i64)a, base + 16);
+    check_int("10 bytes become 16, and a header of 16 more are used (the rest is a free block with a header)", Heap::left(), 4080 - 16 - 16);
+    i64^ ap = (i64^)a;
+    check_true("the block is zeroed", ap[0] == 0 && ap[1] == 0);
+    ap[0] = 111;
+    ap[1] = 222;
+    void^ b = Heap::alloc(40);
+    check_int("the next block follows the first one: 16 + 16 bytes later", (i64)b, (i64)a + 16 + 16);
+    check_int("40 bytes become 48", Heap::left(), 4080 - 16 - 16 - 48 - 16);
+    check_true("the first block was not touched", ap[0] == 111 && ap[1] == 222);
+    Heap::free(a);
+    void^ c = Heap::alloc(8);
+    check_int("a freed block is used again (first fit): the same place", (i64)c, (i64)a);
+    Heap::free(c);
+    Heap::free(b);
+    check_int("everything is given back: the free blocks join into one", Heap::left(), 4080);
+    void^ big = Heap::alloc(4080);
+    check_true("the biggest block that fits", big != null);
+    check_int("then nothing is left", Heap::left(), 0);
+    check_true("one byte more does not fit: null", Heap::alloc(1) == null);
+    Heap::free(big);
+    check_true("too big: null", Heap::alloc(4081) == null);
+    check_int("a failed alloc takes nothing", Heap::left(), 4080);
+    Heap::free(null);
+    check_int("free(null) does nothing", Heap::left(), 4080);
+    void^ z = Heap::alloc(0);
+    check_true("alloc(0) gives a block of 16", z != null);
+    check_int("alloc(0) takes 16 + a header", Heap::left(), 4080 - 16 - 16);
+    Heap::init(base, 16);
+    check_int("a heap of 16 bytes is too small to use (under 32)", Heap::left(), 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

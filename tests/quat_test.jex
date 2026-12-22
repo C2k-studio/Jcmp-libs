@@ -1,0 +1,51 @@
+// the cases of quat: the turns are worked out by hand with the right hand rule (a quarter turn about z takes x to y; about y takes x to minus z; about x takes y to z); the numbers are compared to 1e-9
+#import <stdlib>
+int bad = 0;
+int total = 0;
+void check_int(String name, int got, int want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_true(String name, bool ok) { total += 1; if !ok { jout << "FAIL " << name << "\n"; bad += 1; } }
+#import <math>
+#import <quat>
+using math::vector;
+
+bool near(double a, double b) { double d = a - b; if d < 0.0 { d = 0.0 - d; } return d < 0.000000001; }
+bool near_v(vec3 v, double x, double y, double z) { return near(v.x, x) && near(v.y, y) && near(v.z, z); }
+
+fnv main() {
+    double pi = Math::pi();
+    quat qz = quat::from_axis_angle(vec3::make(0.0, 0.0, 1.0), pi / 2.0);
+    check_true("a quarter turn about z takes x to y", near_v(qz.rotate(vec3::make(1.0, 0.0, 0.0)), 0.0, 1.0, 0.0));
+    check_true("a quarter turn about z takes y to minus x", near_v(qz.rotate(vec3::make(0.0, 1.0, 0.0)), 0.0 - 1.0, 0.0, 0.0));
+    check_true("a quarter turn about z leaves z", near_v(qz.rotate(vec3::make(0.0, 0.0, 1.0)), 0.0, 0.0, 1.0));
+    quat qy = quat::from_axis_angle(vec3::make(0.0, 1.0, 0.0), pi / 2.0);
+    check_true("a quarter turn about y takes x to minus z", near_v(qy.rotate(vec3::make(1.0, 0.0, 0.0)), 0.0, 0.0, 0.0 - 1.0));
+    quat qx = quat::from_axis_angle(vec3::make(1.0, 0.0, 0.0), pi / 2.0);
+    check_true("a quarter turn about x takes y to z", near_v(qx.rotate(vec3::make(0.0, 1.0, 0.0)), 0.0, 0.0, 1.0));
+    quat id = quat::identity();
+    check_true("the identity leaves a vector", near_v(id.rotate(vec3::make(3.0, 4.0, 5.0)), 3.0, 4.0, 5.0));
+    quat half = qz.mul(qz);
+    check_true("two quarter turns about z: x goes to minus x", near_v(half.rotate(vec3::make(1.0, 0.0, 0.0)), 0.0 - 1.0, 0.0, 0.0));
+    quat back = qz.conj();
+    check_true("the conjugate turns back", near_v(back.rotate(qz.rotate(vec3::make(1.0, 2.0, 3.0))), 1.0, 2.0, 3.0));
+    quat two = qz.mul(qx);
+    check_true("q * r turns by r first: x about x stays, then about z goes to y", near_v(two.rotate(vec3::make(1.0, 0.0, 0.0)), 0.0, 1.0, 0.0));
+    check_true("q * r: y about x goes to z, then about z leaves z", near_v(two.rotate(vec3::make(0.0, 1.0, 0.0)), 0.0, 0.0, 1.0));
+    check_true("the length of a turn is 1", near(qz.length(), 1.0));
+    quat big = quat::make(0.0, 0.0, 3.0, 4.0);
+    check_true("the length of (0,0,3,4) is 5", near(big.length(), 5.0));
+    quat nb = big.normalize();
+    check_true("normalize gives length 1", near(nb.length(), 1.0));
+    check_true("normalize keeps the direction", near(nb.z, 0.6) && near(nb.w, 0.8));
+    check_true("normalize of zero is the identity", quat::make(0.0, 0.0, 0.0, 0.0).normalize() == id);
+    check_true("dot of a turn with itself is 1", near(qz.dot(qz), 1.0));
+    check_true("an axis that is not of length 1 gives the same turn", near_v(quat::from_axis_angle(vec3::make(0.0, 0.0, 5.0), pi / 2.0).rotate(vec3::make(1.0, 0.0, 0.0)), 0.0, 1.0, 0.0));
+    quat mid = id.slerp(qz, 0.5);
+    quat eighth = quat::from_axis_angle(vec3::make(0.0, 0.0, 1.0), pi / 4.0);
+    check_true("slerp at 0.5 is a turn of 45 degrees", near(mid.dot(eighth), 1.0));
+    check_true("slerp at 0 is the start", near(id.slerp(qz, 0.0).dot(id), 1.0));
+    check_true("slerp at 1 is the end", near(id.slerp(qz, 1.0).dot(qz), 1.0));
+    quat neg = quat::make(0.0 - qz.x, 0.0 - qz.y, 0.0 - qz.z, 0.0 - qz.w);
+    check_true("slerp takes the short way (the same turn written with the opposite signs)", near(id.slerp(neg, 0.5).dot(eighth), 1.0));
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}

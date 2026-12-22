@@ -1,0 +1,56 @@
+// the cases of lists: the expected values are worked out by hand (the shuffle of seed 42 on 1..8 by a separate Python program that follows the rule in the header of the library)
+#import <stdlib>
+int bad = 0;
+int total = 0;
+void check_int(String name, int got, int want) { total += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; bad += 1; } }
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_true(String name, bool ok) { total += 1; if !ok { jout << "FAIL " << name << "\n"; bad += 1; } }
+#import <lists>
+
+fnv main() {
+    i64[] a = Lists::range(1, 6);
+    check("range", Lists::join_ints(a, " "), "1 2 3 4 5");
+    check_int("sum", Lists::sum(a), 15);
+    check_int("min", Lists::min(a), 1);
+    check_int("max", Lists::max(a), 5);
+    check_true("average", Lists::average(a) == 3.0);
+    check_int("index_of", Lists::index_of(a, 3), 2);
+    check_int("index_of missing", Lists::index_of(a, 9), 0 - 1);
+    check_true("has", Lists::has(a, 4));
+    check_true("has not", !Lists::has(a, 6));
+    i64[] d = arr(8);
+    d.push(3); d.push(1); d.push(3); d.push(2); d.push(1); d.push(3);
+    check_int("count of 3", Lists::count(d, 3), 3);
+    check_int("count of 2", Lists::count(d, 2), 1);
+    check_int("count of 7", Lists::count(d, 7), 0);
+    check("unique keeps the first of each", Lists::join_ints(Lists::unique(d), " "), "3 1 2");
+    Lists::reverse(a);
+    check("reverse", Lists::join_ints(a, " "), "5 4 3 2 1");
+    i64[] e = arr(2);
+    check_int("min of an empty list", Lists::min(e), 0);
+    check_int("max of an empty list", Lists::max(e), 0);
+    check_true("average of an empty list", Lists::average(e) == 0.0);
+    Lists::reverse(e);
+    check_int("reverse of an empty list leaves it empty", e.len, 0);
+    i64[] s = arr(8);
+    s.push(1); s.push(3); s.push(5); s.push(7); s.push(9);
+    check_int("search finds 7", Lists::search(s, 7), 3);
+    check_int("search finds the first", Lists::search(s, 1), 0);
+    check_int("search finds the last", Lists::search(s, 9), 4);
+    check_int("search 4 is not there", Lists::search(s, 4), 0 - 1);
+    check_int("search 0 is not there", Lists::search(s, 0), 0 - 1);
+    check_int("search 10 is not there", Lists::search(s, 10), 0 - 1);
+    String[] w = arr(4);
+    w.push("a"); w.push("b"); w.push("c");
+    check("join", Lists::join(w, ", "), "a, b, c");
+    check_int("find_text", Lists::find_text(w, "c"), 2);
+    check_int("find_text missing", Lists::find_text(w, "z"), 0 - 1);
+    i64[] f = Lists::range(1, 9);
+    Lists::shuffle(f, 42);
+    check("shuffle of seed 42", Lists::join_ints(f, " "), "4 7 5 1 8 6 3 2");
+    check_int("a shuffle keeps the sum", Lists::sum(f), 36);
+    i64[] g = Lists::range(1, 9);
+    Lists::shuffle(g, 42);
+    check("the same seed gives the same order", Lists::join_ints(g, " "), Lists::join_ints(f, " "));
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}
