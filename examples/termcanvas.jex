@@ -1,0 +1,15 @@
+// the scenes of <golden> drawn into a terminal canvas (a Canvas2d of half blocks); the text is what the terminal would receive
+#import <stdlib>
+#import <termcanvas>
+#import <golden>
+
+fnv main() {
+    TermCanvas t;
+    t.make(32, 12);
+    Golden::draw(@t, 0, 32, 24);
+    String f = t.frame();
+    jout << "a canvas of " << t.width() << " x " << t.height() << " dots, a frame of " << (f.len > 1000) << " (more than 1000 bytes of colour codes and half blocks)\n";
+    i64[] d = t.dots();
+    jout << "dot (8, 6) is the box colour: " << (d[6 * 32 + 8] == 0xFFFFC83C) << "\n";
+    t.free();
+}

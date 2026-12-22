@@ -1,0 +1,17 @@
+// prints, for each scene of <golden>, the text that TermCanvas::frame gives for 64 x 24 cells, as hex on one line (used by tests/termcanvas_frame_test.py)
+#import <stdlib>
+#import <termcanvas>
+#import <golden>
+fnv main() {
+    for k in 0..Golden::scenes() {
+        TermCanvas t;
+        t.make(64, 24);
+        Golden::draw(@t, k, 64, 48);
+        String f = t.frame();
+        String hex = "0123456789abcdef";
+        String o = "";
+        for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); }
+        jout << Golden::scene_name(k) << " " << o << "\n";
+        t.free();
+    }
+}

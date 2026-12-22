@@ -117,6 +117,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<tasks>`](tasks.md) | 0.1.3 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
 | [`<telegram>`](telegram.md) | 0.1.3 | a bot of Telegram in Jex |
 | [`<template>`](template.md) | 0.1.2 | fill the {name} places of a text |
+| [`<termcanvas>`](termcanvas.md) | 0.1.0 | a Canvas2d for the terminal (half blocks, 24-bit colour) |
 | [`<test>`](test.md) | 0.1.1 | count the cases of a test program, print ok / FAIL and the last line PASS n/n |
 | [`<textwrap>`](textwrap.md) | 0.1.0 | cut a text into lines of a width, add or remove an indent, shorten a text |
 | [`<threadpool>`](threadpool.md) | 0.1.0 | a few threads that stay alive and take jobs from a queue |

@@ -1,0 +1,52 @@
+// the golden test of the backend TermCanvas: every scene of <golden> drawn at 64 columns x 24 rows (64 x 48 dots) must be the same dot for dot as the reference picture tests/golden/NAME_64x48.ppm and as
+// SoftCanvas; the cell picture of <screen> must hold the same colours as the dots; the size follows make(); an uneven use (free twice, free before make) is harmless. What the terminal receives (the text of
+// frame()) is decoded and compared with the reference by tests/termcanvas_frame_test.py.
+#import <stdlib>
+#import <termcanvas>
+#import <golden>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    for k in 0..Golden::scenes() {
+        String name = Golden::scene_name(k);
+        TermCanvas t;
+        t.make(64, 24);
+        check_int(name + ": 64 dots wide", t.width(), 64);
+        check_int(name + ": 48 dots high (2 for each row)", t.height(), 48);
+        Golden::draw(@t, k, 64, 48);
+        Result<String, Error> r = Fs::read_bytes("tests/golden/" + name + "_64x48.ppm");
+        i64 w = 0;
+        i64 h = 0;
+        i64[] ref = Golden::from_ppm(r.take(), @w, @h);
+        check_int(name + ": dots that differ from the reference", Golden::diff(t.dots(), ref, 0), 0);
+        SoftCanvas sc;
+        sc.make(64, 48);
+        Golden::draw(@sc, k, 64, 48);
+        check_int(name + ": dots that differ from SoftCanvas", Golden::diff(t.dots(), sc.px, 0), 0);
+        i64 off = 0;
+        i64[] dd = t.dots();
+        for y in 0..48 { for x in 0..64 { if t.scr.get(x, y) != (dd[y * 64 + x] & 16777215) { off += 1; } } }
+        check_int(name + ": cells of the screen that differ from the dots", off, 0);
+        String f = t.frame();
+        check_true(name + ": the frame starts with ESC [ H", f.len > 3 && f[0] == (char)27 && f[1] == '[' && f[2] == 'H');
+        check_true(name + ": and is not small (colour codes and 64 x 24 characters)", f.len > 64 * 24);
+        sc.free();
+        t.free();
+    }
+    TermCanvas small;
+    small.make(10, 5);
+    check_int("a 10 x 5 canvas is 10 x 10 dots", small.width() * 100 + small.height(), 1010);
+    Golden::draw(@small, 0, 10, 10);
+    i64[] sd = small.dots();
+    check_int("it drew (the dot (3, 2) is inside the box and has the box colour)", sd[2 * 10 + 3], 0xFFFFC83C);
+    small.free();
+    small.free();
+    check_true("a second free is harmless", true);
+    TermCanvas none;
+    none.free();
+    check_true("free before make is harmless", true);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

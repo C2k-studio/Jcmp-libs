@@ -103,6 +103,7 @@ table 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/t
 tasks 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/tasks.j cac6d00174f94b4ea3eab0befaa31ec7c8198ac6e5ce03f0412834fbdbb8858c
 telegram 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/telegram.j c82342ea6b52eb8f29acf41d8aeffd80917fc49d62719825f9a4f1c7f99785d2
 template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/template.j 0eb01aa8cc84e3446744908092cb719f2dabed50a9f17e4e4e69b40a1fe445a7
+termcanvas 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/termcanvas.j 7b85ee322e03bf0fb21652e301a90e3afa93d93a27f9140e566efce3476125f1
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
 textwrap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/textwrap.j c88993c67487653ad2e5eed92cff5d71005c05199cff2854389fd41ab7b8752e
 threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/threadpool.j 1f835ebccded69f25bc1060e6611300d40eda2942150ef246e758441c451ae7f
