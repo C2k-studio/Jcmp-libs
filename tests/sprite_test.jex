@@ -1,0 +1,175 @@
+// the cases of sprite. Expected values are worked out by hand (each blend is written out in its case); the PNG fixture is made by Python (zlib + struct):
+//   python3 -I -c "import zlib,struct; px=[(255,0,0,255),(0,255,0,128),(0,0,255,0),(10,20,30,255)]; raw=b''.join(b'\x00'+b''.join(bytes(px[y*2+x]) for x in range(2)) for y in range(2)); ch=lambda t,d: struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff); open('tests/fixtures/rgba2x2.png','wb').write(b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',2,2,8,6,0,0,0))+ch(b'IDAT',zlib.compress(raw))+ch(b'IEND',b''))"
+// (run from the root of the repository; the file is committed). Drawing goes to a plain i64[] of w * h dots (0xRRGGBB), so no window is needed.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <sprite>
+
+i64[] screen(i64 w, i64 h, i64 colour) {
+    i64[] d = arr(w * h + 1);
+    for i in 0..(w * h) { d.push(colour); }
+    return d;
+}
+// a sprite of w x h whose dot (x, y) is the number 0xFF000000 | (y * 16 + x), so every dot is different and solid
+Sprite numbered(i64 w, i64 h) {
+    Sprite s;
+    s.w = w;
+    s.h = h;
+    s.argb = arr(w * h + 1);
+    for y in 0..h { for x in 0..w { s.argb.push(4278190080 + y * 16 + x); } }
+    return s;
+}
+
+fnv main() {
+    i64[] d = screen(4, 4, 0);
+    Sprite::put(d, 4, 4, 1, 1, 4294901760);                 // 0xFFFF0000 solid red
+    check_int("put: solid alpha 255 sets the dot", d[1 * 4 + 1], 16711680);
+    Sprite::put(d, 4, 4, 2, 2, 16711680);                   // 0x00FF0000 alpha 0
+    check_int("put: alpha 0 leaves the dot", d[2 * 4 + 2], 0);
+    // alpha 128 red 0xFF0000 over black: r = (255*128 + 0*127 + 127) / 255 = 32767 / 255 = 128 (128.5 cut)
+    i64[] b1 = screen(1, 1, 0);
+    Sprite::put(b1, 1, 1, 0, 0, 2164195328);                // 0x80FF0000
+    check_int("put: alpha 128 red over black = 0x800000", b1[0], 8388608);
+    // alpha 128 black over white: r = (0*128 + 255*127 + 127) / 255 = 32512 / 255 = 127 (127.5 cut), the same for g and b
+    i64[] b2 = screen(1, 1, 16777215);
+    Sprite::put(b2, 1, 1, 0, 0, 2147483648);                // 0x80000000
+    check_int("put: alpha 128 black over white = 0x7F7F7F", b2[0], 8355711);
+    // alpha 64 red over blue 0x0000FF: r = (255*64 + 127) / 255 = 64, g = 0, b = (0 + 255*191 + 127) / 255 = 48832 / 255 = 191
+    i64[] b3 = screen(1, 1, 255);
+    Sprite::put(b3, 1, 1, 0, 0, 1090453504);                // 0x40FF0000
+    check_int("put: alpha 64 red over blue = 0x4000BF", b3[0], 4194495);
+    i64[] b4 = screen(2, 2, 5);
+    Sprite::put(b4, 2, 2, 2, 0, 4294967295);
+    Sprite::put(b4, 2, 2, 0, 2, 4294967295);
+    Sprite::put(b4, 2, 2, 0 - 1, 0, 4294967295);
+    Sprite::put(b4, 2, 2, 0, 0 - 1, 4294967295);
+    check_int("put: outside the buffer writes nothing (4 tries)", b4[0] + b4[1] + b4[2] + b4[3], 20);
+
+    // from_image: a 2 x 1 picture, RGBA bytes (10,20,30,255) and (255,0,0,0)
+    Image im;
+    im.w = 2;
+    im.h = 1;
+    String px = "";
+    px.push((char)10); px.push((char)20); px.push((char)30); px.push((char)255);
+    px.push((char)255); px.push((char)0); px.push((char)0); px.push((char)0);
+    im.px = px;
+    Sprite fi = Sprites::from_image(im);
+    check_int("from_image: width", fi.w, 2);
+    check_int("from_image: height", fi.h, 1);
+    check_int("from_image: dot 0 = 0xFF0A141E", fi.argb[0], 4278850590);       // 255*2^24 + 10*65536 + 20*256 + 30
+    check_int("from_image: dot 1 = 0x00FF0000 (see-through red)", fi.argb[1], 16711680);
+
+    // load the PNG made by Python: 2 x 2, (255,0,0,255) (0,255,0,128) / (0,0,255,0) (10,20,30,255)
+    bool ok = false;
+    Sprite png = Sprites::load("tests/fixtures/rgba2x2.png", @ok);
+    check_true("load: the fixture reads", ok);
+    check_int("load: w", png.w, 2);
+    check_int("load: h", png.h, 2);
+    check_int("load: dot (0,0) 0xFFFF0000", png.argb[0], 4294901760);
+    check_int("load: dot (1,0) 0x8000FF00", png.argb[1], 2147548928);
+    check_int("load: dot (0,1) 0x000000FF", png.argb[2], 255);
+    check_int("load: dot (1,1) 0xFF0A141E", png.argb[3], 4278850590);
+    bool ok2 = true;
+    Sprite miss = Sprites::load("tests/fixtures/no_such_file.png", @ok2);
+    check_true("load of a missing file: ok is false", !ok2);
+    check_int("load of a missing file: an empty sprite", miss.w, 0);
+    bool ok3 = true;
+    Sprite junk = Sprites::load("tests/sprite_test.jex", @ok3);
+    check_true("load of a file that is not a PNG: ok is false", !ok3);
+
+    // blit: the 3 x 2 numbered sprite at (1,1) on a 5 x 4 screen of 0xFFFFFF
+    Sprite n = numbered(3, 2);
+    i64[] a = screen(5, 4, 16777215);
+    n.blit(a, 5, 4, 1, 1);
+    check_int("blit: dot (0,0) at (1,1)", a[1 * 5 + 1], 0);
+    check_int("blit: dot (2,0) at (3,1)", a[1 * 5 + 3], 2);
+    check_int("blit: dot (0,1) at (1,2) = 16", a[2 * 5 + 1], 16);
+    check_int("blit: dot (2,1) at (3,2) = 18", a[2 * 5 + 3], 18);
+    check_int("blit: left of the sprite is untouched", a[1 * 5 + 0], 16777215);
+    check_int("blit: right of the sprite is untouched", a[1 * 5 + 4], 16777215);
+    check_int("blit: below the sprite is untouched", a[3 * 5 + 1], 16777215);
+    // clipped at the right and the bottom: sprite at (4,3) shows only its dot (0,0)
+    i64[] c = screen(5, 4, 16777215);
+    n.blit(c, 5, 4, 4, 3);
+    check_int("blit clipped: the dot that is inside", c[3 * 5 + 4], 0);
+    i64 changed = 0;
+    for i in 0..20 { if c[i] != 16777215 { changed += 1; } }
+    check_int("blit clipped: only one dot written", changed, 1);
+    // clipped at the left and the top: sprite at (-2,-1): its dot (2,1) lands on (0,0)
+    i64[] c2 = screen(5, 4, 16777215);
+    n.blit(c2, 5, 4, 0 - 2, 0 - 1);
+    check_int("blit clipped left/top: dot (2,1) lands on (0,0)", c2[0], 18);
+    i64 changed2 = 0;
+    for i in 0..20 { if c2[i] != 16777215 { changed2 += 1; } }
+    check_int("blit clipped left/top: only one dot written", changed2, 1);
+    i64[] c3 = screen(5, 4, 16777215);
+    n.blit(c3, 5, 4, 50, 50);
+    i64 changed3 = 0;
+    for i in 0..20 { if c3[i] != 16777215 { changed3 += 1; } }
+    check_int("blit far outside writes nothing", changed3, 0);
+
+    // blit_part: the part (1,0) 2 x 2 of a 3 x 2 sprite at (0,0); flip turns it left to right
+    i64[] pp = screen(4, 2, 16777215);
+    n.blit_part(pp, 4, 2, 1, 0, 2, 2, 0, 0, false);
+    check_int("blit_part: (0,0) is sprite dot (1,0) = 1", pp[0], 1);
+    check_int("blit_part: (1,0) is sprite dot (2,0) = 2", pp[1], 2);
+    check_int("blit_part: (0,1) is sprite dot (1,1) = 17", pp[4], 17);
+    check_int("blit_part: (2,0) is untouched", pp[2], 16777215);
+    i64[] pf = screen(4, 2, 16777215);
+    n.blit_part(pf, 4, 2, 1, 0, 2, 2, 0, 0, true);
+    check_int("flip: (0,0) is sprite dot (2,0) = 2", pf[0], 2);
+    check_int("flip: (1,0) is sprite dot (1,0) = 1", pf[1], 1);
+    check_int("flip: (0,1) is sprite dot (2,1) = 18", pf[4], 18);
+    i64[] po = screen(4, 4, 16777215);
+    n.blit_part(po, 4, 4, 2, 0, 3, 2, 0, 0, false);       // the part sticks out of the sprite on the right: only the dots that exist are drawn
+    check_int("blit_part past the sprite edge: dot (2,0) is drawn", po[0], 2);
+    check_int("blit_part past the sprite edge: the next one is not", po[1], 16777215);
+
+    // blit_scaled by 2: dot (x,y) fills a 2 x 2 square at (2x, 2y)
+    i64[] sc = screen(6, 4, 16777215);
+    n.blit_scaled(sc, 6, 4, 0, 0, 2);
+    check_int("scaled: dot (0,0) fills (0,0)", sc[0], 0);
+    check_int("scaled: dot (0,0) fills (1,1)", sc[1 * 6 + 1], 0);
+    check_int("scaled: dot (1,0) fills (2,0)", sc[2], 1);
+    check_int("scaled: dot (1,0) fills (3,1)", sc[1 * 6 + 3], 1);
+    check_int("scaled: dot (2,1) fills (5,3) = 18", sc[3 * 6 + 5], 18);
+    i64[] s0 = screen(6, 4, 16777215);
+    n.blit_scaled(s0, 6, 4, 0, 0, 0);
+    check_int("scaled by 0 draws nothing", s0[0], 16777215);
+    i64[] s1 = screen(6, 4, 16777215);
+    n.blit_scaled(s1, 6, 4, 0, 0, 1);
+    check_int("scaled by 1 is a plain blit: (2,1)", s1[1 * 6 + 2], 18);
+
+    // cut
+    Sprite big = numbered(4, 4);
+    Sprite t = big.cut(1, 2, 2, 2);
+    check_int("cut: w", t.w, 2);
+    check_int("cut: h", t.h, 2);
+    check_int("cut: dot (0,0) is big (1,2) = 33", t.argb[0] - 4278190080, 33);
+    check_int("cut: dot (1,1) is big (2,3) = 50", t.argb[3] - 4278190080, 50);
+    Sprite o = big.cut(3, 3, 2, 2);
+    check_int("cut past the edge: the dot inside is kept (3,3) = 51", o.argb[0] - 4278190080, 51);
+    check_int("cut past the edge: the dots outside are 0 (see-through)", o.argb[1], 0);
+    check_int("cut past the edge: size is the asked size", o.w * o.h, 4);
+
+    // property: drawing a sprite at every place of a 6 x 6 screen: each dot of the result is either the screen colour or the sprite dot
+    // that a plain double loop says belongs there
+    bool all_ok = true;
+    for oy in 0..11 { for ox in 0..11 {
+        i64[] sc2 = screen(6, 6, 16777215);
+        n.blit(sc2, 6, 6, ox - 4, oy - 4);
+        for y in 0..6 { for x in 0..6 {
+            i64 sx = x - (ox - 4);
+            i64 sy = y - (oy - 4);
+            i64 want = 16777215;
+            if sx >= 0 && sx < 3 && sy >= 0 && sy < 2 { want = sy * 16 + sx; }
+            if sc2[y * 6 + x] != want { all_ok = false; }
+        } }
+    } }
+    check_true("property: blit at 121 places (partly outside) agrees with a plain loop", all_ok);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

@@ -1,0 +1,191 @@
+// the cases of spritebatch (Atlas and SpriteBatch). Expected values are worked out by hand: the packing of the atlas (row by row) is drawn in a comment of each case,
+// the drawing order is "layer by layer, in the order of add". The property block compares flush_to with a plain painter: items sorted by layer by an insertion sort (stable),
+// each drawn with Sprite::blit_part. Drawing goes to an i64[] of w * h dots: no window is needed.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <spritebatch>
+
+i64[] screen(i64 w, i64 h, i64 colour) {
+    i64[] d = arr(w * h + 1);
+    for i in 0..(w * h) { d.push(colour); }
+    return d;
+}
+// a solid sprite of one colour 0xFFRRGGBB (alpha 255), w x h
+Sprite solid(i64 w, i64 h, i64 rgb) {
+    Sprite s;
+    s.w = w;
+    s.h = h;
+    s.argb = arr(w * h + 1);
+    for i in 0..(w * h) { s.argb.push(4278190080 + rgb); }
+    return s;
+}
+
+fnv main() {
+    // the atlas is 8 x 8. Packing, row by row:
+    //   A 3x2 at (0,0)   B 3x2 at (3,0)   C 3x2 does not fit on the row (6+3 > 8): next row at y = 0 + row height 2: (0,2)
+    //   D 4x4 at (3,2) (pen x is 3, 3+4 = 7 <= 8, the row is now 4 high)   E 5x5: 7+5 > 8 so next row y = 2+4 = 6, 6+5 > 8: -1
+    Atlas a = Atlas::make(8, 8);
+    check_int("a new atlas has no sprite", a.count(), 0);
+    check_int("the sheet has w * h dots", a.sheet.argb.len, 64);
+    check_int("add A gives 0", a.add(solid(3, 2, 16711680)), 0);
+    check_int("add B gives 1", a.add(solid(3, 2, 65280)), 1);
+    check_int("add C gives 2", a.add(solid(3, 2, 255)), 2);
+    check_int("add D gives 3", a.add(solid(4, 4, 16776960)), 3);
+    check_int("add E does not fit: -1", a.add(solid(5, 5, 1)), 0 - 1);
+    check_int("count is 4 after the failed add", a.count(), 4);
+    check_int("A at x", a.rx[0], 0);
+    check_int("A at y", a.ry[0], 0);
+    check_int("B at x", a.rx[1], 3);
+    check_int("B at y", a.ry[1], 0);
+    check_int("C at x (next row)", a.rx[2], 0);
+    check_int("C at y (next row)", a.ry[2], 2);
+    check_int("D at x", a.rx[3], 3);
+    check_int("D at y", a.ry[3], 2);
+    check_int("D w", a.rw[3], 4);
+    check_int("D h", a.rh[3], 4);
+    check_int("the sheet holds A: dot (0,0) red", a.sheet.argb[0], 4294901760);
+    check_int("the sheet holds B: dot (3,0) green", a.sheet.argb[3], 4278255360);
+    check_int("the sheet holds C: dot (0,2) blue", a.sheet.argb[2 * 8 + 0], 4278190335);
+    check_int("the sheet holds D: dot (6,5) yellow", a.sheet.argb[5 * 8 + 6], 4294967040);
+    check_int("the sheet is 0 where nothing was packed: (7,0)", a.sheet.argb[7], 0);
+    check_int("too wide: -1", a.add(solid(9, 1, 1)), 0 - 1);
+    check_int("too tall: -1", a.add(solid(1, 9, 1)), 0 - 1);
+    Atlas e = Atlas::make(4, 4);
+    check_int("exactly the size of the atlas fits", e.add(solid(4, 4, 7)), 0);
+    check_int("then it is full", e.add(solid(1, 1, 7)), 0 - 1);
+
+    // a batch: sprites 0 = red 2x2, 1 = green 2x2 on an atlas of 4 x 4 (red at (0,0), green at (2,0))
+    Atlas q = Atlas::make(4, 4);
+    q.add(solid(2, 2, 16711680));
+    q.add(solid(2, 2, 65280));
+    SpriteBatch b = SpriteBatch::make(q);
+    check_int("a new batch is empty", b.count, 0);
+    i64[] d = screen(4, 3, 0);
+    b.add(0, 0, 0, 1);               // red, layer 1 (in front)
+    b.add(1, 1, 0, 0);               // green, layer 0 (behind), overlaps the red on x = 1
+    check_int("two sprites waiting", b.count, 2);
+    b.flush_to(d, 4, 3);
+    check_int("flush: drawn is 2", b.drawn, 2);
+    check_int("flush empties the batch", b.count, 0);
+    check_int("dot (0,0): red only", d[0], 16711680);
+    check_int("dot (1,0): the red is in front of the green (layer 1 after layer 0)", d[1], 16711680);
+    check_int("dot (2,0): green only", d[2], 65280);
+    check_int("dot (3,0): nothing", d[3], 0);
+    check_int("dot (1,1) is red too (the sprite is 2 high)", d[1 * 4 + 1], 16711680);
+    check_int("dot (2,1) green", d[1 * 4 + 2], 65280);
+    check_int("row 2 is untouched", d[2 * 4 + 0], 0);
+
+    // the same layer: the order of add decides (the last one is in front)
+    i64[] d2 = screen(4, 3, 0);
+    b.add(0, 0, 0, 3);
+    b.add(1, 1, 0, 3);
+    b.flush_to(d2, 4, 3);
+    check_int("same layer: the later add is in front (dot (1,0) green)", d2[1], 65280);
+    check_int("same layer: the earlier one shows where it is not covered (dot (0,0) red)", d2[0], 16711680);
+
+    // layers are clamped to 0 .. 15
+    i64[] d3 = screen(4, 3, 0);
+    b.add(0, 0, 0, 99);              // 99 -> 15, in front of everything
+    b.add(1, 0, 0, 15);              // 15, added later, so in front of the first
+    b.add(0, 0, 0, 0 - 3);           // -3 -> 0, behind
+    b.flush_to(d3, 4, 3);
+    check_int("a layer above 15 is 15: the later sprite of layer 15 is in front", d3[0], 65280);
+    i64[] d4 = screen(4, 3, 0);
+    b.add(0, 0, 0, 0 - 3);           // -3 -> 0
+    b.add(1, 0, 0, 0);               // 0, added later: in front
+    b.flush_to(d4, 4, 3);
+    check_int("a layer below 0 is 0: the later sprite of layer 0 is in front", d4[0], 65280);
+
+    // a wrong sprite number is ignored
+    b.add(5, 0, 0, 0);
+    b.add(0 - 1, 0, 0, 0);
+    check_int("a sprite number that does not exist is ignored", b.count, 0);
+
+    // flip: an atlas of one 2 x 1 sprite, left dot red, right dot blue
+    Sprite two;
+    two.w = 2;
+    two.h = 1;
+    two.argb = arr(3);
+    two.argb.push(4294901760);
+    two.argb.push(4278190335);
+    Atlas fa = Atlas::make(2, 1);
+    fa.add(two);
+    SpriteBatch fb = SpriteBatch::make(fa);
+    i64[] fd = screen(2, 1, 0);
+    fb.add_flip(0, 0, 0, 0, true);
+    fb.flush_to(fd, 2, 1);
+    check_int("flip: the left dot is now blue", fd[0], 255);
+    check_int("flip: the right dot is now red", fd[1], 16711680);
+    i64[] fd2 = screen(2, 1, 0);
+    fb.add_flip(0, 0, 0, 0, false);
+    fb.flush_to(fd2, 2, 1);
+    check_int("no flip: the left dot is red", fd2[0], 16711680);
+
+    // view: the window (10, 10, 5, 5) keeps the sprites that touch it; a sprite 2 x 2
+    SpriteBatch vb = SpriteBatch::make(q);
+    vb.view(10, 10, 5, 5);
+    vb.add(0, 12, 12, 0);            // inside
+    vb.add(0, 9, 10, 0);             // x + 2 = 11 > 10: touches the window
+    vb.add(0, 8, 10, 0);             // x + 2 = 10 <= 10: just outside on the left
+    vb.add(0, 15, 10, 0);            // x = 15 >= 15: just outside on the right
+    vb.add(0, 14, 10, 0);            // x = 14 < 15: inside by one dot
+    vb.add(0, 10, 8, 0);             // y + 2 = 10 <= 10: just above the window
+    vb.add(0, 10, 15, 0);            // y = 15 >= 15: just below
+    vb.add(0, 10, 14, 0);            // y = 14: inside by one row
+    check_int("view keeps 4 of 8 sprites (12,12) (9,10) (14,10) (10,14)", vb.count, 4);
+    vb.clear();
+    check_int("clear empties the batch", vb.count, 0);
+
+    // an empty flush
+    i64[] d5 = screen(4, 3, 9);
+    b.flush_to(d5, 4, 3);
+    check_int("an empty flush draws 0", b.drawn, 0);
+    check_int("an empty flush leaves the screen", d5[0], 9);
+
+    // property: 40 rounds of 30 random sprites (4 sizes from a 16 x 16 atlas, layers 0..5, places on a 12 x 12 screen, some flipped) against a plain painter
+    Atlas pa = Atlas::make(16, 16);
+    pa.add(solid(3, 3, 16711680));       // 0 red 3x3
+    pa.add(solid(2, 4, 65280));          // 1 green 2x4
+    pa.add(solid(4, 1, 255));            // 2 blue 4x1
+    Sprite mix;
+    mix.w = 2; mix.h = 2; mix.argb = arr(5);
+    mix.argb.push(4294967295); mix.argb.push(4278190080 + 8421504); mix.argb.push(4278190080 + 4210752); mix.argb.push(4278190080 + 12632256);
+    pa.add(mix);                         // 3 four different greys 2x2
+    SpriteBatch pb = SpriteBatch::make(pa);
+    bool prop_ok = true;
+    i64 seed = 99;
+    for round in 0..40 {
+        i64[] ids = arr(32);
+        i64[] xs = arr(32);
+        i64[] ys = arr(32);
+        i64[] ls = arr(32);
+        i64[] fl = arr(32);
+        for k in 0..30 {
+            seed = (seed * 1103515245 + 12345) & 2147483647;
+            i64 id = (seed >> 4) % 4;
+            i64 x = (seed >> 8) % 18 - 4;
+            i64 y = (seed >> 13) % 18 - 4;
+            i64 l = (seed >> 18) % 6;
+            i64 f = (seed >> 22) % 2;
+            ids.push(id); xs.push(x); ys.push(y); ls.push(l); fl.push(f);
+            pb.add_flip(id, x, y, l, f == 1);
+        }
+        i64[] got = screen(12, 12, 0);
+        pb.flush_to(got, 12, 12);
+        // the plain painter: for layer 0 to 5, for each item in the order of add
+        i64[] want = screen(12, 12, 0);
+        for l in 0..6 {
+            for k in 0..30 {
+                if ls[k] == l { pa.sheet.blit_part(want, 12, 12, pa.rx[ids[k]], pa.ry[ids[k]], pa.rw[ids[k]], pa.rh[ids[k]], xs[k], ys[k], fl[k] == 1); }
+            }
+        }
+        for i in 0..144 { if got[i] != want[i] { prop_ok = false; } }
+        if pb.drawn != 30 { prop_ok = false; }
+    }
+    check_true("property: 40 rounds of 30 sprites equal the plain painter (layer by layer, in add order)", prop_ok);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

@@ -1,0 +1,168 @@
+// the cases of tilemap. Expected values are worked out by hand (the working is in the comments); the property block compares the chunked map with a second, plain way:
+// a flat array of w*h numbers that is filled by the same moves. The save text is built in the test by a plain loop from the tiles that were set (the format of the header of the library).
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <tilemap>
+
+fnv main() {
+    TileMap m = TileMap::make(40, 20, 2);          // chunks across (40+15)/16 = 3, down (20+15)/16 = 2
+    check_int("chunks across", m.cw, 3);
+    check_int("chunks down", m.ch, 2);
+    check_int("a new map is empty", m.get(0, 5, 5), 0);
+    check_int("a new map uses no chunk", m.used_chunks(), 0);
+    m.set(0, 5, 5, 7);
+    check_int("set then get", m.get(0, 5, 5), 7);
+    check_int("the same chunk, another tile, is 0", m.get(0, 6, 5), 0);
+    check_int("one chunk used", m.used_chunks(), 1);
+    m.set(0, 15, 15, 9);                             // the last tile of chunk 0
+    check_int("last tile of the first chunk", m.get(0, 15, 15), 9);
+    check_int("still one chunk", m.used_chunks(), 1);
+    m.set(0, 16, 0, 3);                              // the first tile of the next chunk
+    check_int("first tile of the next chunk", m.get(0, 16, 0), 3);
+    check_int("two chunks", m.used_chunks(), 2);
+    m.set(1, 5, 5, 4);                               // layer 1 has its own chunks
+    check_int("layer 1 is separate: its tile", m.get(1, 5, 5), 4);
+    check_int("layer 0 keeps its tile", m.get(0, 5, 5), 7);
+    check_int("three chunks", m.used_chunks(), 3);
+    m.set(0, 39, 19, 65535);
+    check_int("the corner tile, the biggest number 65535", m.get(0, 39, 19), 65535);
+    m.set(0, 5, 5, 0);
+    check_int("set to 0 clears", m.get(0, 5, 5), 0);
+    m.set(0, 30, 3, 0);                              // writing 0 into a chunk that does not exist makes no chunk
+    check_int("0 into an empty chunk makes no chunk", m.used_chunks(), 4);
+
+    // outside the world: every tile is 0 and set() does nothing
+    m.set(0, 40, 0, 1);
+    m.set(0, 0, 20, 1);
+    m.set(0, 0 - 1, 0, 1);
+    m.set(0, 0, 0 - 1, 1);
+    m.set(2, 0, 0, 1);
+    m.set(0 - 1, 0, 0, 1);
+    check_int("x = w is outside", m.get(0, 40, 0), 0);
+    check_int("y = h is outside", m.get(0, 0, 20), 0);
+    check_int("negative x is outside", m.get(0, 0 - 1, 0), 0);
+    check_int("negative y is outside", m.get(0, 0, 0 - 1), 0);
+    check_int("layer = layers is outside", m.get(2, 0, 0), 0);
+    check_int("negative layer is outside", m.get(0 - 1, 0, 0), 0);
+    check_int("the writes outside made no chunk", m.used_chunks(), 4);
+    check_true("inside: the corner", m.inside(1, 39, 19));
+    check_true("inside: one past the corner is not", !m.inside(1, 40, 19));
+
+    // dirty
+    TileMap d = TileMap::make(32, 32, 1);
+    check_true("a new map is clean", !d.dirty(0, 0, 0));
+    d.set(0, 3, 3, 5);
+    check_true("a change marks its chunk dirty", d.dirty(0, 0, 0));
+    check_true("a tile of the same chunk is dirty too (the mark is of the chunk)", d.dirty(0, 15, 15));
+    check_true("another chunk is clean", !d.dirty(0, 16, 0));
+    d.clean();
+    check_true("clean() clears the marks", !d.dirty(0, 3, 3));
+    d.set(0, 3, 3, 5);
+    check_true("writing the same number again is not a change", !d.dirty(0, 3, 3));
+    d.set(0, 3, 3, 6);
+    check_true("another number is a change", d.dirty(0, 3, 3));
+    check_true("dirty outside the world is false", !d.dirty(0, 99, 99));
+
+    // fill: a 3 x 2 rectangle at (14, 15) over the corner of four chunks
+    TileMap f = TileMap::make(32, 32, 1);
+    f.fill(0, 14, 15, 3, 2, 8);
+    bool fill_ok = true;
+    for y in 14..18 { for x in 13..18 {
+        i64 want = 0;
+        if x >= 14 && x < 17 && y >= 15 && y < 17 { want = 8; }
+        if f.get(0, x, y) != want { fill_ok = false; }
+    } }
+    check_true("fill: exactly the 3 x 2 rectangle", fill_ok);
+    check_int("fill over a corner touches four chunks", f.used_chunks(), 4);
+    TileMap g = TileMap::make(10, 10, 1);
+    g.fill(0, 8, 8, 5, 5, 1);
+    check_int("fill that leaves the world: inside part set", g.get(0, 9, 9), 1);
+    check_int("fill that leaves the world: only 2 x 2 tiles written", g.get(0, 7, 8), 0);
+
+    // the size of the world need not be a multiple of 16
+    TileMap odd = TileMap::make(17, 1, 1);
+    check_int("17 wide: two chunks across", odd.cw, 2);
+    odd.set(0, 16, 0, 2);
+    check_int("17 wide: the last column works", odd.get(0, 16, 0), 2);
+
+    // save and load. m: layer 0 (16,0)=3 (15,15)=9 (39,19)=65535, layer 1 (5,5)=4
+    String path = Env::get("TMPDIR").or("/tmp") + "/tilemap_test_" + stg(Time::mono_ns()) + ".jw";
+    m.save(path);
+    bool ok = false;
+    TileMap back = TileMap::load(path, @ok);
+    check_true("load reports ok", ok);
+    check_int("loaded width", back.w, 40);
+    check_int("loaded height", back.h, 20);
+    check_int("loaded layers", back.layers, 2);
+    check_int("loaded (16,0)", back.get(0, 16, 0), 3);
+    check_int("loaded (15,15)", back.get(0, 15, 15), 9);
+    check_int("loaded (39,19)", back.get(0, 39, 19), 65535);
+    check_int("loaded layer 1 (5,5)", back.get(1, 5, 5), 4);
+    check_int("loaded (5,5) of layer 0 stays 0", back.get(0, 5, 5), 0);
+    check_true("a loaded map is clean", !back.dirty(0, 16, 0));
+    // the text of the file: first line is the header "tilemap 1 W H LAYERS"; then one line "c N t0 ... t255" per chunk
+    Result<String, Error> r = Fs::read_text(path);
+    String text = r.take();
+    String[] lines = text.split("\n");
+    check_true("file: the header line", lines[0] == "tilemap 1 40 20 2");
+    check_int("file: header + 4 chunk lines + the final empty piece", lines.len, 6);
+    String[] first = lines[1].split(" ");
+    check_true("file: the first chunk line is chunk 0 of layer 0", first[0] == "c" && first[1] == "0");
+    check_int("file: a chunk line has 2 + 256 fields", first.len, 258);
+    // chunk 0 of layer 0 holds (15,15) = 9: tile number 15*16+15 = 255 -> the last field, index 2 + 255 = 257
+    check_true("file: the 9 is the last number of chunk 0", first[257] == "9");
+    check_true("file: the first number of chunk 0 is 0", first[2] == "0");
+    Fs::remove(path);
+
+    String missing = Env::get("TMPDIR").or("/tmp") + "/tilemap_test_no_such_file.jw";
+    bool ok2 = true;
+    TileMap none = TileMap::load(missing, @ok2);
+    check_true("load of a missing file: ok is false", !ok2);
+    check_int("load of a missing file: a 1 x 1 map", none.w, 1);
+    String junk = Env::get("TMPDIR").or("/tmp") + "/tilemap_test_junk_" + stg(Time::mono_ns()) + ".jw";
+    Fs::write_text(junk, "hello world\n");
+    bool ok3 = true;
+    TileMap bad = TileMap::load(junk, @ok3);
+    check_true("load of a wrong file: ok is false", !ok3);
+    Fs::remove(junk);
+
+    // property: random moves (made by a counter) on a 50 x 37 map with 2 layers against a flat array; every tile must agree, and after save and load too
+    TileMap p = TileMap::make(50, 37, 2);
+    i64[] flat = arr(50 * 37 * 2 + 1);
+    for i in 0..(50 * 37 * 2) { flat.push(0); }
+    i64 seed = 12345;
+    for step in 0..3000 {
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        i64 l = (seed >> 3) % 2;
+        i64 x = (seed >> 5) % 52 - 1;                  // -1 .. 50: a few go outside
+        i64 y = (seed >> 11) % 39 - 1;                 // -1 .. 37
+        i64 t = (seed >> 17) % 6;                      // 0 .. 5: many repeats and many zeros
+        p.set(l, x, y, t);
+        if x >= 0 && x < 50 && y >= 0 && y < 37 { flat[(l * 37 + y) * 50 + x] = t; }
+    }
+    bool same = true;
+    for l in 0..2 { for y in 0..37 { for x in 0..50 { if p.get(l, x, y) != flat[(l * 37 + y) * 50 + x] { same = false; } } } }
+    check_true("property: 3000 random sets agree with a flat array (3700 tiles)", same);
+    String path2 = Env::get("TMPDIR").or("/tmp") + "/tilemap_test2_" + stg(Time::mono_ns()) + ".jw";
+    p.save(path2);
+    bool ok4 = false;
+    TileMap q = TileMap::load(path2, @ok4);
+    Fs::remove(path2);
+    bool same2 = ok4;
+    for l in 0..2 { for y in 0..37 { for x in 0..50 { if q.get(l, x, y) != flat[(l * 37 + y) * 50 + x] { same2 = false; } } } }
+    check_true("property: save then load gives the same tiles", same2);
+
+    // a number above 65535 (the header says a tile is 0..65535)
+    TileMap big = TileMap::make(16, 16, 1);
+    big.set(0, 1, 1, 65537);
+    check_int("65537 is kept as 65537 & 65535 = 1", big.get(0, 1, 1), 1);
+    TileMap big2 = TileMap::make(16, 16, 1);
+    big2.set(0, 1, 1, 65536);
+    check_int("65536 is kept as 0", big2.get(0, 1, 1), 0);
+    check_int("KNOWN BUG 65536 into an empty chunk makes a chunk that holds only 0", big2.used_chunks(), 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

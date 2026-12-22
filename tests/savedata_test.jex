@@ -1,0 +1,146 @@
+// the cases of savedata. Expected values: the file format written in the header of the library (one "name=value" per line; new line, backslash and '=' written as \n, \\ and \e),
+// worked out by hand for each case (the text is written out in the case). The property block compares write-then-read with the original for many keys and values made by a counter.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n  got  [" << got << "]\n  want [" << want << "]\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+#import <savedata>
+
+fnv main() {
+    SaveData s = SaveData::make();
+    check_int("a new save has no keys", s.keys.len, 0);
+    check_true("has: not yet", !s.has("day"));
+    s.set_int("day", 12);
+    s.set("name", "Lan");
+    s.set_bool("rain", true);
+    check_int("three keys", s.keys.len, 3);
+    check_int("get_int", s.get_int("day", 1), 12);
+    check("get", s.get("name", "?"), "Lan");
+    check_true("get_bool true", s.get_bool("rain", false));
+    check_true("has", s.has("day"));
+    check("text: one line a key, in the order set", s.text(), "day=12\nname=Lan\nrain=1\n");
+    s.set_bool("rain", false);
+    check("a bool false is 0", s.get("rain", "?"), "0");
+    check_true("get_bool false", !s.get_bool("rain", true));
+    s.set("day", "13");
+    check_int("set again replaces, no new key", s.keys.len, 3);
+    check_int("replaced value", s.get_int("day", 1), 13);
+
+    check("get: a key that is not there gives the fallback", s.get("nope", "?"), "?");
+    check_int("get_int: not there gives the fallback", s.get_int("nope", 77), 77);
+    check_true("get_bool: not there gives the fallback true", s.get_bool("nope", true));
+    check_true("get_bool: not there gives the fallback false", !s.get_bool("nope", false));
+    s.set("b", "true");
+    check_true("get_bool: the word true is true", s.get_bool("b", false));
+    s.set("b", "yes");
+    check_true("get_bool: another word is false", !s.get_bool("b", true));
+
+    // get_int: only digits with an optional leading minus; anything else is the fallback
+    s.set("n", "-45");
+    check_int("get_int negative", s.get_int("n", 0), 0 - 45);
+    s.set("n", "0");
+    check_int("get_int zero", s.get_int("n", 5), 0);
+    s.set("n", "007");
+    check_int("get_int leading zeros", s.get_int("n", 5), 7);
+    s.set("n", "12x");
+    check_int("get_int: letters give the fallback", s.get_int("n", 5), 5);
+    s.set("n", "");
+    check_int("get_int: empty gives the fallback", s.get_int("n", 5), 5);
+    s.set("n", "-");
+    check_int("get_int: a lone minus gives the fallback", s.get_int("n", 5), 5);
+    s.set("n", "+3");
+    check_int("get_int: a plus sign gives the fallback", s.get_int("n", 5), 5);
+    s.set("n", " 3");
+    check_int("get_int: a space gives the fallback", s.get_int("n", 5), 5);
+    s.set("n", "999999999999999999");
+    check_int("get_int: 18 digits is the biggest taken", s.get_int("n", 5), 999999999999999999);
+    s.set("n", "1000000000000000000");
+    check_int("get_int: 19 digits gives the fallback", s.get_int("n", 5), 5);
+    s.set_int("n", 0 - 9000000000);
+    check_int("set_int then get_int, a big negative", s.get_int("n", 5), 0 - 9000000000);
+
+    // remove
+    SaveData r = SaveData::make();
+    r.set("a", "1"); r.set("b", "2"); r.set("c", "3");
+    r.remove("b");
+    check("remove in the middle keeps the order of the others", r.text(), "a=1\nc=3\n");
+    r.remove("a");
+    check("remove the first", r.text(), "c=3\n");
+    r.remove("zzz");
+    check_int("remove of a key that is not there changes nothing", r.keys.len, 1);
+    r.remove("c");
+    check_int("remove the last key", r.keys.len, 0);
+    check("an empty save is an empty text", r.text(), "");
+
+    // escapes
+    check("pack: a backslash is doubled", SaveData::pack("a\\b"), "a\\\\b");
+    check("pack: a new line is \\n", SaveData::pack("a\nb"), "a\\nb");
+    check("pack: an equals sign is \\e", SaveData::pack("a=b"), "a\\eb");
+    check("unpack: \\n is a new line", SaveData::unpack("a\\nb"), "a\nb");
+    check("unpack: \\e is an equals sign", SaveData::unpack("a\\eb"), "a=b");
+    check("unpack: \\\\ is one backslash", SaveData::unpack("a\\\\b"), "a\\b");
+    check("unpack: a lone backslash at the end is kept", SaveData::unpack("ab\\"), "ab\\");
+    check("unpack: an unknown escape gives the letter", SaveData::unpack("a\\qb"), "aqb");
+    SaveData e = SaveData::make();
+    e.set("k=1", "line1\nline2=x\\y");
+    check("text with escapes", e.text(), "k\\e1=line1\\nline2\\ex\\\\y\n");
+    SaveData e2 = SaveData::parse(e.text());
+    check("parse gives the value back", e2.get("k=1", "?"), "line1\nline2=x\\y");
+
+    // parse
+    SaveData p = SaveData::parse("a=1\n\nno equals here\nb=\n=v\nc=x=y\n");
+    check("parse: a normal line", p.get("a", "?"), "1");
+    check("parse: an empty value", p.get("b", "?"), "");
+    check_true("parse: an empty value is a key", p.has("b"));
+    check("parse: an empty name is a key too", p.get("", "?"), "v");
+    check("parse: the first = splits (the rest has a raw =)", p.get("c", "?"), "x=y");
+    check_int("parse: the blank line and the line without = are skipped (a, b, empty name, c)", p.keys.len, 4);
+    SaveData d = SaveData::parse("a=1\na=2\n");
+    check("parse: a name twice, the last wins", d.get("a", "?"), "2");
+    check_int("parse: a name twice is one key", d.keys.len, 1);
+    check_int("parse of an empty text has no keys", SaveData::parse("").keys.len, 0);
+    SaveData crlf = SaveData::parse("a=1\r\n");
+    check("parse: a \\r stays in the value (not a text file of Windows)", crlf.get("a", "?"), "1\r");
+
+    // files
+    String path = Env::get("TMPDIR").or("/tmp") + "/savedata_test_" + stg(Time::mono_ns()) + ".save";
+    check_true("save returns true", s.save(path));
+    check_true("the .tmp file is gone after the rename", !Fs::exists(path + ".tmp"));
+    bool ok = false;
+    SaveData t = SaveData::load(path, @ok);
+    check_true("load: ok", ok);
+    check("load: the text is the same", t.text(), s.text());
+    Fs::remove(path);
+    bool ok2 = true;
+    SaveData none = SaveData::load(path, @ok2);
+    check_true("load of a missing file: ok is false", !ok2);
+    check_int("load of a missing file: an empty save", none.keys.len, 0);
+    check_true("save into a folder that does not exist returns false", !s.save(Env::get("TMPDIR").or("/tmp") + "/no_such_folder_x/a.save"));
+
+    // property: 500 saves of 1 to 4 keys; names and values from pieces that include the hard characters; write the text, read it back
+    String[] piece = arr(8);
+    piece.push("a"); piece.push("="); piece.push("\\"); piece.push("\n"); piece.push("n"); piece.push("e"); piece.push(" "); piece.push("é");
+    bool round_ok = true;
+    for k in 0..500 {
+        SaveData w = SaveData::make();
+        i64 seed = (k + 1) * 2654435761 % 4294967296;
+        i64 nk = 1 + k % 4;
+        for q in 0..nk {
+            String name = "k" + stg(q);
+            i64 np = (seed >> (q * 2)) % 5;
+            for z in 0..np { name += piece[(seed >> (q * 11 + z * 3 + 1)) % 8]; }
+            String val = "";
+            i64 nv = (seed >> (q * 3 + 7)) % 6;
+            for z in 0..nv { val += piece[(seed >> (q * 5 + z * 3 + 2)) % 8]; }
+            w.set(name, val);
+        }
+        SaveData back = SaveData::parse(w.text());
+        if back.keys.len != w.keys.len { round_ok = false; }
+        else { for q in 0..w.keys.len { if back.keys[q] != w.keys[q] || back.vals[q] != w.vals[q] { round_ok = false; } } }
+    }
+    check_true("property: text() then parse() gives the same keys and values (500 saves)", round_ok);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
