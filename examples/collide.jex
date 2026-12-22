@@ -1,0 +1,13 @@
+// do two shapes touch: boxes, circles, a point, a segment, a ray
+#import <stdlib>
+#import <collide>
+
+fnv main() {
+    jout << "boxes that share an area: " << Collide::rect_rect(0.0, 0.0, 2.0, 2.0, 1.0, 1.0, 2.0, 2.0) << "\n";
+    jout << "boxes that only touch: " << Collide::rect_rect(0.0, 0.0, 2.0, 2.0, 2.0, 0.0, 2.0, 2.0) << "\n";
+    jout << "circle and box: " << Collide::circle_rect(0.0 - 1.0, 1.0, 1.5, 0.0, 0.0, 2.0, 2.0) << "\n";
+    jout << "a point in a box: " << Collide::point_rect(1.0, 1.0, 0.0, 0.0, 2.0, 2.0) << "\n";
+    jout << "a segment through a box: " << Collide::segment_rect(0.0 - 1.0, 1.0, 3.0, 1.0, 0.0, 0.0, 2.0, 2.0) << "\n";
+    jout << "two segments cross: " << Collide::segments(0.0, 0.0, 2.0, 2.0, 0.0, 2.0, 2.0, 0.0) << "\n";
+    jout << "a ray from (0, 0.5) along (1, 0) meets the box at t = " << Collide::ray_rect(0.0, 0.5, 1.0, 0.0, 2.0, 0.0, 1.0, 1.0) << "\n";
+}

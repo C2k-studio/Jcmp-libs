@@ -1,0 +1,13 @@
+// how good is a model: the confusion matrix, the share of right guesses, precision, recall and F1 of a class
+#import <stdlib>
+#import <metrics>
+
+fnv main() {
+    i64[] truth = arr(6); truth.push(0); truth.push(1); truth.push(2); truth.push(2); truth.push(1); truth.push(0);
+    i64[] guess = arr(6); guess.push(0); guess.push(2); guess.push(2); guess.push(2); guess.push(1); guess.push(1);
+    jout << "accuracy " << Metrics::accuracy(truth, guess) << "\n";
+    i64[] cm = Metrics::confusion(truth, guess, 3);
+    for t in 0..3 { jout << cm[t * 3] << " " << cm[t * 3 + 1] << " " << cm[t * 3 + 2] << "\n"; }
+    jout << "class 2: precision " << Metrics::precision(cm, 3, 2) << ", recall " << Metrics::recall(cm, 3, 2) << ", f1 " << Metrics::f1(cm, 3, 2) << "\n";
+    jout << "macro f1 " << Metrics::macro_f1(cm, 3) << "\n";
+}

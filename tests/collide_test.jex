@@ -1,0 +1,89 @@
+// the cases of collide (Collide::rect_rect, circle_circle, circle_rect, point_rect, point_circle, segment_rect, segments, ray_rect). Expected values come from outside: Python with exact
+// fractions, each answer by a method other than the library's (python3 -I tests/lb6_collide_gen.py > tests/fixtures/collide_cases.txt: 1840 cases, most with whole numbers so that touching
+// shapes are tried a lot; the method of each is written in the head of the generator). Then cases by hand that name the rules: touching boxes do not overlap, a segment that only crosses a
+// corner touches the box, a ray that starts inside enters at 0.
+#import <stdlib>
+#import <collide>
+int n_bad = 0;
+int n_run = 0;
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+double[] nums(String[] f, i64 from, i64 to) { double[] r = arr(10); for i in from..to { r.push(f[i].to_double()); } return r; }
+
+// one line of the fixture: kind function args = expected
+bool run_line(String line, i64 no) {
+    String[] f = line.split(" ");
+    String kind = f[0];
+    String fn = f[1];
+    i64 eq = 0;
+    for i in 0..f.len { if f[i] == "=" { eq = i; } }
+    double[] a = nums(f, 2, eq);
+    bool got = false;
+    double tgot = 0.0;
+    if fn == "rect_rect" { got = Collide::rect_rect(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); }
+    else if fn == "circle_circle" { got = Collide::circle_circle(a[0], a[1], a[2], a[3], a[4], a[5]); }
+    else if fn == "circle_rect" { got = Collide::circle_rect(a[0], a[1], a[2], a[3], a[4], a[5], a[6]); }
+    else if fn == "point_rect" { got = Collide::point_rect(a[0], a[1], a[2], a[3], a[4], a[5]); }
+    else if fn == "point_circle" { got = Collide::point_circle(a[0], a[1], a[2], a[3], a[4]); }
+    else if fn == "segment_rect" { got = Collide::segment_rect(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); }
+    else if fn == "segments" { got = Collide::segments(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); }
+    else if fn == "ray_rect" { tgot = Collide::ray_rect(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); }
+    else { jout << "FAIL unknown function " << fn << "\n"; return false; }
+    n_run += 1;
+    if kind == "b" {
+        bool want = f[eq + 1] == "true";
+        if got != want { jout << "FAIL line " << no << ": " << line << " got " << got << "\n"; n_bad += 1; return false; }
+    } else {
+        double want = f[eq + 1].to_double();
+        double d = tgot - want;
+        if d < 0.0 { d = 0.0 - d; }
+        if d > 0.000000001 * (1.0 + want) { jout << "FAIL line " << no << ": " << line << " got " << tgot << "\n"; n_bad += 1; return false; }
+    }
+    return true;
+}
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/collide_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/collide_cases.txt not found (make it with: python3 -I tests/lb6_collide_gen.py > tests/fixtures/collide_cases.txt)\n"; return; }
+    String[] lines = r.take().split("\n");
+    i64 done = 0;
+    for i in 0..lines.len { if lines[i].len > 0 { if run_line(lines[i], i + 1) { done += 1; } } }
+    check_true("the fixture has 1840 cases", done + n_bad >= 1840);
+
+    // by hand
+    check_true("boxes that only touch do not overlap", !Collide::rect_rect(0.0, 0.0, 2.0, 2.0, 2.0, 0.0, 2.0, 2.0));
+    check_true("boxes that share a little do", Collide::rect_rect(0.0, 0.0, 2.0, 2.0, 1.9, 1.9, 2.0, 2.0));
+    check_true("a box inside another overlaps it", Collide::rect_rect(0.0, 0.0, 10.0, 10.0, 4.0, 4.0, 1.0, 1.0));
+    check_true("an empty box (w = 0) overlaps nothing", !Collide::rect_rect(0.0, 0.0, 0.0, 5.0, 0.0, 0.0, 5.0, 5.0));
+    check_true("a negative size is empty", !Collide::rect_rect(0.0, 0.0, 0.0 - 3.0, 5.0, 0.0, 0.0, 5.0, 5.0));
+    check_true("circles that only touch do not overlap (the middles are 5 apart: a 3-4-5 triangle; the radii 2 and 3 add up to 5)", !Collide::circle_circle(0.0, 0.0, 2.0, 3.0, 4.0, 3.0));
+    check_true("circles that share a little do", Collide::circle_circle(0.0, 0.0, 2.0, 3.0, 4.0, 3.1));
+    check_true("a circle of radius 0 touches nothing", !Collide::circle_circle(0.0, 0.0, 0.0, 0.0, 0.0, 1.0));
+    check_true("a circle that touches the side of a box does not overlap it", !Collide::circle_rect(0.0 - 1.0, 1.0, 1.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a circle that reaches the corner: the corner is 5 away (3-4-5), radius 5 only touches", !Collide::circle_rect(0.0 - 3.0, 0.0 - 4.0, 5.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("radius 5.01 reaches it", Collide::circle_rect(0.0 - 3.0, 0.0 - 4.0, 5.01, 0.0, 0.0, 2.0, 2.0));
+    check_true("a circle with its middle inside the box", Collide::circle_rect(1.0, 1.0, 0.1, 0.0, 0.0, 2.0, 2.0));
+    check_true("a point on the left edge is inside", Collide::point_rect(0.0, 1.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a point on the right edge is not", !Collide::point_rect(2.0, 1.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a point on the top edge is inside, on the bottom edge not", Collide::point_rect(1.0, 0.0, 0.0, 0.0, 2.0, 2.0) && !Collide::point_rect(1.0, 2.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a segment that only crosses the corner (0, 0) touches the box", Collide::segment_rect(0.0 - 1.0, 1.0, 1.0, 0.0 - 1.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a segment through the middle", Collide::segment_rect(0.0 - 1.0, 1.0, 3.0, 1.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a segment that stops before the box", !Collide::segment_rect(0.0 - 3.0, 1.0, 0.0 - 1.0, 1.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("a segment that lies inside the box", Collide::segment_rect(0.5, 0.5, 1.5, 1.5, 0.0, 0.0, 2.0, 2.0));
+    check_true("a segment along the border touches (the box is closed here)", Collide::segment_rect(0.0, 0.0 - 1.0, 0.0, 3.0, 0.0, 0.0, 2.0, 2.0));
+    check_true("two segments that cross", Collide::segments(0.0, 0.0, 2.0, 2.0, 0.0, 2.0, 2.0, 0.0));
+    check_true("two segments that meet at an end", Collide::segments(0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 2.0, 0.0));
+    check_true("parallel segments do not touch", !Collide::segments(0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 2.0, 1.0));
+    check_true("collinear segments that overlap touch", Collide::segments(0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 3.0, 0.0));
+    check_true("collinear segments with a gap do not", !Collide::segments(0.0, 0.0, 1.0, 0.0, 2.0, 0.0, 3.0, 0.0));
+    check_dbl("a ray from the left enters the box at x = 2: t = 2", Collide::ray_rect(0.0, 0.5, 1.0, 0.0, 2.0, 0.0, 1.0, 1.0), 2.0);
+    check_dbl("a faster direction gives a smaller t: (2, 0) -> t = 1", Collide::ray_rect(0.0, 0.5, 2.0, 0.0, 2.0, 0.0, 1.0, 1.0), 1.0);
+    check_dbl("a ray that starts inside enters at 0", Collide::ray_rect(2.5, 0.5, 1.0, 0.0, 2.0, 0.0, 1.0, 1.0), 0.0);
+    check_dbl("a ray that points away misses: -1", Collide::ray_rect(0.0, 0.5, 0.0 - 1.0, 0.0, 2.0, 0.0, 1.0, 1.0), 0.0 - 1.0);
+    check_dbl("a ray that passes above the box misses", Collide::ray_rect(0.0, 2.0, 1.0, 0.0, 2.0, 0.0, 1.0, 1.0), 0.0 - 1.0);
+    check_dbl("a ray of no direction misses", Collide::ray_rect(0.0, 0.5, 0.0, 0.0, 2.0, 0.0, 1.0, 1.0), 0.0 - 1.0);
+    check_dbl("a slanted ray: from (0, 0) along (1, 1) hits the corner (2, 2) of the box at t = 2", Collide::ray_rect(0.0, 0.0, 1.0, 1.0, 2.0, 2.0, 1.0, 1.0), 2.0);
+    check_dbl("a ray at an empty box misses", Collide::ray_rect(0.0, 0.5, 1.0, 0.0, 2.0, 0.0, 0.0, 1.0), 0.0 - 1.0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

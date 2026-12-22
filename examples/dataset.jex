@@ -1,0 +1,20 @@
+// a table of numbers for a model: read it from CSV, scale the columns, split it into rows to learn from and rows to test with
+#import <stdlib>
+#import <dataset>
+
+fnv main() {
+    String csv = "height,weight\n150,50\n160,60\n170,65\n180,80\n";
+    bool ok = false;
+    i64 rows = 0;
+    i64 cols = 0;
+    double[] x = Dataset::from_csv(csv, true, @rows, @cols, @ok);
+    jout << "ok " << ok << ", " << rows << " rows, " << cols << " columns\n";
+    double[] z = Dataset::zscore(x, rows, cols);
+    jout << "first row after zscore: " << z[0] << " " << z[1] << "\n";
+    double[] m = Dataset::minmax(x, rows, cols);
+    jout << "first row after minmax: " << m[0] << " " << m[1] << ", last: " << m[6] << " " << m[7] << "\n";
+    Split s = Dataset::split(rows, 0.25, 42);
+    jout << "learn from " << s.train.len << " rows, test with " << s.test.len << "\n";
+    double[] hot = Dataset::one_hot(Dataset::shuffled(3, 1), 3);
+    jout << "one-hot: " << hot.len << " numbers\n";
+}

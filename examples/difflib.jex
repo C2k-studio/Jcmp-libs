@@ -1,0 +1,17 @@
+// what changed between two texts: the smallest list of lines taken out and put in, and a unified diff
+#import <stdlib>
+#import <difflib>
+
+fnv main() {
+    String[] a = Difflib::lines("one\ntwo\nthree\nfive\n");
+    String[] b = Difflib::lines("one\n2\nthree\nfour\nfive\nsix\n");
+    Edits e = Difflib::edits(a, b);
+    for i in 0..e.kind.len {
+        String sign = " ";
+        if e.kind[i] == 1 { sign = "-"; }
+        if e.kind[i] == 2 { sign = "+"; }
+        jout << sign << e.text[i] << "\n";
+    }
+    jout << "lines changed: " << Difflib::distance(a, b) << "\n\n";
+    jout << Difflib::unified(a, b, "a/file.txt", "b/file.txt", 3);
+}

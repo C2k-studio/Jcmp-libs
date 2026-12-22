@@ -1,0 +1,16 @@
+// group the rows of a table into clusters
+#import <stdlib>
+#import <kmeans>
+
+fnv main() {
+    double[] x = arr(13);
+    x.push(0.0); x.push(0.0);  x.push(0.5); x.push(0.2);  x.push(0.1); x.push(0.4);       // one group near (0, 0)
+    x.push(9.0); x.push(9.0);  x.push(9.5); x.push(8.8);  x.push(8.7); x.push(9.3);       // another near (9, 9)
+    Kmeans m = Kmeans::fit(x, 6, 2, 2, 100);
+    jout << "rounds " << m.rounds << ", inertia " << m.inertia << "\n";
+    for i in 0..6 { jout << "row " << i << " -> cluster " << m.labels[i] << "\n"; }
+    jout << "middle of cluster 1: " << m.centers[2] << " " << m.centers[3] << "\n";
+    double[] p = arr(3);
+    p.push(8.0); p.push(8.0);
+    jout << "the point (8, 8) is in cluster " << m.predict_one(p) << "\n";
+}

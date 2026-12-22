@@ -1,0 +1,157 @@
+// the cases of dataset (Dataset: from_csv, is_number, zscore, minmax, one_hot, shuffled, split, take_rows, batch, batch_count). Expected values come from outside: numpy (the scaling of
+// the columns as StandardScaler / MinMaxScaler do it, one-hot, rows taken, batches), Python float() for the numbers of a CSV, the size of a split as scikit-learn (ceil(share * rows)),
+// and properties for the mix (every row once, the same seed the same order). python3 -I tests/lb6_dataset_gen.py makes the cases below.
+#import <stdlib>
+#import <dataset>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
+double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
+// how many numbers differ by more than tol (relative to 1 + |want|), and the length
+i64 differ(double[] got, double[] want, double tol) {
+    if got.len != want.len { return 1000000; }
+    i64 bad = 0;
+    for i in 0..want.len { double d = got[i] - want[i]; if d < 0.0 { d = 0.0 - d; } double w = want[i]; if w < 0.0 { w = 0.0 - w; } if d > tol * (1.0 + w) { bad += 1; } }
+    return bad;
+}
+void scale_case(String name, double[] x, i64 rows, i64 cols, double[] z, double[] m) {
+    check_int("zscore " + name + ": numbers that differ from numpy", differ(Dataset::zscore(x, rows, cols), z, 0.000000001), 0);
+    check_int("minmax " + name + ": numbers that differ from numpy", differ(Dataset::minmax(x, rows, cols), m, 0.000000001), 0);
+}
+void hot_case(i64[] labels, i64 classes, double[] want) { check_int("one_hot of " + stg(labels.len) + " labels, " + stg(classes) + " classes", differ(Dataset::one_hot(labels, classes), want, 0.0), 0); }
+void take_case(double[] x, i64 cols, i64[] idx, double[] want) { check_int("take_rows", differ(Dataset::take_rows(x, cols, idx), want, 0.0), 0); }
+void batch_case(double[] x, i64 rows, i64 cols, i64 start, i64 size, double[] want) { check_int("batch from " + stg(start) + " of " + stg(size), differ(Dataset::batch(x, rows, cols, start, size), want, 0.0), 0); }
+void split_case(i64 rows, double share, i64 nt, i64 ntrain) {
+    Split s = Dataset::split(rows, share, 42);
+    check_int("split " + stg(rows) + " rows at " + stg((i64)(share * 100.0)) + " %: test", s.test.len, nt);
+    check_int("split " + stg(rows) + " rows at " + stg((i64)(share * 100.0)) + " %: train", s.train.len, ntrain);
+    i64[] seen = arr(rows + 1);
+    for i in 0..rows { seen.push(0); }
+    for i in 0..s.test.len { seen[s.test[i]] += 1; }
+    for i in 0..s.train.len { seen[s.train[i]] += 1; }
+    i64 notone = 0;
+    for i in 0..rows { if seen[i] != 1 { notone += 1; } }
+    check_int("split " + stg(rows) + " rows: every row is in test or train, once", notone, 0);
+}
+void csv_case(String texthex, bool header, i64 expect_ok, i64 rows, i64 cols, double[] want) {
+    String text = unhex(texthex);
+    bool ok = false;
+    i64 r = 0;
+    i64 c = 0;
+    double[] got = Dataset::from_csv(text, header, @r, @c, @ok);
+    i64 okn = 0;
+    if ok { okn = 1; }
+    check_int("from_csv <" + text + ">: ok", okn, expect_ok);
+    if expect_ok == 1 {
+        check_int("from_csv <" + text + ">: rows", r, rows);
+        check_int("from_csv <" + text + ">: cols", c, cols);
+        check_int("from_csv <" + text + ">: numbers that differ", differ(got, want, 0.0000000001), 0);
+    } else {
+        check_int("from_csv <" + text + ">: an empty table", got.len + r + c, 0);
+    }
+}
+
+fnv main() {
+    scale_case("6 x 3 random", dl("2.456023583099099,7.456413666360552,-7.734851545112731,-4.931747661184696,-9.48245787101082,14.049171516707705,10.639180842899597,13.022781422780675,5.974138196742006,6.882105482004703,-3.9171357366650748,11.581818052677397,-3.616634002755693,-1.3201773479205272,0.10820714815720534,-1.9580763574816813,6.297740545901866,0.8460550225720751"), 6, 3, dl("0.15477806871546443,0.7155946995398272,-1.612990753520834,-1.1482442334496028,-1.5097807166562156,1.34662978477189,1.5980870260541582,1.4468865058041516,0.24953975721609897,0.93543074931186,-0.778626280915885,1.0114102540796766,-0.9162903233795286,-0.43744609412210533,-0.5474172584064203,-0.6237612872523515,0.5633718863502272,-0.44717178414041076"), dl("0.47445926184465903,0.7526634716585433,0.0,0.0,0.0,1.0,1.0,1.0,0.6293139565152991,0.7587121821341993,0.24729006706811807,0.8867356384526286,0.08445955281883451,0.3626835696584668,0.36003720116400356,0.1909758498295727,0.7011788771011184,0.3939082575947164"));
+    scale_case("a column that does not change", dl("1.0,5.0,2.0,5.0,3.0,5.0"), 3, 2, dl("-1.224744871391589,0.0,0.0,0.0,1.224744871391589,0.0"), dl("0.0,0.0,0.5,0.0,1.0,0.0"));
+    scale_case("one row", dl("4.0,-1.0"), 1, 2, dl("0.0,0.0"), dl("0.0,0.0"));
+    scale_case("big and small numbers", dl("1000000.0,1e-06,2000000.0,3e-06,4000000.0,9e-06,8000000.0,2.7e-05"), 4, 2, dl("-1.025755289064345,-0.8783100656536799,-0.6527533657682196,-0.6831300510639732,0.09325048082403138,-0.09759000729485322,1.5852581740085334,1.6590301240125065"), dl("0.0,0.0,0.14285714285714285,0.07692307692307694,0.42857142857142855,0.3076923076923077,1.0,1.0"));
+    hot_case(il("2,0,1,1,3,0"), 4, dl("0.0,0.0,1.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0"));
+    hot_case(il("0,0"), 1, dl("1.0,1.0"));
+    take_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 4, il("4,0,0,2"), dl("16.0,17.0,18.0,19.0,0.0,1.0,2.0,3.0,0.0,1.0,2.0,3.0,8.0,9.0,10.0,11.0"));
+    batch_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 5, 4, 0, 2, dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0"));
+    batch_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 5, 4, 2, 2, dl("8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0"));
+    batch_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 5, 4, 4, 2, dl("16.0,17.0,18.0,19.0"));
+    batch_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 5, 4, 3, 10, dl("12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"));
+    batch_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 5, 4, 5, 2, dl(""));
+    batch_case(dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"), 5, 4, 0, 5, dl("0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0"));
+    check_int("batch_count 10 / 3", Dataset::batch_count(10, 3), 4);
+    check_int("batch_count 9 / 3", Dataset::batch_count(9, 3), 3);
+    check_int("batch_count 1 / 5", Dataset::batch_count(1, 5), 1);
+    check_int("batch_count 0 / 4", Dataset::batch_count(0, 4), 0);
+    check_int("batch_count 64 / 64", Dataset::batch_count(64, 64), 1);
+    check_int("batch_count 65 / 64", Dataset::batch_count(65, 64), 2);
+    split_case(10, 0.2, 2, 8);
+    split_case(10, 0.25, 3, 7);
+    split_case(7, 0.3, 3, 4);
+    split_case(100, 0.15, 15, 85);
+    split_case(3, 0.0, 0, 3);
+    split_case(3, 1.0, 3, 0);
+    split_case(1, 0.5, 1, 0);
+    split_case(0, 0.5, 0, 0);
+    split_case(10, 0.3, 3, 7);
+    csv_case("612c620a312c320a332c342e350a352c2d3665310a", true, 1, 3, 2, dl("1.0,2.0,3.0,4.5,5.0,-60.0"));
+    csv_case("312c322c330a342c352c36", false, 1, 2, 3, dl("1.0,2.0,3.0,4.0,5.0,6.0"));
+    csv_case("780a0a2037200a20380a", true, 1, 2, 1, dl("7.0,8.0"));
+    csv_case("312e3545322c2d330a2b342c2e350a", false, 1, 2, 2, dl("150.0,-3.0,4.0,0.5"));
+    csv_case("312c320a330a", false, 0, 0, 0, dl(""));
+    csv_case("610a620a", false, 0, 0, 0, dl(""));
+    csv_case("312c320a332c780a", false, 0, 0, 0, dl(""));
+    csv_case(".", false, 1, 0, 0, dl(""));
+    csv_case("68312c68320a", true, 1, 0, 0, dl(""));
+    csv_case("31652c320a", false, 0, 0, 0, dl(""));
+    csv_case("312c320a332c0a", false, 0, 0, 0, dl(""));
+    csv_case("2d2d312c320a", false, 0, 0, 0, dl(""));
+    csv_case("2e2c310a", false, 0, 0, 0, dl(""));
+    // the mix
+    i64[] a = Dataset::shuffled(50, 3);
+    i64[] b = Dataset::shuffled(50, 3);
+    i64[] c = Dataset::shuffled(50, 4);
+    i64[] seen = arr(51);
+    for i in 0..50 { seen.push(0); }
+    for i in 0..50 { seen[a[i]] += 1; }
+    i64 notone = 0;
+    i64 same = 0;
+    i64 same_other = 0;
+    i64 moved = 0;
+    for i in 0..50 { if seen[i] != 1 { notone += 1; } if a[i] == b[i] { same += 1; } if a[i] == c[i] { same_other += 1; } if a[i] != i { moved += 1; } }
+    check_int("shuffled(50): every number once", notone, 0);
+    check_int("the same seed gives the same order", same, 50);
+    check_true("another seed gives another order", same_other < 50);
+    check_true("the order is mixed (most numbers moved)", moved > 35);
+    i64[] one = Dataset::shuffled(1, 9);
+    check_int("shuffled(1) is [0]", one[0], 0);
+    check_int("shuffled(0) is empty", Dataset::shuffled(0, 9).len, 0);
+    // the mix is fair: over 2000 mixes of 4 numbers each of the 4 places gets each number about 500 times (5 sigma = 5 * sqrt(2000 * 0.25 * 0.75) = 96)
+    i64[] cnt = arr(17);
+    for i in 0..16 { cnt.push(0); }
+    for s in 0..2000 { i64[] p = Dataset::shuffled(4, s); for k in 0..4 { cnt[k * 4 + p[k]] += 1; } }
+    i64 skew = 0;
+    for i in 0..16 { i64 d = cnt[i] - 500; if d < 0 { d = 0 - d; } if d > 96 { skew += 1; } }
+    check_int("fairness: places that are more than 5 sigma from 500 out of 2000", skew, 0);
+    // a split is the same for the same seed and different for another one
+    Split s1 = Dataset::split(30, 0.2, 7);
+    Split s2 = Dataset::split(30, 0.2, 7);
+    Split s3 = Dataset::split(30, 0.2, 8);
+    i64 eq = 0;
+    i64 eq3 = 0;
+    for i in 0..s1.test.len { if s1.test[i] == s2.test[i] { eq += 1; } if s1.test[i] == s3.test[i] { eq3 += 1; } }
+    check_int("the same seed gives the same test rows", eq, s1.test.len);
+    check_true("another seed gives other test rows", eq3 < s1.test.len);
+    // is_number
+    check_true("is_number 12", Dataset::is_number("12"));
+    check_true("is_number -3.5e-2", Dataset::is_number("-3.5e-2"));
+    check_true("is_number +.5", Dataset::is_number("+.5"));
+    check_true("is_number 5.", Dataset::is_number("5."));
+    check_true("is_number 1E+3", Dataset::is_number("1E+3"));
+    check_true("is_number of nothing is false", !Dataset::is_number(""));
+    check_true("is_number of a sign only is false", !Dataset::is_number("-"));
+    check_true("is_number of a point only is false", !Dataset::is_number("."));
+    check_true("is_number 1.2.3 is false", !Dataset::is_number("1.2.3"));
+    check_true("is_number 12abc is false", !Dataset::is_number("12abc"));
+    check_true("is_number 1e is false", !Dataset::is_number("1e"));
+    check_true("is_number with a space is false", !Dataset::is_number("1 2"));
+    // by hand: the columns of [[1,10],[2,10],[3,40]]: mean 2, std sqrt(2/3) = 0.8164966; minmax (x - 1) / 2
+    double[] hx = dl("1,10,2,10,3,40");
+    double[] hz = Dataset::zscore(hx, 3, 2);
+    check_true("by hand: zscore of 1 in column 0 is -1.2247449 (= -1 / 0.8164966)", hz[0] < -1.22474 && hz[0] > -1.22475);
+    check_true("by hand: the middle of column 0 is 0", hz[2] > -0.0000001 && hz[2] < 0.0000001);
+    double[] hm = Dataset::minmax(hx, 3, 2);
+    check_int("by hand: minmax of column 0: 0, 0.5, 1 (as tenths: 0, 5, 10)", (i64)(hm[0] * 10.0 + 0.5) * 10000 + (i64)(hm[2] * 10.0 + 0.5) * 100 + (i64)(hm[4] * 10.0 + 0.5), 0 * 10000 + 5 * 100 + 10);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

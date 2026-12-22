@@ -25,15 +25,18 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<camera>`](camera.md) | 0.1.0 | the camera of the phone for a program: the permission, a picture as dots, and <vision> |
 | [`<cgate>`](cgate.md) | 0.6.7 | libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too) |
 | [`<cli>`](cli.md) | 0.2.1 | which word was meant when a command line has a wrong word |
+| [`<collide>`](collide.md) | 0.1.0 | do two shapes touch: boxes, circles, points, segments and rays, for games |
 | [`<complex>`](complex.md) | 0.9.187 | complex numbers |
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<console>`](console.md) | 0.1.1 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
 | [`<cpuinfo>`](cpuinfo.md) | 0.1.1 | what CPU the program runs on |
 | [`<csvx>`](csvx.md) | 0.1.2 | read and write comma-separated text |
+| [`<dataset>`](dataset.md) | 0.1.0 | the table of numbers that a model learns from: CSV, scaling, one-hot, split, batches |
 | [`<datetime>`](datetime.md) | 0.1.1 | ISO 8601 dates with fixed UTC offsets |
 | [`<deflate>`](deflate.md) | 0.1.2 | CRC-32, DEFLATE and gzip |
 | [`<detect>`](detect.md) | 0.1.1 | motion, a colour and edges in a picture of plain pixels |
 | [`<dialog>`](dialog.md) | 0.1.1 | conversations with choices, written in a plain text file |
+| [`<difflib>`](difflib.md) | 0.1.0 | what changed between two lists of lines: the shortest edit script and a unified diff |
 | [`<digest>`](digest.md) | 0.1.0 | MD5 and SHA-1 (old hashes: for file checks, ETags, git object names, the WebSocket handshake; NOT for passwords or secrets) |
 | [`<discord>`](discord.md) | 0.2.5 | a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen) |
 | [`<draw2d>`](draw2d.md) | 0.1.2 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
@@ -57,10 +60,12 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<jpeg>`](jpeg.md) | 0.1.1 | reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers) |
 | [`<kdf>`](kdf.md) | 0.1.1 | passwords to keys: PBKDF2 (RFC 8018) with HMAC-SHA-256 / 384 / 512 |
 | [`<keymap>`](keymap.md) | 0.1.2 | say what a key does by a name, so the player can change the keys |
+| [`<kmeans>`](kmeans.md) | 0.1.0 | groups the rows of a table into k clusters (Lloyd's method) |
 | [`<kvstore>`](kvstore.md) | 0.1.0 | a small key-value store in one file (an append-only log) |
 | [`<lists>`](lists.md) | 0.1.1 | the things done to a list again and again: add up, find, turn round, no doubles, join |
 | [`<llama>`](llama.md) | 0.2.4 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
 | [`<menu>`](menu.md) | 0.1.3 | interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings |
+| [`<metrics>`](metrics.md) | 0.1.0 | numbers that say how good a model is: accuracy, confusion matrix, F1, errors, R squared |
 | [`<mlp>`](mlp.md) | 0.1.4 | train a small network in a few lines (on top of <xtorch>) |
 | [`<native>`](native.md) | 0.1.6 | call the libraries of the system |
 | [`<noise>`](noise.md) | 0.1.1 | smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone) |
