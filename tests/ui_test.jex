@@ -1,0 +1,456 @@
+// the cases of ui (Ui: widgets of an app in immediate mode, and the colour helpers UiFx). The drawing goes to a canvas that only counts what it is asked to draw, so the cases check
+// what a person can check: where the next widget goes (the layout numbers worked out from the sizes of the header: pad 24, gap 16, row_h 72, scale 4, so a letter row is 5 * 4 = 20 and a
+// letter of the small font 4 * 4 = 16 wide), what a tap or a drag does to the value (touch events: 1 down, 2 move, 3 up, in the order the app sends them), and the colour arithmetic
+// by hand (a channel = a * (1 - t) + b * t + 0.5, cut to a whole number). A frame is: u.begin(canvas, w, h), the widgets, u.end(). The clock is set by hand (set_time).
+#import <stdlib>
+#import <ui>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+
+struct Rec impl Canvas2d {
+    i64 calls;
+    void init(self) { self.calls = 0; }
+    void begin(self) { }
+    void end(self) { }
+    void clear(self, i64 argb) { self.calls += 1; }
+    void rect(self, double x, double y, double w, double h, i64 argb) { self.calls += 1; }
+    void tri(self, double x0, double y0, double x1, double y1, double x2, double y2, i64 argb) { self.calls += 1; }
+    void line(self, double x0, double y0, double x1, double y1, double width, i64 argb) { self.calls += 1; }
+    void circle(self, double cx, double cy, double r, i64 argb) { self.calls += 1; }
+    bool has_instancing(self) { return false; }
+    bool has_shaders(self) { return false; }
+    i64 load(self, String path) { return 0 - 1; }
+    void image(self, i64 pic, double x, double y, double w, double h, i64 tint) { self.calls += 1; }
+}
+Rec rec;
+Ui u;
+double clock;
+// one frame starts: the clock moves by dt, the surface is 400 x 800
+void frame_begin(double dt) { clock += dt; u.set_time(clock); u.begin(@rec, 400.0, 800.0); }
+void tap_down(i64 x, i64 y) { u.touch(1, x, y); }
+void tap_up(i64 x, i64 y) { u.touch(3, x, y); }
+
+fnv main() {
+    rec.init();
+    u.start();
+    clock = 0.0;
+
+    // ---- UiFx: the colour arithmetic
+    check_dbl("clamp01 below", UiFx::clamp01(0.0 - 3.0), 0.0);
+    check_dbl("clamp01 inside", UiFx::clamp01(0.25), 0.25);
+    check_dbl("clamp01 above", UiFx::clamp01(7.0), 1.0);
+    check_int("mix t = 0 is a", UiFx::mix(0xff102030, 0xffa0b0c0, 0.0), 0xff102030);
+    check_int("mix t = 1 is b", UiFx::mix(0xff102030, 0xffa0b0c0, 1.0), 0xffa0b0c0);
+    check_int("mix of black and white at 0.5: 127.5 + 0.5 = 128 in every channel", UiFx::mix(0xff000000, 0xffffffff, 0.5), 0xff808080);
+    check_int("mix t above 1 is cut to b", UiFx::mix(0xff000000, 0xffffffff, 5.0), 0xffffffff);
+    check_int("mix t below 0 is cut to a", UiFx::mix(0xff000000, 0xffffffff, 0.0 - 5.0), 0xff000000);
+    check_int("mix mixes the alpha too: 0x00 and 0xff at 0.5 is 0x80", UiFx::mix(0x00ff0000, 0xff00ff00, 0.5), 0x80808000);
+    check_int("mix at 0.25: 0 * 0.75 + 200 * 0.25 + 0.5 = 50.5 -> 50", UiFx::mix(0xff000000, 0xffc8c8c8, 0.25), 0xff323232);
+    check_int("alpha 0.5 of a colour: 127.5 + 0.5 = 128 = 0x80", UiFx::alpha(0xff112233, 0.5), 0x80112233);
+    check_int("alpha 0", UiFx::alpha(0xff112233, 0.0), 0x00112233);
+    check_int("alpha above 1 is cut to 255", UiFx::alpha(0x00112233, 4.0), 0xff112233);
+    check_int("alpha keeps only the colour bits of the input", UiFx::alpha(0x7a112233, 1.0), 0xff112233);
+
+    // ---- the themes: the default is midnight; a light theme has a bright background
+    check_true("the default theme: a dark background (blue part under 0x40)", (u.th.bg & 255) < 64 && ((u.th.bg >> 16) & 255) < 64);
+    check_int("the sizes of start(): pad", (i64)u.th.pad, 24);
+    check_int("the sizes of start(): gap", (i64)u.th.gap, 16);
+    check_int("the sizes of start(): row_h", (i64)u.th.row_h, 72);
+    check_int("the sizes of start(): scale", (i64)u.th.scale, 4);
+    check_int("the sizes of start(): quality 2", u.th.quality, 2);
+    check_int("the sizes of start(): bgstyle 2", u.th.bgstyle, 2);
+    u.theme(3);
+    check_true("theme 3 (light): a bright background", ((u.th.bg >> 16) & 255) > 200);
+    check_true("theme 3: dark text", ((u.th.text >> 16) & 255) < 64);
+    u.theme(4);
+    check_true("theme 4 differs from the light one", u.th.bg != 0xfff4f6fc);
+    for n in 0..5 {
+        u.theme(n);
+        check_int("theme " + stg(n) + ": the background is opaque", (u.th.bg >> 24) & 255, 255);
+        check_int("theme " + stg(n) + ": the accent is opaque", (u.th.accent >> 24) & 255, 255);
+        check_int("theme " + stg(n) + ": the text is opaque", (u.th.text >> 24) & 255, 255);
+    }
+    u.theme(0);
+    u.theme(99);
+    check_int("an unknown theme number gives the default (midnight)", u.th.accent, 0xff4f86ff);
+    u.theme(0);
+
+    // ---- the clock by hand
+    u.set_time(5.0);
+    check_dbl("set_time sets t", u.t, 5.0);
+    check_dbl("and dt = 5 - 0", u.dt, 5.0);
+    u.set_time(5.25);
+    check_dbl("the next set_time: dt 0.25", u.dt, 0.25);
+    u.set_time(1.0);
+    check_dbl("a clock that goes back gives dt 0", u.dt, 0.0);
+    check_true("the clock is manual now", !u.auto_time);
+    clock = 1.0;
+
+    // ---- the layout of a frame (surface 400 x 800)
+    frame_begin(0.05);
+    check_dbl("a frame starts at the pad: x", u.x, 24.0);
+    check_dbl("a frame starts at the pad: y", u.y, 24.0);
+    check_dbl("the width of a cell is the surface - 2 * pad: 352", u.cw, 352.0);
+    check_dbl("the whole column is as wide", u.full, 352.0);
+    check_true("the background was painted (calls)", rec.calls > 0);
+    check_dbl("text_w of 3 letters = 3 * 4 * scale", u.text_w("ABC"), 48.0);
+    check_dbl("text_h = 5 * scale", u.text_h(), 20.0);
+    tap_down(24, 24);
+    check_true("inside: a point on the left edge is inside", u.inside(24.0, 24.0, 100.0, 50.0));
+    check_true("inside: the right edge (x + w) is not (half open)", !u.inside(0.0 - 76.0, 24.0, 100.0, 50.0));
+    u.end();
+    u.touch(2, 124, 74);
+    check_true("inside: a point just before the right edge", u.inside(24.0, 24.0, 101.0, 51.0));
+    check_true("inside: x + w exactly is outside", !u.inside(24.0, 24.0, 100.0, 50.0));
+    u.end();
+
+    frame_begin(0.05);
+    u.label("HELLO");
+    check_dbl("a label advances by its height + gap: 24 + 20 + 16", u.y, 60.0);
+    u.caption("quiet");
+    check_dbl("a caption too: 60 + 36", u.y, 96.0);
+    u.separator();
+    check_dbl("a separator advances 4 + gap: 96 + 20", u.y, 116.0);
+    u.spacer(10.0);
+    check_dbl("a spacer advances by its size: 126", u.y, 126.0);
+    u.button("A");
+    check_dbl("a button advances row_h + gap: 126 + 88", u.y, 214.0);
+    u.progress("LOADING", 0.4);
+    check_dbl("a progress bar: row_h + gap too: 302", u.y, 302.0);
+    u.item("ONE", "two");
+    check_dbl("a list row is 16 higher: 302 + 88 + 16 = 406", u.y, 406.0);
+    bool sound = false;
+    u.toggle("SOUND", @sound);
+    check_dbl("a toggle: 406 + 88 = 494", u.y, 494.0);
+    double speed = 3.0;
+    u.slider("SPEED", @speed, 0.0, 10.0);
+    check_dbl("a slider: 582", u.y, 582.0);
+    u.end();
+    frame_begin(0.05);
+    u.title("TITLE");
+    check_dbl("after title: row_h + pad + gap + pad = 136", u.y, 136.0);
+    u.end();
+
+    // ---- columns: 2 columns, the gap between them is 16
+    frame_begin(0.05);
+    u.cols(2);
+    check_dbl("cols(2): each cell is (352 - 16) / 2 = 168", u.cw, 168.0);
+    check_dbl("cols(2): the first cell at x = 24", u.x, 24.0);
+    u.button("A");
+    check_dbl("the second cell: x = 24 + 1 * (352 + 16) / 2 = 208", u.x, 208.0);
+    check_dbl("a button in a row does not move y", u.y, 24.0);
+    u.button("B");
+    check_dbl("the row now has 2 cells: x of a third would be 24 + 2 * 184 = 392", u.x, 392.0);
+    u.end_cols();
+    check_dbl("end_cols: y = row_top + the tallest + gap = 24 + 72 + 16", u.y, 112.0);
+    check_dbl("end_cols: the cell is the whole column again", u.cw, 352.0);
+    check_dbl("end_cols: x is back at the left edge", u.x, 24.0);
+    u.cols(3);
+    check_dbl("cols(3): (352 - 32) / 3", u.cw, 320.0 / 3.0);
+    u.end_cols();
+    u.end();
+
+    // ---- a button: down inside, up inside = a click (one frame later); down inside, up outside = no click; the click is given once
+    frame_begin(0.05);
+    tap_down(100, 50);
+    bool c1 = u.button("GO");
+    check_true("the frame of the finger down: no click yet", !c1);
+    check_int("the button is held (widget number 1)", u.held, 1);
+    u.end();
+    frame_begin(0.05);
+    tap_up(100, 50);
+    bool c2 = u.button("GO");
+    check_true("the frame of the finger up inside the button: a click", c2);
+    u.end();
+    check_int("after the up, nothing is held", u.held, 0);
+    frame_begin(0.05);
+    bool c3 = u.button("GO");
+    check_true("the next frame: no click again", !c3);
+    u.end();
+    frame_begin(0.05);
+    tap_down(100, 50);
+    u.button("GO");
+    u.end();
+    frame_begin(0.05);
+    tap_up(100, 500);
+    bool c4 = u.button("GO");
+    check_true("down inside, up outside: no click", !c4);
+    u.end();
+    frame_begin(0.05);
+    tap_down(100, 500);
+    u.button("GO");
+    u.end();
+    frame_begin(0.05);
+    tap_up(100, 50);
+    bool c5 = u.button("GO");
+    check_true("down outside, up inside: no click", !c5);
+    u.end();
+    // a button below the first: y = 24 + 88 = 112 .. 184
+    frame_begin(0.05);
+    tap_down(100, 150);
+    bool d1 = u.button("ONE");
+    bool d2 = u.button("TWO");
+    check_int("the finger on the second button holds widget 2", u.held, 2);
+    u.end();
+    frame_begin(0.05);
+    tap_up(100, 150);
+    bool e1 = u.button("ONE");
+    bool e2 = u.button("TWO");
+    check_true("the first button is not clicked", !e1);
+    check_true("the second button is clicked", e2);
+    u.end();
+    // the edges of a button: x 24 .. 376, y 24 .. 96
+    frame_begin(0.05);
+    tap_down(24, 24);
+    u.button("EDGE");
+    u.end();
+    frame_begin(0.05);
+    tap_up(24, 24);
+    check_true("the top left dot of the button counts", u.button("EDGE"));
+    u.end();
+    frame_begin(0.05);
+    tap_down(376, 50);
+    u.button("EDGE");
+    u.end();
+    frame_begin(0.05);
+    tap_up(376, 50);
+    check_true("x = 376 (24 + 352) is outside the button", !u.button("EDGE"));
+    u.end();
+
+    // ---- a toggle: row 1 of a column starting with a button is at y = 112 .. 184; here it is the first widget: y 24 .. 96
+    bool snd = false;
+    frame_begin(0.05);
+    tap_down(200, 60);
+    bool t1 = u.toggle("SOUND", @snd);
+    u.end();
+    frame_begin(0.05);
+    tap_up(200, 60);
+    bool t2 = u.toggle("SOUND", @snd);
+    check_true("down in the first frame: not changed yet", !t1);
+    check_true("up: changed", t2);
+    check_true("the value is now true", snd);
+    u.end();
+    frame_begin(0.05);
+    tap_down(200, 60);
+    u.toggle("SOUND", @snd);
+    u.end();
+    frame_begin(0.05);
+    tap_up(200, 60);
+    bool t3 = u.toggle("SOUND", @snd);
+    check_true("a second tap changes it back", t3 && !snd);
+    u.end();
+    // the switch pill moves toward its place: pos goes to 1 with an ease of dt * 12 each frame (dt = 0.05: 60 % of the way each frame)
+    snd = true;
+    u.pos[1] = 0.0;
+    frame_begin(0.05);
+    u.toggle("SOUND", @snd);
+    check_dbl("the switch moves 0.6 of the way in one frame (dt 0.05 * 12)", u.pos[1], 0.6);
+    u.end();
+    frame_begin(0.05);
+    u.toggle("SOUND", @snd);
+    check_dbl("and 0.84 after the second frame", u.pos[1], 0.84);
+    u.end();
+
+    // ---- a slider: the first widget, the track starts at x + 24 = 48 and is cw - 48 = 304 long; lo 0, hi 10
+    double sp = 0.0;
+    frame_begin(0.05);
+    tap_down(200, 60);
+    bool s1 = u.slider("SPEED", @sp, 0.0, 10.0);
+    check_true("the finger down on the slider sets the value at once and says changed", s1);
+    check_dbl("x = 200: (200 - 48) / 304 = 0.5 -> 5.0", sp, 5.0);
+    u.end();
+    frame_begin(0.05);
+    u.touch(2, 352, 60);
+    bool s2 = u.slider("SPEED", @sp, 0.0, 10.0);
+    check_true("dragging changes it", s2);
+    check_dbl("x = 352 is the end of the track: 10", sp, 10.0);
+    u.end();
+    frame_begin(0.05);
+    u.touch(2, 1000, 60);
+    bool s3 = u.slider("SPEED", @sp, 0.0, 10.0);
+    check_true("a drag far right does not change it any more (cut at 10)", !s3);
+    check_dbl("the value stays 10", sp, 10.0);
+    u.end();
+    frame_begin(0.05);
+    u.touch(2, 0 - 50, 60);
+    u.slider("SPEED", @sp, 0.0, 10.0);
+    check_dbl("a drag far left cuts at 0", sp, 0.0);
+    u.end();
+    frame_begin(0.05);
+    u.touch(2, 124, 60);
+    u.slider("SPEED", @sp, 2.0, 4.0);
+    check_dbl("with lo 2 and hi 4: (124 - 48) / 304 = 0.25 -> 2.5", sp, 2.5);
+    tap_up(124, 60);
+    u.end();
+    frame_begin(0.05);
+    tap_up(124, 60);
+    u.slider("SPEED", @sp, 2.0, 4.0);
+    u.end();
+    // a finger that went down away from the slider does not move it
+    double other = 7.0;
+    frame_begin(0.05);
+    tap_down(200, 500);
+    u.slider("SPEED", @other, 0.0, 10.0);
+    check_dbl("a touch outside does not change the value", other, 7.0);
+    u.end();
+
+    // ---- tabs: "Home|Search|Me": three cells of 352 / 3 = 117.33; the row is row_h - 8 = 64 high
+    i64 sel = 0;
+    frame_begin(0.05);
+    tap_down(24 + 130, 40);
+    u.tabs("Home|Search|Me", @sel);
+    u.end();
+    frame_begin(0.05);
+    tap_up(24 + 130, 40);
+    bool tb1 = u.tabs("Home|Search|Me", @sel);
+    check_true("a tap on the second tab: changed", tb1);
+    check_int("the second tab is chosen", sel, 1);
+    u.end();
+    frame_begin(0.05);
+    tap_down(24 + 130, 40);
+    u.tabs("Home|Search|Me", @sel);
+    u.end();
+    frame_begin(0.05);
+    tap_up(24 + 130, 40);
+    bool tb2 = u.tabs("Home|Search|Me", @sel);
+    check_true("a tap on the tab that is chosen: not changed", !tb2);
+    u.end();
+    frame_begin(0.05);
+    tap_down(24 + 300, 40);
+    u.tabs("Home|Search|Me", @sel);
+    u.end();
+    frame_begin(0.05);
+    tap_up(24 + 300, 40);
+    check_true("a tap on the third tab (x 258.7 .. 376): changed", u.tabs("Home|Search|Me", @sel));
+    check_int("the third tab is chosen", sel, 2);
+    u.end();
+    frame_begin(0.05);
+    tap_down(24 + 10, 40);
+    u.tabs("Home|Search|Me", @sel);
+    u.end();
+    frame_begin(0.05);
+    tap_up(24 + 10, 40);
+    u.tabs("Home|Search|Me", @sel);
+    check_int("a tap on the first tab", sel, 0);
+    u.end();
+    frame_begin(0.05);
+    tap_down(24 + 10, 70);
+    u.tabs("Home|Search|Me", @sel);
+    u.end();
+    frame_begin(0.05);
+    tap_up(24 + 130, 70);
+    u.tabs("Home|Search|Me", @sel);
+    // the bar is one widget: the finger went down on a tab (held) and came up over another one: the tab where it came up is chosen (like a segmented control)
+    check_int("down on the first tab, up over the second one: the second is chosen", sel, 1);
+    u.end();
+    // one tab only, no bar: a name list of a single word
+    i64 one = 0;
+    frame_begin(0.05);
+    u.tabs("Only", @one);
+    check_int("one name: still selection 0", one, 0);
+    u.end();
+
+    // ---- an item (a list row): y 24 .. 112
+    frame_begin(0.05);
+    tap_down(100, 100);
+    u.item("ROW", "sub");
+    u.end();
+    frame_begin(0.05);
+    tap_up(100, 100);
+    check_true("an item is clicked inside its 88 dots (y 100 is inside, the button would end at 96)", u.item("ROW", "sub"));
+    u.end();
+
+    // ---- lit(): the eased light of a widget (0.8 of the way each call at dt 0.05 * 16)
+    u.hov[7] = 0.0;
+    frame_begin(0.05);
+    check_dbl("lit on: 0.8", u.lit(7, true), 0.8);
+    check_dbl("lit on again: 0.96", u.lit(7, true), 0.96);
+    check_dbl("lit off: 0.96 * 0.2", u.lit(7, false), 0.192);
+    u.end();
+    // the widget number wraps at 64
+    u.hov[3] = 0.5;
+    frame_begin(0.05);
+    check_dbl("lit(67) is the slot 3 (67 & 63)", u.lit(67, false), 0.5 * 0.2);
+    u.end();
+
+    // ---- the light under the finger: each frame it goes (target - light) * dt * 14 toward 1 while the finger is down
+    u.light = 0.0;
+    frame_begin(0.05);
+    tap_down(10, 10);
+    u.end();
+    frame_begin(0.05);
+    check_dbl("the light after one frame with the finger down: 0.7 of the way", u.light, 0.7);
+    u.end();
+    frame_begin(0.05);
+    check_dbl("and 0.91", u.light, 0.91);
+    u.end();
+    tap_up(10, 10);
+    u.end();
+    frame_begin(0.05);
+    check_dbl("the finger is up: the light falls by 0.7: 0.91 * 0.3", u.light, 0.273);
+    u.end();
+
+    // ---- fit: the sizes are made for a surface of 400 dots; on 800 everything is 2 times bigger and the touch is divided by 2
+    Ui v;
+    v.start();
+    v.fit(400.0);
+    v.set_time(1.0);
+    v.begin(@rec, 800.0, 1600.0);
+    check_dbl("fit: k = 800 / 400 = 2", v.k, 2.0);
+    v.end();
+    v.touch(1, 200, 100);                       // the touch is divided by the k of the last frame
+    v.begin(@rec, 800.0, 1600.0);
+    check_dbl("fit: the width in units is the design width", v.w, 400.0);
+    check_dbl("fit: the height in units is 1600 / 2", v.h, 800.0);
+    check_int("fit: the touch x is divided by k", v.tx, 100);
+    check_int("fit: the touch y is divided by k", v.ty, 50);
+    check_dbl("fit: the cell is still 352 units", v.cw, 352.0);
+    v.end();
+    Ui w2;
+    w2.start();
+    w2.set_time(1.0);
+    w2.begin(@rec, 800.0, 1600.0);
+    check_dbl("without fit, k is 1 and the width is the surface", w2.w, 800.0);
+    check_dbl("without fit the cell is 800 - 48", w2.cw, 752.0);
+    w2.end();
+
+    // ---- the events are cleared by end()
+    frame_begin(0.05);
+    tap_down(5, 5);
+    check_true("down is set", u.down);
+    u.end();
+    check_true("end() clears down", !u.down);
+    check_true("end() clears up", !u.up);
+    check_true("end() clears moving", !u.moving);
+    check_int("touch state: finger down", u.state, 1);
+    u.touch(3, 5, 5);
+    check_int("touch state: finger up", u.state, 0);
+    u.end();
+
+    // ---- quality 0 is flat: far fewer drawing calls than quality 2
+    Ui q2;
+    q2.start();
+    q2.set_time(1.0);
+    Rec r2;
+    r2.init();
+    q2.begin(@r2, 400.0, 800.0);
+    q2.button("X");
+    q2.end();
+    Ui q0;
+    q0.start();
+    q0.th.quality = 0;
+    q0.th.bgstyle = 0;
+    q0.set_time(1.0);
+    Rec r0;
+    r0.init();
+    q0.begin(@r0, 400.0, 800.0);
+    q0.button("X");
+    q0.end();
+    check_true("quality 0 draws fewer calls than quality 2 (" + stg(r0.calls) + " < " + stg(r2.calls) + ")", r0.calls < r2.calls);
+    check_true("and still draws something", r0.calls > 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
