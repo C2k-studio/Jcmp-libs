@@ -1,0 +1,12 @@
+// whole-number theory, counting, and special functions that Math does not have
+#import <stdlib>
+#import <mathx>
+
+fnv main() {
+    jout << "gcd(12, 18) = " << Mathx::gcd(12, 18) << ", lcm(4, 6) = " << Mathx::lcm(4, 6) << "\n";
+    jout << "1000000007 is prime: " << Mathx::is_prime(1000000007) << ", next prime after 100: " << Mathx::next_prime(100) << "\n";
+    jout << "2^100 mod 1000000007 = " << Mathx::mod_pow(2, 100, 1000000007) << "\n";
+    jout << "52 choose 5 = " << Mathx::comb(52, 5) << ", 20! = " << Mathx::factorial(20) << ", 21! = " << Mathx::factorial(21) << " (-1: too big)\n";
+    jout << "erf(0.5) = " << Mathx::erf(0.5) << ", gamma(5.5) = " << Mathx::gamma(5.5) << "\n";
+    jout << "the 97.5% point of the bell curve: " << Mathx::normal_quantile(0.975, 0.0, 1.0) << "\n";
+}

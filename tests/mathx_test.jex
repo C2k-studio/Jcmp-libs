@@ -1,0 +1,106 @@
+// the cases of mathx. Expected values come from outside: Python's math module (gcd, isqrt, comb, perm, factorial, erf, erfc, gamma, lgamma, log1p, expm1, asinh, acosh, atanh), pow(a, b, m) and
+// pow(a, -1, m), statistics.NormalDist (inverse cdf) and an independent Miller-Rabin written in the generator (tests/lb7_mathx_gen.py -> tests/fixtures/mathx_cases.txt, about 640 cases: whole
+// numbers must be equal, decimals must agree to 1e-10 of their size or 1e-12). Then hand cases of the mistakes of the caller.
+#import <stdlib>
+#import <mathx>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_near(String name, double got, double want) {
+    n_run += 1;
+    double d = got - want;
+    if d < 0.0 { d = 0.0 - d; }
+    double aw = want;
+    if aw < 0.0 { aw = 0.0 - aw; }
+    double lim = 0.0000000001 * aw + 0.000000000001;
+    if d > lim { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; }
+}
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/mathx_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/mathx_cases.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    i64 cases = 0;
+    for li in 0..ls.len {
+        String[] f = ls[li].split(" ");
+        if f.len < 4 { continue; }
+        String name = f[1];
+        String tag = name + " " + ls[li].slice(4 + name.len, ls[li].len);
+        if f[0] == "i" {
+            i64 want = f[f.len - 1].to_int();
+            i64 a = f[2].to_int();
+            i64 b = 0;
+            i64 c = 0;
+            if f.len > 4 { b = f[3].to_int(); }
+            if f.len > 5 { c = f[4].to_int(); }
+            i64 got = 0 - 999;
+            if name == "gcd" { got = Mathx::gcd(a, b); }
+            if name == "lcm" { got = Mathx::lcm(a, b); }
+            if name == "isqrt" { got = Mathx::isqrt(a); }
+            if name == "is_prime" { got = 0; if Mathx::is_prime(a) { got = 1; } }
+            if name == "next_prime" { got = Mathx::next_prime(a); }
+            if name == "mod_pow" { got = Mathx::mod_pow(a, b, c); }
+            if name == "mod_inv" { got = Mathx::mod_inv(a, b); }
+            if name == "factorial" { got = Mathx::factorial(a); }
+            if name == "comb" { got = Mathx::comb(a, b); }
+            if name == "perm" { got = Mathx::perm(a, b); }
+            if name == "fib" { got = Mathx::fib(a); }
+            if name == "floor_div" { got = Mathx::floor_div(a, b); }
+            if name == "floor_mod" { got = Mathx::floor_mod(a, b); }
+            check_int(tag, got, want);
+        } else if f[0] == "f" {
+            i64[] pf = Mathx::prime_factors(f[2].to_int());
+            String s = "";
+            for k in 0..pf.len { if k > 0 { s.push(','); } s = s + stg(pf[k]); }
+            check_true("prime_factors " + f[2] + ": " + s + " want " + f[3], s == f[3]);
+        } else {
+            double want = f[f.len - 1].to_double();
+            double a = f[2].to_double();
+            double b = 0.0;
+            double c = 0.0;
+            if f.len > 4 { b = f[3].to_double(); }
+            if f.len > 5 { c = f[4].to_double(); }
+            double got = 0.0;
+            if name == "erf" { got = Mathx::erf(a); }
+            if name == "erfc" { got = Mathx::erfc(a); }
+            if name == "log1p" { got = Mathx::log1p(a); }
+            if name == "expm1" { got = Mathx::expm1(a); }
+            if name == "asinh" { got = Mathx::asinh(a); }
+            if name == "acosh" { got = Mathx::acosh(a); }
+            if name == "atanh" { got = Mathx::atanh(a); }
+            if name == "sinc" { got = Mathx::sinc(a); }
+            if name == "gamma" { got = Mathx::gamma(a); }
+            if name == "lgamma" { got = Mathx::lgamma(a); }
+            if name == "normal_cdf" { got = Mathx::normal_cdf(a, b, c); }
+            if name == "normal_pdf" { got = Mathx::normal_pdf(a, b, c); }
+            if name == "normal_quantile" { got = Mathx::normal_quantile(a, b, c); }
+            check_near(tag, got, want);
+        }
+        cases += 1;
+    }
+    check_true("about 640 cases were read", cases > 600);
+    // by hand
+    check_int("gcd of 0 and 0", Mathx::gcd(0, 0), 0);
+    check_int("lcm with 0", Mathx::lcm(0, 5), 0);
+    check_int("lcm that does not fit", Mathx::lcm(4611686018427387903, 4611686018427387902), 0 - 1);
+    check_int("isqrt of a negative", Mathx::isqrt(0 - 1), 0 - 1);
+    check_int("mod_pow with m = 1", Mathx::mod_pow(5, 3, 1), 0);
+    check_int("mod_pow with a negative exponent", Mathx::mod_pow(5, 0 - 3, 7), 0 - 1);
+    check_int("mod_pow with m = 0", Mathx::mod_pow(5, 3, 0), 0 - 1);
+    check_int("mod_inv of 3 mod 11", Mathx::mod_inv(3, 11), 4);
+    check_int("no inverse of 6 mod 9", Mathx::mod_inv(6, 9), 0 - 1);
+    check_int("prime_factors of 1 is empty", Mathx::prime_factors(1).len, 0);
+    check_true("gamma of 0 is nan", Math::is_nan(Mathx::gamma(0.0)));
+    check_true("gamma of -2 is nan", Math::is_nan(Mathx::gamma(0.0 - 2.0)));
+    check_true("acosh below 1 is nan", Math::is_nan(Mathx::acosh(0.5)));
+    check_true("atanh of 1 is nan", Math::is_nan(Mathx::atanh(1.0)));
+    check_true("a quantile of 0 is nan", Math::is_nan(Mathx::normal_quantile(0.0, 0.0, 1.0)));
+    check_true("a negative sd is nan", Math::is_nan(Mathx::normal_pdf(0.0, 0.0, 0.0 - 1.0)));
+    check_near("sigmoid of 0", Mathx::sigmoid(0.0), 0.5);
+    check_near("sigmoid of 800 does not overflow", Mathx::sigmoid(800.0), 1.0);
+    check_near("sigmoid of -800 does not overflow", Mathx::sigmoid(0.0 - 800.0), 0.0);
+    check_near("copysign", Mathx::copysign(3.0, 0.0 - 1.0), 0.0 - 3.0);
+    check_near("fract of -2.25", Mathx::fract(0.0 - 2.25), 0.0 - 0.25);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

@@ -72,6 +72,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<kvstore>`](kvstore.md) | 0.1.0 | a small key-value store in one file (an append-only log) |
 | [`<lists>`](lists.md) | 0.1.1 | the things done to a list again and again: add up, find, turn round, no doubles, join |
 | [`<llama>`](llama.md) | 0.2.4 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
+| [`<mathx>`](mathx.md) | 0.1.0 | gcd, primes, modular powers, erf, gamma and the normal distribution |
 | [`<menu>`](menu.md) | 0.1.3 | interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings |
 | [`<metrics>`](metrics.md) | 0.1.0 | numbers that say how good a model is: accuracy, confusion matrix, F1, errors, R squared |
 | [`<mlp>`](mlp.md) | 0.1.4 | train a small network in a few lines (on top of <xtorch>) |
