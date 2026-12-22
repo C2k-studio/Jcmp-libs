@@ -9,7 +9,7 @@ python3 -I tools/web_fake.py $PORT > /dev/null 2>&1 &
 SP=$!
 sleep 1
 bad=0; total=0
-for t in web_cases telegram_cases; do
+for t in web_cases telegram_cases discord_cases; do
     J2K_PATH="$PWD/libs" "${JCMP:-jexcmp}" tests/$t.jex -o "$T/$t" 2>&1 | head -5
     out=$(timeout 60 "$T/$t" $PORT || true)
     echo "$out" | head -20 | sed '$d'

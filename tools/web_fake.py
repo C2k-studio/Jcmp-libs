@@ -13,6 +13,7 @@ Routes (what each test of web / telegram expects is written in tests/web_cases.j
 import sys, json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 last = {"type": "", "body": ""}
+lastreq = {"method": "", "path": "", "auth": "", "type": "", "body": ""}
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
@@ -55,6 +56,23 @@ class H(BaseHTTPRequestHandler):
         elif p == "/nohead": self.wfile.write(b"HTTP/1.1 200 OK\r\nX: y"); self.close_connection = True
         elif p == "/big": self.send(200, "a" * 100000)
         elif p == "/lastbody": self.send(200, "type=%s\nbody=%s" % (last["type"], last["body"]))
+        elif p == "/lastreq": self.send(200, "method=%s\npath=%s\nauth=%s\ntype=%s\nbody=%s" % (lastreq["method"], lastreq["path"], lastreq["auth"], lastreq["type"], lastreq["body"]))
+        elif p.startswith("/channels/"):
+            lastreq.update(method=self.command, path=p, auth=self.headers.get("Authorization", ""), type=self.headers.get("Content-Type", ""), body=body)
+            parts = p.split("?")[0].split("/")            # "", channels, ID, messages
+            cid = parts[2]
+            if self.headers.get("Authorization", "") != "Bot GOODTOKEN": return self.send(401, json.dumps({"message": "401: Unauthorized", "code": 0}), "application/json")
+            if cid == "999": return self.send(404, json.dumps({"message": "Unknown Channel", "code": 10003}), "application/json")
+            if cid == "429": return self.send(429, json.dumps({"message": "You are being rate limited.", "retry_after": 0.5, "global": False}), "application/json")
+            if cid == "500": return self.send(500, "<html>oops</html>", "text/html")
+            if cid == "bad": return self.send(200, "this is not json", "text/plain")
+            if self.command == "POST": return self.send(200, json.dumps({"id": "1004", "content": json.loads(body).get("content"), "author": {"id": "2", "username": "bot", "bot": True}}), "application/json")
+            q = dict(x.split("=") for x in (p.split("?")[1].split("&") if "?" in p else []))
+            msgs = [{"id": "1003", "content": "third", "author": {"id": "2", "username": "bob", "bot": True}},
+                    {"id": "1002", "content": "second \u0e01 \"q\"", "author": {"id": "3", "username": "ann"}},
+                    {"id": "1001", "content": "first", "author": {"id": "3", "username": "ann", "bot": False}}]
+            after = int(q.get("after", "0")); lim = int(q.get("limit", "50"))
+            self.send(200, json.dumps([m for m in msgs if int(m["id"]) > after][:lim]), "application/json")
         elif p.startswith("/bot"):
             tok, _, method = p[4:].partition("/")
             if tok == "BROKEN": return self.send(502, "<html><body>Bad Gateway</body></html>", "text/html")
