@@ -81,6 +81,7 @@ semver 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/se
 shaders 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/shaders.j 8643cee361683d913ee951ac559e8b142809e63530fb6c521072148b47f9f004
 shlex 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/shlex.j 0a69adc246c5bd26d0566a66a4d0509f92ad6ef7b364d9bcf158aa0ff606e579
 simd 0.10.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/simd.j a4d6ac36957cf47ddb493f5b8ea5836644d283fad2f1db1b16e67cdd2f9e25ef
+slab 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/slab.j d33b5f05220d71f17cd7cf0984064fa00ee5acca500b2bb89012db7979fae1b2
 socbt 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/socbt.j 70cf96d579777811e7f8df630e4e60c7e78bdb043fec8ac8d6734996fcf1ec3a
 socwifi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/socwifi.j d1c35f670260223f7b87f84ca6fd422758f5fb77a259b18b6d5810a258d0756c
 softcanvas 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/softcanvas.j 9a7734d0c613072a24a8a75e8d11ad00de2c90f2fe75c56b29621d5295f6d3d0

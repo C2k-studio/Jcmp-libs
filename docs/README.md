@@ -90,6 +90,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<semver>`](semver.md) | 0.1.1 | version numbers such as 1.2.3-beta.1 |
 | [`<shaders>`](shaders.md) | 0.1.3 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
+| [`<slab>`](slab.md) | 0.1.0 | memory in blocks of one size: take a block, give it back, take it again |
 | [`<socbt>`](socbt.md) | 0.1.0 | the Bluetooth devices around you: a scan with the name, the address and the strength, and pair / unpair |
 | [`<socwifi>`](socwifi.md) | 0.1.0 | the WiFi networks around you: a scan, with the strength, the channel and the kind of security of each |
 | [`<shlex>`](shlex.md) | 0.1.0 | split a command line into words the way a POSIX shell does, and quote a word for a shell |

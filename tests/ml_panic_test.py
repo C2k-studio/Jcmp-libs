@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The mistakes of the caller in <metrics>, <dataset> and <kmeans> stop the program with `panic: text` (exit code 134), they do not return a number: a program is built for each mistake and run.
+"""The mistakes of the caller in <metrics>, <dataset>, <kmeans> and <slab> stop the program with `panic: text` (exit code 134), they do not return a number: a program is built for each mistake and run.
 Run: JCMP=path python3 -I tests/ml_panic_test.py   (the last line is PASS n/n)"""
 import os, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
@@ -23,12 +23,16 @@ CASES = [
     ("kmeans with k 0", 'Kmeans::fit(dl("1,2,3,4"), 2, 2, 0, 10);', "Kmeans: k must be from 1 to the number of rows"),
     ("kmeans with k over the rows", 'Kmeans::fit(dl("1,2,3,4"), 2, 2, 3, 10);', "Kmeans: k must be from 1 to the number of rows"),
     ("kmeans with a table of the wrong size", 'Kmeans::fit(dl("1,2,3"), 2, 2, 1, 10);', "Kmeans: the table must have rows * cols numbers"),
+    ("slab with a block of 0 numbers", 'Slab::make(0, 4);', "Slab: a block has 1 number or more and there is 1 block or more"),
+    ("slab with 0 blocks", 'Slab::make(2, 0);', "Slab: a block has 1 number or more and there is 1 block or more"),
+    ("ptr of a block that is not in use", 'Slab s = Slab::make(2, 4); s.ptr(1);', "Slab: ptr of a block that is not in use"),
     ("predict_one with a row of the wrong size", 'Kmeans m = Kmeans::fit(dl("1,2,3,4"), 2, 2, 1, 10); m.predict_one(dl("1,2,3"));', "Kmeans: a row must have cols numbers"),
 ]
 HEAD = '''#import <stdlib>
 #import <metrics>
 #import <dataset>
 #import <kmeans>
+#import <slab>
 i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
 double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
 fnv main() {

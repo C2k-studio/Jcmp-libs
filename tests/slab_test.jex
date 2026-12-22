@@ -1,0 +1,87 @@
+// the cases of slab (Slab::make, take, give, ptr, in_use, used, left, capacity, reset). Expected values come from outside: a Python model of the policy in the head of slab.j runs 3 scripts of
+// random takes and gives (400, 1500 and 60 operations, capacities 5, 32 and 1, with gives of blocks that are free, of numbers outside the range and of blocks given twice) and the answers of
+// every operation must be the same (tests/fixtures/slab_cases.txt, python3 -I tests/lb7_slab_gen.py). Then by hand: blocks are zeroed when taken, blocks do not overlap, reset.
+// The mistakes of the caller stop the program: tests/slab_panic_test.py.
+#import <stdlib>
+#import <slab>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/slab_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/slab_cases.txt not found (make it with: python3 -I tests/lb7_slab_gen.py > tests/fixtures/slab_cases.txt)\n"; return; }
+    String[] ls = r.take().split("\n");
+    for li in 0..ls.len {
+        String[] halves = ls[li].split(" | ");
+        if halves.len != 2 { continue; }
+        String[] ops = halves[0].split(" ");
+        String[] exp = halves[1].split(" ");
+        Slab s = Slab::make(2, ops[1].to_int());
+        i64 bad = 0;
+        i64 total = 0;
+        for k in 2..ops.len {
+            String o = ops[k];
+            i64 got = 0;
+            if o == "t" { got = s.take(); } else { if s.give(o.slice(1, o.len).to_int()) { got = 1; } else { got = 0; } }
+            if got != exp[k - 2].to_int() { bad += 1; if bad < 4 { jout << "  script " << ops[1] << " step " << (k - 2) << " " << o << " got " << got << " want " << exp[k - 2] << "\n"; } }
+            total += 1;
+        }
+        check_int("script of capacity " + ops[1] + ": " + stg(total) + " operations, the answers that differ from the model", bad, 0);
+        check_int("script of capacity " + ops[1] + ": used + left is the capacity", s.used() + s.left(), s.capacity());
+    }
+    // by hand
+    Slab s = Slab::make(3, 4);
+    check_int("capacity", s.capacity(), 4);
+    check_int("left at the start", s.left(), 4);
+    check_int("used at the start", s.used(), 0);
+    check_int("the first block is 0", s.take(), 0);
+    check_int("then 1", s.take(), 1);
+    check_int("then 2", s.take(), 2);
+    check_int("used is 3", s.used(), 3);
+    check_true("block 1 is in use", s.in_use(1));
+    check_true("block 3 is not (never taken)", !s.in_use(3));
+    check_true("a block out of range is not in use", !s.in_use(9) && !s.in_use(0 - 1));
+    i64^ b0 = s.ptr(0);
+    b0[0] = 11; b0[1] = 12; b0[2] = 13;
+    i64^ b1 = s.ptr(1);
+    b1[0] = 21; b1[2] = 23;
+    check_int("block 0 keeps its numbers", b0[1], 12);
+    check_int("block 1 is not block 0 (numbers 3 apart)", b1[0], 21);
+    check_int("the blocks do not overlap: block 0 last number", b0[2], 13);
+    check_true("give 1", s.give(1));
+    check_true("give 1 again is refused", !s.give(1));
+    check_int("the block given last is taken first: 1", s.take(), 1);
+    i64^ again = s.ptr(1);
+    check_int("a block is zeroed when taken again (number 0)", again[0], 0);
+    check_int("and the number 2", again[2], 0);
+    check_int("the other block did not change", b0[1], 12);
+    check_int("the 4th block", s.take(), 3);
+    check_int("no block is free: -1", s.take(), 0 - 1);
+    check_int("and again", s.take(), 0 - 1);
+    check_int("left is 0", s.left(), 0);
+    check_true("give a number outside the range", !s.give(4) && !s.give(0 - 1) && !s.give(1000));
+    check_true("give a block that was never taken: not possible here (all taken); give 0", s.give(0));
+    check_int("the block given is taken again", s.take(), 0);
+    s.reset();
+    check_int("reset: everything is free", s.left(), 4);
+    check_int("reset: the order starts again at 0", s.take(), 0);
+    check_true("reset: a block that was in use is not any more (block 3)", !s.in_use(3));
+    check_true("reset: so a give of it is refused", !s.give(3));
+    Slab one = Slab::make(1, 1);
+    check_int("a Slab of one block: take", one.take(), 0);
+    check_int("take again: -1", one.take(), 0 - 1);
+    check_true("give", one.give(0));
+    check_int("take again: 0", one.take(), 0);
+    Slab big = Slab::make(8, 10000);
+    i64 last = 0;
+    for i in 0..10000 { last = big.take(); }
+    check_int("10000 blocks of 8 numbers: the last is 9999", last, 9999);
+    check_int("and the next is -1", big.take(), 0 - 1);
+    i64^ pb = big.ptr(9999);
+    pb[7] = 5;
+    check_int("the last number of the last block", pb[7], 5);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

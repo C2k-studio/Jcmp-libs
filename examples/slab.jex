@@ -1,0 +1,17 @@
+// blocks of one size from one piece of memory: take, use, give back
+#import <stdlib>
+#import <slab>
+
+fnv main() {
+    Slab s = Slab::make(3, 4);
+    i64 a = s.take();
+    i64 b = s.take();
+    i64^ pa = s.ptr(a);
+    pa[0] = 7;
+    pa[2] = 9;
+    jout << "blocks " << a << " and " << b << ", used " << s.used() << ", left " << s.left() << "\n";
+    jout << "give " << a << ": " << s.give(a) << ", give it again: " << s.give(a) << "\n";
+    i64 c = s.take();
+    i64^ pc = s.ptr(c);
+    jout << "the next block is " << c << " (the one given last), zeroed: " << pc[0] << "\n";
+}
