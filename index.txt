@@ -93,7 +93,7 @@ telegram 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/template.j 0eb01aa8cc84e3446744908092cb719f2dabed50a9f17e4e4e69b40a1fe445a7
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
 textwrap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/textwrap.j c88993c67487653ad2e5eed92cff5d71005c05199cff2854389fd41ab7b8752e
-threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/threadpool.j a1497606b692d3a59377b7683263970ccf6bf3f1629ee41618eff5e536467b44
+threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/threadpool.j 1f835ebccded69f25bc1060e6611300d40eda2942150ef246e758441c451ae7f
 tilemap 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tilemap.j 27d21b15d5eae9c06d4159fcd88d429c57e001ec5a006634bba824b83490204f
 timer 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/timer.j b82dce5f41d6a1364a00566ceb20763f2bba2cfed7218692dcc29117afc69bcc
 tween 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tween.j c5636074958b47cdc7b30fc9c8a5e8e4b378035e87439a8bf79c9e0972293933

@@ -14,7 +14,7 @@
 
 // the shared state (memory from Mem::alloc, so that the threads and the Threadpool value both reach it):
 //   [0] lock  [1] head (next to take)  [2] tail (next free place)  [3] jobs not ended (queued or running)  [4] closed  [5] capacity  [6 ..] pairs: function, argument
-void threadpool_worker(void^ arg) {
+void tpool_worker(void^ arg) {
     i64^ s = (i64^)arg;
     while true {
         i64 f = 0;
@@ -57,7 +57,7 @@ struct Threadpool {
         p.state = (i64^)@p.st[0];
         p.state[5] = capacity;
         p.th = arr(threads + 1);
-        for k in 0..threads { p.th.push(Thread::create(threadpool_worker, (void^)p.state)); }
+        for k in 0..threads { p.th.push(Thread::create(tpool_worker, (void^)p.state)); }
         return p;
     }
 
