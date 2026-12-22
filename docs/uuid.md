@@ -100,6 +100,9 @@ jout << Uuid::v4() << "\n";
 | `Uuid::v4()` | a new id from the random bytes of the system |
 | `Uuid::from_seed(n)` | the same id for the same seed (tests, worlds) |
 | `Uuid::valid(text)` | is it an id |
+| `Uuid::v5(ns, name)` `Uuid::v3(ns, name)` | the id of a name in a namespace (`Uuid::ns_dns()` `ns_url()` `ns_oid()` `ns_x500()`); needs `<digest>` |
+| `Uuid::v7()` `Uuid::v7_at(ms, seed)` | an id that sorts by time |
+| `Uuid::time_ms(id)` `Uuid::version(id)` | read an id |
 
 ## Mistakes that people make
 

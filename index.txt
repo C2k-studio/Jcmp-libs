@@ -109,7 +109,7 @@ udp 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/udp.j
 ui 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ui.j 877559aa82159380b575b4bcacf3c9af2cf06b5a279fd74acd8ee46ae5dc9411
 url 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/url.j 6c3ad595fa438a5f34fc80fedb0444a39ff1515a8cec088ca15d689494d29acd
 utf8 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8.j 53347cf3e1221d2d8ba214e9752797ecff29a7e9d5da5a9443b6a7c2be0f012a
-uuid 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/uuid.j 4f44369b9aafc995fb1acd7677b3f76dbe4cdf83e23af2d039fd9cd9a40e3661
+uuid 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/uuid.j a4a991d8d80c0788a820967760b979336e09302f5012c8b6bb505a08772780a3
 vision 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vision.j 363b3465f40a705b0d68a8d7caec561a485f11e3a5371823010e9467478fa7d2
 viz 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 4c4d9788f08ee87680439d53c3f60eb490ecf6c56409e81e685772db94310781
 vulkan 0.3.6 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vulkan.j 38aed62af74655dcfbe050651684638803d8cad0141a6ef3e6d37c722210e9fa

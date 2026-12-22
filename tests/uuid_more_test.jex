@@ -1,0 +1,58 @@
+// the cases of uuid 0.2.0 (v3, v5, the namespaces, bytes_of, version, v7_at, time_ms, v7). Expected values come from outside: Python uuid.uuid3 / uuid.uuid5 for 152 names (4 namespaces x 38 names,
+// Thai text and a name of 100 bytes among them; tests/fixtures/uuid_named.txt), the version and variant bits of RFC 9562 and its layout of version 7 (the time in the first 48 bits),
+// and the sort order of ids made at later times.
+#import <stdlib>
+#import <uuid>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/uuid_named.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/uuid_named.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    i64 cases = 0;
+    for li in 0..ls.len {
+        String[] f = ls[li].split(" ");
+        if f.len < 5 { continue; }
+        String ns = Uuid::ns_dns();
+        if f[1] == "url" { ns = Uuid::ns_url(); }
+        if f[1] == "oid" { ns = Uuid::ns_oid(); }
+        if f[1] == "x500" { ns = Uuid::ns_x500(); }
+        String name = unhex(f[2]);
+        check_text("v3 " + f[1] + " " + f[2], Uuid::v3(ns, name), f[3]);
+        check_text("v5 " + f[1] + " " + f[2], Uuid::v5(ns, name), f[4]);
+        cases += 1;
+    }
+    check_int("all the names were read", cases, 152);
+    check_text("the well known v5 of example.org", Uuid::v5(Uuid::ns_dns(), "example.org"), "aad03681-8b63-5304-89e0-8ca8f49461b5");
+    check_text("a namespace that is not an id gives empty", Uuid::v5("nope", "x"), "");
+    check_int("version of a v5", Uuid::version(Uuid::v5(Uuid::ns_dns(), "x")), 5);
+    check_int("version of a v3", Uuid::version(Uuid::v3(Uuid::ns_dns(), "x")), 3);
+    check_int("version of a v4", Uuid::version(Uuid::v4()), 4);
+    check_int("version of text that is not an id", Uuid::version("hello"), 0 - 1);
+    check_int("bytes_of is 16 bytes", Uuid::bytes_of(Uuid::ns_dns()).len, 16);
+    check_text("bytes_of of a bad text", Uuid::bytes_of("zz"), "");
+    // version 7
+    String a = Uuid::v7_at(1700000000000, 1);
+    check_true("v7 is an id", Uuid::valid(a));
+    check_int("version 7", Uuid::version(a), 7);
+    check_int("the time comes back", Uuid::time_ms(a), 1700000000000);
+    check_text("the first 12 digits are the time (1700000000000 = 0x18bcfe56800)", a.slice(0, 8) + a.slice(9, 13), "018bcfe56800");
+    check_true("the variant digit is 8, 9, a or b", a[19] == '8' || a[19] == '9' || a[19] == 'a' || a[19] == 'b');
+    check_text("the same time and seed give the same id", Uuid::v7_at(1700000000000, 1), a);
+    check_true("another seed gives another id", Uuid::v7_at(1700000000000, 2) != a);
+    check_true("a later time sorts later (1 ms)", Uuid::v7_at(1700000000001, 1) > a);
+    check_true("a much later time sorts later", Uuid::v7_at(1900000000000, 1) > a);
+    check_int("time_ms of a v4 is -1", Uuid::time_ms(Uuid::v4()), 0 - 1);
+    String b = Uuid::v7();
+    check_int("v7 of now: version", Uuid::version(b), 7);
+    check_true("v7 of now: the time is this year or later (after 2026-01-01)", Uuid::time_ms(b) > 1767225600000);
+    check_true("and not later than 2100", Uuid::time_ms(b) < 4102444800000);
+    check_true("two v7 differ", Uuid::v7() != Uuid::v7());
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
