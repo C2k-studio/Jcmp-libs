@@ -1,0 +1,15 @@
+// the machine and its files: a temp folder, a copy, a walk, and numbers of the system
+#import <stdlib>
+#import <host>
+
+fnv main() {
+    String d = Host::temp_dir("demo");
+    Fs::write_text(Path::join(d, "a.txt"), "hello");
+    Host::copy(Path::join(d, "a.txt"), Path::join(d, "b.txt"));
+    Host::chmod(Path::join(d, "b.txt"), 384);
+    String[] files = Host::walk(d);
+    for i in 0..files.len { jout << files[i] << " size " << Host::size(Path::join(d, files[i])) << " mode " << Host::mode(Path::join(d, files[i])) << "\n"; }
+    jout << "cpus >= 1: " << (Host::cpu_count() >= 1) << ", memory known: " << (Host::mem_total_kb() > 0) << "\n";
+    Host::remove_all(d);
+    jout << "removed: " << !Host::is_dir(d) << "\n";
+}

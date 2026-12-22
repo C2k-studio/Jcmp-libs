@@ -1,0 +1,98 @@
+// the cases of host: files, links, folders, copy, walk, remove_all in a new temp folder (hand-worked expected values: the sizes of the texts written, the modes that chmod sets, the paths
+// of a tree made here), the refusals of remove_all, and the system numbers (they must be sane: a number of cpus >= 1, memory > 0, a pid that is the same twice, a free disk > 0). The details of files
+// are compared with Python os.stat by tests/host_stat_test.py.
+#import <stdlib>
+#import <host>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+i64 copied(Result<i64, Error> r) { switch r { Result::Ok(v): return v; Result::Err(e): return 0 - 1; } return 0 - 1; }
+void put(String path, String text) { Fs::write_text(path, text); }
+
+fnv main() {
+    String d = Host::temp_dir("hosttest");
+    check_true("a temp folder was made", d.len > 0);
+    check_true("and it is a folder", Host::is_dir(d));
+    check_true("a second one is another folder", Host::temp_dir("hosttest") != d);
+    String f = Path::join(d, "a.txt");
+    put(f, "hello jex\n");
+    check_true("is_file", Host::is_file(f));
+    check_true("a file is not a folder", !Host::is_dir(f));
+    check_int("size of 10 bytes", Host::size(f), 10);
+    check_int("size of a missing file is -1", Host::size(Path::join(d, "nope")), 0 - 1);
+    check_true("a missing file is no file", !Host::is_file(Path::join(d, "nope")));
+    check_true("info of a missing file is an Error", Host::info(Path::join(d, "nope")).is_err());
+    check_true("the time is of this age (after 2020)", Host::mtime(f) > 1577836800);
+    check_true("and not in the far future", Host::mtime(f) < 4102444800);
+    check_true("chmod 0600", Host::chmod(f, 384).is_ok());
+    check_int("mode is 0600 = 384", Host::mode(f), 384);
+    Host::chmod(f, 493);
+    check_int("mode is 0755 = 493", Host::mode(f), 493);
+    check_true("a mode over 4095 is refused", Host::chmod(f, 4096).is_err());
+    check_true("chmod of a missing file is an Error", Host::chmod(Path::join(d, "nope"), 420).is_err());
+    // copy
+    String g = Path::join(d, "b.txt");
+    check_int("copy gives 10 bytes", copied(Host::copy(f, g)), 10);
+    check_int("the copy has the same size", Host::size(g), 10);
+    check_int("and the same permissions (0755)", Host::mode(g), 493);
+    check_true("and the same text", Fs::read_text(g).take() == "hello jex\n");
+    put(g, "x");
+    check_int("copy over an existing file", copied(Host::copy(f, g)), 10);
+    check_int("it was cut to the new size", Host::size(g), 10);
+    check_int("copy of a missing file is -1 (an Error)", copied(Host::copy(Path::join(d, "nope"), g)), 0 - 1);
+    String big = "";
+    for i in 0..200000 { big.push((char)(1 + i % 255)); }
+    String bf = Path::join(d, "big.bin");
+    put(bf, big);
+    check_int("a file of 200000 bytes is copied whole (3 buffers)", copied(Host::copy(bf, Path::join(d, "big2.bin"))), 200000);
+    check_true("with the same content", Fs::read_text(Path::join(d, "big2.bin")).take() == big);
+    // links
+    String l = Path::join(d, "link");
+    check_true("symlink", Host::symlink("a.txt", l).is_ok());
+    check_true("is_link", Host::is_link(l));
+    check_text("read_link", Host::read_link(l), "a.txt");
+    check_true("a file is not a link", !Host::is_link(f));
+    check_text("read_link of a file is empty", Host::read_link(f), "");
+    check_true("a link to a file works as that file", Host::is_file(l));
+    check_true("a second link with the same name is an Error", Host::symlink("b.txt", l).is_err());
+    // walk
+    Dir::make(Path::join(d, "sub"));
+    Dir::make(Path::join(d, "sub/deep"));
+    put(Path::join(d, "sub/c.txt"), "c");
+    put(Path::join(d, "sub/deep/e.txt"), "e");
+    Host::symlink(".", Path::join(d, "sub/loop"));
+    String[] w = Host::walk(d);
+    String all = "";
+    for i in 0..w.len { all = all + w[i] + ";"; }
+    check_text("walk: every file, the link not followed (a loop would never end)", all, "a.txt;b.txt;big.bin;big2.bin;link;sub/c.txt;sub/deep/e.txt;sub/loop;");
+    check_int("walk of a missing folder is empty", Host::walk(Path::join(d, "nope")).len, 0);
+    // remove_all
+    check_true("remove_all refuses an empty path", !Host::remove_all(""));
+    check_true("remove_all refuses /", !Host::remove_all("/"));
+    check_true("remove_all refuses .", !Host::remove_all("."));
+    check_true("remove_all refuses ..", !Host::remove_all(".."));
+    check_true("remove a link, not the folder it points to", Host::remove_all(Path::join(d, "sub/loop")));
+    String subf = Path::join(d, "sub/c.txt");
+    check_true("the folder is still there", Host::is_dir(Path::join(d, "sub")));
+    check_true("and its file", Host::is_file(subf));
+    check_true("remove a file", Host::remove_all(g) && !Host::is_file(g));
+    check_true("remove the whole tree", Host::remove_all(d));
+    check_true("it is gone", !Host::is_dir(d));
+    check_true("remove_all of a missing path is false", !Host::remove_all(d));
+    // the system
+    check_true("cpu_count >= 1", Host::cpu_count() >= 1);
+    check_true("memory is positive", Host::mem_total_kb() > 0);
+    check_true("available memory is not more than the total", Host::mem_available_kb() <= Host::mem_total_kb());
+    check_int("pid is the same twice", Host::pid(), Host::pid());
+    check_true("pid is positive", Host::pid() > 0);
+    check_true("uid is not negative", Host::uid() >= 0);
+    check_true("the disk has free space", Host::disk_free_kb(Host::cwd()) > 0);
+    check_int("the free space of a missing path is -1", Host::disk_free_kb("/no/such/path/x"), 0 - 1);
+    check_true("cwd is a folder", Host::is_dir(Host::cwd()));
+    check_true("home is set", Host::home().len > 0);
+    check_int("field of a text", Host::field("MemTotal:   123 kB\nMemFree: 4 kB\n", "MemFree:"), 4);
+    check_int("field that is not there", Host::field("A: 1\n", "B:"), 0 - 1);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

@@ -1,0 +1,17 @@
+// prints what <host> says about the path given as the first argument: kind size mode mtime (used by tests/host_stat_test.py)
+#import <stdlib>
+#import <host>
+fnv main() {
+    String[] a = Env::args();
+    String p = a[1];
+    Result<FileInfo, Error> r = Host::info(p);
+    switch r {
+        Result::Ok(f): {
+            String k = "other";
+            if f.is_file { k = "file"; }
+            if f.is_dir { k = "dir"; }
+            jout << k << " " << f.size << " " << f.mode << " " << f.mtime << " link=" << Host::is_link(p) << "\n";
+        }
+        Result::Err(e): { jout << "error\n"; }
+    }
+}

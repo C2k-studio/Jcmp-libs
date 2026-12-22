@@ -58,6 +58,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<gpu>`](gpu.md) | 0.2.7 | the graphics chip through the Jaric app |
 | [`<graph>`](graph.md) | 0.1.0 | shortest ways, order of tasks, groups and the cheapest tree on a graph |
 | [`<heap>`](heap.md) | 0.1.1 | alloc and free on a machine without an OS: blocks of any size from the heap range of a #target, and free one at a time (first fit, neighbours are joined) |
+| [`<host>`](host.md) | 0.1.0 | files, links, copy, walk, temp folders and numbers of the machine |
 | [`<html>`](html.md) | 0.1.1 | an HTML subset read into a tree (the first stage of the mipo engine) |
 | [`<httpserver>`](httpserver.md) | 0.1.0 | a small HTTP/1.1 server: read a request, send an answer |
 | [`<ini>`](ini.md) | 0.1.2 | settings files with [sections] and name = value lines |
