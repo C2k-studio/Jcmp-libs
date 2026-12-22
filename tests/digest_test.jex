@@ -1,0 +1,51 @@
+// the cases of digest: every expected value is made by the hashlib of Python (an implementation that does not share a line with the library); the first ones are the examples of RFC 1321 and FIPS 180; the lengths 55, 56, 63, 64, 65, 119 and 120 are the edges of the padding
+#import <stdlib>
+int bad = 0;
+int total = 0;
+void check(String name, String got, String want) { total += 1; if got != want { jout << "FAIL " << name << "\n  got  " << got << "\n  want " << want << "\n"; bad += 1; } }
+void check_true(String name, bool ok) { total += 1; if !ok { jout << "FAIL " << name << "\n"; bad += 1; } }
+#import <digest>
+
+String rep(String s, i64 n) { String r = ""; for i in 0..n { r += s; } return r; }
+
+fnv main() {
+    check("md5 empty", Md5::hex(""), "d41d8cd98f00b204e9800998ecf8427e");
+    check("sha1 empty", Sha1::hex(""), "da39a3ee5e6b4b0d3255bfef95601890afd80709");
+    check("md5 a", Md5::hex("a"), "0cc175b9c0f1b6a831c399e269772661");
+    check("sha1 a", Sha1::hex("a"), "86f7e437faa5a7fce15d1ddcb9eaeaea377667b8");
+    check("md5 abc", Md5::hex("abc"), "900150983cd24fb0d6963f7d28e17f72");
+    check("sha1 abc", Sha1::hex("abc"), "a9993e364706816aba3e25717850c26c9cd0d89d");
+    check("md5 message digest", Md5::hex("message digest"), "f96b697d7cb7938d525a2f31aaf161d0");
+    check("sha1 message digest", Sha1::hex("message digest"), "c12252ceda8be8994d5fa0290a47231c1d16aae3");
+    check("md5 lowercase", Md5::hex("abcdefghijklmnopqrstuvwxyz"), "c3fcd3d76192e4007dfb496cca67e13b");
+    check("sha1 lowercase", Sha1::hex("abcdefghijklmnopqrstuvwxyz"), "32d10c7b8cf96570ca04ce37f2a19d84240d3a89");
+    check("md5 alnum", Md5::hex("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), "d174ab98d277d9f5a5611c2c9f419d9f");
+    check("sha1 alnum", Sha1::hex("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"), "761c457bf73b14d27e9e9265c46f4b4dda11f940");
+    check("md5 80 digits", Md5::hex("12345678901234567890123456789012345678901234567890123456789012345678901234567890"), "57edf4a22be3c955ac49da2e2107b67a");
+    check("sha1 80 digits", Sha1::hex("12345678901234567890123456789012345678901234567890123456789012345678901234567890"), "50abf5706a150990a08b2c5ea40fa0e585554732");
+    check("md5 two blocks of sha1", Md5::hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"), "8215ef0796a20bcaaae116d3876c664a");
+    check("sha1 two blocks of sha1", Sha1::hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"), "84983e441c3bd26ebaae4aa1f95129e5e54670f1");
+    check("md5 fox", Md5::hex("The quick brown fox jumps over the lazy dog"), "9e107d9d372bb6826bd81d3542a419d6");
+    check("sha1 fox", Sha1::hex("The quick brown fox jumps over the lazy dog"), "2fd4e1c67a2d28fced849ee1bb76e7391b93eb12");
+    check("md5 55 x", Md5::hex(rep("x", 55)), "04364420e25c512fd958a70738aa8f72");
+    check("sha1 55 x", Sha1::hex(rep("x", 55)), "cef734ba81a024479e09eb5a75b6ddae62e6abf1");
+    check("md5 56 x", Md5::hex(rep("x", 56)), "668a72d5ba17f08e62dabcafad6db14b");
+    check("sha1 56 x", Sha1::hex(rep("x", 56)), "901305367c259952f4e7af8323f480d59f81335b");
+    check("md5 63 x", Md5::hex(rep("x", 63)), "7dc2ca208106a2f703567bdff99d8981");
+    check("sha1 63 x", Sha1::hex(rep("x", 63)), "0ddc4e0cccd9a12850deb5abb0853a4425559fec");
+    check("md5 64 x", Md5::hex(rep("x", 64)), "c1bb4f81d892b2d57947682aeb252456");
+    check("sha1 64 x", Sha1::hex(rep("x", 64)), "bb2fa3ee7afb9f54c6dfb5d021f14b1ffe40c163");
+    check("md5 65 x", Md5::hex(rep("x", 65)), "1bc932052302d074bdec39795fe00cf6");
+    check("sha1 65 x", Sha1::hex(rep("x", 65)), "78c741ddc482e4cdf8c474a0876347a0905b6233");
+    check("md5 119 x", Md5::hex(rep("x", 119)), "ab347a5f68c8a443cfcddc633f12c24f");
+    check("sha1 119 x", Sha1::hex(rep("x", 119)), "4300320394f7ee239bcdce7d3b8bcee173a0cd5c");
+    check("md5 120 x", Md5::hex(rep("x", 120)), "fb98667f98096de92620b64f46e1c5b5");
+    check("sha1 120 x", Sha1::hex(rep("x", 120)), "ceb2821639c4b6dcb10bce0e522ca2e608ce056d");
+    String bin = "";
+    for i in 0..256 { bin.push((char)i); }
+    check("md5 of the 256 byte values", Md5::hex(bin), "e2c865db4162bed963bfaa9ef6ac18f0");
+    check("sha1 of the 256 byte values", Sha1::hex(bin), "4916d6bdb7f78e6803698cab32d1586ea457dfc8");
+    check_true("md5 is 32 hex letters", Md5::hex("q").len == 32);
+    check_true("sha1 is 40 hex letters", Sha1::hex("q").len == 40);
+    if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
+}
