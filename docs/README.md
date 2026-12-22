@@ -85,6 +85,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
 | [`<socbt>`](socbt.md) | 0.1.0 | the Bluetooth devices around you: a scan with the name, the address and the strength, and pair / unpair |
 | [`<socwifi>`](socwifi.md) | 0.1.0 | the WiFi networks around you: a scan, with the strength, the channel and the kind of security of each |
+| [`<shlex>`](shlex.md) | 0.1.0 | split a command line into words the way a POSIX shell does, and quote a word for a shell |
 | [`<softcanvas>`](softcanvas.md) | 0.2.1 | a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface |
 | [`<sprite>`](sprite.md) | 0.1.3 | pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled |
 | [`<spritebatch>`](spritebatch.md) | 0.1.2 | many sprites drawn in order: a texture atlas and a batch |
