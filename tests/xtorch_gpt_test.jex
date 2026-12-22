@@ -1,0 +1,74 @@
+// the cases of Gpt (xtorch): a tiny language model (vocabulary 256 = bytes, context 8, width 16, 2 heads, 1 layer). Expected values come from the maths of the task, not from a run:
+//   * at the start the model knows nothing: the loss of a model that guesses at random over 256 bytes is ln 256 = 5.545 (a freshly made model with small weights must be near it);
+//   * after training on a text of period 2 ("ababab...") the loss must fall far under ln 2 = 0.693 (the model can then guess the next letter), and the greedy continuation of "ab" must go on
+//     with a b a b (temperature near 0 and top-k 1 pick the most likely byte);
+//   * the same seed gives the same model, a saved and loaded model gives the same loss, the numbers of a text and back (Gpt::bytes / text_of) are the bytes.
+#import <stdlib>
+#import <xtorch>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want, double tol) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > tol { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+
+fnv main() {
+    i64[] b = Gpt::bytes("Hi!");
+    check_int("bytes: 3 numbers", b.len, 3);
+    check_int("bytes: H = 72", b[0], 72);
+    check_int("bytes: i = 105", b[1], 105);
+    check_int("bytes: ! = 33", b[2], 33);
+    check_text("text_of: back to the text", Gpt::text_of(b), "Hi!");
+    i64[] empty = Gpt::bytes("");
+    check_int("bytes of nothing", empty.len, 0);
+    i64[] hi = Gpt::bytes("\xc3\xa9");
+    check_int("bytes of a UTF-8 letter: 2 bytes, 195 first", hi[0], 195);
+    check_int("bytes: 169 second", hi[1], 169);
+    check_text("text_of of bytes above 127 gives the same bytes back", Gpt::text_of(hi), "\xc3\xa9");
+
+    // a text of period 2, 40 letters: sequences of 9 numbers (ctx 8 + 1) start at 0, 1, 2 ... 31
+    String text = "abababababababababababababababababababab";
+    i64[] data = Gpt::bytes(text);
+    i64[] starts = arr(32);
+    for i in 0..32 { starts.push(i); }
+    Gpt m = Gpt::make(256, 8, 16, 2, 1, 1);
+    double l0 = m.loss_on(data, starts);
+    check_dbl("a new model guesses at random: the loss is near ln 256 = 5.545", l0, 5.545, 0.8);
+    Gpt m2 = Gpt::make(256, 8, 16, 2, 1, 1);
+    check_dbl("the same seed gives the same model: the same loss", m2.loss_on(data, starts), l0, 0.00001);
+    Gpt m3 = Gpt::make(256, 8, 16, 2, 1, 2);
+    check_true("another seed gives another model", m3.loss_on(data, starts) != l0);
+    check_int("the sizes are kept: vocab", m.vocab, 256);
+    check_int("the sizes are kept: ctx", m.ctx, 8);
+    check_int("the sizes are kept: heads", m.heads, 2);
+    double last = l0;
+    for step in 0..150 { last = m.step(data, starts, 0.01, 0.0, 1.0); }
+    check_true("training falls the loss far under ln 2 (" + stg(last) + ")", last < 0.4);
+    double after = m.loss_on(data, starts);
+    check_true("and a fresh measure says the same (" + stg(after) + ")", after < 0.4);
+    check_true("it is not worse than the last step by much", after < last + 0.3);
+    // greedy: temperature 0.01, top-k 1
+    String cont = m.write(Gpt::bytes("ab"), 6, 0.01, 1, 7);
+    check_int("write gives the 6 new letters (the prompt is not repeated)", cont.len, 6);
+    check_text("the continuation of ab goes on: a b a b a b", cont, "ababab");
+    String cont2 = m.write(Gpt::bytes("ba"), 5, 0.01, 1, 7);
+    check_text("the continuation of ba: b a b a b", cont2, "babab");
+    String again = m.write(Gpt::bytes("ab"), 6, 0.01, 1, 7);
+    check_text("the same call gives the same text", again, cont);
+
+    // save and load
+    String path = Env::get("TMPDIR").or("/tmp") + "/xtorch_gpt_test_model";
+    check_true("save works", m.save(path));
+    Gpt back = Gpt::load(path);
+    check_int("the loaded model has the same vocab", back.vocab, 256);
+    check_int("the loaded model has the same ctx", back.ctx, 8);
+    check_int("the loaded model has the same width", back.d, 16);
+    check_int("the loaded model has the same heads", back.heads, 2);
+    check_int("the loaded model has the same layers", back.layers, 1);
+    check_dbl("the loaded model gives the same loss", back.loss_on(data, starts), after, 0.0005);
+    check_text("and the same continuation", back.write(Gpt::bytes("ab"), 6, 0.01, 1, 7), cont);
+    Fs::remove(path);
+    Fs::remove(path + ".cfg");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
