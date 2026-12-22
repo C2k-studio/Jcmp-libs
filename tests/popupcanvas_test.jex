@@ -1,0 +1,86 @@
+// the cases of popupcanvas that need no window of cmf (the window itself is tested by tools/popupcanvas_test.py in a pseudo terminal): the logical shift, the number reader of the app's
+// messages, the kinds of the events (the table of the header: 1 down, 2 move, 3 up, 4 key, 7 message, 8 closed, 9 quit, 0 nothing), and the answers of open() outside cmf or for a size
+// that is not allowed. Expected values by hand: a logical shift moves in zeros (-1 >> 60 as a logical shift is 15; >> 63 is 1), the number reader stops at the first character that is not
+// a digit and cuts at 1e9.
+#import <stdlib>
+#import <popupcanvas>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    // ---- the logical shift
+    check_int("shr(256, 4) = 16", popupcanvas_shr(256, 4), 16);
+    check_int("shr(x, 0) is x", popupcanvas_shr(12345, 0), 12345);
+    check_int("shr(x, -3) is x", popupcanvas_shr(77, 0 - 3), 77);
+    check_int("shr(-1, 60) = 15 (zeros come in)", popupcanvas_shr(0 - 1, 60), 15);
+    check_int("shr(-1, 63) = 1", popupcanvas_shr(0 - 1, 63), 1);
+    check_int("shr(-1, 1) = 2^63 - 1", popupcanvas_shr(0 - 1, 1), 9223372036854775807);
+    check_int("shr(x, 64) = 0", popupcanvas_shr(5, 64), 0);
+    check_int("shr(x, 100) = 0", popupcanvas_shr(5, 100), 0);
+    check_int("shr(1, 1) = 0", popupcanvas_shr(1, 1), 0);
+    check_int("shr(0xFF00, 8) = 255", popupcanvas_shr(65280, 8), 255);
+    check_true("shr(-256, 8) is a big positive number, not -1", popupcanvas_shr(0 - 256, 8) > 0);
+
+    // ---- the number reader
+    check_int("number 0", popupcanvas_number("0"), 0);
+    check_int("number 42", popupcanvas_number("42"), 42);
+    check_int("number -7", popupcanvas_number("-7"), 0 - 7);
+    check_int("number with letters after the digits stops there", popupcanvas_number("12ab"), 12);
+    check_int("number of letters is 0", popupcanvas_number("abc"), 0);
+    check_int("number of nothing is 0", popupcanvas_number(""), 0);
+    check_int("a lone minus is 0", popupcanvas_number("-"), 0);
+    check_int("number 1200 (a position of the app)", popupcanvas_number("1200"), 1200);
+    check_int("number with a plus sign is 0 (no plus)", popupcanvas_number("+5"), 0);
+    check_int("a number with a space in front is 0", popupcanvas_number(" 5"), 0);
+    check_true("a long number is cut near 1e9 (the digits stop being read once v >= 1e9)", popupcanvas_number("99999999999999") < 10000000000);
+    check_int("-0 is 0", popupcanvas_number("-0"), 0);
+    check_int("leading zeros: 007 is 7", popupcanvas_number("007"), 7);
+
+    // ---- the events
+    PopupEvent e0 = popupcanvas_event(0);
+    check_int("event x", e0.x, 0);
+    check_int("event key", e0.key, 0);
+    check_text("event msg", e0.msg, "");
+    check_true("kind 0: none of the questions is true", !e0.is_down() && !e0.is_move() && !e0.is_up() && !e0.is_key() && !e0.is_closed() && !e0.is_quit() && !e0.is_message() && !e0.is_back());
+    check_true("kind 1 is down", popupcanvas_event(1).is_down());
+    check_true("kind 2 is move", popupcanvas_event(2).is_move());
+    check_true("kind 3 is up", popupcanvas_event(3).is_up());
+    check_true("kind 4 is a key", popupcanvas_event(4).is_key());
+    check_true("kind 7 is a message", popupcanvas_event(7).is_message());
+    check_true("kind 8 is closed", popupcanvas_event(8).is_closed());
+    check_true("kind 9 is quit", popupcanvas_event(9).is_quit());
+    check_true("kind 1 is only down", !popupcanvas_event(1).is_up() && !popupcanvas_event(1).is_key());
+    PopupEvent m = popupcanvas_event(7);
+    check_true("a message that is not 'back' is not the back key", !m.is_back());
+    m.msg = "back";
+    check_true("the message 'back' is the back key", m.is_back());
+    PopupEvent k = popupcanvas_event(4);
+    k.msg = "back";
+    check_true("only a kind 7 can be the back key", !k.is_back());
+
+    // ---- open outside cmf (CMF is not set when the tests run) and with sizes that are not allowed
+    check_true("available() is false outside cmf", !PopupCanvas::available());
+    PopupCanvas w = PopupCanvas::open(480, 270);
+    check_true("open outside cmf: not ok", !w.ok);
+    check_true("and not alive", !w.alive);
+    check_text("and says why", w.why, "this is not the terminal of cmf (there is no screen window here)");
+    PopupCanvas w0 = PopupCanvas::open(0, 100);
+    check_text("width 0 is refused with the size message", w0.why, "the window is from 1 x 1 to 1920 x 1080 dots");
+    PopupCanvas w1 = PopupCanvas::open(100, 0 - 5);
+    check_text("a negative height is refused", w1.why, "the window is from 1 x 1 to 1920 x 1080 dots");
+    PopupCanvas w2 = PopupCanvas::open(1921, 100);
+    check_text("1921 wide is refused", w2.why, "the window is from 1 x 1 to 1920 x 1080 dots");
+    PopupCanvas w3 = PopupCanvas::open(100, 1081);
+    check_text("1081 high is refused", w3.why, "the window is from 1 x 1 to 1920 x 1080 dots");
+    PopupCanvas w4 = PopupCanvas::open(1920, 1080);
+    check_text("1920 x 1080 passes the size test (it is then refused only because this is not cmf)", w4.why, "this is not the terminal of cmf (there is no screen window here)");
+    PopupCanvas w5 = PopupCanvas::open(1, 1);
+    check_text("1 x 1 passes the size test", w5.why, "this is not the terminal of cmf (there is no screen window here)");
+    check_int("the size is kept in the refused window: w", w.w, 480);
+    check_int("the size is kept in the refused window: h", w.h, 270);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
