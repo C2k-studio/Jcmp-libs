@@ -1,4 +1,7 @@
-// run with the path of hello42.exe (from simu86/tests/make_pe.py) as the argument
+// pe: the library reads and writes a Windows program (PE). The expected bytes come from an independent generator, Python (simu86/tests/make_pe.py), not from the library:
+//   python3 -I ~/fwork/simu86/tests/make_pe.py tests/fixtures/hello42.exe "hello from jex test\n" 42      (1536 bytes; the file is committed)
+// Run from the root of the repository (tools/run_tests.sh does): the test opens tests/fixtures/hello42.exe; a path given as the first argument wins.
+// pe_out.exe is written to $TMPDIR, never to the current folder.
 #import <stdlib>
 #import <pe>
 
@@ -33,7 +36,14 @@ String hello(String msg, i64 code) {
 }
 
 fn main() {
-    String orig = pe_load(Sys::arg(1));
+    String[] av = Env::args();
+    String orig = "";
+    if av.len > 1 { orig = pe_load(Sys::arg(1)); } else { orig = pe_load("tests/fixtures/hello42.exe"); }
+    if orig.len == 0 {
+        jout << "FAIL fixture hello42.exe not found (make it with: python3 -I ~/fwork/simu86/tests/make_pe.py tests/fixtures/hello42.exe \"hello from jex test\\n\" 42)\n";
+        jout << "FAILED 1 of 1\n";
+        return 1;
+    }
     PeFile p;
     pe_parse(orig, @p);
     check("parse", p.ok);
@@ -48,11 +58,25 @@ fn main() {
     for i = 0 < made.len; i++ { if i < orig.len && made[i] != orig[i] { diff += 1; } }
     check("same bytes", diff == 0);
     if diff != 0 { jout << diff << " bytes differ\n"; }
-    Fs::write_text("pe_out.exe", made);
+    String tmp = Env::get("TMPDIR").or("");
+    if tmp.len == 0 { jout << "FAIL no $TMPDIR: pe_out.exe is not written to the current folder\n"; total += 1; }
+    else { Fs::write_text(tmp + "/pe_out.exe", made); }
     String bad = "MZ nothing";
     pe_parse(bad, @p);
     check("not a PE", !p.ok);
+    String cut = orig.slice(0, 100) + "";
+    pe_parse(cut, @p);
+    check("truncated to 100 bytes is not ok", !p.ok);
+    // e_lfanew (the offset of "PE\0\0") is the 4 bytes at 0x3C; one byte of the signature is changed
+    i64 pe_at = ((i64)orig[60] & 255) | (((i64)orig[61] & 255) << 8);
+    check("the fixture has PE signature at e_lfanew", orig[pe_at] == 'P' && orig[pe_at + 1] == 'E');
+    String broken = "";
+    for i = 0 < orig.len; i++ { if i == pe_at + 1 { broken.push('X'); } else { broken.push(orig[i]); } }
+    pe_parse(broken, @p);
+    check("one changed byte in PE signature is not ok", !p.ok);
+    pe_parse(orig, @p);
+    check("the fixture still parses after the bad ones", p.ok);
     if pass == total { jout << "PASS " << pass << "/" << total << "\n"; return 0; }
-    jout << "FAIL " << pass << "/" << total << "\n";
+    jout << "FAILED " << (total - pass) << " of " << total << "\n";
     return 1;
 }
