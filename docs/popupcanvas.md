@@ -147,3 +147,42 @@ i64 main() {
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+The screen window of the app cmf as a canvas: draw with any code written for `<canvas2d>` / `<draw2d>`, then `present()` shows it. It also gives the touch and key events.
+
+## The first minute
+
+```
+#import <popupcanvas>
+PopupCanvas win = PopupCanvas::open(480, 270);
+if !win.ok { jout << win.why << "\n"; return; }
+Canvas2d^ c = @win.sc;
+while win.alive { c^.clear(Color::rgb(10, 20, 40)); win.present(); win.poll(16); }
+win.close();
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `PopupCanvas::open(w, h)` `available()` | the window; false outside cmf |
+| `win.sc` | the canvas to draw on |
+| `win.present()` | show the frame |
+| `win.poll(ms)` | wait for an event; then `is_down` `is_move` `is_up` `is_key` `is_closed` `is_quit` `is_back` |
+| `win.close()` | end |
+
+## Mistakes that people make
+
+* `win.ok` is false when this is not cmf (`win.why` says it): test it.
+* Draw, then `present()`, then `poll()`: without `poll` the window gets no events.
+* Close the window when you leave.
+
+## Memory
+
+One `SoftCanvas` of the size of the window.
+
+## Cost
+
+`present()` sends the whole picture to the app.

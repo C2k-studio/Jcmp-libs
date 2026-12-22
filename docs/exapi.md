@@ -149,3 +149,39 @@ License: MPL-2.0
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+What the app cmf can do, for your programs: a toast, a notification, the clipboard, share, open, battery, the shell and more, over the socket in the app folder (`CMF_API`). Outside cmf every call answers that there is no app.
+
+## The first minute
+
+```
+#import <exapi>
+if Ex::inside() { Ex::toast("hello from jex"); }
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Ex::inside()` | true when the app is there |
+| `Ex::toast(text)` `Ex::notify(title, text)` | a message |
+| `Ex::copy(text)` `Ex::paste()` | the clipboard |
+| `Ex::battery()` `Ex::charging()` `Ex::sysinfo()` | the state of the phone |
+| `Ex::open(what)` `Ex::share(file)` `Ex::share_text(text)` `Ex::pick(kind)` | files and links |
+| `Ex::apps()` `Ex::launch(name)` `Ex::apk(file)` | applications |
+
+## Mistakes that people make
+
+* Outside the app every call gives the answer "no app": test `Ex::inside()` first.
+* The app must be cmf 0.1.89 or newer and the compiler 1.2.41.4 or newer.
+* A word the app does not know gets an error text: read the answer, do not assume success.
+
+## Memory
+
+Each call makes a few small Strings; nothing is kept.
+
+## Cost
+
+One round trip on a local socket for each call.

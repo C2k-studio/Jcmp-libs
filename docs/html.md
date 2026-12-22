@@ -118,3 +118,43 @@ Tea & cake -> b.html
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+Reads a subset of HTML into a tree of nodes (the first stage of the mipo engine): elements, text and comments, with attributes. Bad HTML never stops it.
+
+## The first minute
+
+```
+#import <html>
+Html d = Html::parse("<p class=a>hi <b>you</b>");
+i64[] top = Html::children(@d, 0);
+jout << Html::attr(@d, top[0], "class") << " " << Html::text(@d, top[0]) << "\n";
+d.free();
+```
+
+## The calls you need
+
+| call | gives |
+|---|---|
+| `Html::parse(s)` | the tree; node 0 is the document |
+| `Html::children(@d, n)` | the node numbers under n |
+| `d.kind[n]` `d.tag[n]` `d.data[n]` `d.parent[n]` | 0 document, 1 element, 2 text, 3 comment |
+| `Html::attr(@d, n, name)` `has_attr` | an attribute |
+| `Html::text(@d, n)` | all the text under n |
+| `d.too_deep` | nesting over 256 was flattened |
+
+## Mistakes that people make
+
+* Pass the tree by address (`@d`), not by value: it holds arrays.
+* Tag names are lower case; ask with lower case.
+* This is a subset: no scripts run, no styles are applied.
+* Call `d.free()` at the end.
+
+## Memory
+
+Several arrays of one entry for each node.
+
+## Cost
+
+Linear in the size of the text; `children` walks one list.

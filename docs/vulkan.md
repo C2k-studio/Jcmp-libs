@@ -174,3 +174,42 @@ Mali-G76 Vulkan 1.1.97 memory 7460 MB compute true queues 1
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+The first step of Vulkan from Jex, on the real driver (no app needed): an instance, the first graphics chip, a logical device, buffers both CPU and GPU see, and a compute pipeline (vector add as the first one). Needs `jexcmp -dyn` and `<native>`.
+
+## The first minute
+
+```
+#import <vulkan>
+Vk vk = Vk::open();
+if !vk.ok { jout << vk.log << "\n"; return; }
+jout << vk.device_name << " " << vk.api_text() << "\n";
+vk.close();
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Vk::open()` `vk.ok` `vk.log` | the instance and the chip |
+| `vk.make_device()` | a logical device and a queue |
+| `vk.make_buffer(bytes)` `b.upload` `b.download` | memory for numbers |
+| `vk.make_compute(spirv, nbuf)` `bind` `run(gx, gy, gz)` | a compute job |
+| `Vulkan::result_text(rc)` | the text of a VkResult |
+| `vk.close()` | end |
+
+## Mistakes that people make
+
+* No driver means `vk.ok` is false: read `vk.log`.
+* Build with `jexcmp -dyn`.
+* Destroy buffers and pipelines before `vk.close()`.
+
+## Memory
+
+Buffers are device-visible memory of the size you ask.
+
+## Cost
+
+Making a device and a pipeline costs milliseconds; do it once.

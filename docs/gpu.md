@@ -162,3 +162,41 @@ The Canvas2d interface (<canvas2d>) on the commands of the Jaric app: a game wri
 ## See also
 
 [All libraries](README.md) · the language: [Jexcmp](https://github.com/C2k-studio/Jexcmp)
+
+## What it is
+
+The graphics chip for Jex programs: a picture of logical pixels that the app scales to the screen, with textures, rectangles, triangles, lines, circles, touch and keys.
+
+## The first minute
+
+```
+#import <gpu>
+Gpu g = Gpu::open(320, 180);
+if !g.ok() { jout << "no graphics chip here\n"; return; }
+while g.running() { g.begin(); g.clear(Gpu::rgb(10, 20, 40)); g.rect(10, 10, 50, 30, Gpu::rgb(255, 200, 0)); }
+```
+
+## The calls you need
+
+| call | what it does |
+|---|---|
+| `Gpu::open(w, h)` `g.ok()` `g.running()` `g.quit()` | the window |
+| `g.begin()` | one frame: reads touches and keys, sets `g.dt` |
+| `g.clear(argb)` `rect` `tri` `line` `circle` | shapes |
+| `g.load(id, file)` `image` `image_part` | textures |
+| `g.hit(k)` `held(k)` `tapped()` `touching()` | input |
+| `Gpu::rgb(r, g, b)` `Gpu::rgba(...)` | colours |
+
+## Mistakes that people make
+
+* Outside the Jaric app `ok()` is false: always test it.
+* Colours are `0xAARRGGBB`.
+* Draw after `begin()` in every loop; one `begin()` for each frame.
+
+## Memory
+
+Textures live in the app; the program holds only the numbers.
+
+## Cost
+
+One call to the app for each shape; batch many sprites with `<spritebatch>`.
