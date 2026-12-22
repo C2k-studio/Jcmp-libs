@@ -1,0 +1,29 @@
+// the cheapest way on a small map, and the order of tasks
+#import <stdlib>
+#import <graph>
+
+fnv main() {
+    Graph g = Graph::make(5, false);
+    g.add_edge(0, 1, 7);
+    g.add_edge(1, 2, 3);
+    g.add_edge(0, 2, 20);
+    i64[] d = g.dijkstra(0);
+    jout << "cost 0 -> 2: " << d[2] << ", node 3: " << d[3] << " (-1: no way)\n";
+    i64[] way = g.path(0, 2);
+    jout << "way:";
+    for i in 0..way.len { jout << " " << way[i]; }
+    jout << "\ncheapest tree: " << g.kruskal() << "\n";
+    Graph t = Graph::make(4, true);
+    t.add_edge(2, 0, 1);
+    t.add_edge(3, 2, 1);
+    t.add_edge(1, 0, 1);
+    i64[] order = t.toposort();
+    jout << "order:";
+    for i in 0..order.len { jout << " " << order[i]; }
+    jout << "\n";
+    d.free();
+    way.free();
+    order.free();
+    g.free();
+    t.free();
+}

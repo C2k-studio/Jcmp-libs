@@ -1,0 +1,114 @@
+// the cases of graph (Graph, UnionFind). Expected values come from outside: plain Python (heapq Dijkstra, queue BFS, Kahn's topological sort with the smallest free node first, a union-find for
+// the groups and for Kruskal) on 60 random graphs, directed and not, with repeated edges, loops and weights 0 .. 19 (tests/fixtures/graph_cases.txt; every third directed one is acyclic).
+// The ways of `path` are checked as a property (they begin and end right, every step is an edge, the cost is the Dijkstra cost), since many cheapest ways can be equal. Then small cases by hand.
+#import <stdlib>
+#import <graph>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+String list(i64[] v) { if v.len == 0 { return "-"; } String s = ""; for i in 0..v.len { if i > 0 { s.push(','); } s = s + stg(v[i]); } return s; }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/graph_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/graph_cases.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    i64 cases = 0;
+    i64 li = 0;
+    while li + 1 < ls.len {
+        String[] gh = ls[li].split(" ");
+        String[] ex = ls[li + 1].split(" | ");
+        li += 2;
+        if gh.len < 4 { continue; }
+        i64 n = gh[1].to_int();
+        Graph g = Graph::make(n, gh[2] == "1");
+        String[] es = gh[3].split(",");
+        if gh[3] != "-" { for e in 0..es.len { String[] p = es[e].split(":"); g.add_edge(p[0].to_int(), p[1].to_int(), p[2].to_int()); } }
+        String[] head = ex[0].split(" ");
+        i64 src = head[1].to_int();
+        String tag = "case " + stg(cases) + " (n " + stg(n) + ")";
+        i64[] d = g.dijkstra(src);
+        check_true("dijkstra " + tag + ": " + list(d) + " want " + head[2], list(d) == head[2]);
+        check_true("bfs " + tag, list(g.bfs(src)) == ex[1]);
+        String want_topo = ex[2];
+        if want_topo == "" { want_topo = "-"; }
+        if gh[2] == "1" { check_true("toposort " + tag, list(g.toposort()) == want_topo); }
+        check_true("components " + tag, list(g.components()) == ex[3]);
+        check_int("kruskal " + tag, g.kruskal(), ex[4].to_int());
+        // every way: a property
+        i64 bad = 0;
+        for dst in 0..n {
+            i64[] w = g.path(src, dst);
+            if d[dst] < 0 { if w.len != 0 { bad += 1; } }
+            else {
+                if w.len < 1 || w[0] != src || w[w.len - 1] != dst { bad += 1; }
+                else {
+                    i64 cost = 0;
+                    for k in 1..w.len {
+                        i64 best = 0 - 1;
+                        for e in 0..g.eu.len {
+                            bool fwd = g.eu[e] == w[k - 1] && g.ev[e] == w[k];
+                            bool back = !g.directed && g.ev[e] == w[k - 1] && g.eu[e] == w[k];
+                            if (fwd || back) && (best < 0 || g.ew[e] < best) { best = g.ew[e]; }
+                        }
+                        if best < 0 { bad += 1; cost = 0 - 100000; } else { cost += best; }
+                    }
+                    if cost != d[dst] { bad += 1; }
+                }
+            }
+        }
+        check_int("path of every node " + tag + ": wrong ways", bad, 0);
+        g.free();
+        cases += 1;
+    }
+    check_int("all the graphs were read", cases, 60);
+
+    // by hand
+    Graph a = Graph::make(5, false);
+    check_true("add_edge 0 1", a.add_edge(0, 1, 7));
+    a.add_edge(1, 2, 3);
+    a.add_edge(0, 2, 20);
+    check_true("a node out of range is refused", !a.add_edge(0, 5, 1) && !a.add_edge(0 - 1, 1, 1));
+    check_int("3 edges", a.edges(), 3);
+    i64[] t1 = a.dijkstra(0);
+    check_int("0 to 2 goes by 1 (7 + 3 = 10, not 20)", t1[2], 10);
+    i64[] t2 = a.dijkstra(0);
+    check_int("node 3 cannot be reached", t2[3], 0 - 1);
+    i64[] t3 = a.bfs(0);
+    check_int("bfs counts the edges: 0 to 2 is 1 (the edge of 20)", t3[2], 1);
+    check_int("the way 0 to 2 has 3 nodes", a.path(0, 2).len, 3);
+    check_int("no way to 3", a.path(0, 3).len, 0);
+    check_int("a source out of range gives an empty array", a.dijkstra(9).len, 0);
+    i64[] t4 = a.components();
+    check_int("components: 3 and 4 are alone", t4[4], 4);
+    i64[] t5 = a.components();
+    check_int("components: 2 is with 0", t5[2], 0);
+    check_int("kruskal: 7 + 3", a.kruskal(), 10);
+    a.add_edge(3, 4, 0 - 5);
+    check_int("a negative weight: dijkstra gives an empty array", a.dijkstra(0).len, 0);
+    check_int("but kruskal still works (10 - 5)", a.kruskal(), 5);
+    a.free();
+    Graph c = Graph::make(3, true);
+    c.add_edge(0, 1, 1);
+    c.add_edge(1, 2, 1);
+    c.add_edge(2, 0, 1);
+    check_int("a cycle: the sort stops before the end", c.toposort().len, 0);
+    c.free();
+    Graph z = Graph::make(0, true);
+    check_int("no nodes: nothing to sort", z.toposort().len, 0);
+    check_int("no nodes: kruskal 0", z.kruskal(), 0);
+    z.free();
+    // union-find
+    UnionFind u = UnionFind::make(6);
+    check_int("6 groups", u.count(), 6);
+    check_true("join 0 1", u.union(0, 1));
+    check_true("join 1 2", u.union(1, 2));
+    check_true("join 0 2 again is false", !u.union(0, 2));
+    check_true("0 and 2 are the same", u.same(0, 2));
+    check_true("0 and 3 are not", !u.same(0, 3));
+    check_int("4 groups", u.count(), 4);
+    check_true("a node out of range is not joined", !u.union(0, 9));
+    check_int("find of a node out of range is itself", u.find(9), 9);
+    u.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
