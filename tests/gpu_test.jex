@@ -1,0 +1,142 @@
+// the cases of gpu that need no graphics app (the drawing commands are written into a list of numbers, and the keys and the frame clock are kept by the library): Gpu::open outside the app
+// says it is not open (ok() false) but still collects commands, so the list can be read. Expected values by hand from the format of the commands (the first number is the kind of the
+// command: 1 clear, 2 triangle, 3 rectangle, 4 triangle with colours, 5 image, 6 part of an image, 7 line; the numbers after it are the arguments in the order of the call), the colour
+// arithmetic (0xAARRGGBB), the circle as a fan of 24 triangles (48 over a radius of 20) whose rim points are at the radius, and the key / frame rules (a key is held for 180 ms).
+// What needs the app (open to a real surface, load, end, present, touches from the app) is "not testable here".
+#import <stdlib>
+#import <gpu>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+Gpu g;      // global: a Gpu passed to a function is moved
+
+fnv main() {
+    check_int("rgb(255, 0, 0) = 0xFFFF0000", Gpu::rgb(255, 0, 0), 4294901760);
+    check_int("rgb(1, 2, 3) = 0xFF010203", Gpu::rgb(1, 2, 3), 4278256131);
+    check_int("rgb cuts to 8 bits: 256 -> 0", Gpu::rgb(256, 0, 0), 4278190080);
+    check_int("rgba(1, 2, 3, 128) = 0x80010203", Gpu::rgba(1, 2, 3, 128), 2147549699);
+    check_int("rgba(0, 0, 0, 0) = 0", Gpu::rgba(0, 0, 0, 0), 0);
+    check_int("rgba(255, 255, 255, 255) = 0xFFFFFFFF", Gpu::rgba(255, 255, 255, 255), 4294967295);
+
+    g = Gpu::open(320, 180);
+    check_int("the width is kept", g.w, 320);
+    check_int("the height is kept", g.h, 180);
+    check_true("outside the app: ok() is false", !g.ok());
+    check_true("outside the app: it is not running", !g.running());
+    check_true("no finger", !g.touching() && !g.tapped());
+    check_int("no commands yet", g.cmd.len, 0);
+
+    // ---- the commands
+    g.clear(7);
+    check_int("clear: 2 numbers", g.cmd.len, 2);
+    check_int("clear: kind 1", g.cmd[0], 1);
+    check_int("clear: the colour", g.cmd[1], 7);
+    g.rect(10, 20, 30, 40, 99);
+    check_int("rect: 6 numbers more", g.cmd.len, 8);
+    check_int("rect: kind 3", g.cmd[2], 3);
+    check_int("rect: x", g.cmd[3], 10);
+    check_int("rect: y", g.cmd[4], 20);
+    check_int("rect: w", g.cmd[5], 30);
+    check_int("rect: h", g.cmd[6], 40);
+    check_int("rect: colour", g.cmd[7], 99);
+    g.tri(1, 2, 3, 4, 5, 6, 77);
+    check_int("tri: 8 numbers more", g.cmd.len, 16);
+    check_int("tri: kind 2", g.cmd[8], 2);
+    check_int("tri: x0", g.cmd[9], 1);
+    check_int("tri: y2", g.cmd[14], 6);
+    check_int("tri: colour", g.cmd[15], 77);
+    g.tri_colors(1, 2, 11, 3, 4, 12, 5, 6, 13);
+    check_int("tri_colors: 10 numbers more", g.cmd.len, 26);
+    check_int("tri_colors: kind 4", g.cmd[16], 4);
+    check_int("tri_colors: the colour of the first vertex is after its position", g.cmd[19], 11);
+    check_int("tri_colors: the last colour", g.cmd[25], 13);
+    g.image(3, 10, 20, 64, 48, 0xffffffff);
+    check_int("image: 7 numbers more", g.cmd.len, 33);
+    check_int("image: kind 5", g.cmd[26], 5);
+    check_int("image: the texture", g.cmd[27], 3);
+    check_int("image: the tint", g.cmd[32], 4294967295);
+    g.image_part(3, 10, 20, 64, 48, 0, 0, 500000, 1000000, 0xff00ff00);
+    check_int("image_part: 11 numbers more", g.cmd.len, 44);
+    check_int("image_part: kind 6", g.cmd[33], 6);
+    check_int("image_part: u1 is after v0 and u0", g.cmd[41], 500000);
+    check_int("image_part: the tint is last", g.cmd[43], 4278255360);
+    g.line(0, 0, 100, 50, 3, 55);
+    check_int("line: 7 numbers more", g.cmd.len, 51);
+    check_int("line: kind 7", g.cmd[44], 7);
+    check_int("line: the width is after the end point", g.cmd[49], 3);
+    check_int("line: colour", g.cmd[50], 55);
+
+    // ---- the circle: a fan of triangles from the middle, the rim points at the radius
+    g.cmd.clear();
+    g.circle(100, 100, 10, 5);
+    check_int("circle r 10: 24 triangles of 8 numbers", g.cmd.len, 24 * 8);
+    i64 off = 0;
+    i64 rim_bad = 0;
+    i64 centre_bad = 0;
+    for t in 0..24 {
+        if g.cmd[t * 8] != 2 { rim_bad += 1; }
+        if g.cmd[t * 8 + 1] != 100 || g.cmd[t * 8 + 2] != 100 { centre_bad += 1; }
+        for k in 0..2 {
+            i64 dx = g.cmd[t * 8 + 3 + k * 2] - 100;
+            i64 dy = g.cmd[t * 8 + 4 + k * 2] - 100;
+            double dist = Math::sqrt((double)(dx * dx + dy * dy));
+            if dist < 8.5 || dist > 10.01 { off += 1; }   // the points are cut to whole dots (towards 0): up to 1.42 inside the radius
+        }
+    }
+    check_int("circle r 10: every triangle is kind 2", rim_bad, 0);
+    check_int("circle r 10: every triangle starts at the middle", centre_bad, 0);
+    check_int("circle r 10: every rim point is within 1.5 under the radius and not over it (whole dots)", off, 0);
+    check_int("circle: the first rim point is (cx + r, cy)", g.cmd[3] * 1000 + g.cmd[4], 110 * 1000 + 100);
+    check_int("circle: the last rim point is the first again (closed)", g.cmd[23 * 8 + 5] * 1000 + g.cmd[23 * 8 + 6], 110 * 1000 + 100);
+    check_int("circle: each triangle starts where the last ended", g.cmd[8 + 3], g.cmd[5]);
+    g.cmd.clear();
+    g.circle(0, 0, 21, 5);
+    check_int("circle r 21: 48 triangles", g.cmd.len, 48 * 8);
+    g.cmd.clear();
+    g.circle(5, 5, 0, 5);
+    check_int("circle r 0: 24 triangles of nothing (all at one point)", g.cmd.len, 24 * 8);
+
+    // ---- keys: a key is hit until the next begin and held 180 ms
+    i64 now = Time::now_ms();
+    check_true("no key is held", !g.held(65));
+    g.note_key(65, now);
+    check_true("hit", g.hit(65));
+    check_true("held", g.held(65));
+    check_true("another key is not hit", !g.hit(66));
+    g.note_key(66, now - 500);
+    check_true("a key seen 500 ms ago is not held", !g.held(66));
+    check_true("but it is hit", g.hit(66));
+    check_true("out of range hit is false", !g.hit(512) && !g.hit(0 - 1));
+    check_true("out of range held is false", !g.held(512) && !g.held(0 - 1));
+    g.note_key(9999, now);
+    check_true("a key out of range is ignored", !g.hit(9999));
+    g.begin();
+    check_true("begin() clears the hits", !g.hit(65));
+    check_true("a key is still held after begin()", g.held(65));
+    Time::sleep_ms(220);
+    check_true("after 220 ms the key is not held", !g.held(65));
+
+    // ---- the frame clock
+    g.set_fps(50);
+    check_int("set_fps 50: 20 ms", g.target_ms, 20);
+    g.set_fps(0);
+    check_int("set_fps 0 is 1 fps: 1000 ms", g.target_ms, 1000);
+    g.set_fps(0 - 3);
+    check_int("set_fps -3 is 1 fps too", g.target_ms, 1000);
+    g.set_fps(1000);
+    check_int("set_fps 1000: 1 ms", g.target_ms, 1);
+    g.set_fps(60);
+    check_int("set_fps 60: 16 ms", g.target_ms, 16);
+    Time::sleep_ms(30);
+    g.begin();
+    check_true("dt is at least the 30 ms that passed (0.03)", g.dt >= 0.03);
+    check_true("and under 0.1 (a long pause is cut)", g.dt <= 0.1);
+    Time::sleep_ms(300);
+    g.begin();
+    check_true("a pause of 300 ms is cut to 0.1", g.dt > 0.0999 && g.dt < 0.1001);
+    g.quit();
+    check_true("quit: not running", !g.running());
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
