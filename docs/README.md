@@ -79,7 +79,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<ring>`](ring.md) | 0.1.2 | a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player) |
 | [`<rng>`](rng.md) | 0.1.1 | random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI) |
 | [`<savedata>`](savedata.md) | 0.1.0 | save and load a game: names with values in a text file that can be read by eye |
-| [`<screen>`](screen.md) | 0.9.188 | a picture of colour dots in the terminal |
+| [`<screen>`](screen.md) | 0.9.189 | a picture of colour dots in the terminal |
 | [`<semver>`](semver.md) | 0.1.1 | version numbers such as 1.2.3-beta.1 |
 | [`<shaders>`](shaders.md) | 0.1.2 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
