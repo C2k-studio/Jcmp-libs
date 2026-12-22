@@ -55,7 +55,7 @@ noise 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/noi
 npu 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/npu.j cc27cf5d711abdf6bf51daf4bc1e62d8f534f0195d305a03989640cca8f3e78e
 obstacle 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/obstacle.j a4ec6380e17969ac68c2769619fdfbc5e407ffe6f7d0c274c9231cd91e7df2b1
 opengl3 0.3.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/opengl3.j 23252024beeaeb6edd6cea25523ebe48ab556b912c78580c8e2c3c56fd941c38
-os 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j a539ea63f3cfa8c2f2e9b9c34a7a82415e1c0e9db1ea57f5ed7ccb3fbe3206b7
+os 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j 7d6956e3efaa1ecd2cf145d1af92d006ee3f1a31083f5e729ab0e8f63ef72d13
 pe 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pe.j 6af94a9bb36d7e27b649e2c49a87b0777e9887e9ce10598a8ac7ddaa45cbd044
 phys2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/phys2d.j 50c2140788fcad517938e96491fc989602a22de57c3adc7faad4786c5b4526ca
 png 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/png.j 61fd39a20b95b382d7b0f4dd89ec29964de0e9b0c56a4e506b25720624989e56

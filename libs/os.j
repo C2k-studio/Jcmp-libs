@@ -1,4 +1,4 @@
-// os 0.2.0 -- the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap.   #import <os>   using Console;
+// os 0.2.1 -- the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap.   #import <os>   using Console;
 //
 //   #target virt { entry 0x40000000; ram 0x40100000 1M; stack 64K; heap 256K; console 0x09000000; exit 0x09100000; }     (the #target line comes first in the file)
 //   #import <os>
@@ -82,6 +82,7 @@ struct Pool {
     }
 
     void^ take(self, i64 bytes) {
+        if bytes < 0 { return null; }                        // a negative size would move `used` back
         i64 n = (bytes + 7) / 8 * 8;
         if self.used + n > self.size { return null; }
         i64^ p = (i64^)(self.base + self.used);
