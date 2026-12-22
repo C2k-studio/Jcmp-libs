@@ -1,0 +1,110 @@
+// the cases of discord (the Gateway: Gw::intents, Gw::connect_at, DiscordGateway.next / beat / close), run by tests/web_test.sh against the scripted gateway of tools/ws_fake.py on 127.0.0.1
+// (the second argument is its port; no real network). The script follows the documented flow of the Discord Gateway: Hello (op 10, heartbeat_interval 300 ms) -> the client sends Identify
+// (op 2: token, intents, properties) -> a frame that is not JSON (must be skipped) -> READY, two MESSAGE_CREATE (a person, a bot), GUILD_CREATE, an event with no name -> the client's
+// heartbeats (op 1, d = the last sequence number) -> the server asks for a heartbeat (op 1) -> RECONNECT (op 7). Other routes: INVALID_SESSION (op 9), a close frame, a quiet server.
+// Expected values come from the documentation: GUILDS = 1 << 0, GUILD_MESSAGES = 1 << 9, DIRECT_MESSAGES = 1 << 12, MESSAGE_CONTENT = 1 << 15 (= 37377 together).
+#import <stdlib>
+#import <discord>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String wsbase;
+
+DiscordGateway open_gw(String path, String token) {
+    Result<DiscordGateway, Error> r = Gw::connect_at(wsbase + path, token, Gw::intents());
+    switch r {
+        Result::Ok(g0): { }
+        Result::Err(e): { jout << "FAIL connect " << path << ": " << e.message << "\n"; n_bad += 1; }
+    }
+    return r.unwrap();
+}
+
+fnv main() {
+    String[] a = Env::args();
+    wsbase = "ws://127.0.0.1:" + a[2];
+    check_int("intents: 1 + 512 + 4096 + 32768 = 37377", Gw::intents(), 1 + (1 << 9) + (1 << 12) + (1 << 15));
+    check_int("intents is 37377", Gw::intents(), 37377);
+
+    // ---- the scripted session
+    DiscordGateway gw = open_gw("/gateway", "TOK");
+    check_int("a new gateway has not heard Hello: interval 0", gw.interval, 0);
+    check_int("seq starts at -1", gw.seq, 0 - 1);
+    check_true("not identified yet", !gw.identified);
+    check_text("the token is kept", gw.token, "TOK");
+    DcEvent e = gw.next(3000);
+    check_text("the first event is READY (Hello was answered by Identify, the frame that is not JSON was skipped)", e.kind, "READY");
+    check_int("Hello gave the heartbeat interval 300", gw.interval, 300);
+    check_true("after Hello the gateway is identified", gw.identified);
+    check_true("READY: raw is the JSON of d", e.raw.contains("\"session_id\":\"abc\""));
+    check_int("seq is 1 after READY", gw.seq, 1);
+    e = gw.next(3000);
+    check_text("the second event is a message", e.kind, "MESSAGE_CREATE");
+    check_text("message: id", e.id, "55");
+    check_text("message: channel", e.channel, "900");
+    check_text("message: author", e.author, "ann");
+    check_true("message: not by a bot", !e.by_bot);
+    check_text("message: text with Thai and quotes", e.text, "hi there ก \"q\"");
+    check_int("seq is 2", gw.seq, 2);
+    e = gw.next(3000);
+    check_text("the third event: a message of a bot", e.kind, "MESSAGE_CREATE");
+    check_true("by_bot is true", e.by_bot);
+    check_text("author other", e.author, "other");
+    check_text("text", e.text, "i am a bot");
+    e = gw.next(3000);
+    check_text("another event is given with its own name", e.kind, "GUILD_CREATE");
+    check_true("and its JSON in raw", e.raw.contains("\"name\":\"g\""));
+    check_text("its id field is not read for other events", e.id, "");
+    check_int("seq is 4", gw.seq, 4);
+    e = gw.next(3000);
+    check_true("an event without a name: kind is empty or the loop goes on (no crash)", e.kind == "" || e.kind == "RECONNECT");
+    i64 guard = 0;
+    while e.kind != "RECONNECT" && guard < 10 { e = gw.next(3000); guard += 1; }
+    check_text("the server's op 7 ends the session with RECONNECT", e.kind, "RECONNECT");
+    gw.close();
+    // what the server saw
+    DiscordGateway ls = open_gw("/lastsession", "x");
+    WsMessage m = ls.ws.recv_wait(3000);
+    check_int("the server told what it saw (a text frame)", m.kind, 1);
+    String s = m.text + "";
+    check_true("Identify: op 2", s.contains("\"op\": 2"));
+    check_true("Identify: the token", s.contains("\"token\": \"TOK\""));
+    check_true("Identify: the intents 37377", s.contains("\"intents\": 37377"));
+    check_true("Identify: the properties", s.contains("\"properties\": {\"browser\": \"j2k\", \"device\": \"j2k\", \"os\": \"linux\"}"));
+    check_true("the heartbeats were op 1 with the sequence number: the last one (answer to the server's op 1) is 4", s.contains("4]") || s.contains("4}"));
+    String[] after_beats = s.split("beats");
+    String[] beat_list = after_beats[1].split(",");
+    check_true("at least 3 heartbeats were sent (2 by the timer, 1 asked for)", beat_list.len >= 3);
+    ls.close();
+
+    // ---- the other routes
+    DiscordGateway gi = open_gw("/gateway-invalid", "T");
+    DcEvent ei = gi.next(3000);
+    check_text("op 9 is INVALID_SESSION", ei.kind, "INVALID_SESSION");
+    gi.close();
+    DiscordGateway gc = open_gw("/gateway-close", "T");
+    DcEvent ec = gc.next(3000);
+    guard = 0;
+    while ec.kind != "CLOSED" && guard < 5 { ec = gc.next(3000); guard += 1; }
+    check_text("a close frame is CLOSED", ec.kind, "CLOSED");
+    DiscordGateway gq = open_gw("/gateway-quiet", "T");
+    i64 t0 = Time::now_ms();
+    DcEvent eq = gq.next(400);
+    check_true("nothing comes: the kind is empty", eq.kind == "READY" || eq.kind == "");
+    check_text("a quiet server gives an empty event after the wait", eq.kind, "");
+    check_true("and it waited about the 400 ms (not less than 350)", Time::now_ms() - t0 >= 350);
+    gq.close();
+    check_text("DiscordGateway::event makes an empty event of a kind", DiscordGateway::event("X").kind, "X");
+    check_text("an empty event has no text", DiscordGateway::event("X").text, "");
+    check_true("an empty event is not by a bot", !DiscordGateway::event("X").by_bot);
+
+    // ---- no server
+    Result<DiscordGateway, Error> bad = Gw::connect_at("ws://127.0.0.1:1/x", "T", 1);
+    switch bad {
+        Result::Ok(g0): { check_true("no server: an error", false); }
+        Result::Err(er): { check_true("no server: the reason is given", er.message.len > 0); }
+    }
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
