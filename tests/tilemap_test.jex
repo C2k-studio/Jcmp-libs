@@ -162,7 +162,14 @@ fnv main() {
     TileMap big2 = TileMap::make(16, 16, 1);
     big2.set(0, 1, 1, 65536);
     check_int("65536 is kept as 0", big2.get(0, 1, 1), 0);
-    check_int("KNOWN BUG 65536 into an empty chunk makes a chunk that holds only 0", big2.used_chunks(), 0);
+    check_int("65536 into an empty chunk is the empty tile: no chunk is made", big2.used_chunks(), 0);
+    TileMap big3 = TileMap::make(16, 16, 1);
+    big3.set(0, 1, 1, 5);
+    big3.clean();
+    big3.set(0, 1, 1, 65541);
+    check_true("65541 over 5 is the same tile 5: not a change, not dirty", !big3.dirty(0, 1, 1));
+    big3.set(0, 1, 1, 65536);
+    check_int("65536 over 5 clears the tile", big3.get(0, 1, 1), 0);
 
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

@@ -1,4 +1,4 @@
-// tilemap 0.2.0 -- the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving.   #import <tilemap>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
+// tilemap 0.2.1 -- the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving.   #import <tilemap>   (needs jexcmp 1.2.1.0; license: MPL-2.0)
 //   TileMap m = TileMap::make(2000, 600, 2);   m.set(0, 10, 20, 5);   int t = m.get(0, 10, 20);       // 2000 x 600 tiles, 2 layers (0 ground, 1 things on it); a tile is a number 0..65535
 //   if m.dirty(0, 10, 20) { ... }   m.clean();                                                        // which chunks changed since the last clean (to draw or save only those)
 //   m.save("world.jw"); TileMap w = TileMap::load("world.jw", @ok);
@@ -49,6 +49,7 @@ struct TileMap {
 
     void set(self, i64 layer, i64 x, i64 y, i64 tile) {
         if !self.inside(layer, x, y) { return; }
+        tile = tile & 65535;                                           // a tile is 0..65535: cut first, so that 65536 is the empty tile 0 everywhere below
         i64 c = layer * self.cw * self.ch + (y / 16) * self.cw + (x / 16);
         i64 at = self.chunk_of[c];
         if at == 0 {
@@ -60,7 +61,7 @@ struct TileMap {
         }
         i64 k = (at - 1) * 256 + (y % 16) * 16 + (x % 16);
         if self.data[k] != tile {
-            self.data[k] = tile & 65535;
+            self.data[k] = tile;
             self.dirty_flag[c] = 1;
         }
     }
