@@ -1,0 +1,102 @@
+// the cases of profile (Profile: timers by name). Only the counting rules are tested, never a time limit: the times are put in by add_ns (the exact clock Profile::make_exact has
+// 1 tick = 1 ns, so the numbers are exact) and the expected values are worked out by hand: total_us = (ns + 500) / 1000 (rounded), average_us = total ns / calls / 1000 (cut),
+// share = 100 * timer ns / all ns (cut), the report line is "name  calls  total ms  avg us  share%" (the head line and the frames line are fixed text in the header).
+// The real counter is tested for what must hold on any machine: it does not go back, and ns_of(freq) is one second.
+#import <stdlib>
+#import <cpu>
+#import <profile>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    Profile p = Profile::make_exact();
+    check_int("exact: 1 tick is 1 ns (freq 1e9)", p.freq, 1000000000);
+    check_int("exact flag", p.exact, 1);
+    check_int("ns_of 1234 ticks", p.ns_of(1234), 1234);
+    check_int("no timers at first", p.names.len, 0);
+    check_int("calls of a timer that does not exist", p.calls("x"), 0);
+    check_int("total_us of a timer that does not exist", p.total_us("x"), 0);
+    check_int("average_us of a timer that does not exist", p.average_us("x"), 0);
+    check_int("index of a timer that does not exist", p.index("x"), 0 - 1);
+
+    // add_ns: three runs of the timer a (1.0 ms, 1.4 ms, 0.6 ms = 3.0 ms), one of b (1.0 ms)
+    p.add_ns("a", 1000000);
+    p.add_ns("a", 1400000);
+    p.add_ns("a", 600000);
+    p.add_ns("b", 1000000);
+    check_int("2 timers", p.names.len, 2);
+    check_int("a: 3 calls", p.calls("a"), 3);
+    check_int("a: total 3000 us", p.total_us("a"), 3000);
+    check_int("a: average 1000 us", p.average_us("a"), 1000);
+    check_int("b: 1 call", p.calls("b"), 1);
+    check_int("b: total 1000 us", p.total_us("b"), 1000);
+    check_int("index a is 0 (the order of the first use)", p.index("a"), 0);
+    check_int("index b is 1", p.index("b"), 1);
+    // rounding of total_us: 1499 ns is 1 us, 1500 ns is 2 us
+    p.add_ns("r1", 1499);
+    p.add_ns("r2", 1500);
+    check_int("1499 ns rounds to 1 us", p.total_us("r1"), 1);
+    check_int("1500 ns rounds to 2 us", p.total_us("r2"), 2);
+    check_int("average_us cuts: 1500 ns over 1 call is 1 us", p.average_us("r2"), 1);
+
+    // the report: reset, then the case of the head: a = 3 ms (3 calls), b = 1 ms: shares 75 % and 25 %
+    p.reset();
+    check_int("reset: calls 0", p.calls("a"), 0);
+    check_int("reset: total 0", p.total_us("a"), 0);
+    check_int("reset keeps the names", p.names.len, 4);
+    p.add_ns("a", 1000000);
+    p.add_ns("a", 1400000);
+    p.add_ns("a", 600000);
+    p.add_ns("b", 1000000);
+    p.frame();
+    p.frame();
+    check_int("frames: 2", p.frames, 2);
+    String rep = p.report();
+    String[] lines = rep.split("\n");
+    check_text("report head line", lines[0], "timer            calls   total ms   avg us   share");
+    check_text("report line of a", lines[1], "a  3  3  1000  75%");
+    check_text("report line of b", lines[2], "b  1  1  1000  25%");
+    check_text("report line of the unused r1 (0 calls)", lines[3], "r1  0  0  0  0%");
+    check_text("the frames line", lines[5], "frames: 2");
+    p.reset();
+    check_int("reset clears frames", p.frames, 0);
+    String empty = p.report();
+    String[] el = empty.split("\n");
+    check_int("no frames line when frames is 0: head + 4 timers + the empty piece after the last newline", el.len, 6);
+
+    // stop / start / timer / stop_id with the real counter: only the counting rules
+    Profile q = Profile::make();
+    check_true("the counter frequency is positive", q.freq > 0);
+    check_int("ns_of(freq) is one second (to 1 ns)", q.ns_of(q.freq), 1000000000);
+    check_int("ns_of(0) is 0", q.ns_of(0), 0);
+    i64 t1 = q.start();
+    i64 t2 = q.start();
+    check_true("the counter does not go back", t2 >= t1);
+    i64 tk = q.start();
+    i64 ns = q.stop("work", tk);
+    check_true("stop returns a time of 0 or more", ns >= 0);
+    check_int("stop made the timer and counted 1 call", q.calls("work"), 1);
+    q.stop("work", q.start());
+    check_int("2 calls", q.calls("work"), 2);
+    i64 id = q.timer("fast");
+    check_int("timer() gives the number 1 (the second timer)", id, 1);
+    check_int("timer() of an existing name gives the same number", q.timer("fast"), 1);
+    check_int("timer() made no new timer", q.names.len, 2);
+    for i in 0..5 { q.stop_id(id, q.start()); }
+    check_int("stop_id counts: 5 calls", q.calls("fast"), 5);
+    check_true("the total of a timer is not negative", q.total_us("fast") >= 0);
+    check_true("average_us is not negative", q.average_us("fast") >= 0);
+    // a stopwatch that waits 30 ms measures at least 30 ms (a clock cannot run behind a sleep): the exact clock
+    Profile x = Profile::make_exact();
+    i64 st = x.start();
+    Thread::sleep(30);
+    i64 took = x.stop("sleep", st);
+    check_true("an exact stop after sleep(30) is at least 30 ms: " + stg(took / 1000000), took >= 30000000);
+    check_true("and under 5 s", took < 5000000000);
+    check_true("total_us of it is at least 30000", x.total_us("sleep") >= 30000);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

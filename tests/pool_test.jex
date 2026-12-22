@@ -1,0 +1,123 @@
+// the cases of pool (Pool: blocks taken in a row from a range of addresses). Expected values follow from the rules of the header, worked out by hand:
+//   a block is rounded up to a multiple of 8 (n = (bytes + 7) / 8 * 8), blocks follow each other from `base`, the memory is zeroed, a request that does
+//   not fit (used + n > size) gives null, reset() makes everything free, left() = size - used.
+// The range is a block of Mem::alloc(256); it is filled with 0xFF bytes first, so "zeroed" is a real check. No clock, no thread.
+#import <stdlib>
+#import <pool>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    i64 base = (i64)Mem::alloc(256);
+    Mem::set((void^)base, 255, 256);
+    Pool p;
+    p.init(base, 64);                                   // a pool of 64 bytes inside the 256 (the rest is a guard that must stay 0xFF)
+    check_int("init: used is 0", p.used, 0);
+    check_int("init: left is the size", p.left(), 64);
+    check_int("init: base is kept", p.base, base);
+
+    // 1 byte -> 8; 9 bytes -> 16; 8 bytes -> 8; 40 -> 40 ; in a row: 0, 8, 24, 32
+    i64 a = (i64)p.take(1);
+    check_int("take(1) is at the base", a, base);
+    check_int("take(1) uses 8", p.used, 8);
+    i64 b = (i64)p.take(9);
+    check_int("take(9) follows at +8", b, base + 8);
+    check_int("take(9) uses 16 (used 24)", p.used, 24);
+    i64 c = (i64)p.take(8);
+    check_int("take(8) follows at +24", c, base + 24);
+    check_int("take(8) uses exactly 8 (used 32)", p.used, 32);
+    check_int("left is 64 - 32", p.left(), 32);
+    check_int("every address is a multiple of 8 from the base", (b - base) % 8 + (c - base) % 8, 0);
+
+    // zeroed: the first 8 bytes of a (1 byte asked), the 16 of b, the 8 of c
+    i64^ pa = (i64^)a;
+    check_int("block a is zeroed", pa[0], 0);
+    i64^ pb = (i64^)b;
+    check_int("block b word 0 is zeroed", pb[0], 0);
+    check_int("block b word 1 is zeroed", pb[1], 0);
+    i64^ pc = (i64^)c;
+    check_int("block c is zeroed", pc[0], 0);
+    i64^ guard = (i64^)(base + 64);
+    check_int("the byte after the pool is not touched (0xFF * 8)", guard[0], 0 - 1);
+    i64^ nextfree = (i64^)(base + 32);
+    check_int("memory not taken yet is not touched", nextfree[0], 0 - 1);
+
+    // the blocks do not overlap: write to each, read back
+    pa[0] = 11;
+    pb[0] = 22;
+    pb[1] = 33;
+    pc[0] = 44;
+    check_int("write a, read a", pa[0], 11);
+    check_int("write b0, read b0", pb[0], 22);
+    check_int("write b1, read b1", pb[1], 33);
+    check_int("write c, read c", pc[0], 44);
+
+    // the rest: 32 bytes fit exactly, then the pool is full
+    check_true("32 bytes fit in the last 32", p.take(32) != null);
+    check_int("the pool is full: left 0", p.left(), 0);
+    check_true("a full pool gives null", p.take(1) == null);
+    check_int("a failed take changes nothing", p.used, 64);
+
+    // reset: everything is free, the memory is given zeroed again
+    p.reset();
+    check_int("reset: used 0", p.used, 0);
+    check_int("reset: left is the size", p.left(), 64);
+    i64 a2 = (i64)p.take(16);
+    check_int("after reset the first block is at the base again", a2, base);
+    i64^ pa2 = (i64^)a2;
+    check_int("after reset the old value 11 is zeroed away", pa2[0], 0);
+    check_int("after reset, word 1 (was 22) is zeroed", pa2[1], 0);
+
+    // the edges
+    p.reset();
+    check_true("a request one byte too big: 65 -> 72 > 64 is null", p.take(65) == null);
+    check_int("null leaves used at 0", p.used, 0);
+    check_true("64 bytes fit in an empty pool", p.take(64) != null);
+    check_int("then left is 0", p.left(), 0);
+    p.reset();
+    check_true("take(57) rounds to 64 and fits", p.take(57) != null);
+    check_int("take(57) uses 64", p.used, 64);
+    p.reset();
+    i64 z = (i64)p.take(0);
+    check_true("take(0) is not null on a pool with room", z != 0);
+    check_int("take(0) uses nothing", p.used, 0);
+
+    // a pool of size 0 and a re-init
+    Pool e;
+    e.init(base, 0);
+    check_true("a pool of 0 bytes gives null", e.take(1) == null);
+    check_int("left of a 0 pool", e.left(), 0);
+    e.init(base + 128, 16);
+    check_int("re-init sets the new base", e.base, base + 128);
+    check_int("re-init: the first block is at the new base", (i64)e.take(8), base + 128);
+
+    // property: many takes of sizes 1..20 from a big pool; each address = base + the sum of the rounded sizes before it; the total never passes size
+    Pool q;
+    q.init(base, 256);
+    i64 expect_off = 0;
+    i64 ok_all = 1;
+    for s in 1..21 {
+        i64 r = (s + 7) / 8 * 8;
+        i64 got = (i64)q.take(s);
+        if expect_off + r <= 256 {
+            if got != base + expect_off { ok_all = 0; jout << "FAIL property size " << s << " got " << got - base << " want " << expect_off << "\n"; }
+            expect_off += r;
+        } else {
+            if got != 0 { ok_all = 0; jout << "FAIL property size " << s << " should be null\n"; }
+        }
+    }
+    check_int("property: 20 takes follow the hand rule (sum of rounded sizes)", ok_all, 1);
+    check_int("property: used equals the sum of the accepted ones", q.used, expect_off);
+
+    // a negative size: the header says nothing, but a pool must never go back (used must not shrink)
+    Pool n;
+    n.init(base, 64);
+    n.take(0 - 16);
+    check_true("a negative take must not make used negative", n.used >= 0);
+    check_true("a negative take gives null", n.take(0 - 16) == null);
+    check_int("a negative take leaves used at 0", n.used, 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

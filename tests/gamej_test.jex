@@ -1,0 +1,25 @@
+// the cases of gamej: the old name of gamelib (gamej.j only imports gamelib), so what must hold is that `#import <gamej>` alone gives the whole of gamelib: Game, Key, and a game
+// that draws on its picture. Expected values by hand (see gamelib_test for the long list).
+#import <stdlib>
+#import <gamej>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+Game g;
+
+fnv main() {
+    check_int("Game::rgb through the old name", Game::rgb(1, 2, 3), 66051);
+    check_int("Key::left through the old name", Key::left(), 260);
+    check_true("overlap through the old name", Game::overlap(0, 0, 4, 4, 3, 3, 4, 4));
+    g = Game::open("old name");
+    check_true("a game opens", g.running());
+    g.clear(Game::rgb(0, 0, 0));
+    g.rect(1, 1, 3, 2, Game::rgb(255, 255, 255));
+    check_int("a pixel of the rect", g.get(2, 2), 16777215);
+    check_int("outside the rect", g.get(5, 5), 0);
+    g.begin();
+    g.end();
+    check_true("the headless game stops after its frame", !g.running());
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

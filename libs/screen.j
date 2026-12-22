@@ -1,6 +1,7 @@
-// Screen: a picture of colour dots (rgb) shown in the terminal. Two dots sit in one character cell (the upper half
+// screen 0.9.189 -- a picture of colour dots (rgb) shown in the terminal.   #import <screen>   (license: MPL-2.0)
+//   using Screen;   // the short form: then write the calls without Screen::   (the full form Screen::name(...) always works)
+// Two dots sit in one character cell (the upper half
 // block with a colour for the top and a colour for the bottom), so a terminal of 100 x 40 characters gives 100 x 80 dots.
-//   #import <gfx>   using gfx::screen;
 //   Screen s = Screen::make(Term::cols(), (Term::rows() - 1) * 2);
 //   s.clear(0, 0, 0);   s.set(10, 5, 255, 120, 40);   s.glow(0.6);   s.show();
 // A colour is three numbers 0..255, or one packed number from Screen::rgb(r, g, b).
@@ -207,7 +208,7 @@ struct Screen {
                         i64 xx = x + k;
                         if xx >= 0 && xx < self.w {
                             i64 c = self.pix[y * self.w + xx];
-                            if pass == 1 { c = tmp[y * self.w + xx]; }
+                            if pass == 1 { c = out[y * self.w + xx]; }          // the picture of the first round (tmp is being written here)
                             sr += (c >> 16) & 255;
                             sg += (c >> 8) & 255;
                             sb += c & 255;

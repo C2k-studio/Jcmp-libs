@@ -66,11 +66,11 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<npu>`](npu.md) | 0.3.1 | the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet) |
 | [`<obstacle>`](obstacle.md) | 0.1.1 | go, slow or stop from distance readings (a robot car, no hardware) |
 | [`<opengl3>`](opengl3.md) | 0.3.3 | OpenGL ES 3.1 / 2.0 on the real driver |
-| [`<os>`](os.md) | 0.2.0 | the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap |
+| [`<os>`](os.md) | 0.2.1 | the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap |
 | [`<pe>`](pe.md) | 0.1.0 | pe |
 | [`<phys2d>`](phys2d.md) | 0.2.0 | a body that falls and walks in a world of tiles, and a camera that follows it |
 | [`<png>`](png.md) | 0.1.3 | reads PNG pictures |
-| [`<pool>`](pool.md) | 0.1.1 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
+| [`<pool>`](pool.md) | 0.1.2 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
 | [`<popupcanvas>`](popupcanvas.md) | 0.1.4 | the screen window of cmf as a canvas |
 | [`<profile>`](profile.md) | 0.2.3 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
 | [`<qr>`](qr.md) | 0.2.2 | reads QR codes from a picture (a photo from the camera, a screenshot): the dots in, the text out; and makes them: the text in, the dots out (Qr::make) |
@@ -79,12 +79,13 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<ring>`](ring.md) | 0.1.2 | a ring of fixed size: new things push out the oldest (the last lines of a log, the last positions of a player) |
 | [`<rng>`](rng.md) | 0.1.1 | random numbers that you own: each Rng has its own series, the same seed gives the same series (for games, tests, AI) |
 | [`<savedata>`](savedata.md) | 0.1.0 | save and load a game: names with values in a text file that can be read by eye |
-| [`<screen>`](screen.md) | 0.9.188 | a picture of colour dots in the terminal |
+| [`<screen>`](screen.md) | 0.9.189 | a picture of colour dots in the terminal |
 | [`<semver>`](semver.md) | 0.1.1 | version numbers such as 1.2.3-beta.1 |
 | [`<shaders>`](shaders.md) | 0.1.2 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
 | [`<socbt>`](socbt.md) | 0.1.0 | the Bluetooth devices around you: a scan with the name, the address and the strength, and pair / unpair |
 | [`<socwifi>`](socwifi.md) | 0.1.0 | the WiFi networks around you: a scan, with the strength, the channel and the kind of security of each |
+| [`<shlex>`](shlex.md) | 0.1.0 | split a command line into words the way a POSIX shell does, and quote a word for a shell |
 | [`<softcanvas>`](softcanvas.md) | 0.2.1 | a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface |
 | [`<sprite>`](sprite.md) | 0.1.3 | pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled |
 | [`<spritebatch>`](spritebatch.md) | 0.1.2 | many sprites drawn in order: a texture atlas and a batch |
@@ -94,6 +95,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<telegram>`](telegram.md) | 0.1.3 | a bot of Telegram in Jex |
 | [`<template>`](template.md) | 0.1.2 | fill the {name} places of a text |
 | [`<test>`](test.md) | 0.1.1 | count the cases of a test program, print ok / FAIL and the last line PASS n/n |
+| [`<textwrap>`](textwrap.md) | 0.1.0 | cut a text into lines of a width, add or remove an indent, shorten a text |
 | [`<tilemap>`](tilemap.md) | 0.2.1 | the world of a 2D game made of tiles (a Terraria or Stardew kind of world): layers, chunks, changes, saving |
 | [`<timer>`](timer.md) | 0.1.0 | a stopwatch and a countdown for games and tools (monotonic time: not changed by the clock of the phone) |
 | [`<tween>`](tween.md) | 0.1.1 | a value that moves from one number to another over a time, along an easing curve |
@@ -103,7 +105,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<uuid>`](uuid.md) | 0.1.1 | random identifiers (version 4) for saved things that must not clash |
 | [`<viz>`](viz.md) | 0.1.2 | charts of the terminal as PURE functions (they return text; nothing is written here) |
 | [`<vulkan>`](vulkan.md) | 0.3.4 | Vulkan on the real driver (first step) |
-| [`<wav>`](wav.md) | 0.1.1 | read and write WAV sound files |
+| [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.0 | a WebSocket client (RFC 6455) over ws and wss |
 | [`<xtorch>`](xtorch.md) | 0.7.4 | tensors and small neural networks that train on the phone |

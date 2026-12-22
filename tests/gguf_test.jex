@@ -1,0 +1,218 @@
+// the cases of gguf (Gg::open, GgufFile: meta, meta_int, meta_double, tensors, load, load_at, load_mat, tokens, merges, scores). Expected values come from outside the library:
+//   the GGUF v3 file is written by hand by tests/lb2b5_gguf_gen.py from the format description of llama.cpp (python3 -I tests/lb2b5_gguf_gen.py makes the data blocks below):
+//   metadata of every type, a vocabulary, merges, scores, and 7 tensors: F32 (2 dimensions), F16 (with 65504 and a subnormal), BF16, Q8_0 (2 blocks), Q4_0 (1 block), Q4_1 (a type that is
+//   listed but not read) and a 4 dimension F32. The numbers the library must give are worked out in Python (struct 'e' for half floats; Q8_0 value = int8 * d; Q4_0 value = (nibble - 8) * d,
+//   the low nibbles are weights 0..15, the high nibbles weights 16..31; BF16 = the high half of a float32). The file is written to $TMPDIR by the test (the library reads a path).
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+// the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+// two byte strings are the same (length and every byte)
+bool same(String a, String b) {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    return true;
+}
+#import <gguf>
+String gg_file() { return unhex("474755460300000007000000000000001200000000000000140000000000000067656e6572616c2e6172636869746563747572650800000005000000000000006c6c616d61110000000000000067656e6572616c2e616c69676e6d656e74040000002000000011000000000000006c6c616d612e626c6f636b5f636f756e74040000000400000004000000000000006b2e753800000000c804000000000000006b2e6938010000008005000000000000006b2e75313602000000ffff05000000000000006b2e69313603000000feff05000000000000006b2e69333205000000f9ffffff05000000000000006b2e663332060000000000003f06000000000000006b2e626f6f6c070000000105000000000000006b2e7536340a00000000f2052a0100000005000000000000006b2e6936340b000000f7ffffffffffffff05000000000000006b2e6636340c00000000000000000004400900000000000000726f70652e667265710600000000401c461500000000000000746f6b656e697a65722e67676d6c2e746f6b656e730900000008000000050000000000000005000000000000003c756e6b3e03000000000000003c733e0100000000000000610300000000000000e0b984020000000000000061621500000000000000746f6b656e697a65722e67676d6c2e6d65726765730900000008000000020000000000000003000000000000006120620400000000000000616220631500000000000000746f6b656e697a65722e67676d6c2e73636f7265730900000006000000050000000000000000000000000080bf000020c0000050400000003e06000000000000006b2e696e7473090000000400000003000000000000000100000002000000030000000500000000000000612e66333202000000030000000000000002000000000000000000000000000000000000000500000000000000622e6631360100000008000000000000000100000020000000000000000600000000000000632e626631360100000004000000000000001e00000040000000000000000400000000000000642e713802000000200000000000000002000000000000000800000060000000000000000500000000000000652e713430020000002000000000000000010000000000000002000000c0000000000000000500000000000000662e71343101000000200000000000000003000000e0000000000000000700000000000000672e66333278340400000002000000000000000200000000000000020000000000000001000000000000000000000000010000000000000000000000000000000000803f0000004000004040000080400000a0400000d0c00000000000000000003800c0003c0034ff7b00000004010000000000000000000000000000000000803f20c0203e40400000000000000000000000000000000000000000000000000038f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f002c7f8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003400336699ccff225588bbee114477aadd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000803f0000004000004040000080400000a0400000c0400000e040"); }
+double[] gg_want0() { double[] r = arr(7); r.push(1.0); r.push(2.0); r.push(3.0); r.push(4.0); r.push(5.0); r.push(-6.5); return r; }
+double[] gg_want1() { double[] r = arr(9); r.push(0.5); r.push(-2.0); r.push(1.0); r.push(0.25); r.push(65504.0); r.push(0.0); r.push(6.103515625e-05); r.push(5.960464477539063e-08); return r; }
+double[] gg_want2() { double[] r = arr(5); r.push(1.0); r.push(-2.5); r.push(0.15625); r.push(3.0); return r; }
+double[] gg_want3() { double[] r = arr(65); r.push(-8.0); r.push(-7.5); r.push(-7.0); r.push(-6.5); r.push(-6.0); r.push(-5.5); r.push(-5.0); r.push(-4.5); r.push(-4.0); r.push(-3.5); r.push(-3.0); r.push(-2.5); r.push(-2.0); r.push(-1.5); r.push(-1.0); r.push(-0.5); r.push(0.0); r.push(0.5); r.push(1.0); r.push(1.5); r.push(2.0); r.push(2.5); r.push(3.0); r.push(3.5); r.push(4.0); r.push(4.5); r.push(5.0); r.push(5.5); r.push(6.0); r.push(6.5); r.push(7.0); r.push(7.5); r.push(7.9375); r.push(-8.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); r.push(0.0); return r; }
+double[] gg_want4() { double[] r = arr(33); r.push(-2.0); r.push(-1.25); r.push(-0.5); r.push(0.25); r.push(1.0); r.push(1.75); r.push(-1.5); r.push(-0.75); r.push(0.0); r.push(0.75); r.push(1.5); r.push(-1.75); r.push(-1.0); r.push(-0.25); r.push(0.5); r.push(1.25); r.push(-2.0); r.push(-1.25); r.push(-0.5); r.push(0.25); r.push(1.0); r.push(1.75); r.push(-1.5); r.push(-0.75); r.push(0.0); r.push(0.75); r.push(1.5); r.push(-1.75); r.push(-1.0); r.push(-0.25); r.push(0.5); r.push(1.25); return r; }
+double[] gg_want5() { double[] r = arr(1);  return r; }
+double[] gg_want6() { double[] r = arr(9); r.push(0.0); r.push(1.0); r.push(2.0); r.push(3.0); r.push(4.0); r.push(5.0); r.push(6.0); r.push(7.0); return r; }
+i64[] gg_q8_ints() { i64[] r = arr(65); r.push(-16); r.push(-15); r.push(-14); r.push(-13); r.push(-12); r.push(-11); r.push(-10); r.push(-9); r.push(-8); r.push(-7); r.push(-6); r.push(-5); r.push(-4); r.push(-3); r.push(-2); r.push(-1); r.push(0); r.push(1); r.push(2); r.push(3); r.push(4); r.push(5); r.push(6); r.push(7); r.push(8); r.push(9); r.push(10); r.push(11); r.push(12); r.push(13); r.push(14); r.push(15); r.push(127); r.push(-128); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); r.push(0); return r; }
+i64[] gg_q4_ints() { i64[] r = arr(33); r.push(-8); r.push(-5); r.push(-2); r.push(1); r.push(4); r.push(7); r.push(-6); r.push(-3); r.push(0); r.push(3); r.push(6); r.push(-7); r.push(-4); r.push(-1); r.push(2); r.push(5); r.push(-8); r.push(-5); r.push(-2); r.push(1); r.push(4); r.push(7); r.push(-6); r.push(-3); r.push(0); r.push(3); r.push(6); r.push(-7); r.push(-4); r.push(-1); r.push(2); r.push(5); return r; }
+i64 gg_data_start() { return 960; }
+i64 gg_total() { return 1248; }
+
+void check_dbl(String name, double got, double want, double tol) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > tol { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String tmp(String name) { return Env::get("TMPDIR").or("/tmp") + "/gguf_test_" + name; }
+// does the load of tensor `name` give `want` (to 1e-6)?
+void check_tensor(GgufFile f, String name, i64 rows, i64 cols, double[] want) {
+    bool ok = false;
+    Tensor32 t = f.load(name, @ok);
+    check_true(name + ": loads", ok);
+    if !ok { return; }
+    check_int(name + ": rows", t.rows(), rows);
+    check_int(name + ": cols", t.cols(), cols);
+    check_int(name + ": number of values", t.d.len, want.len);
+    for i in 0..want.len { if i < t.d.len { check_dbl(name + ": value " + stg(i), (double)t.d[i], want[i], 0.000001); } }
+}
+
+fnv main() {
+    String path = tmp("model.gguf");
+    Fs::write_bytes(path, gg_file());
+    check_int("the file has the size the generator wrote", gg_file().len, gg_total());
+    switch Gg::open(path) {
+        Result::Ok(f): {
+            check_int("version 3", f.version, 3);
+            check_int("alignment 32 (general.alignment)", f.align, 32);
+            check_int("the data starts after the header, a multiple of 32", f.data_start, gg_data_start());
+            check_int("7 tensors", f.tensor_count(), 7);
+            // metadata, as text
+            check_text("architecture", f.meta("general.architecture"), "llama");
+            check_int("block_count", f.meta_int("llama.block_count", 0 - 1), 4);
+            check_text("u8 200", f.meta("k.u8"), "200");
+            check_text("i8 -128", f.meta("k.i8"), "-128");
+            check_text("u16 65535", f.meta("k.u16"), "65535");
+            check_text("i16 -2", f.meta("k.i16"), "-2");
+            check_text("i32 -7", f.meta("k.i32"), "-7");
+            check_text("f32 0.5", f.meta("k.f32"), "0.5");
+            check_text("bool true is 1", f.meta("k.bool"), "1");
+            check_text("u64 5000000000", f.meta("k.u64"), "5000000000");
+            check_text("i64 -9", f.meta("k.i64"), "-9");
+            check_text("f64 is skipped and shown as [double]", f.meta("k.f64"), "[double]");
+            check_text("an array shows its size", f.meta("k.ints"), "[array of 3]");
+            check_text("the tokens array shows its size", f.meta("tokenizer.ggml.tokens"), "[array of 5]");
+            check_int("a missing key gives the fallback", f.meta_int("no.such.key", 77), 77);
+            check_text("a missing key gives the empty text", f.meta("no.such.key"), "");
+            check_dbl("meta_double of 0.5", f.meta_double("k.f32", 9.0), 0.5, 0.0000001);
+            check_dbl("meta_double of 10000.0", f.meta_double("rope.freq", 9.0), 10000.0, 0.0001);
+            check_dbl("meta_double fallback", f.meta_double("no.such.key", 1.5), 1.5, 0.0);
+            // the vocabulary
+            check_int("5 tokens", f.tokens.len, 5);
+            check_text("token 0", f.tokens[0], "<unk>");
+            check_text("token 2", f.tokens[2], "a");
+            check_text("token 3 (Thai)", f.tokens[3], "ไ");
+            check_text("token 4", f.tokens[4], "ab");
+            check_int("2 merges", f.merges.len, 2);
+            check_text("merge 1", f.merges[1], "ab c");
+            check_int("5 scores", f.scores.len, 5);
+            check_dbl("score 2", f.scores[2], 0.0 - 2.5, 0.0);
+            check_dbl("score 3", f.scores[3], 3.25, 0.0);
+            check_dbl("score 4", f.scores[4], 0.125, 0.0);
+            // the tensors: names, types, shapes
+            check_text("name 0", f.name(0), "a.f32");
+            check_text("type 0", f.type_name(0), "F32");
+            check_text("shape 0 is ne0 first: 3 2", f.shape_text(0), "3 2");
+            check_int("elements 0", f.elements(0), 6);
+            check_text("type 1", f.type_name(1), "F16");
+            check_text("shape 1", f.shape_text(1), "8");
+            check_text("type 2", f.type_name(2), "BF16");
+            check_text("type 3", f.type_name(3), "Q8_0");
+            check_text("shape 3", f.shape_text(3), "32 2");
+            check_text("type 4", f.type_name(4), "Q4_0");
+            check_text("type 5", f.type_name(5), "Q4_1");
+            check_text("shape 6 has four dimensions", f.shape_text(6), "2 2 2 1");
+            check_int("elements 6", f.elements(6), 8);
+            check_int("find d.q8", f.find("d.q8"), 3);
+            check_int("find a missing name", f.find("nope"), 0 - 1);
+            check_true("F32 is supported", f.supported(0));
+            check_true("BF16 is supported", f.supported(2));
+            check_true("Q8_0 is supported", f.supported(3));
+            check_true("Q4_1 is not supported", !f.supported(5));
+            // the values
+            check_tensor(f, "a.f32", 2, 3, gg_want0());
+            check_tensor(f, "b.f16", 1, 8, gg_want1());
+            check_tensor(f, "c.bf16", 1, 4, gg_want2());
+            check_tensor(f, "d.q8", 2, 32, gg_want3());
+            check_tensor(f, "e.q40", 1, 32, gg_want4());
+            check_tensor(f, "g.f32x4", 4, 2, gg_want6());          // four dimensions 1 x 2 x 2 x 2: rows = 8 / cols
+            bool ok = true;
+            Tensor32 t = f.load("f.q41", @ok);
+            check_true("Q4_1 does not load (ok is false)", !ok);
+            t = f.load("nope", @ok);
+            check_true("a missing tensor does not load", !ok);
+            check_int("a missing tensor gives a 1 x 1 table", t.d.len, 1);
+            Tensor32 sub = f.load("b.f16", @ok);
+            check_true("the subnormal half 5.96e-8 is read (not 0)", sub.d[7] > 5.0e-8 && sub.d[7] < 7.0e-8);
+            check_dbl("65504 is the largest half", (double)sub.d[4], 65504.0, 0.0);
+            Tensor32 byindex = f.load_at(0, @ok);
+            check_true("load_at 0 ok", ok);
+            check_dbl("load_at 0 value 5 is -6.5", (double)byindex.d[5], 0.0 - 6.5, 0.0);
+
+            // load_mat: Q8_0 and Q4_0 are kept as int8 + a scale for every 32; the others are float32
+            QMat m8 = f.load_mat("d.q8", @ok);
+            check_true("load_mat of Q8_0: ok", ok);
+            check_int("Q8_0 is kept quantised", m8.quant, 1);
+            check_int("Q8_0 rows", m8.rows, 2);
+            check_int("Q8_0 cols", m8.cols, 32);
+            i8^ wq = (i8^)m8.wq;
+            i64[] want8 = gg_q8_ints();
+            i64 bad8 = 0;
+            for i in 0..64 { if (i64)wq[i] != want8[i] { bad8 += 1; } }
+            check_int("Q8_0: the 64 int8 weights (number that differ)", bad8, 0);
+            float^ ws = (float^)m8.ws;
+            check_dbl("Q8_0 scale of block 0", (double)ws[0], 0.5, 0.0);
+            check_dbl("Q8_0 scale of block 1", (double)ws[1], 0.0625, 0.0);
+            QMat m4 = f.load_mat("e.q40", @ok);
+            check_true("load_mat of Q4_0: ok", ok);
+            check_int("Q4_0 is kept quantised", m4.quant, 1);
+            check_int("Q4_0 rows", m4.rows, 1);
+            check_int("Q4_0 cols", m4.cols, 32);
+            i8^ wq4 = (i8^)m4.wq;
+            i64[] want4 = gg_q4_ints();
+            i64 bad4 = 0;
+            for i in 0..32 { if (i64)wq4[i] != want4[i] { bad4 += 1; } }
+            check_int("Q4_0: the 32 weights (nibble - 8, low nibbles first)", bad4, 0);
+            float^ ws4 = (float^)m4.ws;
+            check_dbl("Q4_0 scale", (double)ws4[0], 0.25, 0.0);
+            QMat mf = f.load_mat("a.f32", @ok);
+            check_true("load_mat of F32: ok", ok);
+            check_int("F32 is not quantised", mf.quant, 0);
+            check_int("F32 rows", mf.rows, 2);
+            check_int("F32 cols", mf.cols, 3);
+            check_dbl("F32 value 4 is 5.0", (double)mf.f.d[4], 5.0, 0.0);
+            QMat mx = f.load_mat("f.q41", @ok);
+            check_true("load_mat of Q4_1: not ok", !ok);
+            mx = f.load_mat("nope", @ok);
+            check_true("load_mat of a missing name: not ok", !ok);
+        }
+        Result::Err(e): { check_true("open of the good file: " + e.message, false); }
+    }
+
+    // ---- wrong input
+    switch Gg::open("/no/such/dir/x.gguf") {
+        Result::Ok(f): { check_true("a missing file is an error", false); }
+        Result::Err(e): { check_text("a missing file: the message", e.message, "cannot read /no/such/dir/x.gguf"); }
+    }
+    String junk = tmp("junk.gguf");
+    Fs::write_bytes(junk, "this is not a gguf file, but it is longer than twenty-four bytes");
+    switch Gg::open(junk) {
+        Result::Ok(f): { check_true("junk is an error", false); }
+        Result::Err(e): { check_text("junk: the message", e.message, junk + " is not a GGUF file"); }
+    }
+    String v1 = gg_file();
+    v1[4] = (char)1;
+    Fs::write_bytes(junk, v1);
+    switch Gg::open(junk) {
+        Result::Ok(f): { check_true("version 1 is an error", false); }
+        Result::Err(e): { check_text("version 1: the message", e.message, "GGUF version 1 is not read (2 and 3 are)"); }
+    }
+    String cut = "";
+    String whole = gg_file();
+    for i in 0..200 { cut.push(whole[i]); }
+    Fs::write_bytes(junk, cut);
+    switch Gg::open(junk) {
+        Result::Ok(f): { check_true("a cut header is an error", false); }
+        Result::Err(e): { check_true("a cut header: an error message", e.message.len > 0); }
+    }
+    Fs::write_bytes(junk, "GGUF");
+    switch Gg::open(junk) {
+        Result::Ok(f): { check_true("4 bytes is an error", false); }
+        Result::Err(e): { check_true("4 bytes: an error message", e.message.len > 0); }
+    }
+    // a file whose tensor data is cut: the header opens, the load says not ok
+    String trunc = "";
+    for i in 0..(gg_data_start() + 10) { trunc.push(whole[i]); }
+    Fs::write_bytes(junk, trunc);
+    switch Gg::open(junk) {
+        Result::Ok(f): {
+            bool ok2 = true;
+            Tensor32 t2 = f.load("a.f32", @ok2);
+            check_true("a tensor whose data is cut does not load", !ok2);
+        }
+        Result::Err(e): { check_true("a header-only file still opens: " + e.message, false); }
+    }
+    Fs::remove(junk);
+    Fs::remove(path);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

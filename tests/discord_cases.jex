@@ -1,0 +1,117 @@
+// the cases of discord (the REST part: Discord::bot_at, auth, call, send, messages), run by tests/web_test.sh against the fake server of tools/web_fake.py on 127.0.0.1 (no real network).
+// Expected values come from the Discord API documentation: the header is "Authorization: Bot TOKEN", the body of a message is {"content": ...}, the list of a channel comes with the newest
+// first (the library turns it over: oldest first), "after" is a message id, limit 1..100, an error answer is an object with "message" (and a status like 401, 404, 429 for a rate limit).
+// The Gateway (the WebSocket part) needs a fake gateway: its pure parts are not tested here.
+#import <stdlib>
+#import <discord>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String base;
+
+String last_req() {
+    Result<HttpResponse, Error> r = Web::get(base + "/lastreq", "");
+    HttpResponse x = r.unwrap();
+    return x.body + "";
+}
+String err_of_send(Discord d, String channel) {
+    Result<i64, Error> r = d.send(channel, "x");
+    switch r {
+        Result::Ok(v): { return "<ok>"; }
+        Result::Err(e): { return e.message + ""; }
+    }
+    return "";
+}
+String err_of_messages(Discord d, String channel) {
+    Result<DcMessages, Error> r = d.messages(channel, "", 10);
+    switch r {
+        Result::Ok(v): { return "<ok>"; }
+        Result::Err(e): { return e.message + ""; }
+    }
+    return "";
+}
+
+fnv main() {
+    String[] a = Env::args();
+    base = "http://127.0.0.1:" + a[1];
+    Discord real = Discord::bot("TOKEN");
+    check_text("the real server is the v10 API", real.base, "https://discord.com/api/v10");
+    Discord d = Discord::bot_at(base, "GOODTOKEN");
+    check_text("bot_at keeps the server", d.base, base);
+    check_text("the auth header", d.auth(), "Authorization: Bot GOODTOKEN");
+
+    // ---- send
+    Result<i64, Error> s = d.send("123", "hello");
+    switch s {
+        Result::Ok(v): { check_int("send gives 1", v, 1); }
+        Result::Err(e): { check_true("send: " + e.message, false); }
+    }
+    check_text("send: POST to /channels/ID/messages with the bot header and a JSON body", last_req(),
+        "method=POST\npath=/channels/123/messages\nauth=Bot GOODTOKEN\ntype=application/json\nbody={\"content\":\"hello\"}");
+    d.send("123", "quote \" back \\ line\nend");
+    check_true("the text is escaped in the JSON", last_req().contains("body={\"content\":\"quote \\\" back \\\\ line\\nend\"}"));
+    d.send("5", "");
+    check_true("an empty text is sent as an empty content", last_req().contains("body={\"content\":\"\"}"));
+
+    // ---- messages: the newest first from the server, the oldest first in the list
+    Result<DcMessages, Error> m = d.messages("123", "", 20);
+    switch m {
+        Result::Ok(ms): {
+            check_int("3 messages", ms.count(), 3);
+            DcMessage m0 = ms.get(0);
+            check_text("the oldest first: id", m0.id, "1001");
+            check_text("the oldest first: text", m0.text, "first");
+            check_text("author", m0.author, "ann");
+            check_true("author.bot false", !m0.by_bot);
+            DcMessage m1 = ms.get(1);
+            check_text("second: id", m1.id, "1002");
+            check_text("second: the text with Thai and quotes", m1.text, "second ก \"q\"");
+            check_true("an author with no bot field is not a bot", !m1.by_bot);
+            DcMessage m2 = ms.get(2);
+            check_text("third: id", m2.id, "1003");
+            check_text("third: author", m2.author, "bob");
+            check_true("third: by_bot", m2.by_bot);
+            check_text("last is the id of the newest message", ms.last, "1003");
+        }
+        Result::Err(e): { check_true("messages: " + e.message, false); }
+    }
+    check_text("the request: GET with limit and no after", last_req(), "method=GET\npath=/channels/123/messages?limit=20\nauth=Bot GOODTOKEN\ntype=application/json\nbody=");
+    Result<DcMessages, Error> m2 = d.messages("123", "1001", 5);
+    switch m2 {
+        Result::Ok(ms): {
+            check_int("after 1001: 2 messages", ms.count(), 2);
+            DcMessage first = ms.get(0);
+            check_text("after 1001: the first is 1002", first.id, "1002");
+            check_text("last", ms.last, "1003");
+        }
+        Result::Err(e): { check_true("messages after: " + e.message, false); }
+    }
+    check_text("the request with after", last_req(), "method=GET\npath=/channels/123/messages?limit=5&after=1001\nauth=Bot GOODTOKEN\ntype=application/json\nbody=");
+    Result<DcMessages, Error> m3 = d.messages("123", "1003", 5);
+    switch m3 {
+        Result::Ok(ms): {
+            check_int("after the newest: nothing", ms.count(), 0);
+            check_text("last stays what was given", ms.last, "1003");
+        }
+        Result::Err(e): { check_true("messages after newest: " + e.message, false); }
+    }
+    Result<DcMessages, Error> m4 = d.messages("123", "", 2);
+    switch m4 {
+        Result::Ok(ms): { check_int("limit 2 (the fake server cuts the list)", ms.count(), 2); }
+        Result::Err(e): { check_true("messages limit: " + e.message, false); }
+    }
+
+    // ---- the errors: the "message" of Discord with the status
+    check_text("a wrong token: 401", err_of_send(Discord::bot_at(base, "WRONG"), "123"), "Discord: 401: Unauthorized (HTTP 401)");
+    check_text("an unknown channel: 404", err_of_send(d, "999"), "Discord: Unknown Channel (HTTP 404)");
+    check_text("a rate limit: 429", err_of_send(d, "429"), "Discord: You are being rate limited. (HTTP 429)");
+    check_text("an answer of 500 that is not JSON gives the status only", err_of_send(d, "500"), "HTTP 500");
+    check_text("messages: an unknown channel", err_of_messages(d, "999"), "Discord: Unknown Channel (HTTP 404)");
+    check_text("messages: a 200 that is not JSON", err_of_messages(d, "bad"), "Discord sent no JSON");
+    String refused = err_of_send(Discord::bot_at("http://127.0.0.1:1", "GOODTOKEN"), "1");
+    check_true("no server: the reason of the connection", refused.len > 0 && !refused.starts_with("<ok>"));
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

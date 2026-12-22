@@ -1,0 +1,193 @@
+// the cases of phys2d (Body, Camera). Expected values are worked out by hand from the rules in the header (the body moves one axis at a time: speed += gravity * dt first, then
+// position += speed * dt, then the tile test; tiles are 16 dots, the numbers 1..solid_max are solid, the edges of the world are walls and floor; it is put 0.002 against the tile).
+// World of the tests: 20 x 20 tiles, layer 0. dt = 0.25 and gravity = 10 make the numbers exact in binary: step 1: vy = 2.5, y += 0.625; step 2: vy = 5, y += 1.25.
+// Every step moves less than one tile (16 dots): the header promises no passing through only below that.
+#import <stdlib>
+#import <tilemap>
+#import <phys2d>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+
+TileMap w;       // global: a struct passed by value to a function is moved
+void new_world() { w = TileMap::make(20, 20, 1); }
+
+fnv main() {
+    // ---- p2d_floor: the whole number below, also for a negative number
+    check_int("floor 2.5", p2d_floor(2.5), 2);
+    check_int("floor -0.5", p2d_floor(0.0 - 0.5), 0 - 1);
+    check_int("floor -2.0", p2d_floor(0.0 - 2.0), 0 - 2);
+    check_int("floor 0", p2d_floor(0.0), 0);
+    check_int("floor 15.999", p2d_floor(15.999), 15);
+
+    // ---- a body in an empty world: free fall, then the floor of the world (tile row 10 is solid)
+    new_world();
+    for x in 0..20 { w.set(0, x, 10, 1); }
+    Body b = Body::make(50.0, 0.0, 8.0, 16.0);
+    check_dbl("make: x", b.x, 50.0);
+    check_dbl("make: w", b.w, 8.0);
+    check_dbl("make: vx is 0", b.vx, 0.0);
+    check_true("make: not on the ground", !b.on_ground);
+    b.step(@w, 0, 16, 99, 0.25, 10.0);
+    check_dbl("step 1: vy = 10 * 0.25", b.vy, 2.5);
+    check_dbl("step 1: y = 0 + 2.5 * 0.25", b.y, 0.625);
+    check_dbl("step 1: x does not change", b.x, 50.0);
+    b.step(@w, 0, 16, 99, 0.25, 10.0);
+    check_dbl("step 2: vy", b.vy, 5.0);
+    check_dbl("step 2: y = 0.625 + 5 * 0.25", b.y, 1.875);
+    check_true("in the air: not on the ground", !b.on_ground);
+    i64 n = 2;
+    while !b.on_ground && n < 100 { b.step(@w, 0, 16, 99, 0.25, 10.0); n += 1; }
+    check_true("it lands", b.on_ground);
+    check_dbl("it stands on the tile row 10 (y = 160): top = 160 - 16 - 0.002", b.y, 143.998);
+    check_dbl("the speed down is 0 after the landing", b.vy, 0.0);
+    check_true("hit_y is set", b.hit_y);
+    check_true("hit_x is not set", !b.hit_x);
+    // hand count: after k steps y = 0.3125 k (k + 1) (the sum 0.625, 1.25, 1.875 ...); the bottom y + 16 passes 160 when y >= 144, k (k + 1) >= 460.8: k = 20 gives 131.25, k = 21 gives 144.375
+    // (one step is then 13.1 dots, under one tile, as the header asks)
+    check_int("it lands in the 21st step", n, 21);
+    b.step(@w, 0, 16, 99, 0.25, 10.0);
+    check_true("standing: still on the ground after the next step (gravity pushes it again)", b.on_ground);
+    check_dbl("standing: y stays", b.y, 143.998);
+
+    // ---- jump: only from the ground, gives an upward speed
+    Body j = Body::make(50.0, 40.0, 8.0, 16.0);
+    j.jump(300.0);
+    check_dbl("jump in the air does nothing", j.vy, 0.0);
+    b.jump(300.0);
+    check_dbl("jump from the ground: vy = -300", b.vy, 0.0 - 300.0);
+    b.step(@w, 0, 16, 99, 0.25, 10.0);
+    check_dbl("after the jump step: vy = -300 + 2.5", b.vy, 0.0 - 297.5);
+    check_true("it left the ground", !b.on_ground);
+
+    // ---- sideways: a wall of tile column 5 (x = 80 .. 96), rows 0..9; the body goes right
+    new_world();
+    for y in 0..10 { w.set(0, 5, y, 1); }
+    Body r = Body::make(60.0, 0.0, 8.0, 16.0);
+    r.vx = 40.0;
+    r.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_dbl("free move: x = 60 + 40 * 0.5 = 80 is blocked (80 + 8 is in the tile): put at 80 - 8 - 0.002", r.x, 71.998);
+    check_true("hit_x", r.hit_x);
+    check_dbl("vx is 0 after the wall", r.vx, 0.0);
+    // left: the wall of column 3 (x = 48 .. 64)
+    new_world();
+    for y in 0..10 { w.set(0, 3, y, 1); }
+    Body l = Body::make(70.0, 0.0, 8.0, 16.0);
+    l.vx = 0.0 - 40.0;
+    l.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_dbl("left: nx = 50 is in the tile (48..64): put at 64 + 0.002", l.x, 64.002);
+    check_true("left: hit_x", l.hit_x);
+    // a speed that stays clear of the wall
+    Body f = Body::make(10.0, 0.0, 8.0, 16.0);
+    f.vx = 20.0;
+    f.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_dbl("clear: x = 10 + 10", f.x, 20.0);
+    check_true("clear: hit_x is false", !f.hit_x);
+    check_dbl("clear: vx stays", f.vx, 20.0);
+    // solid_max: tile 7 is not solid when solid_max is 5
+    new_world();
+    w.set(0, 5, 0, 7);
+    Body s = Body::make(60.0, 0.0, 8.0, 16.0);
+    s.vx = 40.0;
+    s.step(@w, 0, 16, 5, 0.5, 0.0);
+    check_dbl("a tile above solid_max is walked through: x = 80", s.x, 80.0);
+    check_true("no hit", !s.hit_x);
+    // the edge of the world is a wall (x < 0 and x >= 20 tiles)
+    Body e = Body::make(2.0, 0.0, 8.0, 16.0);
+    e.vx = 0.0 - 20.0;
+    e.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_true("the left edge of the world is a wall", e.hit_x);
+    check_dbl("and the body stands at the edge + 0.002", e.x, 0.002);
+    Body e2 = Body::make(310.0, 0.0, 8.0, 16.0);
+    e2.vx = 20.0;
+    e2.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_true("the right edge of the world (320) is a wall", e2.hit_x);
+    check_dbl("the body stands against it: 320 - 8 - 0.002", e2.x, 311.998);
+    Body e3 = Body::make(100.0, 300.0, 8.0, 16.0);
+    e3.vy = 20.0;
+    e3.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_true("the bottom of the world (320) is a floor", e3.on_ground);
+    check_dbl("standing on the bottom: 320 - 16 - 0.002", e3.y, 303.998);
+
+    // ---- a ceiling: tile row 3 (y = 48 .. 64) is solid; the body goes up from y = 70 by 10 (under one tile)
+    new_world();
+    for x in 0..20 { w.set(0, x, 3, 1); }
+    Body c = Body::make(50.0, 70.0, 8.0, 16.0);
+    c.vy = 0.0 - 20.0;
+    c.step(@w, 0, 16, 99, 0.5, 0.0);
+    check_dbl("the head meets the ceiling: y = 64 + 0.002", c.y, 64.002);
+    check_true("hit_y", c.hit_y);
+    check_true("hitting a ceiling is not standing", !c.on_ground);
+    check_dbl("vy is 0 after the ceiling", c.vy, 0.0);
+
+    // ---- blocked(): the box against the tiles, called alone
+    new_world();
+    w.set(0, 2, 2, 1);
+    check_true("a box inside tile (2,2) is blocked", Body::blocked(@w, 0, 16, 99, 34.0, 34.0, 4.0, 4.0));
+    check_true("a box next to it is free", !Body::blocked(@w, 0, 16, 99, 50.0, 34.0, 4.0, 4.0));
+    check_true("a box that only touches the edge (x ends at 32.0, the tile starts at 32): free", !Body::blocked(@w, 0, 16, 99, 28.0, 34.0, 4.0, 4.0));
+    check_true("a box that goes 0.01 into the tile is blocked", Body::blocked(@w, 0, 16, 99, 28.01, 34.0, 4.0, 4.0));
+    check_true("a box across two tiles, one solid, is blocked", Body::blocked(@w, 0, 16, 99, 28.0, 34.0, 8.0, 4.0));
+    check_true("outside the world on the left is blocked", Body::blocked(@w, 0, 16, 99, 0.0 - 1.0, 100.0, 4.0, 4.0));
+    check_true("below the world is blocked", Body::blocked(@w, 0, 16, 99, 100.0, 320.0, 4.0, 4.0));
+
+    // ---- a property: 200 random falls and walks in a closed room never end inside a solid tile
+    new_world();
+    for x in 0..20 { w.set(0, x, 19, 1); w.set(0, x, 0, 1); }
+    for y in 0..20 { w.set(0, 0, y, 1); w.set(0, 19, y, 1); }
+    for k in 0..30 { w.set(0, 3 + (k * 7) % 14, 3 + (k * 5) % 14, 1); }
+    i64 inside = 0;
+    i64 seed = 11;
+    for t in 0..200 {
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        double px = 20.0 + (double)((seed >> 8) % 250);
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        double py = 20.0 + (double)((seed >> 8) % 250);
+        Body q = Body::make(px, py, 8.0, 12.0);
+        if Body::blocked(@w, 0, 16, 99, q.x, q.y, q.w, q.h) { continue; }
+        seed = (seed * 1103515245 + 12345) & 2147483647;
+        q.vx = (double)((seed >> 8) % 400) - 200.0;
+        for st in 0..40 {
+            q.step(@w, 0, 16, 99, 1.0 / 60.0, 900.0);
+            if Body::blocked(@w, 0, 16, 99, q.x, q.y, q.w, q.h) { inside += 1; }
+        }
+    }
+    check_int("200 walks of 40 steps: the body is never inside a solid tile", inside, 0);
+
+    // ---- Camera
+    Camera cam = Camera::make(320, 180);
+    check_dbl("a new camera is at 0", cam.x + cam.y, 0.0);
+    cam.follow(500.0, 300.0, 1.0);
+    check_dbl("follow 1.0: x = 500 - 160", cam.x, 340.0);
+    check_dbl("follow 1.0: y = 300 - 90", cam.y, 210.0);
+    check_int("screen_x of the world dot 400 is 60", cam.screen_x(400.0), 60);
+    check_int("screen_y of the world dot 300 is 90", cam.screen_y(300.0), 90);
+    check_dbl("world_x of the screen dot 60 is 400", cam.world_x(60), 400.0);
+    check_dbl("world_y of the screen dot 90 is 300", cam.world_y(90), 300.0);
+    cam.follow(10.0, 10.0, 1.0);
+    check_dbl("the camera does not go below 0 (x)", cam.x, 0.0);
+    check_dbl("the camera does not go below 0 (y)", cam.y, 0.0);
+    Camera c2 = Camera::make(320, 180);
+    c2.limit(2000, 600);
+    c2.follow(5000.0, 5000.0, 1.0);
+    check_dbl("limit: x at most 2000 - 320", c2.x, 1680.0);
+    check_dbl("limit: y at most 600 - 180", c2.y, 420.0);
+    Camera c3 = Camera::make(320, 180);
+    c3.follow(660.0, 90.0, 0.5);
+    check_dbl("follow 0.5: half of the way to 500", c3.x, 250.0);
+    c3.follow(660.0, 90.0, 0.5);
+    check_dbl("follow 0.5 again: 375", c3.x, 375.0);
+    check_dbl("follow 0.5: y stays at 0 (the target is the middle)", c3.y, 0.0);
+    Camera c4 = Camera::make(320, 180);
+    c4.limit(100, 100);
+    check_dbl("a world smaller than the view: max_x is 0", c4.max_x, 0.0);
+    c4.follow(500.0, 500.0, 1.0);
+    check_dbl("and the camera stays at 0", c4.x, 0.0);
+    Camera c5 = Camera::make(100, 100);
+    c5.follow(50.0, 50.0, 0.0);
+    check_dbl("follow with smooth 0 does not move", c5.x, 0.0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

@@ -1,6 +1,6 @@
 # `<pool>` — memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block)
 
-Version 0.1.1 · source: [`libs/pool.j`](../libs/pool.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/pool.j`](../libs/pool.j) · license MPL-2.0
 
 ## Install and use
 

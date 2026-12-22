@@ -1,0 +1,87 @@
+// the cases of timer (Stopwatch, Countdown, Every). There is no fake clock in the library, so no case depends on how fast the machine is:
+//   - lower bounds only: after Thread::sleep(N) at least N ms have passed (the monotonic clock must never run behind the sleep);
+//   - upper bounds are very wide (5 s) and only check "not the wrong unit" (ms against ns, seconds against ms);
+//   - the other cases use lengths so large (1 hour) or so small (0) that they hold on any machine.
+// The reference for the unit is the clock of the standard library itself: Time::mono_ns(), never the answer of the library under test.
+#import <stdlib>
+#import <cpu>
+#import <timer>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    // Stopwatch
+    i64 t0 = Time::mono_ns();
+    Stopwatch s = Stopwatch::start();
+    i64 t1 = Time::mono_ns();
+    check_true("start: began lies between two readings of the clock", s.began >= t0 && s.began <= t1);
+    check_true("ms() right after start is small (< 5000)", s.ms() >= 0 && s.ms() < 5000);
+    Thread::sleep(60);
+    check_true("after sleep(60) ms() >= 60", s.ms() >= 60);
+    check_true("after sleep(60) ms() < 5000 (the unit is ms)", s.ms() < 5000);
+    double sec = s.seconds();
+    check_true("seconds() >= 0.06", sec >= 0.06);
+    check_true("seconds() < 5.0 (the unit is seconds)", sec < 5.0);
+    i64 m1 = s.ms();
+    i64 m2 = s.ms();
+    check_true("ms() never goes back", m2 >= m1);
+    s.reset();
+    check_true("reset: ms() is small again (< 5000, a wide bound)", s.ms() < 5000);
+    check_true("reset: began is newer than t1", s.began >= t1);
+    Thread::sleep(20);
+    check_true("after reset and sleep(20): >= 20", s.ms() >= 20);
+    Stopwatch s2 = Stopwatch::start();
+    check_true("a second stopwatch began no earlier than the first", s2.began >= s.began);
+    check_true("seconds() and ms() agree to a second: |sec*1000 - ms| < 1000", (s.seconds() * 1000.0 - (double)s.ms()) < 1000.0 && ((double)s.ms() - s.seconds() * 1000.0) < 1000.0);
+
+    // Countdown
+    Countdown big = Countdown::make(3600000);                // one hour
+    check_true("big: not done", !big.done());
+    check_true("big: left <= 3600000", big.left_ms() <= 3600000);
+    check_true("big: left > 3590000 (the unit is ms)", big.left_ms() > 3590000);
+    check_int("big: length is kept", big.length, 3600000);
+    Countdown zero = Countdown::make(0);
+    check_true("0 ms is done at once", zero.done());
+    check_int("0 ms: left is 0", zero.left_ms(), 0);
+    Countdown neg = Countdown::make(0 - 50);
+    check_true("a negative length is done", neg.done());
+    check_int("a negative length: left is 0, never negative", neg.left_ms(), 0);
+    Countdown c = Countdown::make(40);
+    check_true("40 ms: left is at most 40", c.left_ms() <= 40);
+    Thread::sleep(80);
+    check_true("40 ms countdown is done after sleep(80)", c.done());
+    check_int("done: left_ms is 0 (not negative)", c.left_ms(), 0);
+    check_true("done stays true", c.done());
+    c.restart();
+    c.length = 3600000;
+    check_true("restart: it runs again (not done with a long length)", !c.done());
+    check_true("restart: left is near the full length", c.left_ms() > 3590000);
+    Countdown mid = Countdown::make(200);
+    Thread::sleep(100);
+    check_true("200 ms countdown, after sleep(100): left < 200", mid.left_ms() < 200);
+    check_true("200 ms countdown, after sleep(100): left >= 0", mid.left_ms() >= 0);
+
+    // Every
+    Every now = Every::make(0);
+    check_true("gap 0 ticks at once", now.tick());
+    check_true("gap 0 ticks again", now.tick());
+    Every never = Every::make(3600000);
+    check_true("gap of an hour does not tick", !never.tick());
+    check_true("gap of an hour does not tick the second time", !never.tick());
+    check_int("gap is kept", never.gap, 3600000);
+    Every e = Every::make(30);
+    check_true("gap 30: not at once", !e.tick());
+    Thread::sleep(60);
+    check_true("gap 30: ticks after sleep(60)", e.tick());
+    check_true("after a tick the next one is a full gap away (no burst)", !e.tick());
+    Thread::sleep(100);
+    check_true("after 100 ms of silence: one tick", e.tick());
+    check_true("and no second one (it does not catch up with a burst: 3 gaps passed, 1 tick)", !e.tick());
+    check_true("last was moved to the time of the tick", e.last >= t1);
+    Every eneg = Every::make(0 - 5);
+    check_true("a negative gap ticks every time", eneg.tick() && eneg.tick());
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

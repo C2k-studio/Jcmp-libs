@@ -1,0 +1,133 @@
+// the cases of os (Heap, Pool, and the parts of Console that need no console register). os is the layer of a machine without an operating system: its Console writes bytes to
+// a register at TARGET_CONSOLE, which is not a thing a program on a phone can read back, so the text of Console::num / hex / line is NOT tested here (not testable here: it needs the
+// simulator with a `#target virt { console 0x09000000; ... }` program; see reports/LB-2-batch7.md). Here the three target addresses are 0 (no console, no input line, no heap
+// of the target), as heap_test does, and Heap::init gets a region from Mem::alloc.
+// Expected values follow from the rules of the header, worked by hand: a block has a header of 16 bytes (size, used flag); sizes round up to 16 (0 gives 16); first fit; a rest of
+// 32 bytes or more is cut into a free block of its own; free blocks next to each other join; alloc gives zeroed memory; left() is the sum of the sizes of the free blocks.
+#define TARGET_CONSOLE 0
+#define TARGET_INPUT 0
+#define TARGET_INPUT_FLAGS 0
+#define TARGET_HEAP_START 0
+#define TARGET_HEAP_SIZE 0
+#import <stdlib>
+#import <os>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    // ---- before any Heap::init: the target has no heap (TARGET_HEAP_SIZE 0), so nothing can be taken
+    check_true("no heap: alloc gives null", Heap::alloc(16) == null);
+    check_int("no heap: left is 0", Heap::left(), 0);
+    Heap::free(null);
+    check_int("free(null) does nothing", Heap::left(), 0);
+
+    // ---- Console without a register: nothing is written, nothing crashes; no input line gives -1
+    Console::put('x');
+    Console::print("text");
+    Console::line("line");
+    Console::num(0 - 5);
+    Console::hex(255);
+    check_int("no input line: get gives -1", Console::get(), 0 - 1);
+
+    // ---- Heap on a region of 4096 bytes (aligned to 16 here, so nothing is lost to the alignment)
+    i64 raw = (i64)Mem::alloc(4096 + 32);
+    i64 base = (raw + 15) / 16 * 16;
+    Mem::set((void^)base, 255, 4096);
+    Heap::init(base, 4096);
+    check_int("init: one free block of 4096 - 16", Heap::left(), 4080);
+    i64 a = (i64)Heap::alloc(1);
+    check_int("alloc(1): the block is at base + 16 (after its header)", a, base + 16);
+    check_int("alloc(1): aligned to 16", a % 16, 0);
+    i64^ pa = (i64^)a;
+    check_int("alloc: zeroed (the region was 0xFF)", pa[0], 0);
+    check_int("alloc(1) took 16 + 16: left 4080 - 32", Heap::left(), 4048);
+    i64 b = (i64)Heap::alloc(40);
+    check_int("alloc(40) is rounded to 48: it follows at a + 16 + 16", b, a + 32);
+    check_int("alloc(40) left: 4048 - 48 - 16", Heap::left(), 3984);
+    i64^ pb = (i64^)b;
+    for k in 0..6 { check_int("block b is zeroed (word " + stg(k) + ")", pb[k], 0); }
+    pa[0] = 1111;
+    pb[0] = 2222;
+    pb[5] = 3333;
+    check_int("a keeps its value", pa[0], 1111);
+    check_int("b keeps its value (no overlap)", pb[0], 2222);
+    check_int("the last word of b", pb[5], 3333);
+    // free a: the first block is free again (its next neighbour b is used, so no join)
+    Heap::free((void^)a);
+    check_int("free(a): left 3984 + 16", Heap::left(), 4000);
+    // first fit: a request of 16 takes the first block (the old a) again, and it is zeroed again
+    i64 c = (i64)Heap::alloc(10);
+    check_int("first fit: alloc(10) reuses the freed first block", c, a);
+    i64^ pc = (i64^)c;
+    check_int("and it is zeroed again (1111 is gone)", pc[0], 0);
+    // a request of 48 + 1 does not fit the first block, and goes after b
+    Heap::free((void^)c);
+    i64 d = (i64)Heap::alloc(100);
+    check_int("alloc(100) is rounded to 112 and goes after b: b + 48 + 16", d, b + 64);
+    check_int("left after d: 4000 - 112 - 16", Heap::left(), 3872);
+    // free b: its neighbours a (free) and d (used): a and b join into one block of 16 + 16 + 48
+    Heap::free((void^)b);
+    check_int("free(b): joined with the free block a: left 3872 + 48 + 16", Heap::left(), 3936);
+    i64 e = (i64)Heap::alloc(70);
+    check_int("alloc(70) -> 80: fits the joined block of 80 at a", e, a);
+    check_int("it took the whole joined block (80 >= 80 + 32 is false: no cut): left 3936 - 80", Heap::left(), 3856);
+    // free all: one block again
+    Heap::free((void^)e);
+    Heap::free((void^)d);
+    check_int("free all: one block of 4080 again (everything joined)", Heap::left(), 4080);
+    // the whole region in one block, then full, then null
+    i64 f = (i64)Heap::alloc(4080);
+    check_int("alloc(4080): the whole block", f, base + 16);
+    check_int("then left is 0", Heap::left(), 0);
+    check_true("then alloc(1) is null", Heap::alloc(1) == null);
+    Heap::free((void^)f);
+    check_int("free: 4080 again", Heap::left(), 4080);
+    check_true("a request over the size is null", Heap::alloc(5000) == null);
+    check_int("a failed alloc changes nothing", Heap::left(), 4080);
+    i64 z = (i64)Heap::alloc(0);
+    check_true("alloc(0) gives a block (16 bytes)", z != 0);
+    check_int("alloc(0) took 16 + 16", Heap::left(), 4048);
+    Heap::free((void^)z);
+
+    // ---- the rest under 32 is not cut: a region of 80 bytes has one block of 64; alloc(40) -> 48: 64 >= 48 + 32 is false: the whole 64 is used
+    i64 raw2 = (i64)Mem::alloc(80 + 32);
+    i64 base2 = (raw2 + 15) / 16 * 16;
+    Heap::init(base2, 80);
+    check_int("small region: one block of 64", Heap::left(), 64);
+    i64 g = (i64)Heap::alloc(40);
+    check_true("alloc(40) fits", g != 0);
+    check_int("no cut: nothing is left", Heap::left(), 0);
+    Heap::free((void^)g);
+    check_int("free: 64 again", Heap::left(), 64);
+    i64 h2 = (i64)Heap::alloc(32);
+    check_int("alloc(32): 64 >= 32 + 32, so it is cut: the rest is a block of 16", Heap::left(), 16);
+    check_true("the rest of 16 can be taken", Heap::alloc(16) != null);
+    check_int("then nothing is left", Heap::left(), 0);
+    // a region too small: under 32 bytes is no heap
+    Heap::init(base2, 16);
+    check_int("a region of 16 bytes is no heap: left 0", Heap::left(), 0);
+    check_true("and alloc gives null", Heap::alloc(1) == null);
+    // an address that is not aligned: init rounds the start up to 16 and the size down to a multiple of 16
+    Heap::init(base2 + 3, 70);
+    check_int("start rounded up (+3 -> +16), size 70 -> 64: one block of 48", Heap::left(), 48);
+    check_int("the first block is at the rounded start + 16", (i64)Heap::alloc(8), base2 + 16 + 16);
+
+    // ---- Pool (the same rules as the library pool)
+    Pool p;
+    p.init(base, 64);
+    check_int("pool: left", p.left(), 64);
+    check_int("pool: take(1) at the base", (i64)p.take(1), base);
+    check_int("pool: take(9) at +8", (i64)p.take(9), base + 8);
+    check_int("pool: left after 8 + 16", p.left(), 40);
+    check_true("pool: take(41) is null", p.take(41) == null);
+    check_true("pool: take(40) fits", p.take(40) != null);
+    check_int("pool: full", p.left(), 0);
+    p.reset();
+    check_int("pool: reset gives all back", p.left(), 64);
+    check_true("pool: a negative take gives null", p.take(0 - 16) == null);
+    check_int("pool: a negative take leaves used at 0", p.used, 0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

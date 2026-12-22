@@ -1,0 +1,134 @@
+// the cases of telegram (Telegram::bot_at, url, me, send, poll), run by tests/web_test.sh against the fake Bot API of tools/web_fake.py on 127.0.0.1 (the port is the first argument; no
+// real network). The answers of the fake server are the examples of the Bot API documentation (getMe: id, is_bot, first_name, username; getUpdates: update_id, message with from / chat / text;
+// the error object {"ok":false,"error_code":400,"description":"..."}). Expected values come from that documentation: the url is BASE/bot<TOKEN>/<method>, the request is a JSON body,
+// an update with no text (a sticker) or no "message" (an edited message) is skipped but its number is counted (next = the biggest update_id + 1), a chat of a group has a negative id.
+#import <stdlib>
+#import <telegram>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String base;
+
+String last_body() {
+    Result<HttpResponse, Error> r = Web::get(base + "/lastbody", "");
+    HttpResponse x = r.unwrap();
+    return x.body + "";
+}
+
+fnv main() {
+    String[] a = Env::args();
+    base = "http://127.0.0.1:" + a[1];
+
+    // ---- the address of a method
+    Telegram real = Telegram::bot("123456:ABC-token");
+    check_text("the real server", real.base, "https://api.telegram.org");
+    check_text("the url of a method", real.url("getMe"), "https://api.telegram.org/bot123456:ABC-token/getMe");
+    Telegram t = Telegram::bot_at(base, "123:ABC");
+    check_text("bot_at keeps the server", t.base, base);
+    check_text("bot_at keeps the token", t.token, "123:ABC");
+    check_text("url of sendMessage on the test server", t.url("sendMessage"), base + "/bot123:ABC/sendMessage");
+
+    // ---- me
+    Result<String, Error> me = t.me();
+    switch me {
+        Result::Ok(name): { check_text("me: the user name of the example", name, "test_bot"); }
+        Result::Err(e): { check_true("me: " + e.message, false); }
+    }
+    check_text("getMe was asked with an empty JSON object", last_body(), "type=application/json\nbody={}");
+
+    // ---- send: the JSON that is built
+    Result<i64, Error> s1 = t.send(42, "hello");
+    switch s1 {
+        Result::Ok(v): { check_int("send: ok gives 1", v, 1); }
+        Result::Err(e): { check_true("send: " + e.message, false); }
+    }
+    check_text("sendMessage body: chat_id then text", last_body(), "type=application/json\nbody={\"chat_id\":42,\"text\":\"hello\"}");
+    t.send(0 - 1001234567890, "group");
+    check_text("a negative chat id of a group", last_body(), "type=application/json\nbody={\"chat_id\":-1001234567890,\"text\":\"group\"}");
+    t.send(7, "quote \" back \\ new\nline tab\t and ก");
+    String lb = last_body();
+    check_true("quotes, backslash, new line and tab are escaped in the JSON", lb.contains("\"text\":\"quote \\\" back \\\\ new\\nline tab\\t and "));
+    check_true("the UTF-8 text goes through (as the bytes or as \\u escapes)", lb.contains("ก") || lb.contains("\\u0e01"));
+    t.send(7, "");
+    check_text("an empty text", last_body(), "type=application/json\nbody={\"chat_id\":7,\"text\":\"\"}");
+
+    // ---- the errors of the API: {"ok":false,"description":...}
+    Result<i64, Error> bad = t.send(0, "x");
+    switch bad {
+        Result::Ok(v): { check_true("chat 0: an error", false); }
+        Result::Err(e): { check_text("an API error carries the description", e.message, "Telegram: Bad Request: chat not found"); }
+    }
+    Telegram wrong = Telegram::bot_at(base, "BAD");
+    Result<String, Error> m2 = wrong.me();
+    switch m2 {
+        Result::Ok(v): { check_true("a wrong token: an error", false); }
+        Result::Err(e): { check_text("a wrong token (HTTP 401 with the error object)", e.message, "Telegram: Unauthorized"); }
+    }
+    Telegram broken = Telegram::bot_at(base, "BROKEN");
+    Result<String, Error> m3 = broken.me();
+    switch m3 {
+        Result::Ok(v): { check_true("an answer that is not JSON: an error", false); }
+        Result::Err(e): { check_text("an answer that is not JSON", e.message, "Telegram sent no JSON (HTTP 502)"); }
+    }
+    Telegram nowhere = Telegram::bot_at("http://127.0.0.1:1", "123:ABC");
+    Result<String, Error> m4 = nowhere.me();
+    switch m4 {
+        Result::Ok(v): { check_true("no server: an error", false); }
+        Result::Err(e): { check_true("no server: the reason of the connection", e.message.len > 0); }
+    }
+
+    // ---- poll: the updates of the example: 100 text from Ann (first_name), 101 an edited message (no "message"), 102 a sticker (no text), 103 text from bob (username only) in a group
+    Result<TgUpdates, Error> pu = t.poll(0, 0);
+    switch pu {
+        Result::Ok(up): {
+            check_int("poll: 2 messages with text (the other two are skipped)", up.count(), 2);
+            check_int("poll: next is the biggest update_id + 1 (skipped ones counted)", up.next, 104);
+            TgMessage m = up.get(0);
+            check_int("message 0: update_id", m.update_id, 100);
+            check_int("message 0: chat", m.chat, 5);
+            check_text("message 0: from the first name", m.from, "Ann");
+            check_text("message 0: text", m.text, "hello");
+            TgMessage m1 = up.get(1);
+            check_int("message 1: update_id", m1.update_id, 103);
+            check_int("message 1: the chat of a group is negative", m1.chat, 0 - 1001234567890);
+            check_text("message 1: no first name: the user name", m1.from, "bob");
+            check_text("message 1: the text with Thai, quotes and a backslash", m1.text, "สวัสดี \"quoted\" \\ end");
+        }
+        Result::Err(e): { check_true("poll: " + e.message, false); }
+    }
+    check_text("the body of getUpdates: offset, timeout, only messages", last_body(), "type=application/json\nbody={\"offset\":0,\"timeout\":0,\"allowed_updates\":[\"message\"]}");
+    Result<TgUpdates, Error> p2 = t.poll(103, 25);
+    switch p2 {
+        Result::Ok(up): {
+            check_int("poll(103): one message (103)", up.count(), 1);
+            check_int("poll(103): next 104", up.next, 104);
+        }
+        Result::Err(e): { check_true("poll 103: " + e.message, false); }
+    }
+    check_text("the timeout goes in the body: 25", last_body(), "type=application/json\nbody={\"offset\":103,\"timeout\":25,\"allowed_updates\":[\"message\"]}");
+    Result<TgUpdates, Error> p3 = t.poll(104, 0);
+    switch p3 {
+        Result::Ok(up): {
+            check_int("poll(104): nothing", up.count(), 0);
+            check_int("poll(104): next stays 104 (the offset given)", up.next, 104);
+        }
+        Result::Err(e): { check_true("poll 104: " + e.message, false); }
+    }
+    Result<TgUpdates, Error> p4 = t.poll(102, 0);
+    switch p4 {
+        Result::Ok(up): {
+            check_int("poll(102): the sticker is skipped, 103 is read", up.count(), 1);
+            check_int("poll(102): next 104", up.next, 104);
+        }
+        Result::Err(e): { check_true("poll 102: " + e.message, false); }
+    }
+    Result<TgUpdates, Error> p5 = wrong.poll(0, 0);
+    switch p5 {
+        Result::Ok(up): { check_true("poll with a wrong token: an error", false); }
+        Result::Err(e): { check_text("poll with a wrong token", e.message, "Telegram: Unauthorized"); }
+    }
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

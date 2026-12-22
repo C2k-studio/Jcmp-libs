@@ -1,0 +1,166 @@
+// the cases of wav (wav_decode, wav_encode, wav_peak, wav_number). Expected values come from Python, never from the library:
+//   the files are written by the `wave` module and by `struct` (python3 -I tests/lb2_batch4_gen.py DIR makes the data blocks below); the samples are the integers
+//   put into the file divided by the full scale of the format (8 bit: (u - 128) / 128, 16 bit: v / 32768, 24: v / 8388608, 32: v / 2147483648), as the header of wav.j says.
+//   The encoder is compared to the file that `wave` writes for q = floor(v * 32767 + 0.5) of the same samples (cut to -1..1); no sample of the list is a half-way tie.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+// the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+// two byte strings are the same (length and every byte)
+bool same(String a, String b) {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    return true;
+}
+#import <wav>
+String w16_mono() { return unhex("524946463400000057415645666d74201000000001000100401f0000803e000002001000646174611000000000000100ffffff7f0080004000c0e803"); }
+double[] w16_mono_want() { double[] r = arr(9); r.push(0.0); r.push(3.0517578125e-05); r.push(-3.0517578125e-05); r.push(0.999969482421875); r.push(-1.0); r.push(0.5); r.push(-0.5); r.push(0.030517578125); return r; }
+String w16_stereo() { return unhex("524946463000000057415645666d7420100000000100020044ac000010b1020004001000646174610c00000064009cffff7f008000000020"); }
+double[] w16_stereo_want() { double[] r = arr(7); r.push(0.0030517578125); r.push(-0.0030517578125); r.push(0.999969482421875); r.push(-1.0); r.push(0.0); r.push(0.25); return r; }
+String w8_mono() { return unhex("524946462900000057415645666d74201000000001000100112b0000112b00000100080064617461050000000080ff40c0"); }
+double[] w8_want() { double[] r = arr(6); r.push(-1.0); r.push(0.0); r.push(0.9921875); r.push(-0.5); r.push(0.5); return r; }
+String w24_mono() { return unhex("524946463300000057415645666d7420100000000100010080bb00008032020003001800646174610f0000000000000000400000c0ffff7f000080"); }
+double[] w24_want() { double[] r = arr(6); r.push(0.0); r.push(0.5); r.push(-0.5); r.push(0.9999998807907104); r.push(-1.0); return r; }
+String w32_mono() { return unhex("524946463800000057415645666d7420100000000100010080bb000000ee02000400200064617461140000000000000000000040000000c0ffffff7f00000080"); }
+double[] w32_want() { double[] r = arr(6); r.push(0.0); r.push(0.5); r.push(-0.5); r.push(0.9999999995343387); r.push(-1.0); return r; }
+String w_f32() { return unhex("524946463c00000057415645666d74201000000003000100401f0000007d0000040020006461746118000000000000000000003f000080be0000803f000080bf0000003e"); }
+double[] w_f32_want() { double[] r = arr(7); r.push(0.0); r.push(0.5); r.push(-0.25); r.push(1.0); r.push(-1.0); r.push(0.125); return r; }
+String w_f64() { return unhex("524946464400000057415645666d74201000000003000100401f000000fa00000800400064617461200000000000000000000000000000000000e03f000000000000d0bf000000000000f03f"); }
+double[] w_f64_want() { double[] r = arr(5); r.push(0.0); r.push(0.5); r.push(-0.25); r.push(1.0); return r; }
+String w_list_chunk() { return unhex("524946462a00000057415645666d74201000000001000100401f0000803e0000020010004c4953540500000061626364650064617461060000000500fbff2c01"); }
+double[] w_list_want() { double[] r = arr(4); r.push(0.000152587890625); r.push(-0.000152587890625); r.push(0.0091552734375); return r; }
+String w_ext() { return unhex("524946464000000057415645666d742028000000feff0100401f0000803e00000200100016001000040000000100000000000000000000000000000064617461040000000700f9ff"); }
+double[] w_ext_want() { double[] r = arr(3); r.push(0.000213623046875); r.push(-0.000213623046875); return r; }
+String w_cut() { return unhex("524946462a00000057415645666d74201000000001000100401f0000803e00000200100064617461e8030000010002000300"); }
+double[] w_cut_want() { double[] r = arr(4); r.push(3.0517578125e-05); r.push(6.103515625e-05); r.push(9.1552734375e-05); return r; }
+String w_3ch() { return unhex("524946462a00000057415645666d74201000000001000300401f000080bb0000060010006461746106000000010002000300"); }
+String w_adpcm() { return unhex("524946462800000057415645666d74201000000002000100401f0000803e000002001000646174610400000001000200"); }
+String w_rate0() { return unhex("524946462800000057415645666d7420100000000100010064000000c800000002001000646174610400000001000200"); }
+double[] enc_in() { double[] r = arr(11); r.push(0.0); r.push(0.25); r.push(-0.25); r.push(1.0); r.push(-1.0); r.push(2.0); r.push(-3.0); r.push(0.1234567); r.push(-0.7654321); r.push(0.999); return r; }
+String enc_mono_want() { return unhex("524946463800000057415645666d742010000000010001002256000044ac00000200100064617461140000000000002000e0ff7f0180ff7f0180cd0f079ede7f"); }
+String enc_stereo_want() { return unhex("524946463400000057415645666d74201000000001000200401f0000007d00000400100064617461100000000000002000e0ff7f0180ff7f0180cd0f"); }
+
+void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+// decode `file`, it must work and give rate / ch / n and the samples `want`
+void case_decode(String name, String file, i64 rate, i64 ch, double[] want) {
+    Wav w;
+    String err = wav_decode(file, @w);
+    check_true(name + ": decodes (" + err + ")", err == "");
+    if err != "" { return; }
+    check_int(name + ": rate", w.rate, rate);
+    check_int(name + ": channels", w.ch, ch);
+    check_int(name + ": frames", w.n, want.len / ch);
+    check_int(name + ": sample count", w.s.len, want.len);
+    for i in 0..want.len { if i < w.s.len { check_dbl(name + ": sample " + stg(i), w.s[i], want[i]); } }
+}
+// does `s` contain `t`
+bool has(String s, String t) {
+    if t.len > s.len { return false; }
+    for i in 0..(s.len - t.len + 1) {
+        bool m = true;
+        for j in 0..t.len { if s[i + j] != t[j] { m = false; break; } }
+        if m { return true; }
+    }
+    return false;
+}
+String first(String s, i64 n) { String o = ""; for i in 0..n { o.push(s[i]); } return o; }
+String why(String file) { Wav w; return wav_decode(file, @w); }
+
+fnv main() {
+    case_decode("16 bit mono", w16_mono(), 8000, 1, w16_mono_want());
+    case_decode("16 bit stereo", w16_stereo(), 44100, 2, w16_stereo_want());
+    case_decode("8 bit", w8_mono(), 11025, 1, w8_want());
+    case_decode("24 bit", w24_mono(), 48000, 1, w24_want());
+    case_decode("32 bit", w32_mono(), 48000, 1, w32_want());
+    case_decode("float 32", w_f32(), 8000, 1, w_f32_want());
+    case_decode("LIST chunk of odd size before data", w_list_chunk(), 8000, 1, w_list_want());
+    case_decode("WAVE_FORMAT_EXTENSIBLE", w_ext(), 8000, 1, w_ext_want());
+    case_decode("data chunk longer than the file", w_cut(), 8000, 1, w_cut_want());
+    case_decode("float 64", w_f64(), 8000, 1, w_f64_want());
+
+    // ---- wrong input: the text of the error (the function says why, "" when good)
+    check_true("not a WAV: text", why("this is not a wav file at all, but it is long enough to pass 44 bytes") == "this is not a WAV file");
+    check_true("empty input", why("") == "this is not a WAV file");
+    check_true("43 bytes is too short", why(first(w16_mono(), 43)) == "this is not a WAV file");
+    check_true("3 channels refused", has(why(w_3ch()), "only mono and stereo"));
+    check_true("compressed format (2) refused", has(why(w_adpcm()), "not plain PCM"));
+    check_true("a sample rate of 100 is refused", has(why(w_rate0()), "strange sample rate"));
+    String nodata = first(w16_mono(), 36);
+    nodata.append("LIST");
+    nodata.push((char)0); nodata.push((char)0); nodata.push((char)0); nodata.push((char)0);
+    check_true("no data chunk", why(nodata) == "no sound data in this WAV file");
+    String badfmt = w16_mono();
+    badfmt[34] = (char)12;
+    check_true("12 bits per sample is refused", has(why(badfmt), "unusual sample size"));
+    String riff = w16_mono();
+    riff[8] = (char)'X';
+    check_true("RIFF without WAVE is refused", why(riff) == "this is not a WAV file");
+
+    // ---- wav_load: a file that does not exist
+    Wav lw;
+    check_true("wav_load of a missing file says it cannot read", has(wav_load("/no/such/dir/x.wav", @lw), "cannot read"));
+
+    // ---- encode: byte for byte the file of Python's wave
+    Wav e;
+    e.rate = 22050;
+    e.ch = 1;
+    double[] sm = enc_in();
+    e.n = 10;
+    e.s = arr(11);
+    for i in 0..10 { e.s.push(sm[i]); }
+    String eb = wav_encode(e);
+    check_int("encode mono: the length is 44 + 20", eb.len, 64);
+    check_true("encode mono: the same bytes as Python wave", same(eb, enc_mono_want()));
+    Wav e2;
+    e2.rate = 8000;
+    e2.ch = 2;
+    e2.n = 4;
+    e2.s = arr(9);
+    for i in 0..8 { e2.s.push(sm[i]); }
+    check_true("encode stereo: the same bytes as Python wave", same(wav_encode(e2), enc_stereo_want()));
+    Wav e0;
+    e0.rate = 8000; e0.ch = 1; e0.n = 0; e0.s = arr(1);
+    String z = wav_encode(e0);
+    check_int("encode of no frames: a header of 44 bytes", z.len, 44);
+    check_int("encode of no frames: data length 0", (z[40] & 255) + (z[41] & 255) + (z[42] & 255) + (z[43] & 255), 0);
+    check_int("encode: RIFF length is 36 for no data", z[4] & 255, 36);
+
+    // ---- round trip: encode, decode; the error is under one step of 16 bits (1/32767)
+    Wav back;
+    String err = wav_decode(eb, @back);
+    check_true("round trip decodes", err == "");
+    check_int("round trip: frames", back.n, 10);
+    check_int("round trip: rate", back.rate, 22050);
+    for i in 0..10 {
+        double want = sm[i];
+        if want > 1.0 { want = 1.0; }
+        if want < 0.0 - 1.0 { want = 0.0 - 1.0; }
+        double d = back.s[i] - want;
+        if d < 0.0 { d = 0.0 - d; }
+        check_true("round trip: sample " + stg(i) + " within one 16 bit step", d < 0.0001);
+    }
+
+    // ---- wav_peak, wav_number
+    Wav pk;
+    pk.rate = 8000; pk.ch = 1; pk.n = 4; pk.s = arr(5);
+    pk.s.push(0.25); pk.s.push(0.0 - 0.75); pk.s.push(0.5); pk.s.push(0.0);
+    check_dbl("peak is the largest size, 0.75", wav_peak(pk), 0.75);
+    Wav pe;
+    pe.rate = 8000; pe.ch = 1; pe.n = 0; pe.s = arr(1);
+    check_dbl("peak of no samples is 0", wav_peak(pe), 0.0);
+    check_dbl("number 1.5", wav_number("1.5"), 1.5);
+    check_dbl("number 42", wav_number("42"), 42.0);
+    check_dbl("number .25", wav_number(".25"), 0.25);
+    check_dbl("number 0.125", wav_number("0.125"), 0.125);
+    check_dbl("number with a letter is -1", wav_number("1a"), 0.0 - 1.0);
+    check_dbl("number with two dots is -1", wav_number("1.2.3"), 0.0 - 1.0);
+    check_dbl("empty number is -1", wav_number(""), 0.0 - 1.0);
+    check_dbl("a number of 13 characters is -1", wav_number("1234567890123"), 0.0 - 1.0);
+    check_dbl("number with a minus sign is -1", wav_number("-1"), 0.0 - 1.0);
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

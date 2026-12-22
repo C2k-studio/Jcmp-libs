@@ -1,0 +1,67 @@
+// the cases of glapp that need no screen (the GL context is made by the Android app; the calls of the app before the surface exists, and the text input flags):
+//   * before Java_..._init has made the context, glapp_started is 0 and the entry points frame, touch, key and resize do nothing (the game functions are not called);
+//   * glapp_keyboard(true / false) sets what wantsKeyboard answers (1 / 0); glapp_on_key stores the function that gets the typed characters;
+//   * glapp_w and glapp_h are the size that the app gave (resize before init stores it, and changes nothing else).
+// Expected values are worked out from those rules (the header of glapp.j). The part that needs a real GL surface (init, canvas, resize of a context) is "not testable here".
+#import <stdlib>
+#import <glapp>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+i64 inits;
+i64 resizes;
+i64 frames;
+i64 touches;
+i64 keys;
+i64 last_key;
+void game_init(i64 w, i64 h) { inits += 1; }
+void game_resize(i64 w, i64 h) { resizes += 1; }
+void game_frame(i64 ms) { frames += 1; }
+void game_touch(i64 action, i64 x, i64 y, i64 id) { touches += 1; }
+void my_key(i64 ch) { keys += 1; last_key = ch; }
+
+fnv main() {
+    check_int("nothing is started at first", glapp_started, 0);
+    check_int("the size is 0 before the app gives one", glapp_w() + glapp_h(), 0);
+    Java_com_j2k_gamerun_GameLib_frame(0, 0, 16);
+    Java_com_j2k_gamerun_GameLib_touch(0, 0, 1, 10, 20, 0);
+    Java_com_j2k_gamerun_GameLib_key(0, 0, 65);
+    check_int("frame before init: game_frame is not called", frames, 0);
+    check_int("touch before init: game_touch is not called", touches, 0);
+    check_int("key before init: nothing happens (no key function)", keys, 0);
+    glapp_on_key(my_key);
+    Java_com_j2k_gamerun_GameLib_key(0, 0, 65);
+    check_int("key before init, with a key function: still not called", keys, 0);
+    Java_com_j2k_gamerun_GameLib_resize(0, 0, 640, 360);
+    check_int("resize before init stores the width", glapp_w(), 640);
+    check_int("resize before init stores the height", glapp_h(), 360);
+    check_int("resize before init does not call game_resize", resizes, 0);
+    check_int("and game_init was not called", inits, 0);
+    check_int("the keyboard is not wanted at first", Java_com_j2k_gamerun_GameLib_wantsKeyboard(0, 0), 0);
+    glapp_keyboard(true);
+    check_int("glapp_keyboard(true): wantsKeyboard is 1", Java_com_j2k_gamerun_GameLib_wantsKeyboard(0, 0), 1);
+    glapp_keyboard(false);
+    check_int("glapp_keyboard(false): 0", Java_com_j2k_gamerun_GameLib_wantsKeyboard(0, 0), 0);
+    glapp_keyboard(true);
+    glapp_keyboard(true);
+    check_int("true twice is still 1", Java_com_j2k_gamerun_GameLib_wantsKeyboard(0, 0), 1);
+    // after the context exists the entry points call the game: started by hand (init needs a real GL context, which this test has not)
+    glapp_started = 1;
+    Java_com_j2k_gamerun_GameLib_frame(0, 0, 16);
+    Java_com_j2k_gamerun_GameLib_frame(0, 0, 17);
+    check_int("started: each frame calls game_frame", frames, 2);
+    Java_com_j2k_gamerun_GameLib_touch(0, 0, 2, 5, 6, 1);
+    check_int("started: touch calls game_touch", touches, 1);
+    Java_com_j2k_gamerun_GameLib_key(0, 0, 8);
+    Java_com_j2k_gamerun_GameLib_key(0, 0, 10);
+    check_int("started: the key function is called for each key", keys, 2);
+    check_int("and gets the code (10 = enter)", last_key, 10);
+    glapp_key_fn = null;
+    Java_com_j2k_gamerun_GameLib_key(0, 0, 66);
+    check_int("without a key function nothing is called", keys, 2);
+    glapp_started = 0;
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

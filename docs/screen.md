@@ -1,6 +1,6 @@
 # `<screen>` — a picture of colour dots in the terminal
 
-Version 0.9.188 · source: [`libs/screen.j`](../libs/screen.j) · license MPL-2.0
+Version 0.9.189 · source: [`libs/screen.j`](../libs/screen.j) · license MPL-2.0
 
 ## Install and use
 

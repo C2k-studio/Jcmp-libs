@@ -1,6 +1,6 @@
 # `<os>` — the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap
 
-Version 0.2.0 · source: [`libs/os.j`](../libs/os.j) · license MPL-2.0
+Version 0.2.1 · source: [`libs/os.j`](../libs/os.j) · license MPL-2.0
 
 ## Install and use
 

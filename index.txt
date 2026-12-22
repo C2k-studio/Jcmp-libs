@@ -55,11 +55,11 @@ noise 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/noi
 npu 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/npu.j cc27cf5d711abdf6bf51daf4bc1e62d8f534f0195d305a03989640cca8f3e78e
 obstacle 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/obstacle.j a4ec6380e17969ac68c2769619fdfbc5e407ffe6f7d0c274c9231cd91e7df2b1
 opengl3 0.3.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/opengl3.j 23252024beeaeb6edd6cea25523ebe48ab556b912c78580c8e2c3c56fd941c38
-os 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j a539ea63f3cfa8c2f2e9b9c34a7a82415e1c0e9db1ea57f5ed7ccb3fbe3206b7
+os 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/os.j 7d6956e3efaa1ecd2cf145d1af92d006ee3f1a31083f5e729ab0e8f63ef72d13
 pe 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pe.j 6af94a9bb36d7e27b649e2c49a87b0777e9887e9ce10598a8ac7ddaa45cbd044
 phys2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/phys2d.j 50c2140788fcad517938e96491fc989602a22de57c3adc7faad4786c5b4526ca
 png 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/png.j 61fd39a20b95b382d7b0f4dd89ec29964de0e9b0c56a4e506b25720624989e56
-pool 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pool.j 3b9ea8c586d0b24b32e0ba879b107bc8c077919c8f182934ff1a442beb8c087e
+pool 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/pool.j 37365b3079103f9c3b8f1582e652fd3cd5e6b3ae5adb5a4de6ceffc32b6e6dd5
 popupcanvas 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/popupcanvas.j b80ef299e898332ba87becc268cf7ba785242ce231228536480f704d30f1f030
 profile 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/profile.j 6c19147fa53749133cf5d5d95b6edcf937de7c2f3a3433c68f0f1d32d2fd8c16
 qr 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/qr.j 26efe993cbb81101b63a92232eecc80675989b5566e1a4537a0c908b95b6234f
@@ -68,9 +68,10 @@ retrieve 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/
 ring 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/ring.j cfbb44957f49994d76d5ed18a0c3e06d19dfd740fee5b18151c683e03a47e7a2
 rng 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/rng.j ce773e9273e535f899a4f71ee929a08a4defd90be08c40d0f8fb862d55b49f0d
 savedata 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/savedata.j ec4e848a6dd358735497dd020d231ba21e3b7d0bb7ac7195e8e50adcc1ff6b46
-screen 0.9.188 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/screen.j b34f5aac628a3b399bd4841b77a758753f3b736584bcab44a1a90a2d04e4d65d
+screen 0.9.189 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/screen.j f4fee84b38872cd123453c61dd624e5ea05374aa9c1d6179e9a8d91bade9a256
 semver 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/semver.j 4d9454028aa535fee8cb58161b499082501b3d9d1daa2f8d3c2fdf4a86a467ff
 shaders 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/shaders.j 38d365cd622ebb9d3272b23c2ed52f937ba1c42c598f861963af8e9a450e1bc9
+shlex 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/shlex.j 0a69adc246c5bd26d0566a66a4d0509f92ad6ef7b364d9bcf158aa0ff606e579
 simd 0.10.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/simd.j a4d6ac36957cf47ddb493f5b8ea5836644d283fad2f1db1b16e67cdd2f9e25ef
 socbt 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/socbt.j 70cf96d579777811e7f8df630e4e60c7e78bdb043fec8ac8d6734996fcf1ec3a
 socwifi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/socwifi.j d1c35f670260223f7b87f84ca6fd422758f5fb77a259b18b6d5810a258d0756c
@@ -83,6 +84,7 @@ tasks 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tas
 telegram 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/telegram.j c82342ea6b52eb8f29acf41d8aeffd80917fc49d62719825f9a4f1c7f99785d2
 template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/template.j 0eb01aa8cc84e3446744908092cb719f2dabed50a9f17e4e4e69b40a1fe445a7
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
+textwrap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/textwrap.j c88993c67487653ad2e5eed92cff5d71005c05199cff2854389fd41ab7b8752e
 tilemap 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tilemap.j c5804bced20cfafbda0270995bcfb635b9145466860735b8b24e13478c8698b7
 timer 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/timer.j c43b6ad2f5aca00ee4542439188e1cb37b0e88e52109b2febff9e76088def6a6
 tween 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/tween.j c5636074958b47cdc7b30fc9c8a5e8e4b378035e87439a8bf79c9e0972293933
@@ -92,7 +94,7 @@ utf8 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/utf8
 uuid 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/uuid.j 4f44369b9aafc995fb1acd7677b3f76dbe4cdf83e23af2d039fd9cd9a40e3661
 viz 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/viz.j 4c4d9788f08ee87680439d53c3f60eb490ecf6c56409e81e685772db94310781
 vulkan 0.3.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/vulkan.j 12fe7106ec0a71191e0029f2a7ee829abe34365b638759f04f7a9a7a19724e8a
-wav 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/wav.j 77fb950cdb673ffdc352e0122709b41cf88d458619ccb88ae93a18fcde9ee9c8
+wav 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/wav.j 83021d8fef48e25a7ebb0ed942945da979eeb7f4a766be106e6621763a010845
 web 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/web.j dc98901c3677d3a530c148472da7bca832c36c144fb3c4443b84f21dcf838585
 websocket 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/websocket.j 1d09402edac71182dfae8f84b7c35b5f6f86103430d2e4ddca88c99634b5da19
 xtorch 0.7.4 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/xtorch.j 9161c25d0afe4b71ed8b7f55a2edd525325633eb343f1222880e3ee530f0276f

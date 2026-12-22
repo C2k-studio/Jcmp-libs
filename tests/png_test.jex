@@ -1,0 +1,197 @@
+// the cases of png (Png::decode and Image). The library only reads PNG. Expected values come from outside:
+//   the files are written by tests/lb2_batch4_gen.py (python3 -I tests/lb2_batch4_gen.py DIR): its own chunk writer, zlib.compress and the five filters of the PNG
+//   specification (Sub, Up, Average, Paeth written out in Python) for the hand-made pictures; Pillow (libpng-independent encoder) writes the others.
+//   The expected dots are the Python lists the pictures were made from. 16 bit parts are cut to the high byte (the header of png.j says so); 1, 2, 4 bit grey is scaled by 255, 85, 17.
+#import <stdlib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+// the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
+String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+// two byte strings are the same (length and every byte)
+bool same(String a, String b) {
+    if a.len != b.len { return false; }
+    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    return true;
+}
+#import <deflate>
+#import <png>
+String p_grey8() { return unhex("89504e470d0a1a0a0000000d4948445200000003000000020800000000b81f39c60000001049444154789c636068f8cfc025220700086701bc9c6735a00000000049454e44ae426082"); }
+String p_rgb8() { return unhex("89504e470d0a1a0a0000000d4948445200000002000000020802000000fdd49a730000001249444154789c63f8cfc0c000c20cff8100001fee05fb0bd9688b0000000049454e44ae426082"); }
+String p_rgba8() { return unhex("89504e470d0a1a0a0000000d494844520000000200000002080600000072b60d240000001749444154789c6364646266f909048c0c40c0c9c1ce06002dd1040f7ea6951d0000000049454e44ae426082"); }
+String p_filter0() { return unhex("89504e470d0a1a0a0000000d4948445200000004000000050802000000edcfda8c0000004949444154789c636060e552d5d2f7f20fc92fa964e016103530b50a8d8aafaa6f61109356b076704d48cd6aedea675054d376f30ec82e289d307516838ea1596058745975c3ec054b0110751357c54d48260000000049454e44ae426082"); }
+String p_filter1() { return unhex("89504e470d0a1a0a0000000d4948445200000004000000050802000000edcfda8c0000002249444154789c636460e5528501466e015104474c5a01c15154d34670740ccde01c00f438081cf94b2b9c0000000049454e44ae426082"); }
+String p_filter2() { return unhex("89504e470d0a1a0a0000000d4948445200000004000000050802000000edcfda8c0000001a49444154789c636260e552d5d2f7f20fc92fa964e24602447200d6a504f17f4dd0530000000049454e44ae426082"); }
+String p_filter3() { return unhex("89504e470d0a1a0a0000000d4948445200000004000000050802000000edcfda8c0000002a49444154789c636660e552d5d0b2b0b2f5f2f567e6e6139080016641613104474c521ac1919153847300e75a0693a8bf5d150000000049454e44ae426082"); }
+String p_filter4() { return unhex("89504e470d0a1a0a0000000d4948445200000004000000050802000000edcfda8c0000001449444154789c636160e5528501166e244024070086b903816d7ba3fa0000000049454e44ae426082"); }
+String p_filter_mixed() { return unhex("89504e470d0a1a0a0000000d4948445200000004000000050802000000edcfda8c0000002849444154789c636060e552d5d2f7f20fc92fa964e41610558501266e24c02c26292d01032cc832000d5b0688cde92aac0000000049454e44ae426082"); }
+String p_filter_want() { return unhex("00050aff252a2fff4a4f54ff6f7479ff0b1015ff30353aff555a5fff7a7f84ff161b20ff3b4045ff60656aff858a8fff21262bff464b50ff6b7075ff90959aff2c3136ff51565bff767b80ff9ba0a5ff"); }
+String p_pal4() { return unhex("89504e470d0a1a0a0000000d49484452000000040000000204030000008d8660500000000c504c5445ff000000ff000000ff0a141e228829040000000274524e5300809b2b4e180000000e49444154789c6360546630120000010b00675ae4c0bd0000000049454e44ae426082"); }
+String p_grey1() { return unhex("89504e470d0a1a0a0000000d4948445200000008000000010100000000cb7bd2ee0000000a49444154789c63d8080000b300b2219251ca0000000049454e44ae426082"); }
+String p_grey2() { return unhex("89504e470d0a1a0a0000000d494844520000000400000001020000000096e748b00000000a49444154789c63900600001d001c8ef4f5210000000049454e44ae426082"); }
+String p_grey4() { return unhex("89504e470d0a1a0a0000000d494844520000000200000001040000000014b9cd570000000a49444154789c63e0070000110010a96c43e00000000049454e44ae426082"); }
+String p_grey16() { return unhex("89504e470d0a1a0a0000000d494844520000000200000001100000000081d9fc150000000d49444154789c631032f9ff1f0003e602452e4296750000000049454e44ae426082"); }
+String p_rgb16() { return unhex("89504e470d0a1a0a0000000d4948445200000001000000011002000000c0e78f9d0000000f49444154789c63587d9691e91f03000a10027aef4c53120000000049454e44ae426082"); }
+String p_ga8() { return unhex("89504e470d0a1a0a0000000d49484452000000020000000108040000005e2bb7010000000d49444154789c63483961c400000451015f29dc5a230000000049454e44ae426082"); }
+String p_grey_key() { return unhex("89504e470d0a1a0a0000000d49484452000000030000000108000000003e8b4b680000000274524e530007e8f7589b0000000c49444154789c636063e70000002c001680a479550000000049454e44ae426082"); }
+String p_rgb_key() { return unhex("89504e470d0a1a0a0000000d49484452000000020000000108020000007b40e8dd0000000674524e53000100020003c94babf50000000f49444154789c636064626664620100002e000eefbd14a40000000049454e44ae426082"); }
+String p_interlaced() { return unhex("89504e470d0a1a0a0000000d494844520000000200000002080000000120da626e0000000e49444154789c6360646260660100001d000b0db552060000000049454e44ae426082"); }
+String pil_rgba() { return unhex("89504e470d0a1a0a0000000d494844520000000d000000090806000000e97aa66a0000004049444154789c63646060f82fccc0f09314ccc220cbc0c0c0c04c1246d2c4463446d3c44914c6a2898720c6a1891f2fc6a349082726a049142b2642930406060038a412adb5f530a90000000049454e44ae426082"); }
+i64 pil_rgba_w() { return 13; }
+String pil_rgba_want() { return unhex("000000ff130000f8260000f1390000ea4c0000e35f0000dc720000d5850000ce980000c7ab0000c0be0000b9d10000b2e40000ab001d00ff131d03f8261d06f1391d09ea4c1d0ce35f1d0fdc721d12d5851d15ce981d18c7ab1d1bc0be1d1eb9d11d21b2e41d24ab003a00ff133a06f8263a0cf1393a12ea4c3a18e35f3a1edc723a24d5853a2ace983a30c7ab3a36c0be3a3cb9d13a42b2e43a48ab005700ff135709f8265712f139571bea4c5724e35f572ddc725736d585573fce985748c7ab5751c0be575ab9d15763b2e4576cab007400ff13740cf8267418f1397424ea4c7430e35f743cdc727448d5857454ce987460c7ab746cc0be7478b9d17484b2e47490ab009100ff13910ff826911ef139912dea4c913ce35f914bdc72915ad5859169ce989178c7ab9187c0be9196b9d191a5b2e491b4ab00ae00ff13ae12f826ae24f139ae36ea4cae48e35fae5adc72ae6cd585ae7ece98ae90c7abaea2c0beaeb4b9d1aec6b2e4aed8ab00cb00ff13cb15f826cb2af139cb3fea4ccb54e35fcb69dc72cb7ed585cb93ce98cba8c7abcbbdc0becbd2b9d1cbe7b2e4cbfcab00e800ff13e818f826e830f139e848ea4ce860e35fe878dc72e890d585e8a8ce98e8c0c7abe8d8c0bee8f0b9d1e808b2e4e820ab"); }
+String pil_rgb() { return unhex("89504e470d0a1a0a0000000d4948445200000010000000100802000000909168360000001f49444154789c636460601060e0201eb13008703030908046358c6a183a1a00b7b80a16a7e902720000000049454e44ae426082"); }
+String pil_rgb_want() { return unhex("000000ff100008ff200010ff300018ff400020ff500028ff600030ff700038ff800040ff900048ffa00050ffb00058ffc00060ffd00068ffe00070fff00078ff001008ff101010ff201018ff301020ff401028ff501030ff601038ff701040ff801048ff901050ffa01058ffb01060ffc01068ffd01070ffe01078fff01080ff002010ff102018ff202020ff302028ff402030ff502038ff602040ff702048ff802050ff902058ffa02060ffb02068ffc02070ffd02078ffe02080fff02088ff003018ff103020ff203028ff303030ff403038ff503040ff603048ff703050ff803058ff903060ffa03068ffb03070ffc03078ffd03080ffe03088fff03090ff004020ff104028ff204030ff304038ff404040ff504048ff604050ff704058ff804060ff904068ffa04070ffb04078ffc04080ffd04088ffe04090fff04098ff005028ff105030ff205038ff305040ff405048ff505050ff605058ff705060ff805068ff905070ffa05078ffb05080ffc05088ffd05090ffe05098fff050a0ff006030ff106038ff206040ff306048ff406050ff506058ff606060ff706068ff806070ff906078ffa06080ffb06088ffc06090ffd06098ffe060a0fff060a8ff007038ff107040ff207048ff307050ff407058ff507060ff607068ff707070ff807078ff907080ffa07088ffb07090ffc07098ffd070a0ffe070a8fff070b0ff008040ff108048ff208050ff308058ff408060ff508068ff608070ff708078ff808080ff908088ffa08090ffb08098ffc080a0ffd080a8ffe080b0fff080b8ff009048ff109050ff209058ff309060ff409068ff509070ff609078ff709080ff809088ff909090ffa09098ffb090a0ffc090a8ffd090b0ffe090b8fff090c0ff00a050ff10a058ff20a060ff30a068ff40a070ff50a078ff60a080ff70a088ff80a090ff90a098ffa0a0a0ffb0a0a8ffc0a0b0ffd0a0b8ffe0a0c0fff0a0c8ff00b058ff10b060ff20b068ff30b070ff40b078ff50b080ff60b088ff70b090ff80b098ff90b0a0ffa0b0a8ffb0b0b0ffc0b0b8ffd0b0c0ffe0b0c8fff0b0d0ff00c060ff10c068ff20c070ff30c078ff40c080ff50c088ff60c090ff70c098ff80c0a0ff90c0a8ffa0c0b0ffb0c0b8ffc0c0c0ffd0c0c8ffe0c0d0fff0c0d8ff00d068ff10d070ff20d078ff30d080ff40d088ff50d090ff60d098ff70d0a0ff80d0a8ff90d0b0ffa0d0b8ffb0d0c0ffc0d0c8ffd0d0d0ffe0d0d8fff0d0e0ff00e070ff10e078ff20e080ff30e088ff40e090ff50e098ff60e0a0ff70e0a8ff80e0b0ff90e0b8ffa0e0c0ffb0e0c8ffc0e0d0ffd0e0d8ffe0e0e0fff0e0e8ff00f078ff10f080ff20f088ff30f090ff40f098ff50f0a0ff60f0a8ff70f0b0ff80f0b8ff90f0c0ffa0f0c8ffb0f0d0ffc0f0d8ffd0f0e0ffe0f0e8fff0f0f0ff"); }
+String pil_grey() { return unhex("89504e470d0a1a0a0000000d494844520000000b000000070800000000fb05e8810000001249444154789c6364108703265604a0840d0076a9023eb94432390000000049454e44ae426082"); }
+String pil_grey_want() { return unhex("000000ff171717ff2e2e2eff454545ff5c5c5cff737373ff8a8a8affa1a1a1ffb8b8b8ffcfcfcfffe6e6e6ff050505ff1c1c1cff333333ff4a4a4aff616161ff787878ff8f8f8fffa6a6a6ffbdbdbdffd4d4d4ffebebebff0a0a0aff212121ff383838ff4f4f4fff666666ff7d7d7dff949494ffabababffc2c2c2ffd9d9d9fff0f0f0ff0f0f0fff262626ff3d3d3dff545454ff6b6b6bff828282ff999999ffb0b0b0ffc7c7c7ffdededefff5f5f5ff141414ff2b2b2bff424242ff595959ff707070ff878787ff9e9e9effb5b5b5ffccccccffe3e3e3fffafafaff191919ff303030ff474747ff5e5e5eff757575ff8c8c8cffa3a3a3ffbababaffd1d1d1ffe8e8e8ffffffffff1e1e1eff353535ff4c4c4cff636363ff7a7a7aff919191ffa8a8a8ffbfbfbfffd6d6d6ffedededff040404ff"); }
+String pil_pal() { return unhex("89504e470d0a1a0a0000000d4948445200000006000000060803000000d7121f7a00000300504c544500ff0032cd14649b2896693cc8375000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091dfda0a0000001d49444154789c6360606462666180908c0c609289014c3233b0204b020005c00047c93ed6390000000049454e44ae426082"); }
+String pil_pal_want() { return unhex("00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff32cd14ff649b28ff96693cffc83750ff00ff00ff"); }
+
+// the dot (x, y) of `im` is r g b a
+void dot(String name, Image im, i64 x, i64 y, i64 r, i64 g, i64 b, i64 a) {
+    n_run += 1;
+    if im.red(x, y) != r || im.green(x, y) != g || im.blue(x, y) != b || im.alpha(x, y) != a {
+        jout << "FAIL " << name << " at " << x << "," << y << " got " << im.red(x, y) << "," << im.green(x, y) << "," << im.blue(x, y) << "," << im.alpha(x, y) << " want " << r << "," << g << "," << b << "," << a << "\n";
+        n_bad += 1;
+    }
+}
+// the whole picture against the list of dots (w * h * 4 bytes, from Python)
+void whole(String name, String file, i64 w, i64 h, String want) {
+    bool ok = false;
+    Image im = Png::decode(file, @ok);
+    check_true(name + ": ok", ok);
+    if !ok { return; }
+    check_int(name + ": width", im.w, w);
+    check_int(name + ": height", im.h, h);
+    check_int(name + ": bytes of px", im.px.len, w * h * 4);
+    i64 bad = 0;
+    for i in 0..want.len { if i < im.px.len && (im.px[i] & 255) != (want[i] & 255) { bad += 1; } }
+    check_int(name + ": every byte of every dot (number that differ)", bad, 0);
+}
+bool decodes(String file) { bool ok = false; Image im = Png::decode(file, @ok); return ok; }
+
+fnv main() {
+    bool ok = false;
+    Image im = Png::decode(p_grey8(), @ok);
+    check_true("grey 8 decodes", ok);
+    check_int("grey 8 w", im.w, 3);
+    check_int("grey 8 h", im.h, 2);
+    dot("grey 8", im, 0, 0, 0, 0, 0, 255);
+    dot("grey 8", im, 1, 0, 128, 128, 128, 255);
+    dot("grey 8", im, 2, 0, 255, 255, 255, 255);
+    dot("grey 8", im, 0, 1, 10, 10, 10, 255);
+    dot("grey 8", im, 2, 1, 30, 30, 30, 255);
+
+    im = Png::decode(p_rgb8(), @ok);
+    check_true("rgb 8 decodes", ok);
+    dot("rgb 8", im, 0, 0, 255, 0, 0, 255);
+    dot("rgb 8", im, 1, 0, 0, 255, 0, 255);
+    dot("rgb 8", im, 0, 1, 0, 0, 255, 255);
+    dot("rgb 8", im, 1, 1, 255, 255, 255, 255);
+
+    im = Png::decode(p_rgba8(), @ok);                       // the rows are written with the Sub filter
+    check_true("rgba 8 (Sub filter) decodes", ok);
+    dot("rgba 8", im, 0, 0, 1, 2, 3, 4);
+    dot("rgba 8", im, 1, 0, 250, 251, 252, 253);
+    dot("rgba 8", im, 0, 1, 0, 0, 0, 0);
+    dot("rgba 8", im, 1, 1, 9, 8, 7, 6);
+
+    // the five filters give the same picture
+    whole("filter None", p_filter0(), 4, 5, p_filter_want());
+    whole("filter Sub", p_filter1(), 4, 5, p_filter_want());
+    whole("filter Up", p_filter2(), 4, 5, p_filter_want());
+    whole("filter Average", p_filter3(), 4, 5, p_filter_want());
+    whole("filter Paeth", p_filter4(), 4, 5, p_filter_want());
+    whole("filters 0,1,2,3,4 on the five rows", p_filter_mixed(), 4, 5, p_filter_want());
+
+    // a palette of 4 bits with tRNS for the first 2 entries (alpha 0 and 128, the others 255); rows 0 1 2 3 and 3 2 1 0
+    im = Png::decode(p_pal4(), @ok);
+    check_true("palette 4 bit decodes", ok);
+    dot("palette", im, 0, 0, 255, 0, 0, 0);
+    dot("palette", im, 1, 0, 0, 255, 0, 128);
+    dot("palette", im, 2, 0, 0, 0, 255, 255);
+    dot("palette", im, 3, 0, 10, 20, 30, 255);
+    dot("palette", im, 0, 1, 10, 20, 30, 255);
+    dot("palette", im, 3, 1, 255, 0, 0, 0);
+
+    // grey 1, 2, 4 bit: 10110001 -> 255 0 255 255 0 0 0 255 ; 00 01 10 11 -> 0 85 170 255 ; 0 F -> 0 255
+    im = Png::decode(p_grey1(), @ok);
+    check_true("grey 1 bit decodes", ok);
+    check_int("grey 1 bit width", im.w, 8);
+    i64 g1[8];
+    g1[0] = 255; g1[1] = 0; g1[2] = 255; g1[3] = 255; g1[4] = 0; g1[5] = 0; g1[6] = 0; g1[7] = 255;
+    for x in 0..8 { dot("grey 1 bit", im, x, 0, g1[x], g1[x], g1[x], 255); }
+    im = Png::decode(p_grey2(), @ok);
+    check_true("grey 2 bit decodes", ok);
+    dot("grey 2 bit", im, 0, 0, 0, 0, 0, 255);
+    dot("grey 2 bit", im, 1, 0, 85, 85, 85, 255);
+    dot("grey 2 bit", im, 2, 0, 170, 170, 170, 255);
+    dot("grey 2 bit", im, 3, 0, 255, 255, 255, 255);
+    im = Png::decode(p_grey4(), @ok);
+    check_true("grey 4 bit decodes", ok);
+    dot("grey 4 bit", im, 0, 0, 0, 0, 0, 255);
+    dot("grey 4 bit", im, 1, 0, 255, 255, 255, 255);
+
+    // 16 bit parts are cut to the high byte
+    im = Png::decode(p_grey16(), @ok);
+    check_true("grey 16 bit decodes", ok);
+    dot("grey 16 bit (0x1234 -> 0x12)", im, 0, 0, 18, 18, 18, 255);
+    dot("grey 16 bit (0xFFFF -> 255)", im, 1, 0, 255, 255, 255, 255);
+    im = Png::decode(p_rgb16(), @ok);
+    check_true("rgb 16 bit decodes", ok);
+    dot("rgb 16 bit", im, 0, 0, 171, 1, 254, 255);                  // 0xAB 0x01 0xFE
+
+    // grey + alpha
+    im = Png::decode(p_ga8(), @ok);
+    check_true("grey + alpha decodes", ok);
+    dot("grey alpha", im, 0, 0, 100, 100, 100, 200);
+    dot("grey alpha", im, 1, 0, 50, 50, 50, 0);
+
+    // tRNS colour keys
+    im = Png::decode(p_grey_key(), @ok);
+    check_true("grey with tRNS key decodes", ok);
+    dot("grey key 6 stays", im, 0, 0, 6, 6, 6, 255);
+    dot("grey key 7 is see-through", im, 1, 0, 7, 7, 7, 0);
+    dot("grey key 8 stays", im, 2, 0, 8, 8, 8, 255);
+    im = Png::decode(p_rgb_key(), @ok);
+    check_true("rgb with tRNS key decodes", ok);
+    dot("rgb key (1,2,3) is see-through", im, 0, 0, 1, 2, 3, 0);
+    dot("rgb key (1,2,4) stays", im, 1, 0, 1, 2, 4, 255);
+
+    // the encoder of Pillow
+    whole("Pillow RGBA 13x9", pil_rgba(), 13, 9, pil_rgba_want());
+    whole("Pillow RGB 16x16", pil_rgb(), 16, 16, pil_rgb_want());
+    whole("Pillow grey 11x7", pil_grey(), 11, 7, pil_grey_want());
+    whole("Pillow palette 6x6", pil_pal(), 6, 6, pil_pal_want());
+
+    // ---- wrong input: ok is false, w and h are 0
+    im = Png::decode(p_interlaced(), @ok);
+    check_true("Adam7 interlacing is refused", !ok);
+    check_int("refused: width 0", im.w, 0);
+    check_true("empty input", !decodes(""));
+    check_true("a signature only", !decodes(unhex("89504e470d0a1a0a")));
+    check_true("text", !decodes("this is a text and not a picture, of more than thirty-three bytes"));
+    String sig = p_rgb8();
+    sig[1] = (char)0;
+    check_true("a wrong signature", !decodes(sig));
+    String whole_file = p_rgb8();
+    String cut = "";
+    for i in 0..(whole_file.len - 20) { cut.push(whole_file[i]); }
+    check_true("a cut file (no IEND, the IDAT is cut)", !decodes(cut));
+    String zero = p_rgb8();
+    zero[19] = (char)0;                                              // IHDR width, last byte: 2 -> 0
+    check_true("width 0 is refused", !decodes(zero));
+    String ctype = p_rgb8();
+    ctype[25] = (char)5;                                             // colour type 5 does not exist
+    check_true("colour type 5 is refused", !decodes(ctype));
+    String dep = p_rgb8();
+    dep[24] = (char)7;                                               // bit depth 7 does not exist
+    check_true("bit depth 7 is refused", !decodes(dep));
+    String idat = p_grey8();
+    String hdr = "";
+    for i in 0..33 { hdr.push(idat[i]); }
+    check_true("a header without IDAT is refused", !decodes(hdr));
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
