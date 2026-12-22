@@ -1,0 +1,124 @@
+// the cases of httpserver. Expected values by hand from RFC 9110 / 9112 (the form of a request and an answer): Httpserver::parse_request (parts, percent-decoding, headers in any case, a body),
+// Httpserver::response (the exact bytes), content_length, url_decode, and a real exchange over a socket on 127.0.0.1 in one program (the client connects and writes first: the connection waits in the
+// backlog until next() accepts it): a GET with a query, a POST with a body in two pieces, a bad request line (400 sent and next() gives an Error), a body over the limit (413), a client that
+// closes early, no client (the wait limit), a reply with no request waiting.
+#import <stdlib>
+#import <net>
+#import <httpserver>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+HttpRequest parsed(String raw) { Result<HttpRequest, Error> r = Httpserver::parse_request(raw); switch r { Result::Ok(q): return q; Result::Err(e): { HttpRequest z; z.method = "ERR:" + e.message; return z; } } HttpRequest y; return y; }
+bool parse_fails(String raw) { Result<HttpRequest, Error> r = Httpserver::parse_request(raw); return r.is_err(); }
+String read_all(i64 fd) { String o = ""; while true { Result<String, Error> r = Net::recv(fd, 65536); switch r { Result::Ok(v): { if v.len == 0 { return o; } o.append(v); } Result::Err(e): { return o + "ERR"; } } } return o; }
+i64 client(i64 port, String data) { Result<i64, Error> r = Net::tcp_connect("127.0.0.1", port); switch r { Result::Ok(fd): { Net::send(fd, data); return fd; } Result::Err(e): return 0 - 1; } return 0 - 1; }
+
+fnv main() {
+    HttpRequest a = parsed("GET /a%20b/c?x=1&y=two+words&z=%41%42 HTTP/1.1\r\nHost: example.org\r\nContent-Type: text/plain\r\nX-Num:  42 \r\n\r\n");
+    check_text("method", a.method, "GET");
+    check_text("path is decoded", a.path, "/a b/c");
+    check_text("query is not decoded", a.query, "x=1&y=two+words&z=%41%42");
+    check_text("version", a.version, "HTTP/1.1");
+    check_text("body empty", a.body, "");
+    check_text("header Host", a.header("Host"), "example.org");
+    check_text("header in lower case", a.header("host"), "example.org");
+    check_text("header in upper case", a.header("CONTENT-TYPE"), "text/plain");
+    check_text("a value is trimmed", a.header("x-num"), "42");
+    check_text("a header that is not there", a.header("accept"), "");
+    check_text("param x", a.param("x"), "1");
+    check_text("param y: + is a space", a.param("y"), "two words");
+    check_text("param z: %41%42 is AB", a.param("z"), "AB");
+    check_text("param that is not there", a.param("w"), "");
+    HttpRequest p = parsed("POST /form HTTP/1.0\r\nContent-Length: 11\r\n\r\nhello world");
+    check_text("POST method", p.method, "POST");
+    check_text("no query", p.query, "");
+    check_text("a body", p.body, "hello world");
+    check_text("a body keeps CRLF inside", parsed("PUT /x HTTP/1.1\r\n\r\na\r\n\r\nb").body, "a\r\n\r\nb");
+    check_text("a plus in a path stays a plus", parsed("GET /a+b HTTP/1.1\r\n\r\n").path, "/a+b");
+    check_text("a lone % stays", parsed("GET /100% HTTP/1.1\r\n\r\n").path, "/100%");
+    check_text("a bad hex stays", parsed("GET /%zz HTTP/1.1\r\n\r\n").path, "/%zz");
+    check_text("a %2F is a slash in the path", parsed("GET /a%2Fb HTTP/1.1\r\n\r\n").path, "/a/b");
+    check_true("a request line of 2 words is refused", parse_fails("GET /\r\n\r\n"));
+    check_true("4 words are refused", parse_fails("GET / HTTP/1.1 x\r\n\r\n"));
+    check_true("no CRLF is refused", parse_fails("GET / HTTP/1.1"));
+    check_true("a method in small letters is refused", parse_fails("get / HTTP/1.1\r\n\r\n"));
+    check_true("a target that does not begin with / is refused", parse_fails("GET index.html HTTP/1.1\r\n\r\n"));
+    check_true("a version that is not HTTP/ is refused", parse_fails("GET / FTP/1.1\r\n\r\n"));
+    check_true("an empty text is refused", parse_fails(""));
+    check_text("response 200", Httpserver::response(200, "text/plain", "hi"), "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\nhi");
+    check_text("response 404 with an empty body", Httpserver::response(404, "text/html", ""), "HTTP/1.1 404 Not Found\r\nContent-Type: text/html\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+    check_true("the length is in bytes (3 bytes of a Thai letter)", Httpserver::response(200, "text/plain", "ก").find("Content-Length: 3") > 0);
+    check_text("an unknown status", Httpserver::reason(799), "Status");
+    check_text("reason 301", Httpserver::reason(301), "Moved Permanently");
+    check_int("content_length of a head", Httpserver::content_length("POST / HTTP/1.1\r\nContent-Length: 12"), 12);
+    check_int("no Content-Length is 0", Httpserver::content_length("GET / HTTP/1.1\r\nHost: a"), 0);
+    check_int("a word is -1", Httpserver::content_length("POST / HTTP/1.1\r\nContent-Length: abc"), 0 - 1);
+    check_int("a negative number is -1", Httpserver::content_length("POST / HTTP/1.1\r\nContent-Length: -5"), 0 - 1);
+    check_int("ten digits is -1", Httpserver::content_length("POST / HTTP/1.1\r\nContent-Length: 1234567890"), 0 - 1);
+    check_text("url_decode of a space and a plus (plus_space)", Httpserver::url_decode("a%20b+c", true), "a b c");
+    check_text("url_decode without plus_space", Httpserver::url_decode("a%20b+c", false), "a b+c");
+    check_text("url_decode of UTF-8 bytes %E0%B8%81 is the Thai letter", Httpserver::url_decode("%E0%B8%81", false), "ก");
+    check_text("url_decode at the end of the text: %4", Httpserver::url_decode("ab%4", false), "ab%4");
+
+    // a real exchange
+    Result<HttpListener, Error> lr = Httpserver::listen(0);
+    HttpListener s = lr.take();
+    check_true("a port was picked", s.port() > 0);
+    i64 c1 = client(s.port(), "GET /hello?name=Ann HTTP/1.1\r\nHost: x\r\n\r\n");
+    Result<HttpRequest, Error> q1 = s.next(3);
+    check_true("the request came", q1.is_ok());
+    HttpRequest r1 = q1.take();
+    check_text("the path", r1.path, "/hello");
+    check_text("the param", r1.param("name"), "Ann");
+    Result<i64, Error> rep = s.reply(200, "text/plain", "Hello, " + r1.param("name"));
+    check_true("reply sent", rep.is_ok());
+    check_text("the client reads the answer and then the end", read_all(c1), "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 10\r\nConnection: close\r\n\r\nHello, Ann");
+    Net::close(c1);
+    check_true("a second reply has no request waiting", s.reply(200, "text/plain", "x").is_err());
+    // a POST whose body comes in two pieces
+    i64 c2 = client(s.port(), "POST /p HTTP/1.1\r\nContent-Length: 10\r\n\r\n12345");
+    Net::send(c2, "67890");
+    Result<HttpRequest, Error> q2 = s.next(3);
+    HttpRequest r2 = q2.take();
+    check_text("the body of 10 bytes in two pieces", r2.body, "1234567890");
+    s.reply(201, "application/json", "{}");
+    String a2 = read_all(c2);
+    check_true("201 Created", a2.starts_with("HTTP/1.1 201 Created\r\n"));
+    Net::close(c2);
+    // a bad request line
+    i64 c3 = client(s.port(), "NONSENSE\r\n\r\n");
+    Result<HttpRequest, Error> q3 = s.next(3);
+    check_true("a bad request gives an Error", q3.is_err());
+    check_true("the client got 400", read_all(c3).starts_with("HTTP/1.1 400 Bad Request\r\n"));
+    Net::close(c3);
+    // a body over the limit
+    i64 c4 = client(s.port(), "POST / HTTP/1.1\r\nContent-Length: 2000000\r\n\r\n");
+    Result<HttpRequest, Error> q4 = s.next(3);
+    check_true("a body over 1 MB gives an Error", q4.is_err());
+    check_true("the client got 413", read_all(c4).starts_with("HTTP/1.1 413 "));
+    Net::close(c4);
+    // a Content-Length that is not a number
+    i64 c5 = client(s.port(), "POST / HTTP/1.1\r\nContent-Length: x\r\n\r\n");
+    check_true("Content-Length x gives an Error", s.next(3).is_err());
+    check_true("and the client got 400", read_all(c5).starts_with("HTTP/1.1 400 "));
+    Net::close(c5);
+    // a client that closes before the end of the head
+    i64 c6 = client(s.port(), "GET / HT");
+    Net::close(c6);
+    check_true("a client that closed early gives an Error", s.next(3).is_err());
+    // no client
+    check_true("no client: an Error after the wait", s.next(1).is_err());
+    // the server goes on after all these
+    i64 c7 = client(s.port(), "GET /last HTTP/1.1\r\n\r\n");
+    Result<HttpRequest, Error> q7 = s.next(3);
+    check_true("the server still works", q7.is_ok());
+    s.reply(200, "text/plain", "ok");
+    Net::close(c7);
+    Result<HttpListener, Error> dup = Httpserver::listen(s.port());
+    check_true("a port in use is refused", dup.is_err());
+    check_true("a port of 70000 is refused", Httpserver::listen(70000).is_err());
+    check_int("close", s.close(), 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

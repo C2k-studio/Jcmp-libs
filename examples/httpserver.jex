@@ -1,0 +1,21 @@
+// a server that answers three requests (a client in the same program asks, to show the whole turn)
+#import <stdlib>
+#import <net>
+#import <httpserver>
+
+fnv main() {
+    Result<HttpListener, Error> lr = Httpserver::listen(0);
+    HttpListener s = lr.take();
+    for k in 0..3 {
+        Result<i64, Error> cr = Net::tcp_connect("127.0.0.1", s.port());
+        i64 c = cr.take();
+        Net::send(c, "GET /hello?name=World" + stg(k) + " HTTP/1.1\r\nHost: x\r\n\r\n");
+        Result<HttpRequest, Error> qr = s.next(3);
+        HttpRequest q = qr.take();
+        s.reply(200, "text/plain", "Hello, " + q.param("name") + "! (path " + q.path + ")");
+        Result<String, Error> ar = Net::recv(c, 4096);
+        jout << ar.take() << "\n----\n";
+        Net::close(c);
+    }
+    s.close();
+}
