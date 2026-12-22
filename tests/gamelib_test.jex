@@ -1,0 +1,234 @@
+// the cases of gamelib (Game: the drawing on a picture of pixels, the keys, the frame count) without a terminal: the test runs with its output in a file, so Game::open makes the
+// headless game of the header (80 x 24 cells = 80 x 48 pixels, one frame and then it stops, nothing is drawn to a screen). Expected values are worked out by hand:
+//   * the 3 x 5 letters of the font: I = 111 010 010 010 111, L = 100 100 100 100 111, T = 111 010 010 010 010, H = 101 101 111 101 101, A = 010 101 111 101 101, - = 000 000 111 000 000,
+//     . = 000 000 000 000 010 (the shapes of the plain 3 x 5 pixel font that every letter table of this size has; a letter is 4 pixels wide with the gap);
+//   * the circle holds the whole-number points with x*x + y*y <= r*r (1, 5, 13, 29, 49, 81 for r = 0..5: OEIS A000328); a line is Bresenham (the dots of (0,0)-(4,2) by hand);
+//   * boxes that only touch do not overlap; a key is held for 180 ms after the last time it was seen; hit is true until the next begin().
+#import <stdlib>
+#import <gamelib>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+Game g;       // global: a Game passed to a function is moved
+
+// how many pixels are not black
+i64 lit() { i64 n = 0; for i in 0..g.w * g.h { if g.px[i] != 0 { n += 1; } } return n; }
+// the 3 x 5 picture of a letter drawn at (10, 10) with colour 1, as 5 rows of 3 bits ("101" = 5), returned as 5 digits
+String shape(String ch) {
+    g.clear(0);
+    g.text(10, 10, ch, 1);
+    String r = "";
+    for y in 0..5 {
+        i64 bits = 0;
+        for x in 0..3 { bits = bits * 2 + g.get(10 + x, 10 + y); }
+        r.push((char)(48 + bits));
+    }
+    return r;
+}
+
+fnv main() {
+    g = Game::open("test");
+    check_int("headless: 80 pixels wide (the cells)", g.w, 80);
+    check_int("headless: 48 pixels high (2 per row of 24)", g.h, 48);
+    check_int("headless: cols", g.cols, 80);
+    check_int("headless: rows", g.rows, 24);
+    check_int("the pixel table has w * h dots", g.px.len, 3840);
+    check_int("a new picture is black", lit(), 0);
+    check_true("a new game is running", g.running());
+    check_true("no finger yet", !g.touching() && !g.tapped());
+    check_int("Game::rgb(255,128,1)", Game::rgb(255, 128, 1), 16744449);       // 0xFF8001
+    check_int("Game::rgb cuts to 8 bits (256 -> 0)", Game::rgb(256, 0, 0), 0);
+    check_int("the key numbers: up 257, down 258, right 259, left 260", Key::up() + Key::down() * 1000 + Key::right() * 1000000 + Key::left() * 1000000000, 260259258257);
+    check_int("the keys: space 32, enter 13, esc 27", Key::space() * 10000 + Key::enter() * 100 + Key::esc(), 321327);
+
+    // ---- pixel, get, clear
+    g.pixel(3, 4, 99);
+    check_int("pixel then get", g.get(3, 4), 99);
+    g.pixel(0 - 1, 0, 5);
+    g.pixel(80, 0, 5);
+    g.pixel(0, 48, 5);
+    g.pixel(0, 0 - 1, 5);
+    check_int("pixels outside the picture are ignored", lit(), 1);
+    check_int("get outside is 0", g.get(80, 47), 0);
+    check_int("get at -1 is 0", g.get(0 - 1, 5), 0);
+    g.clear(7);
+    check_int("clear: a corner", g.get(79, 47), 7);
+    check_int("clear: every pixel is lit", lit(), 3840);
+    g.clear(0);
+
+    // ---- rect (clipped), frame_rect
+    g.rect(5, 5, 4, 3, 1);
+    check_int("rect 4 x 3 = 12", lit(), 12);
+    g.clear(0);
+    g.rect(78, 46, 5, 5, 1);
+    check_int("a rect over the corner: only 2 x 2 inside", lit(), 4);
+    g.clear(0);
+    g.rect(0 - 2, 0 - 2, 4, 4, 1);
+    check_int("a rect that starts before 0: 2 x 2 inside", lit(), 4);
+    g.clear(0);
+    g.rect(5, 5, 0, 3, 1);
+    g.rect(5, 5, 3, 0 - 2, 1);
+    check_int("a rect with no width or a negative height draws nothing", lit(), 0);
+    g.frame_rect(2, 2, 5, 4, 1);
+    check_int("frame_rect 5 x 4: 2 * 5 + 2 * 4 - 4 = 14", lit(), 14);
+    check_int("the inside is empty", g.get(4, 3), 0);
+    check_int("the corner is on", g.get(6, 5), 1);
+    g.clear(0);
+
+    // ---- line (Bresenham)
+    g.line(0, 0, 4, 0, 1);
+    check_int("a horizontal line has 5 dots", lit(), 5);
+    g.clear(0);
+    g.line(10, 10, 10, 5, 1);
+    check_int("a vertical line drawn upward has 6 dots", lit(), 6);
+    g.clear(0);
+    g.line(0, 0, 4, 2, 1);
+    check_int("a shallow line: 5 dots", lit(), 5);
+    check_true("the dots (0,0) (1,0) (2,1) (3,1) (4,2)", g.get(0, 0) == 1 && g.get(1, 0) == 1 && g.get(2, 1) == 1 && g.get(3, 1) == 1 && g.get(4, 2) == 1);
+    g.clear(0);
+    g.line(4, 2, 0, 0, 1);
+    check_int("the same line from the other end", lit(), 5);
+    g.clear(0);
+    g.line(0 - 5, 10, 5, 10, 1);
+    check_int("a line that starts outside draws the inside (x 0..5 = 6)", lit(), 6);
+    g.clear(0);
+
+    // ---- circle: the whole-number points of the disc
+    i64 want[6];
+    want[0] = 1; want[1] = 5; want[2] = 13; want[3] = 29; want[4] = 49; want[5] = 81;
+    for r in 0..6 {
+        g.clear(0);
+        g.circle(40, 24, r, 1);
+        check_int("circle radius " + stg(r), lit(), want[r]);
+    }
+    g.clear(0);
+    g.circle(0, 0, 3, 1);
+    check_int("a circle in the corner: the 11 points of the quarter (x, y >= 0, x*x + y*y <= 9)", lit(), 11);
+    g.clear(0);
+
+    // ---- text: the shapes of the letters (rows of 3 bits as digits)
+    check_true("I = 7 2 2 2 7", shape("I") == "72227");
+    check_true("L = 4 4 4 4 7", shape("L") == "44447");
+    check_true("T = 7 2 2 2 2", shape("T") == "72222");
+    check_true("H = 5 5 7 5 5", shape("H") == "55755");
+    check_true("A = 2 5 7 5 5", shape("A") == "25755");
+    check_true("minus = 0 0 7 0 0", shape("-") == "00700");
+    check_true("a dot = 0 0 0 0 2", shape(".") == "00002");
+    check_true("a space is empty", shape(" ") == "00000");
+    check_true("a small letter is the capital: a = A", shape("a") == shape("A"));
+    check_true("a small h is the capital H", shape("h") == "55755");
+    check_true("a character the font lacks (~) is the question mark", shape("~") == shape("?"));
+    check_true("so is a character below the space (a tab)", shape("\t") == shape("?"));
+    check_true("and a byte over 127", shape("\x90") == shape("?"));
+    g.clear(0);
+    i64 after = g.text(5, 5, "HI", 3);
+    check_int("text returns the x after the last letter: 5 + 2 * 4", after, 13);
+    check_int("the first letter at x = 5", g.get(5, 5), 3);
+    check_int("the colour is the one that was given", g.get(7, 9), 3);
+    check_int("the gap column of the first letter is empty", g.get(8, 5), 0);
+    check_int("the second letter starts at x = 9 (I: the top row is 3 wide)", g.get(9, 5) + g.get(10, 5) + g.get(11, 5), 9);
+    check_int("HI has 11 + 9 = 20 pixels (H: 11, I: 9)", lit(), 20);
+    g.clear(0);
+    i64 after2 = g.text_scaled(5, 5, "I", 1, 2);
+    check_int("text_scaled 2: the width is 4 * 2 = 8", after2, 13);
+    check_int("scale 2: each pixel is a 2 x 2 block: I has 9 pixels = 36", lit(), 36);
+    check_int("scale 2: the first block is at (5,5) .. (6,6)", g.get(5, 5) + g.get(6, 5) + g.get(5, 6) + g.get(6, 6), 4);
+    check_int("scale 2: the next block starts at x = 7", g.get(7, 5), 1);
+    check_int("scale 2: the picture is 6 wide: x = 11 is empty", g.get(11, 5), 0);
+    g.clear(0);
+    check_int("text of nothing returns x", g.text(7, 7, "", 1), 7);
+    check_int("and draws nothing", lit(), 0);
+    g.text(78, 46, "H", 1);
+    // H = 101 / 101 / 111 / 101 / 101 at (78,46): the columns 0 and 1 (x 78, 79) and the rows 0 and 1 (y 46, 47): row 0 = 1 0, row 1 = 1 0: 2 pixels
+    check_int("a letter over the corner is cut: only the 2 pixels of H inside the picture", lit(), 2);
+    g.clear(0);
+
+    // ---- art: a picture made of letters
+    g.art(10, 5, ".rr.\nrrrr\n.rr.", "r#ff4040");
+    check_int("art: 2 + 4 + 2 = 8 pixels", lit(), 8);
+    check_int("art: the colour is 0xff4040", g.get(11, 5), 16728128);
+    check_int("art: '.' is empty", g.get(10, 5), 0);
+    check_int("art: the second row starts at x = 10", g.get(10, 6), 16728128);
+    check_int("art: the third row", g.get(12, 7), 16728128);
+    g.clear(0);
+    g.art(0, 0, "ab\nba", "a#00ff00b#0000FF");
+    check_int("art: two colours: a", g.get(0, 0), 65280);
+    check_int("art: two colours: b (upper case hex)", g.get(1, 0), 255);
+    check_int("art: second row b", g.get(0, 1), 255);
+    check_int("art: second row a", g.get(1, 1), 65280);
+    g.clear(0);
+    g.art(0, 0, "xy z", "x#010203");
+    check_int("art: a letter that is not in the legend is skipped; ' ' is empty: 1 pixel", lit(), 1);
+    check_int("art: x is 0x010203", g.get(0, 0), 66051);
+    g.clear(0);
+    g.art(79, 47, "rr\nrr", "r#ffffff");
+    check_int("art over the edge: only the pixel inside", lit(), 1);
+    g.clear(0);
+
+    // ---- overlap
+    check_true("boxes that cross overlap", Game::overlap(0, 0, 10, 10, 5, 5, 10, 10));
+    check_true("a box inside another", Game::overlap(0, 0, 10, 10, 2, 2, 3, 3));
+    check_true("boxes that only touch (x = 10) do not overlap", !Game::overlap(0, 0, 10, 10, 10, 0, 5, 5));
+    check_true("boxes that touch below do not overlap", !Game::overlap(0, 0, 10, 10, 0, 10, 5, 5));
+    check_true("boxes far apart do not overlap", !Game::overlap(0, 0, 3, 3, 20, 20, 3, 3));
+    check_true("one pixel into the other box overlaps", Game::overlap(0, 0, 10, 10, 9, 9, 5, 5));
+    check_true("overlap is symmetric", Game::overlap(5, 5, 10, 10, 0, 0, 10, 10));
+    // a box of no size (a point) inside another one counts as overlapping: the formula uses strict < on both sides, which holds for a point strictly inside (a question for the owner: see IDEAS.md)
+    check_true("a point (size 0) strictly inside a box overlaps it (the formula as written)", Game::overlap(5, 5, 0, 0, 0, 0, 10, 10));
+    check_true("a point on the edge of a box does not overlap it", !Game::overlap(0, 5, 0, 0, 0, 0, 10, 10));
+
+    // ---- keys: note_key marks a key seen now; hit lasts until the next begin(); held lasts 180 ms
+    i64 now = Time::now_ms();
+    check_true("no key is held at first", !g.held(Key::left()));
+    check_true("no key is hit at first", !g.hit(Key::left()));
+    g.note_key(Key::left(), now);
+    check_true("hit after note_key", g.hit(Key::left()));
+    check_true("held right after note_key", g.held(Key::left()));
+    check_true("another key is not hit", !g.hit(Key::right()));
+    g.note_key(65, now - 1000);
+    check_true("a key seen 1 s ago is not held", !g.held(65));
+    check_true("but it is hit until the next begin()", g.hit(65));
+    check_true("hit(-1) is false", !g.hit(0 - 1));
+    check_true("hit(512) is false", !g.hit(512));
+    check_true("held(-1) is false", !g.held(0 - 1));
+    check_true("held(512) is false", !g.held(512));
+    g.note_key(600, now);
+    g.note_key(0 - 3, now);
+    check_true("keys out of range are ignored (no crash)", !g.hit(600));
+    g.begin();
+    check_true("begin() clears hit", !g.hit(Key::left()));
+    check_true("a key stays held for 180 ms after it was seen", g.held(Key::left()));
+    Time::sleep_ms(250);
+    check_true("after 250 ms it is not held", !g.held(Key::left()));
+    check_true("the arrow key numbers of the escape codes: up is 257", Key::up() == 257);
+
+    // ---- the frame clock: dt from begin(), capped at 0.1 s; end() counts the frame and stops at the limit (1 in a headless game)
+    check_true("still running before end()", g.running());
+    Time::sleep_ms(40);
+    g.begin();
+    check_true("dt after 40 ms of waiting is at least 0.04", g.dt >= 0.04);
+    check_true("and under 0.1", g.dt <= 0.1);
+    Time::sleep_ms(300);
+    g.begin();
+    check_true("a long pause is cut to 0.1 s", g.dt > 0.0999 && g.dt < 0.1001);
+    g.set_fps(50);
+    check_int("set_fps 50: 20 ms a frame", g.target_ms, 20);
+    g.set_fps(1000);
+    check_int("set_fps 1000: 1 ms", g.target_ms, 1);
+    g.set_fps(0);
+    check_int("set_fps 0 is taken as 1: 1000 ms", g.target_ms, 1000);
+    g.set_fps(0 - 5);
+    check_int("set_fps -5 is taken as 1 too", g.target_ms, 1000);
+    g.set_fps(60);
+    check_int("set_fps 60: 16 ms", g.target_ms, 16);
+    check_int("no frame has ended yet", g.frame, 0);
+    g.end();
+    check_int("end() counts a frame", g.frame, 1);
+    check_true("the headless game stops after its one frame", !g.running());
+    Game::allowed("audio");
+    check_true("a program with no JC_PERMS has all the permissions", Game::allowed("audio"));
+    g.close();
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
