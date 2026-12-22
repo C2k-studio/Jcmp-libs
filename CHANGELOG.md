@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **glob 0.2.1 -> 0.3.0 (new capabilities)**: `Glob::path_matches` (`**` for folders; `*` does not cross `/`), `Glob::filter`, `Glob::expand` (shell braces, nested). `tests/glob_more_test.jex` `PASS 41/41`: 20 patterns x 100+ paths against Python 3.14 `glob.translate(recursive=True)`, 15 brace cases against bash. `Glob::matches` is unchanged. Not done: the sequences `{a..c}` of bash.
 * **url 0.1.2 -> 0.2.0 (new capability)**: `Url::join(base, ref)` (links on a page: RFC 3986 5.2, strict) and `Url::remove_dots(path)`. `tests/url_join_test.jex` `PASS 53/53`: every example of RFC 3986 5.4 (23 normal, 21 abnormal) with the answers the RFC prints, the dot cases of 5.2.4, and cases by hand. The old calls are unchanged.
 * **stats 0.9.188 -> 0.10.0 (new capabilities)**: `sorted`, `sample_variance`, `sample_stddev`, `percentile` (numpy linear), `mode`, `covariance`, `correlation`, `skewness`, `cumsum`, `moving_average`, `histogram`, `fit_line`. `tests/stats_more_test.jex` `PASS 2082/2082` against numpy on 40 random lists (`tests/lb7_stats_gen.py`) and small cases by hand (empty lists, cut percentiles, ties, no spread, different lengths). The old calls are unchanged (`tests/stats_test.jex` still passes). Docs page and lesson completed.
 * **Docs (no code change): `cli`, `canvas`, `png`, `tilemap`, `retrieve`, `qr`** got the 7 headings and a lesson; the docscheck baseline is shorter.

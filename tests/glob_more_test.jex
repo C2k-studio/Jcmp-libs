@@ -1,0 +1,59 @@
+// the cases of glob 0.3.0 (path_matches, filter, expand). Expected values come from outside: Python 3.14 glob.translate(recursive=True, include_hidden=True) for the paths
+// (tests/fixtures/glob_paths.txt: 20 patterns against every path of a list of 100+ made from 8 names) and bash for the braces (tests/fixtures/glob_braces.txt), then hand cases for filter.
+#import <stdlib>
+#import <glob>
+int n_bad = 0;
+int n_run = 0;
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String join(String[] v) { if v.len == 0 { return "-"; } String s = ""; for i in 0..v.len { if i > 0 { s.push(' '); } s = s + v[i]; } return s; }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/glob_paths.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/glob_paths.txt not found\n"; return; }
+    String[] ls = r.take().split("\n");
+    String[] paths = ls[0].slice(6, ls[0].len).split(" ");
+    i64 pats = 0;
+    for li in 1..ls.len {
+        if !ls[li].starts_with("pat ") { continue; }
+        String[] f = ls[li].split(" ");
+        String pat = f[1];
+        String want = "-";
+        if f.len > 2 { want = ""; for k in 2..f.len { if k > 2 { want.push(' '); } want = want + f[k]; } }
+        String got = "";
+        for i in 0..paths.len { if Glob::path_matches(pat, paths[i]) { if got.len > 0 { got.push(' '); } got = got + paths[i]; } }
+        if got.len == 0 { got = "-"; }
+        check_text("pattern " + pat + " against " + stg(paths.len) + " paths", got, want);
+        pats += 1;
+    }
+    check_int("all the patterns were read", pats, 20);
+    Result<String, Error> rb = Fs::read_text("tests/fixtures/glob_braces.txt");
+    String[] bl = rb.take().split("\n");
+    i64 nb = 0;
+    for li in 0..bl.len {
+        if !bl[li].starts_with("brace ") { continue; }
+        String[] f = bl[li].split(" ");
+        String want = "";
+        for k in 2..f.len { if k > 2 { want.push(' '); } want = want + f[k]; }
+        String pat = "";
+        for c in 0..f[1].len { if f[1][c] == '_' { pat.push(' '); } else { pat.push(f[1][c]); } }
+        String got = "";
+        String[] ex = Glob::expand(pat);
+        for k in 0..ex.len { if k > 0 { got.push(' '); } got = got + ex[k]; }
+        String w2 = "";
+        for c in 0..want.len { if want[c] == '_' { w2.push(' '); } else { w2.push(want[c]); } }
+        check_text("expand <" + pat + ">", got, w2);
+        nb += 1;
+    }
+    check_int("all the brace cases were read", nb, 15);
+    // by hand
+    String[] names = arr(4);
+    names.push("a.jex"); names.push("b.txt"); names.push("dir/c.jex"); names.push("d.JEX");
+    check_text("filter *.jex (a * crosses a / in matches)", join(Glob::filter("*.jex", names)), "a.jex dir/c.jex");
+    check_text("filter of nothing", join(Glob::filter("*.zip", names)), "-");
+    check_text("filter ?.txt", join(Glob::filter("?.txt", names)), "b.txt");
+    bool cross = Glob::path_matches("*.jex", "dir/c.jex");
+    check_true("path_matches: * does not cross a /", !cross);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

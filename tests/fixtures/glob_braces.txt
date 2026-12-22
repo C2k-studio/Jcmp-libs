@@ -1,0 +1,15 @@
+brace a{b,c}d abd acd
+brace {a,b}{1,2} a1 a2 b1 b2
+brace x{a,b{1,2}}y xay xb1y xb2y
+brace {a} {a}
+brace a{ a{
+brace }a{b,c} }ab }ac
+brace {,a}b b ab
+brace pre{x,y,z}post prexpost preypost prezpost
+brace {a,b {a,b
+brace a{b,c}d{e,f} abde abdf acde acdf
+brace {a,b}c{d ac{d bc{d
+brace {{a,b},c} a b c
+brace no_braces no_braces
+brace {} {}
+brace a{b}c{d,e} a{b}cd a{b}ce

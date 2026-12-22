@@ -1,8 +1,9 @@
-// glob 0.2.1 -- does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)?   #import <glob>   (license: MPL-2.0)
+// glob 0.3.0 -- does a name fit a pattern with * (any text), ? (one character) and [abc] / [a-z] (one of)?   #import <glob>   (license: MPL-2.0)
 //   using Glob;   // the short form: then write the calls without Glob::   (the full form Glob::name(...) always works)
 //   Glob::matches("*.jex", "main.jex")      // true
 //   Glob::matches("img_??.png", "img_07.png")   // true
 //   Glob::matches("[a-c]*", "beta")         // true
+//   Glob::path_matches("src/**/*.jex", "src/a/b/x.jex")   // true: ** is any number of folders, * stays inside one;  Glob::filter("*.jex", names)  Glob::expand("a{b,c}d")  // abd acd
 // The whole name must fit (like the shell). Capitals count.
 #import <stdlib>
 
@@ -53,5 +54,68 @@ struct Glob {
         }
         if k != c { return 0 - 1; }
         return pi + 1;
+    }
+
+    // ---- 0.3.0: paths, braces, lists ----
+    // a pattern for paths: * ? [..] never match a / ; a piece that is exactly ** matches any number of whole folders (also none), so **/a.txt fits a.txt and x/y/a.txt ; a trailing /** fits what is below
+    static bool path_matches(String pat, String path) {
+        String[] p = pat.split("/");
+        String[] s = path.split("/");
+        return Glob::seg(p, 0, s, 0);
+    }
+    static bool seg(String[] p, i64 pi, String[] s, i64 si) {
+        while pi < p.len {
+            if p[pi] == "**" {
+                if pi == p.len - 1 { return si < s.len; }
+                for k in si..s.len + 1 { if Glob::seg(p, pi + 1, s, k) { return true; } }
+                return false;
+            }
+            if si >= s.len { return false; }
+            if !Glob::matches(p[pi], s[si]) { return false; }
+            pi += 1;
+            si += 1;
+        }
+        return si == s.len;
+    }
+    // the names of a list that fit the pattern (a * may cross a /: the rule of matches), in their order
+    static String[] filter(String pat, String[] names) {
+        String[] out = arr(names.len + 1);
+        for i in 0..names.len { if Glob::matches(pat, names[i]) { out.push(names[i] + ""); } }
+        return out;
+    }
+    // the shell braces: a{b,c}d is abd and acd; they nest ({a,b{1,2}}); a { with no matching } or no comma stays as it is
+    static String[] expand(String pat) {
+        String[] out = arr(4);
+        i64 open = 0 - 1;
+        i64 depth = 0;
+        i64 close = 0 - 1;
+        for i in 0..pat.len {
+            if pat[i] == '{' { if depth == 0 && open < 0 { open = i; } depth += 1; }
+            else if pat[i] == '}' && depth > 0 { depth -= 1; if depth == 0 && open >= 0 && close < 0 { close = i; } }
+            if close >= 0 { break; }
+        }
+        if open < 0 || close < 0 { out.push(pat + ""); return out; }
+        String inner = pat.slice(open + 1, close);
+        String[] parts = arr(4);
+        i64 d = 0;
+        i64 from = 0;
+        for i in 0..inner.len {
+            if inner[i] == '{' { d += 1; }
+            else if inner[i] == '}' { d -= 1; }
+            else if inner[i] == ',' && d == 0 { parts.push(inner.slice(from, i)); from = i + 1; }
+        }
+        parts.push(inner.slice(from, inner.len));
+        if parts.len < 2 {
+            String[] rest = Glob::expand(pat.slice(close + 1, pat.len));
+            for r in 0..rest.len { out.push(pat.slice(0, close + 1) + rest[r]); }
+            return out;
+        }
+        String head = pat.slice(0, open);
+        String[] tails = Glob::expand(pat.slice(close + 1, pat.len));
+        for a in 0..parts.len {
+            String[] mids = Glob::expand(parts[a]);
+            for m in 0..mids.len { for t in 0..tails.len { out.push(head + mids[m] + tails[t]); } }
+        }
+        return out;
     }
 }

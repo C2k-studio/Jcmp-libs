@@ -99,7 +99,10 @@ jout << Glob::matches("*.jex", "main.jex") << "\n";   // true
 
 | call | gives |
 |---|---|
-| `Glob::matches(pattern, name)` | true when the whole name fits |
+| `Glob::matches(pattern, name)` | true when the whole name fits (a `*` may cross a `/`) |
+| `Glob::path_matches(pattern, path)` | a path: `*` stays inside one folder, `**` is any number of folders |
+| `Glob::filter(pattern, names)` | the names that fit |
+| `Glob::expand(pattern)` | the braces of the shell: `a{b,c}d` gives `abd`, `acd` |
 
 ## Mistakes that people make
 

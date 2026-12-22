@@ -45,7 +45,7 @@ geom 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/geom
 gguf 0.2.5 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gguf.j fdc1592b9902c048cd365c2d8e78f5d3442f2ab5c2b643026743a3dfcdef9a90
 glapp 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/glapp.j 25ced75ecddfb051a86009197b4b718067835ba6679b07bb9a684372fcd86556
 glcanvas 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/glcanvas.j f210b2c93aa952104464e9937a8ab90933cf08caeca5481cc6aa381f0b15b49c
-glob 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/glob.j 77d357306afbc3c526f908e6616e6297d68c536758b0823a1bc8a45b700e0ea1
+glob 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/glob.j fbc2946841e222a95a964f4184aa705041a90b9dae756460ee45448ccf006847
 gpu 0.2.7 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/gpu.j 4aa5c866a22c84031ea67c149f1f4f14a85e91dbdff0fb2412749bc61510bb65
 graph 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/graph.j 07557438b27bdb1490debff7f603b3ed7d9e5952f0000bd540d743d5a7078dbf
 heap 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jcmp-libs/main/libs/heap.j ca01f11b5ebb210cf4de3390ff87bf3e389ced71601100309767408970e4a9fc
