@@ -1,4 +1,4 @@
-// draw2d 0.1.1 -- more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines.
+// draw2d 0.1.2 -- more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines.
 //   #import <canvas2d>  #import <draw2d>        (license: MPL-2.0)
 //   draw_ellipse(c, cx, cy, rx, ry, colour);            draw_rrect(c, x, y, w, h, radius, colour);        draw_ring(c, cx, cy, r_in, r_out, colour);
 //   draw_arc(c, cx, cy, r, from_rad, to_rad, width, colour);   draw_bezier(c, x0, y0, x1, y1, x2, y2, x3, y3, width, colour);
@@ -134,24 +134,24 @@ void draw_bezier(Canvas2d^ c, double x0, double y0, double x1, double y1, double
     }
 }
 
-// a filled convex polygon: the points (xs[i], ys[i]) go round the shape. An opaque colour: each triangle is turned a little over the next one (no seam)
+// a filled convex polygon: the points (xs[i], ys[i]) go round the shape. A fan of triangles from the first point. An opaque colour: the smooth edge of two triangles
+// that meet on a diagonal would leave a faint seam, so each diagonal is covered by a thin line of the same colour (shortened at both ends so that it stays inside the shape)
 void draw_polygon(Canvas2d^ c, double^ xs, double^ ys, i64 n, i64 argb) {
-    double sign = 1.0;
-    double cross = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (ys[1] - ys[0]) * (xs[2] - xs[0]);
-    if cross < 0.0 { sign = -1.0; }
-    bool opaque = ((argb >> 24) & 255) == 255;
     for i in 1..n - 1 {
-        double qx = xs[i + 1];
-        double qy = ys[i + 1];
-        if opaque && i < n - 2 {
-            double vx = qx - xs[0];
-            double vy = qy - ys[0];
-            double len = Math::sqrt(vx * vx + vy * vy) + 1.0;
-            double e = sign * 1.2 / len;
-            qx = xs[0] + vx * Math::cos(e) - vy * Math::sin(e);
-            qy = ys[0] + vx * Math::sin(e) + vy * Math::cos(e);
+        c^.tri(xs[0], ys[0], xs[i], ys[i], xs[i + 1], ys[i + 1], argb);
+    }
+    if ((argb >> 24) & 255) != 255 { return; }
+    double hw = 0.8;
+    double cut = hw + 0.5;                                      // the smooth edge of a line reaches half a dot beyond its round end
+    for i in 2..n - 1 {
+        double dx = xs[i] - xs[0];
+        double dy = ys[i] - ys[0];
+        double len = Math::sqrt(dx * dx + dy * dy);
+        if len > 2.0 * cut + 1.0 {
+            double ux = dx / len;
+            double uy = dy / len;
+            c^.line(xs[0] + ux * cut, ys[0] + uy * cut, xs[i] - ux * cut, ys[i] - uy * cut, 2.0 * hw, argb);
         }
-        c^.tri(xs[0], ys[0], xs[i], ys[i], qx, qy, argb);
     }
 }
 
@@ -163,7 +163,9 @@ void draw_gradient_h(Canvas2d^ c, double x, double y, double w, double h, i64 fr
     double sw = w / (double)n;
     for i in 0..n {
         double t = ((double)i + 0.5) / (double)n;
-        c^.rect(x + sw * (double)i, y, sw + 0.5, h, draw_mix(from, to, t));
+        double wd = sw + 0.5;
+        if i == n - 1 { wd = sw; }                              // the last strip stops at the box (no overlap to hide)
+        c^.rect(x + sw * (double)i, y, wd, h, draw_mix(from, to, t));
     }
 }
 
@@ -175,7 +177,9 @@ void draw_gradient_v(Canvas2d^ c, double x, double y, double w, double h, i64 fr
     double sh = h / (double)n;
     for i in 0..n {
         double t = ((double)i + 0.5) / (double)n;
-        c^.rect(x, y + sh * (double)i, w, sh + 0.5, draw_mix(from, to, t));
+        double ht = sh + 0.5;
+        if i == n - 1 { ht = sh; }
+        c^.rect(x, y + sh * (double)i, w, ht, draw_mix(from, to, t));
     }
 }
 

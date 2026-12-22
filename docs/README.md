@@ -35,7 +35,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<dialog>`](dialog.md) | 0.1.1 | conversations with choices, written in a plain text file |
 | [`<digest>`](digest.md) | 0.1.0 | MD5 and SHA-1 (old hashes: for file checks, ETags, git object names, the WebSocket handshake; NOT for passwords or secrets) |
 | [`<discord>`](discord.md) | 0.2.5 | a bot of Discord in Jex: REST (send, read messages by asking) and the live Gateway (events as they happen) |
-| [`<draw2d>`](draw2d.md) | 0.1.1 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
+| [`<draw2d>`](draw2d.md) | 0.1.2 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
 | [`<drive>`](drive.md) | 0.1.1 | the drives of Chemora OS (design 44): the letter before the colon, `h:/docs`, `0:/Download`, `:/x` (home), `r:/` |
 | [`<ease>`](ease.md) | 0.1.1 | easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...) |
 | [`<example>`](example.md) | 1.2.0 | a tiny library that shows the format of a library for jex (this file is the whole library) |

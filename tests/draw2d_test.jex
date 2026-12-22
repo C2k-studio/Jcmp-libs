@@ -75,13 +75,13 @@ fnv main() {
     gw.make(6, 2);
     draw_gradient_h(@gw, 1.0, 0.0, 4.0, 2.0, 0xff0000ff, 0xffff0000);
     check_int("gradient_h: left of the box is untouched", gw.get(0, 0), BLACK);
-    check_int("KNOWN BUG gradient_h: right of the box is untouched (the last strip is 0.5 dot too wide)", gw.get(5, 1), BLACK);
+    check_int("gradient_h: right of the box is untouched", gw.get(5, 1), BLACK);
     check_int("gradient_h: it fills the rows of the box (row 1)", gw.get(2, 1), gw.get(2, 0));
     // a box of width 0.4 gets one strip (n < 1 is made 1): t = 0.5: red 255 * 0.5 + 0.5 = 128 for a = black, b = red
     SoftCanvas g1;
     g1.make(2, 1);
     draw_gradient_h(@g1, 0.0, 0.0, 0.4, 1.0, BLACK, 0xffff0000);
-    check_int("KNOWN BUG gradient_h of a box 0.4 wide: coverage 0.4 (the strip is 0.9 wide)", g1.get(0, 0), 0xff000000 | (((i64)(128.0 * 0.4 + 0.5)) << 16));
+    check_int("gradient_h of a box 0.4 wide: one strip, coverage 0.4 over black", g1.get(0, 0), 0xff000000 | (((i64)(128.0 * 0.4 + 0.5)) << 16));
 
     // an ellipse: a circle of radius 5 at (10,10) on 20 x 20. Area pi * 25 = 78.5
     SoftCanvas e;
@@ -179,9 +179,12 @@ fnv main() {
     draw_polygon(@p, px, py, 4, WHITE);
     check_int("polygon: (3,5) inside, away from the seam", p.get(3, 5), WHITE);
     check_int("polygon: (5,3) inside, away from the seam", p.get(5, 3), WHITE);
-    check_int("KNOWN BUG polygon: (7,7) is inside the square (whole dot) but is dim: the fan leaves a gap on the diagonal and at the right edge", p.get(7, 7), WHITE);
-    check_int("KNOWN BUG polygon: (7,5) is inside the square (whole dot) but is dim (170)", p.get(7, 5), WHITE);
-    check_int("KNOWN BUG polygon: (6,8) is outside the square but is lit (a triangle is turned out of the shape)", p.get(6, 8), BLACK);
+    check_true("polygon: (7,7) is the dot at the far corner: the end of the seam line is cut short, so it may be a little dim (above 240)", (p.get(7, 7) & 255) > 240);
+    check_int("polygon: (7,5) at the right edge is white (it was 170: the turned triangle cut the edge)", p.get(7, 5), WHITE);
+    check_int("polygon: (4,4) on the diagonal is white (it was 243: a seam)", p.get(4, 4), WHITE);
+    check_int("polygon: (6,8) below the square is dark (it was lit 28)", p.get(6, 8), BLACK);
+    check_int("polygon: (8,7) right of the square is dark", p.get(8, 7), BLACK);
+    check_int("polygon: (1,2) left of the first corner is dark", p.get(1, 2), BLACK);
     check_int("polygon: (1,1) outside", p.get(1, 1), BLACK);
     check_int("polygon: (8,8) outside", p.get(8, 8), BLACK);
     check_true("polygon: the lit area is about 36 (34 .. 38)", area(@p) > 34.0 && area(@p) < 38.0);

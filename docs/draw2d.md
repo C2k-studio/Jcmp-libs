@@ -1,6 +1,6 @@
 # `<draw2d>` — more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines
 
-Version 0.1.1 · source: [`libs/draw2d.j`](../libs/draw2d.j) · license MPL-2.0
+Version 0.1.2 · source: [`libs/draw2d.j`](../libs/draw2d.j) · license MPL-2.0
 
 ## Install and use
 
@@ -24,7 +24,7 @@ It uses: [`<canvas2d>`](canvas2d.md) (installed with the same command above).
 ## About (the header of the library)
 
 ```
-draw2d 0.1.1 -- more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines.
+draw2d 0.1.2 -- more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines.
 #import <canvas2d>  #import <draw2d>        (license: MPL-2.0)
 draw_ellipse(c, cx, cy, rx, ry, colour);            draw_rrect(c, x, y, w, h, radius, colour);        draw_ring(c, cx, cy, r_in, r_out, colour);
 draw_arc(c, cx, cy, r, from_rad, to_rad, width, colour);   draw_bezier(c, x0, y0, x1, y1, x2, y2, x3, y3, width, colour);
