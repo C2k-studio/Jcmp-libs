@@ -1,0 +1,12 @@
+// an error that tells where it happened, and the wait before each new try
+#import <stdlib>
+#import <errctx>
+
+fnv main() {
+    Error inner = Error::make(ErrorKind::NotFound, "cannot open settings.ini");
+    Error a = Errctx::wrap(@inner, "reading the settings");
+    Error b = Errctx::wrap(@a, "starting");
+    jout << b.message << "\n";
+    jout << "depth " << Errctx::depth(@b) << ", root: " << Errctx::root(@b) << ", kind " << Errctx::kind_name(b.kind) << "\n";
+    for t in 0..5 { jout << "try " << t << " waits " << Errctx::backoff_ms(t, 100, 500) << " ms\n"; }
+}

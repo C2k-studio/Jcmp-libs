@@ -1,0 +1,80 @@
+// the cases of errctx. Expected values by hand: the text of a wrapped error is "context: message", the kind stays, the chain is the parts between ": ", the depth counts them, Result::Ok passes through,
+// Errors keeps the messages in the order added and says "N errors: a; b", and the backoff doubles from the base to the cap (0 at the first try).
+#import <stdlib>
+#import <errctx>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+Result<i64, Error> fails() { return Result<i64, Error>::Err(Error::make(ErrorKind::NotFound, "no such file")); }
+Result<i64, Error> works() { return Result<i64, Error>::Ok(7); }
+
+fnv main() {
+    Error inner = Error::make(ErrorKind::NotFound, "cannot open settings.ini");
+    Error a = Errctx::wrap(@inner, "reading the settings");
+    check_text("wrap", a.message, "reading the settings: cannot open settings.ini");
+    check_true("the kind stays", a.kind == ErrorKind::NotFound);
+    Error b = Errctx::wrap(@a, "starting");
+    check_text("wrap twice", b.message, "starting: reading the settings: cannot open settings.ini");
+    check_int("depth 1 of the inner", Errctx::depth(@inner), 1);
+    check_int("depth 3", Errctx::depth(@b), 3);
+    String[] parts = Errctx::chain(@b);
+    check_text("chain part 0", parts[0], "starting");
+    check_text("chain part 1", parts[1], "reading the settings");
+    check_text("chain part 2", parts[2], "cannot open settings.ini");
+    parts.free();
+    check_text("root", Errctx::root(@b), "cannot open settings.ini");
+    check_text("root of a plain error is itself", Errctx::root(@inner), "cannot open settings.ini");
+    check_text("kind_name NotFound", Errctx::kind_name(ErrorKind::NotFound), "NotFound");
+    check_text("kind_name Denied", Errctx::kind_name(ErrorKind::Denied), "Denied");
+    check_text("kind_name Invalid", Errctx::kind_name(ErrorKind::Invalid), "Invalid");
+    check_text("kind_name Parse", Errctx::kind_name(ErrorKind::Parse), "Parse");
+    check_text("kind_name Io", Errctx::kind_name(ErrorKind::Io), "Io");
+    check_text("kind_name Other", Errctx::kind_name(ErrorKind::Other), "Other");
+    check_true("is_kind yes", Errctx::is_kind(@b, ErrorKind::NotFound));
+    check_true("is_kind no", !Errctx::is_kind(@b, ErrorKind::Parse));
+    Result<i64, Error> r1 = Errctx::context(fails(), "loading the world");
+    check_true("an Err stays an Err", r1.is_err());
+    String m1 = "";
+    switch r1 { Result::Ok(v): { m1 = "ok"; } Result::Err(e): { m1 = e.message; } }
+    check_text("and gets the context", m1, "loading the world: no such file");
+    Result<i64, Error> r2 = Errctx::context(works(), "loading the world");
+    check_true("an Ok passes through", r2.is_ok());
+    check_int("with its value", r2.take(), 7);
+    Result<String, Error> t1 = Errctx::context_text(Result<String, Error>::Err(Error::make(ErrorKind::Io, "disk")), "saving");
+    String m2 = "";
+    switch t1 { Result::Ok(v): { m2 = "ok"; } Result::Err(e): { m2 = e.message; } }
+    check_text("context_text", m2, "saving: disk");
+    // several errors
+    Errors all = Errors::make();
+    check_int("none yet", all.count(), 0);
+    check_text("the summary of none is empty", all.summary(), "");
+    check_true("no result error", all.result().is_ok());
+    all.add(Error::make(ErrorKind::Parse, "line 3 is bad"));
+    check_text("the summary of one is the message", all.summary(), "line 3 is bad");
+    all.add(Error::make(ErrorKind::Io, "disk full"));
+    all.add(Error::make(ErrorKind::Other, "third"));
+    check_int("three", all.count(), 3);
+    check_text("the summary of three", all.summary(), "3 errors: line 3 is bad; disk full; third");
+    check_true("any", all.any());
+    Result<i64, Error> res = all.result();
+    check_true("result is an Err", res.is_err());
+    bool kind_ok = false;
+    switch res { Result::Ok(v): { } Result::Err(e): { kind_ok = e.kind == ErrorKind::Parse; } }
+    check_true("with the kind of the first", kind_ok);
+    all.free();
+    all.free();
+    check_true("free twice is harmless", true);
+    // backoff
+    check_int("first try waits 0", Errctx::backoff_ms(0, 100, 5000), 0);
+    check_int("second try 100", Errctx::backoff_ms(1, 100, 5000), 100);
+    check_int("third 200", Errctx::backoff_ms(2, 100, 5000), 200);
+    check_int("fourth 400", Errctx::backoff_ms(3, 100, 5000), 400);
+    check_int("seventh 3200", Errctx::backoff_ms(6, 100, 5000), 3200);
+    check_int("eighth is cut at the cap 5000", Errctx::backoff_ms(7, 100, 5000), 5000);
+    check_int("the 100th stays at the cap (no overflow)", Errctx::backoff_ms(100, 100, 5000), 5000);
+    check_int("negative attempt is 0", Errctx::backoff_ms(0 - 3, 100, 5000), 0);
+    check_int("a base over the cap is cut", Errctx::backoff_ms(1, 9000, 5000), 5000);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
