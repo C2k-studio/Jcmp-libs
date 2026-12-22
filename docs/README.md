@@ -104,7 +104,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<utf8>`](utf8.md) | 0.2.2 | text as characters, not bytes: count, read, cut, change case, and how many columns a text takes on a screen |
 | [`<uuid>`](uuid.md) | 0.1.1 | random identifiers (version 4) for saved things that must not clash |
 | [`<viz>`](viz.md) | 0.1.2 | charts of the terminal as PURE functions (they return text; nothing is written here) |
-| [`<vulkan>`](vulkan.md) | 0.3.4 | Vulkan on the real driver (first step) |
+| [`<vulkan>`](vulkan.md) | 0.3.5 | Vulkan on the real driver (first step) |
 | [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.0 | a WebSocket client (RFC 6455) over ws and wss |

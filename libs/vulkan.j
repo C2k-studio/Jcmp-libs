@@ -1,4 +1,4 @@
-// vulkan 0.3.4 -- the first step of Vulkan from Jex, on the real driver (no app needed).   #import <vulkan>   (needs  jexcmp -dyn  and the library native)
+// vulkan 0.3.5 -- the first step of Vulkan from Jex, on the real driver (no app needed).   #import <vulkan>   (needs  jexcmp -dyn  and the library native)
 //   Vk vk = Vk::open();                              // makes an instance and looks at the first graphics chip
 //   if !vk.ok { jout << vk.log << "\n"; return; }
 //   jout << vk.device_name << " " << vk.api_text() << " memory " << vk.memory_mb << " MB compute " << vk.has_compute << "\n";
@@ -15,6 +15,9 @@ String vk_result_text(i64 rc) {
     if rc == 0 { return "VK_SUCCESS"; }
     if rc == 1 { return "VK_NOT_READY"; }
     if rc == 2 { return "VK_TIMEOUT"; }
+    if rc == 3 { return "VK_EVENT_SET"; }
+    if rc == 4 { return "VK_EVENT_RESET"; }
+    if rc == 5 { return "VK_INCOMPLETE"; }
     if rc == -1 { return "VK_ERROR_OUT_OF_HOST_MEMORY"; }
     if rc == -2 { return "VK_ERROR_OUT_OF_DEVICE_MEMORY"; }
     if rc == -3 { return "VK_ERROR_INITIALIZATION_FAILED"; }
@@ -26,6 +29,8 @@ String vk_result_text(i64 rc) {
     if rc == -9 { return "VK_ERROR_INCOMPATIBLE_DRIVER"; }
     if rc == -10 { return "VK_ERROR_TOO_MANY_OBJECTS"; }
     if rc == -11 { return "VK_ERROR_FORMAT_NOT_SUPPORTED"; }
+    if rc == -12 { return "VK_ERROR_FRAGMENTED_POOL"; }
+    if rc == -13 { return "VK_ERROR_UNKNOWN"; }
     return "VkResult " + stg(rc);
 }
 

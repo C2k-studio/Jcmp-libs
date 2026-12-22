@@ -1,0 +1,38 @@
+// the cases of vulkan that need no driver: the names of the result codes (vk_result_text, Vk::result_text). Expected values come from the Vulkan specification (the enumeration
+// VkResult: VK_SUCCESS 0, VK_NOT_READY 1, VK_TIMEOUT 2, VK_EVENT_SET 3, VK_EVENT_RESET 4, VK_INCOMPLETE 5, VK_ERROR_OUT_OF_HOST_MEMORY -1 ... VK_ERROR_FORMAT_NOT_SUPPORTED -11,
+// VK_ERROR_FRAGMENTED_POOL -12, VK_ERROR_UNKNOWN -13). A code that has no name here is written as "VkResult N". The device parts (Vk::open, make_device, make_compute, buffers, vector_add)
+// need a driver and a screen-less GPU: "not testable here" (they are run by examples/vulkan*.jex on the phone).
+#import <stdlib>
+#import <vulkan>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    check_text("0", vk_result_text(0), "VK_SUCCESS");
+    check_text("1", vk_result_text(1), "VK_NOT_READY");
+    check_text("2", vk_result_text(2), "VK_TIMEOUT");
+    check_text("3", vk_result_text(3), "VK_EVENT_SET");
+    check_text("4", vk_result_text(4), "VK_EVENT_RESET");
+    check_text("5", vk_result_text(5), "VK_INCOMPLETE");
+    check_text("-1", vk_result_text(0 - 1), "VK_ERROR_OUT_OF_HOST_MEMORY");
+    check_text("-2", vk_result_text(0 - 2), "VK_ERROR_OUT_OF_DEVICE_MEMORY");
+    check_text("-3", vk_result_text(0 - 3), "VK_ERROR_INITIALIZATION_FAILED");
+    check_text("-4", vk_result_text(0 - 4), "VK_ERROR_DEVICE_LOST");
+    check_text("-5", vk_result_text(0 - 5), "VK_ERROR_MEMORY_MAP_FAILED");
+    check_text("-6", vk_result_text(0 - 6), "VK_ERROR_LAYER_NOT_PRESENT");
+    check_text("-7", vk_result_text(0 - 7), "VK_ERROR_EXTENSION_NOT_PRESENT");
+    check_text("-8", vk_result_text(0 - 8), "VK_ERROR_FEATURE_NOT_PRESENT");
+    check_text("-9", vk_result_text(0 - 9), "VK_ERROR_INCOMPATIBLE_DRIVER");
+    check_text("-10", vk_result_text(0 - 10), "VK_ERROR_TOO_MANY_OBJECTS");
+    check_text("-11", vk_result_text(0 - 11), "VK_ERROR_FORMAT_NOT_SUPPORTED");
+    check_text("-12", vk_result_text(0 - 12), "VK_ERROR_FRAGMENTED_POOL");
+    check_text("-13", vk_result_text(0 - 13), "VK_ERROR_UNKNOWN");
+    check_text("a code that is not in the table", vk_result_text(77), "VkResult 77");
+    check_text("a negative code that is not in the table", vk_result_text(0 - 1000001), "VkResult -1000001");
+    check_text("Vk::result_text is the same function", Vk::result_text(0 - 4), "VK_ERROR_DEVICE_LOST");
+    check_text("and for the success", Vk::result_text(0), "VK_SUCCESS");
+
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
