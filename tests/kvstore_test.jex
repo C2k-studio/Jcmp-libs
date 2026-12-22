@@ -178,7 +178,7 @@ fnv many(String path) {
 }
 
 fnv main() {
-    String dir = "/tmp/kvstore_test_" + stg(Time::mono_ns());
+    String dir = Env::get("TMPDIR").or("/tmp") + "/kvstore_test_" + stg(Time::mono_ns());
     Result<i64, Error> made = Dir::make(dir);
     if made.is_err() { jout << "FAIL cannot make the temp folder\n"; return; }
     String a = dir + "/a.kv";
