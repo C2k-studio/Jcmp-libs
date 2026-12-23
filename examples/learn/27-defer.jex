@@ -1,0 +1,11 @@
+int work(int n) {
+    defer jout << "leaving, n = " << n << "\n";
+    n += 1;
+    if n > 5 { return n * 10; }
+    return n;
+}
+
+void main() {
+    jout << work(2) << "\n";
+    jout << work(7) << "\n";
+}

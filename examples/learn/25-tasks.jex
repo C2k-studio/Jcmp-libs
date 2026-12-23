@@ -1,0 +1,11 @@
+#import <stdlib>
+
+async int fetch(int x) { return x + 100; }
+
+void main() {
+    Task<int> a = spawn fetch(1);
+    Task<int> b = spawn fetch(2);
+    jout << await a << " " << await b << "\n";
+    int r = await spawn fetch(5);
+    jout << r << "\n";
+}

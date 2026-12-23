@@ -1,0 +1,20 @@
+#import <stdlib>
+
+Option<int> index_of(int[] a, int want) {
+    for i in 0..a.len {
+        if a[i] == want { return Option<int>::Some(i); }
+    }
+    return Option<int>::None;
+}
+
+void main() {
+    int[] a = arr(4);
+    a.push(5);
+    a.push(8);
+    a.push(13);
+    Option<int> found = index_of(a, 8);
+    Option<int> missing = index_of(a, 99);
+    jout << found.is_some() << " " << found.unwrap() << "\n";
+    jout << missing.is_none() << " " << missing.or(0 - 1) << "\n";
+    a.free();
+}

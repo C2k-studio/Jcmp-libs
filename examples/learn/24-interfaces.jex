@@ -1,0 +1,32 @@
+itf Shape {
+    double area(self);
+    fnv grow(self, double k);
+}
+
+struct Sq impl Shape {
+    double s;
+    fnv init(self) { }
+    double area(self) { return self.s * self.s; }
+    fnv grow(self, double k) { self.s = self.s * k; }
+}
+
+struct Rect impl Shape {
+    double w;
+    double h;
+    fnv init(self) { }
+    double area(self) { return self.w * self.h; }
+    fnv grow(self, double k) { self.w = self.w * k; self.h = self.h * k; }
+}
+
+double twice(Shape^ a) { a^.grow(2.0); return a^.area(); }
+
+void main() {
+    Sq q;
+    q.init();
+    q.s = 3.0;
+    Rect r;
+    r.init();
+    r.w = 2.0;
+    r.h = 5.0;
+    jout << twice(@q) << " " << twice(@r) << "\n";
+}

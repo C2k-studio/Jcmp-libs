@@ -1,0 +1,15 @@
+#import <stdlib>
+
+void main() {
+    chan<int> jobs(2);
+    jobs.send(7).wait();
+    jobs.send(8).wait();
+    jobs.close();
+    int sum = 0;
+    while true {
+        Option<int> v = await jobs.recv();
+        if v.is_none() { break; }
+        sum += v.unwrap();
+    }
+    jout << sum << "\n";
+}

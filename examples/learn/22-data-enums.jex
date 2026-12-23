@@ -1,0 +1,26 @@
+enum class Shape { Circle(int r), Rect(int w, int h), Empty;
+    int corners(self) {
+        switch self^ {
+            Shape::Circle(r):  return 0;
+            Shape::Rect(w, h): return 4;
+            Shape::Empty:      return 0;
+        }
+        return 0;
+    }
+};
+
+int area_of_box(Shape s) {
+    switch s {
+        Shape::Rect(w, h): return w * h;
+        _:                 return 0;
+    }
+    return 0;
+}
+
+void main() {
+    Shape a = Shape::Rect(2, 3);
+    Shape b = Shape::Circle(5);
+    Shape c = Shape::Empty;
+    jout << area_of_box(a) << " " << area_of_box(b) << " " << area_of_box(c) << "\n";
+    jout << a.corners() << " " << b.corners() << " " << c.corners() << "\n";
+}

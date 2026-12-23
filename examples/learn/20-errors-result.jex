@@ -1,0 +1,25 @@
+#import <stdlib>
+
+Result<int, Error> parse(String s) {
+    if s.len == 0 { return Result<int, Error>::Err(Error::make(ErrorKind::Invalid, "empty text")); }
+    return Result<int, Error>::Ok(s.to_int());
+}
+
+Result<int, Error> add(String a, String b) {
+    int x = parse(a)?;
+    int y = parse(b)?;
+    return Result<int, Error>::Ok(x + y);
+}
+
+void show(Result<int, Error> r) {
+    switch r {
+        Result::Ok(v): { jout << "ok " << v << "\n"; }
+        Result::Err(e): { jout << "error: " << e.message << "\n"; }
+    }
+}
+
+void main() {
+    show(add("20", "22"));
+    show(add("20", ""));
+    show(add("", "22"));
+}

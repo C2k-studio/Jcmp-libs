@@ -1,11 +1,24 @@
 # A kernel: where is the hardware?
 
-For: someone new to the language. Assumes: lesson 12.
+For: someone new to the language. Subject: OS kernel. Assumes: lesson 12.
 Next: [14-data-formats](14-data-formats.md)
+
+## Teach
+
+1. Save the program of the Show part as a `.jex` file and compile it with `jexcmp`.
+2. Read the Read part line by line and match it with the code.
+3. Work out the output by hand before you run it, then compare with the output shown.
+4. Do the exercise below.
+
+**Exercise:** Add a second `reg` entry (another 16 bytes) to the uart and read it with `d.reg_addr(uart_node, 1, 2, 2)`.
+
+## Read
 
 A boot loader hands the kernel a device tree: a blob of bytes that says where the memory is and which devices there are. `<fdt>` reads it. This program builds a tiny blob by hand (the header, an empty reservation list, a structure block of nodes and properties, and a strings block, all in big endian as the specification says), then asks: where is the memory, and where is the serial port and which driver does it need? `reg` holds an address and a size in as many 4-byte cells as the parent says (`#address-cells` and `#size-cells`, here 2 and 2).
 
 Check by hand: the root has two children, so 3 nodes. The memory `reg` is the cells `0, 0x80000000, 0, 0x8000000`: address `0x80000000` = 2147483648, size `0x8000000` = 134217728 (128 MB). The uart is at `0x10000000` = 268435456 with size `0x100` = 256, and its `compatible` is `ns16550a`.
+
+## Show
 
 ```jex
 #import <stdlib>
@@ -72,5 +85,3 @@ Run it: `jexcmp 13-kernel-hardware.jex -o prog && ./prog` (a library lesson also
 memory at 2147483648 size 134217728
 uart at 268435456 size 256 ns16550a true
 ```
-
-**Try:** Add a second `reg` entry (another 16 bytes) to the uart and read it with `d.reg_addr(uart_node, 1, 2, 2)`.

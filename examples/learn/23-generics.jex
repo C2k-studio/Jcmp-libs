@@ -1,0 +1,9 @@
+T largest<T>(T a, T b) { if a > b { return a; } return b; }
+struct Pair<A, B> { A first; B second; }
+
+void main() {
+    jout << largest(3, 9) << " " << largest<int>(12, 4) << " " << largest(2.5, 1.5) << "\n";
+    Pair<int, double> p = {1, 2.5};
+    p.first = p.first + 10;
+    jout << p.first << " " << p.second << "\n";
+}

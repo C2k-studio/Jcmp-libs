@@ -14,6 +14,7 @@ for f in sorted(os.listdir(os.path.join(root, "docs", "learn"))):
     if re.match(r"\d\d-.*\.th\.md$", f):
         th = open(os.path.join(root, "docs", "learn", f)).read(); en = open(os.path.join(root, "docs", "learn", f[:-6] + ".md")).read()
         pat = (r"```jex\n(.*?)\n```", r"```text\n(.*?)\n```")
+        check(f + " has the three parts", re.search(r"## Teach .*## Read .*## Show ", th, re.S) is not None)
         for q in pat: check(f + ": the same block as the English lesson", re.search(q, th, re.S) and re.search(q, en, re.S) and re.search(q, th, re.S).group(1) == re.search(q, en, re.S).group(1))
         continue
     if not re.match(r"\d\d-[^.]*\.md$", f): continue
@@ -29,5 +30,6 @@ for f in sorted(os.listdir(os.path.join(root, "docs", "learn"))):
     got = subprocess.run([exe], capture_output=True, text=True, timeout=60).stdout.rstrip("\n")
     check(slug + " prints the block", got == out.group(1), (got, out.group(1)))
     check(slug + " has a Next line or is the last", "Next:" in md)
+    check(slug + " has the three parts Teach, Read, Show in this order", re.search(r"## Teach\n.*## Read\n.*## Show\n", md, re.S) is not None)
 subprocess.run(["rm", "-r", tmp])
 print("PASS %d/%d" % (n - bad, n) if not bad else "FAILED %d of %d" % (bad, n)); sys.exit(1 if bad else 0)

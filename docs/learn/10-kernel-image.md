@@ -1,11 +1,24 @@
 # A kernel: reading the image to load
 
-For: someone new to the language. Assumes: lesson 9.
+For: someone new to the language. Subject: OS kernel. Assumes: lesson 9.
 Next: [11-kernel-counters](11-kernel-counters.md)
+
+## Teach
+
+1. Save the program of the Show part as a `.jex` file and compile it with `jexcmp`.
+2. Read the Read part line by line and match it with the code.
+3. Work out the output by hand before you run it, then compare with the output shown.
+4. Do the exercise below.
+
+**Exercise:** Change the flags to 6 (read + write) and the entry point; which line changes?
+
+## Read
 
 To start a program (or itself) a loader reads an ELF image: the header says the machine and the entry point, the program headers say what to copy where (`ph_vaddr`, `ph_filesz` bytes from the file, `ph_memsz` in memory; the rest of memsz is zeroed). The program builds a tiny image by hand (64 + 56 bytes, little endian, written with a helper `le`) and reads it with `<elf>`.
 
 Check by hand: machine 183 is AArch64; `0x90` is 144 bytes in the file and `0x2000` is 8192 in memory; the load ends at `0x400000 + 0x2000 = 0x402000`; flags 5 means read (4) + execute (1).
+
+## Show
 
 ```jex
 #import <stdlib>
@@ -39,5 +52,3 @@ AArch64 64-bit entry 0x400080
 load 0x400000 filesz 144 memsz 8192 flags 5
 ends at 0x402000
 ```
-
-**Try:** Change the flags to 6 (read + write) and the entry point; which line changes?

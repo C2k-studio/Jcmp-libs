@@ -1,25 +1,66 @@
 # Learn
 
-Lessons from zero to the first real programs, in the order of reading (the lesson numbers give the order; this table is the only page in alphabetical order). Every program in a lesson is a file of `examples/learn/` and is compiled and run by `tests/learn_test.py`, which compares the output with the block shown.
+Lessons from zero to real programs. **Every lesson has three parts** (the wish of the owner): **Teach** (steps and an exercise, to do with your hands), **Read** (the ideas and the why, to read like a page of a book) and **Show** (a program whose output is shown and explained). The lessons are listed here by subject, in the order of reading inside a subject; each has a Thai page (`.th.md`) with the same program and output. Every program is a file of `examples/learn/`, compiled and run by `tests/learn_test.py`, which compares the output with the block shown.
 
-| page | what it teaches | for |
-|---|---|---|
-| [01-first-program](01-first-program.md) · [ไทย](01-first-program.th.md) | Your first program | first steps |
-| [02-values-and-text](02-values-and-text.md) · [ไทย](02-values-and-text.th.md) | Numbers and text | first steps |
-| [03-decisions-and-loops](03-decisions-and-loops.md) · [ไทย](03-decisions-and-loops.th.md) | Decisions and loops | first steps |
-| [04-arrays-and-structs](04-arrays-and-structs.md) · [ไทย](04-arrays-and-structs.th.md) | Arrays, structs and enums | first steps |
-| [05-functions-and-memory](05-functions-and-memory.md) · [ไทย](05-functions-and-memory.th.md) | Functions, pointers and memory | first steps |
-| [06-using-libraries](06-using-libraries.md) · [ไทย](06-using-libraries.th.md) | Using a library | libraries |
-| [07-a-small-tool](07-a-small-tool.md) · [ไทย](07-a-small-tool.th.md) | A small tool | libraries |
-| [08-kernel-frames](08-kernel-frames.md) · [ไทย](08-kernel-frames.th.md) | A kernel: the frames of memory | writing a kernel |
-| [09-kernel-objects](09-kernel-objects.md) · [ไทย](09-kernel-objects.th.md) | A kernel: objects of one size | writing a kernel |
-| [10-kernel-image](10-kernel-image.md) · [ไทย](10-kernel-image.th.md) | A kernel: reading the image to load | writing a kernel |
-| [11-kernel-counters](11-kernel-counters.md) · [ไทย](11-kernel-counters.th.md) | A kernel: counters that two CPUs share | writing a kernel |
-| [12-kernel-locks](12-kernel-locks.md) · [ไทย](12-kernel-locks.th.md) | A kernel: a lock and a one-time setup | writing a kernel |
-| [13-kernel-hardware](13-kernel-hardware.md) · [ไทย](13-kernel-hardware.th.md) | A kernel: where is the hardware? | writing a kernel |
-| [14-data-formats](14-data-formats.md) · [ไทย](14-data-formats.th.md) | Data formats: MessagePack and CBOR | data formats |
-| [15-xml](15-xml.md) · [ไทย](15-xml.th.md) | Data formats: XML | data formats |
-| [16-mail-message](16-mail-message.md) · [ไทย](16-mail-message.th.md) | Mail: reading a message | mail |
-| [17-gui-layout](17-gui-layout.md) · [ไทย](17-gui-layout.th.md) | A window: layout and events | windows |
-| [18-cookies](18-cookies.md) · [ไทย](18-cookies.th.md) | Networking: cookies | networking |
-| [19-uploads](19-uploads.md) · [ไทย](19-uploads.th.md) | Networking: uploading a file | networking |
+## Language
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| Your first program | [Teach](01-first-program.md#teach) | [Read](01-first-program.md#read) | [Show](01-first-program.md#show) | [ไทย](01-first-program.th.md) |
+| Numbers and text | [Teach](02-values-and-text.md#teach) | [Read](02-values-and-text.md#read) | [Show](02-values-and-text.md#show) | [ไทย](02-values-and-text.th.md) |
+| Decisions and loops | [Teach](03-decisions-and-loops.md#teach) | [Read](03-decisions-and-loops.md#read) | [Show](03-decisions-and-loops.md#show) | [ไทย](03-decisions-and-loops.th.md) |
+| Arrays, structs and enums | [Teach](04-arrays-and-structs.md#teach) | [Read](04-arrays-and-structs.md#read) | [Show](04-arrays-and-structs.md#show) | [ไทย](04-arrays-and-structs.th.md) |
+| Functions, pointers and memory | [Teach](05-functions-and-memory.md#teach) | [Read](05-functions-and-memory.md#read) | [Show](05-functions-and-memory.md#show) | [ไทย](05-functions-and-memory.th.md) |
+| Errors you can handle: Result | [Teach](20-errors-result.md#teach) | [Read](20-errors-result.md#read) | [Show](20-errors-result.md#show) | [ไทย](20-errors-result.th.md) |
+| A value that may be missing: Option | [Teach](21-option.md#teach) | [Read](21-option.md#read) | [Show](21-option.md#show) | [ไทย](21-option.th.md) |
+| Enums that carry values | [Teach](22-data-enums.md#teach) | [Read](22-data-enums.md#read) | [Show](22-data-enums.md#show) | [ไทย](22-data-enums.th.md) |
+| One function for many types: generics | [Teach](23-generics.md#teach) | [Read](23-generics.md#read) | [Show](23-generics.md#show) | [ไทย](23-generics.th.md) |
+| Many shapes, one call: interfaces | [Teach](24-interfaces.md#teach) | [Read](24-interfaces.md#read) | [Show](24-interfaces.md#show) | [ไทย](24-interfaces.th.md) |
+| Things that run at the same time: spawn and await | [Teach](25-tasks.md#teach) | [Read](25-tasks.md#read) | [Show](25-tasks.md#show) | [ไทย](25-tasks.th.md) |
+| Passing values between tasks: chan | [Teach](26-channels.md#teach) | [Read](26-channels.md#read) | [Show](26-channels.md#show) | [ไทย](26-channels.th.md) |
+| Cleaning up for sure: defer | [Teach](27-defer.md#teach) | [Read](27-defer.md#read) | [Show](27-defer.md#show) | [ไทย](27-defer.th.md) |
+
+## Libraries
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| Using a library | [Teach](06-using-libraries.md#teach) | [Read](06-using-libraries.md#read) | [Show](06-using-libraries.md#show) | [ไทย](06-using-libraries.th.md) |
+| A small tool | [Teach](07-a-small-tool.md#teach) | [Read](07-a-small-tool.md#read) | [Show](07-a-small-tool.md#show) | [ไทย](07-a-small-tool.th.md) |
+
+## OS kernel
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| A kernel: the frames of memory | [Teach](08-kernel-frames.md#teach) | [Read](08-kernel-frames.md#read) | [Show](08-kernel-frames.md#show) | [ไทย](08-kernel-frames.th.md) |
+| A kernel: objects of one size | [Teach](09-kernel-objects.md#teach) | [Read](09-kernel-objects.md#read) | [Show](09-kernel-objects.md#show) | [ไทย](09-kernel-objects.th.md) |
+| A kernel: reading the image to load | [Teach](10-kernel-image.md#teach) | [Read](10-kernel-image.md#read) | [Show](10-kernel-image.md#show) | [ไทย](10-kernel-image.th.md) |
+| A kernel: counters that two CPUs share | [Teach](11-kernel-counters.md#teach) | [Read](11-kernel-counters.md#read) | [Show](11-kernel-counters.md#show) | [ไทย](11-kernel-counters.th.md) |
+| A kernel: a lock and a one-time setup | [Teach](12-kernel-locks.md#teach) | [Read](12-kernel-locks.md#read) | [Show](12-kernel-locks.md#show) | [ไทย](12-kernel-locks.th.md) |
+| A kernel: where is the hardware? | [Teach](13-kernel-hardware.md#teach) | [Read](13-kernel-hardware.md#read) | [Show](13-kernel-hardware.md#show) | [ไทย](13-kernel-hardware.th.md) |
+
+## Data formats
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| Data formats: MessagePack and CBOR | [Teach](14-data-formats.md#teach) | [Read](14-data-formats.md#read) | [Show](14-data-formats.md#show) | [ไทย](14-data-formats.th.md) |
+| Data formats: XML | [Teach](15-xml.md#teach) | [Read](15-xml.md#read) | [Show](15-xml.md#show) | [ไทย](15-xml.th.md) |
+
+## Mail
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| Mail: reading a message | [Teach](16-mail-message.md#teach) | [Read](16-mail-message.md#read) | [Show](16-mail-message.md#show) | [ไทย](16-mail-message.th.md) |
+
+## Windows (jexui)
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| A window: layout and events | [Teach](17-gui-layout.md#teach) | [Read](17-gui-layout.md#read) | [Show](17-gui-layout.md#show) | [ไทย](17-gui-layout.th.md) |
+
+## Networking
+
+| lesson | Teach | Read | Show | Thai |
+|---|---|---|---|---|
+| Networking: cookies | [Teach](18-cookies.md#teach) | [Read](18-cookies.md#read) | [Show](18-cookies.md#show) | [ไทย](18-cookies.th.md) |
+| Networking: uploading a file | [Teach](19-uploads.md#teach) | [Read](19-uploads.md#read) | [Show](19-uploads.md#show) | [ไทย](19-uploads.th.md) |
+
