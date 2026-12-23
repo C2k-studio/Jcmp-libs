@@ -1,0 +1,13 @@
+// prints the facts of Sysinfo::info, one per line as name=value (used by tests/system_test.py)
+#import <stdlib>
+#import <sysinfo>
+fnv main() {
+    SysFacts i = Sysinfo::info();
+    jout << "os=" << i.os << "\narch=" << i.arch << "\ncpus=" << i.cpus << "\nmem=" << i.mem_total_kb << "\npid=" << i.pid << "\nuid=" << i.uid << "\nhome=" << i.home << "\ncwd=" << i.cwd << "\n";
+    jout << "disk=" << i.disk_free_kb << "\n";
+    jout << "---\n" << Sysinfo::report();
+    Output o = Sysinfo::run_line("echo hi | tr a-z A-Z");
+    jout << "run=" << o.out;
+    o.free();
+    i.free();
+}

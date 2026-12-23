@@ -1,0 +1,40 @@
+// the cases of sysinfo that need no outside value: the report has a line for each fact, run_line and run give the output, the status and the error text of the program, a program that does not exist is status 127,
+// env gives the fallback, the clock moves. The numbers are compared with Python in tests/sysinfo_facts_test.py.
+#import <stdlib>
+#import <sysinfo>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    String rep = Sysinfo::report();
+    String[] keys = arr(12);
+    keys.push("os "); keys.push("arch "); keys.push("cpus "); keys.push("memory "); keys.push("disk free "); keys.push("pid "); keys.push("uid "); keys.push("home "); keys.push("cwd "); keys.push("hostname "); keys.push("kernel "); keys.push("uptime ");
+    for i in 0..keys.len { check_true("the report has a line for " + keys[i], rep.find("\n" + keys[i]) >= 0 || rep.starts_with(keys[i])); }
+    SysFacts f = Sysinfo::info();
+    check_true("os is known", f.os == "linux" || f.os == "android" || f.os == "windows");
+    check_true("pid is positive", f.pid > 0);
+    check_true("cpus is 1 or more", f.cpus >= 1);
+    f.free();
+    Output a = Sysinfo::run_line("echo out; echo err >&2; exit 3");
+    check_int("status 3", a.status, 3);
+    check_text("out", a.out, "out\n");
+    check_text("err", a.err, "err\n");
+    a.free();
+    String[] args = arr(2);
+    args.push("a b");
+    Output b = Sysinfo::run("printf", args);
+    check_text("run of one program with an argument", b.out, "a b");
+    b.free();
+    String[] none = arr(1);
+    Output c = Sysinfo::run("no-such-program-xyz", none);
+    check_int("a program that does not exist: 127", c.status, 127);
+    c.free();
+    check_text("env gives the fallback", Sysinfo::env("JEX_SURELY_NOT_SET_12345", "fb"), "fb");
+    i64 t1 = Sysinfo::now_ms();
+    Sysinfo::sleep_ms(20);
+    check_true("the clock moves by at least 15 ms", Sysinfo::now_ms() - t1 >= 15);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

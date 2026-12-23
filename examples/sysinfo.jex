@@ -1,0 +1,10 @@
+// facts about the machine, and a line run through the shell
+#import <stdlib>
+#import <sysinfo>
+
+fnv main() {
+    jout << Sysinfo::report();
+    Output o = Sysinfo::run_line("echo hello | tr a-z A-Z");
+    jout << "run_line gave: " << o.out;
+    o.free();
+}

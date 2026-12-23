@@ -115,6 +115,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<spritebatch>`](spritebatch.md) | 0.1.3 | many sprites drawn in order: a texture atlas and a batch |
 | [`<stats>`](stats.md) | 0.9.188 | numbers about a list of numbers |
 | [`<sync>`](sync.md) | 0.1.0 | locks, semaphores, condition variables and barriers for threads |
+| [`<sysinfo>`](sysinfo.md) | 0.1.0 | facts about the machine and a way to run programs |
 | [`<table>`](table.md) | 0.1.2 | print rows of text in tidy columns (for tools and for the console of a game) |
 | [`<tasks>`](tasks.md) | 0.1.3 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
 | [`<telegram>`](telegram.md) | 0.1.3 | a bot of Telegram in Jex |
