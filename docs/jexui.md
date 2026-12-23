@@ -45,6 +45,8 @@ u.draw(@canvas);
 | `mouse(action, x, y)` | 1 down, 2 move, 3 up; returns an event text or "" |
 | `key(code)` | Tab, Shift-Tab, letters, Backspace, Left, Right, Home, End, Enter, space |
 | `text(id)` `checked(id)` `focused()` `set_text` `set_progress` | read and change state |
+| `textview` `list` `tabs` (parent, id, lines or names) | lines split by `\n`, tab names by `\|`; events `select:id:i`, `tab:id:i`; `selected(id)` |
+| `set_hidden(id, bool)` | hide a widget and its room (show only the page of the chosen tab) |
 | `draw(@canvas)` | paint the whole picture |
 
 ## Mistakes that people make

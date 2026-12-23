@@ -62,7 +62,7 @@ ini 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ini
 jexcli 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexcli.j e8fcce9b5099c0d17028167b10e04d30783db15a61300fbf90c6307f882cd006
 jexgui 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexgui.j cec5e92da6a7c4154de34685d38b0685f8f5f0e070e4b725ecc88e116dd68ee4
 jextui 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jextui.j c0c943e4a5242113e5593c7c797e60f5d0a59466f310be3cb88a09babaab9459
-jexui 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexui.j a24e14da544f82208785544c88b7dfc3cf8cb86fbf3ed3ba24d937452e9bad6c
+jexui 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexui.j 666e0e838362e105fa7cd525851d495ce46484ac9a0bbf6f85053ad12f166782
 jobs 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jobs.j e638cec71eab2eac4666f4da78e81583b4f9ea46b021014626a5b00fced6e378
 jpeg 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jpeg.j 1c81d165224bb05ee65a1466a2a6c8ca762b6bd53d0d33e4548f3567722318cd
 kdf 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/kdf.j d01ffa01a7ca0313ca33d7d31adebc107df346b8cb7fe321ade0f786fc700271

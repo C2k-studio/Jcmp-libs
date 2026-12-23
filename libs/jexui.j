@@ -1,4 +1,4 @@
-// jexui 0.1.0 -- the widget toolkit (the library part: the owner named it 2026-12-23, plan: orders/simu-plans/plan-simugui.md): a tree of widgets as data, a layout of rows and columns with fixed sizes and weights, focus with a tab order, the mouse and the keys routed to the widgets, a theme, and drawing on any Canvas2d (SoftCanvas, GlCanvas, TermCanvas ...). It runs with no display: tests and pictures use a SoftCanvas.   #import <jexui>   (license: MPL-2.0)
+// jexui 0.2.0 -- the widget toolkit (the library part: the owner named it 2026-12-23, plan: orders/simu-plans/plan-simugui.md): a tree of widgets as data, a layout of rows and columns with fixed sizes and weights, focus with a tab order, the mouse and the keys routed to the widgets, a theme, and drawing on any Canvas2d (SoftCanvas, GlCanvas, TermCanvas ...). It runs with no display: tests and pictures use a SoftCanvas.   #import <jexui>   (license: MPL-2.0)
 //   using Jexui;   // the short form: then write the calls without Jexui::   (the full form Jexui::name(...) always works)
 //   Jexui u = Jexui::make();                                   // the root (node 0) is a column
 //   i64 bar = u.row(0, "bar", 4, 8);                           // a row inside node 0: id, padding, gap between its children
@@ -28,6 +28,8 @@ struct Jexui {
     i64[] pad;                 // boxes: padding and gap
     i64[] gap;
     i64[] val;                 // check: 0 / 1; textbox: the place of the cursor; progress: percent
+    i64[] hid;                 // 1: hidden (not laid out, not drawn, no input)
+    i64[] top;                 // textview / list: the first line shown
     i64[] px;                  // the place after layout()
     i64[] py;
     i64[] pw;
@@ -47,6 +49,8 @@ struct Jexui {
     static i64 TAB() { return 9; }
     static i64 ENTER() { return 13; }
     static i64 BACKSPACE() { return 127; }
+    static i64 UP() { return 1114112; }
+    static i64 DOWN() { return 1114113; }
     static i64 LEFT() { return 1114118; }
     static i64 RIGHT() { return 1114119; }
     static i64 HOME() { return 1114116; }
@@ -56,7 +60,7 @@ struct Jexui {
     static Jexui make() {
         Jexui u;
         u.kind = arr(16); u.id = arr(16); u.txt = arr(16); u.parent = arr(16); u.fw = arr(16); u.fh = arr(16); u.weight = arr(16); u.pad = arr(16); u.gap = arr(16); u.val = arr(16);
-        u.px = arr(16); u.py = arr(16); u.pw = arr(16); u.ph = arr(16);
+        u.hid = arr(16); u.top = arr(16); u.px = arr(16); u.py = arr(16); u.pw = arr(16); u.ph = arr(16);
         u.focus = 0 - 1; u.pressed = 0 - 1; u.cw = 8; u.ch = 16;
         u.c_bg = 0xFF202830; u.c_panel = 0xFF38444E; u.c_text = 0xFFE8EEF2; u.c_accent = 0xFF3C8CDC; u.c_focus = 0xFFFFC83C;
         u.made = true;
@@ -67,10 +71,10 @@ struct Jexui {
         if !self.made { return; }
         self.made = false;
         for i in 0..self.kind.len { self.kind[i].free(); self.id[i].free(); self.txt[i].free(); }
-        self.kind.free(); self.id.free(); self.txt.free(); self.parent.free(); self.fw.free(); self.fh.free(); self.weight.free(); self.pad.free(); self.gap.free(); self.val.free(); self.px.free(); self.py.free(); self.pw.free(); self.ph.free();
+        self.kind.free(); self.id.free(); self.txt.free(); self.parent.free(); self.fw.free(); self.fh.free(); self.weight.free(); self.pad.free(); self.gap.free(); self.val.free(); self.hid.free(); self.top.free(); self.px.free(); self.py.free(); self.pw.free(); self.ph.free();
     }
     i64 add(self, String kind, i64 parent, String id, String text, i64 val) {
-        self.kind.push(kind + ""); self.id.push(id + ""); self.txt.push(text + ""); self.parent.push(parent); self.fw.push(0); self.fh.push(0); self.weight.push(0); self.pad.push(0); self.gap.push(0); self.val.push(val);
+        self.kind.push(kind + ""); self.id.push(id + ""); self.txt.push(text + ""); self.parent.push(parent); self.fw.push(0); self.fh.push(0); self.weight.push(0); self.pad.push(0); self.gap.push(0); self.val.push(val); self.hid.push(0); self.top.push(0);
         self.px.push(0); self.py.push(0); self.pw.push(0); self.ph.push(0);
         i64 n = self.kind.len - 1;
         if self.focus < 0 && self.can_focus(n) { self.focus = n; }
@@ -87,7 +91,15 @@ struct Jexui {
     void set_weight(self, i64 n, i64 weight) { if n >= 0 && n < self.kind.len { self.weight[n] = weight; } }
     void set_size(self, i64 n, i64 w, i64 h) { if n >= 0 && n < self.kind.len { self.fw[n] = w; self.fh[n] = h; } }
     i64 find(self, String id) { if id.len == 0 { return 0 - 1; } for i in 0..self.id.len { if self.id[i] == id { return i; } } return 0 - 1; }
-    bool can_focus(self, i64 n) { String k = self.kind[n] + ""; return k == "button" || k == "check" || k == "textbox"; }
+    bool can_focus(self, i64 n) { String k = self.kind[n] + ""; if self.hid[n] == 1 { return false; } return k == "button" || k == "check" || k == "textbox" || k == "textview" || k == "list" || k == "tabs"; }
+    bool kid(self, i64 c, i64 n) { return self.parent[c] == n && self.hid[c] == 0; }
+    void set_hidden(self, String id, bool hidden) { i64 n = self.find(id); if n >= 0 { self.hid[n] = 0; if hidden { self.hid[n] = 1; } if hidden && self.focus == n { self.move_focus(1); } } }
+    i64 textview(self, i64 parent, String id, String text) { return self.add("textview", parent, id, text, 0); }
+    i64 list(self, i64 parent, String id, String items) { return self.add("list", parent, id, items, 0); }
+    i64 tabs(self, i64 parent, String id, String names) { return self.add("tabs", parent, id, names, 0); }
+    i64 lines(self, i64 n) { return self.txt[n].split("\n").len; }
+    i64 selected(self, String id) { i64 n = self.find(id); if n < 0 { return 0 - 1; } return self.val[n]; }
+    i64 rows_shown(self, i64 n) { i64 r = (self.ph[n] - 4) / self.ch; if r < 1 { r = 1; } return r; }
     bool is_box(self, i64 n) { String k = self.kind[n] + ""; return k == "col" || k == "row"; }
     i64 x(self, i64 n) { return self.px[n]; }
     i64 y(self, i64 n) { return self.py[n]; }
@@ -112,6 +124,8 @@ struct Jexui {
         if k == "check" { if axis == 0 { return 24 + self.text_w(self.txt[n] + ""); } return self.ch + 8; }
         if k == "textbox" { if axis == 0 { return 120; } return 24; }
         if k == "progress" { if axis == 0 { return 100; } return 12; }
+        if k == "textview" || k == "list" { if axis == 0 { return 200; } return 100; }
+        if k == "tabs" { if axis == 0 { return 200; } return 24; }
         if k == "spacer" { return 0; }
         // a box
         bool horizontal = k == "row";
@@ -119,7 +133,7 @@ struct Jexui {
         i64 cross = 0;
         i64 count = 0;
         for c in 0..self.kind.len {
-            if self.parent[c] != n { continue; }
+            if !self.kid(c, n) { continue; }
             i64 cw0 = self.natural(c, 0);
             i64 ch0 = self.natural(c, 1);
             if horizontal { main += cw0; if ch0 > cross { cross = ch0; } } else { main += ch0; if cw0 > cross { cross = cw0; } }
@@ -150,7 +164,7 @@ struct Jexui {
         i64 used = 0;
         i64 wsum = 0;
         for c in 0..self.kind.len {
-            if self.parent[c] != n { continue; }
+            if !self.kid(c, n) { continue; }
             count += 1;
             if self.weight[c] > 0 { wsum += self.weight[c]; }
             else { if horizontal { used += self.natural(c, 0); } else { used += self.natural(c, 1); } }
@@ -162,7 +176,7 @@ struct Jexui {
         i64 shared = 0;
         i64 seen_weight = 0;
         for c in 0..self.kind.len {
-            if self.parent[c] != n { continue; }
+            if !self.kid(c, n) { continue; }
             i64 size = 0;
             if self.weight[c] > 0 {
                 seen_weight += self.weight[c];
@@ -185,7 +199,7 @@ struct Jexui {
     i64 hit(self, i64 mx, i64 my) {
         i64 best = 0 - 1;
         for i in 0..self.kind.len {
-            if self.is_box(i) || self.kind[i] == "spacer" { continue; }
+            if self.is_box(i) || self.kind[i] == "spacer" || self.hid[i] == 1 { continue; }
             if mx >= self.px[i] && mx < self.px[i] + self.pw[i] && my >= self.py[i] && my < self.py[i] + self.ph[i] { best = i; }
         }
         return best;
@@ -195,6 +209,8 @@ struct Jexui {
         i64 n = self.hit(mx, my);
         if action == 1 {
             self.pressed = 0 - 1;
+            if n >= 0 && self.can_focus(n) && self.kind[n] == "list" { self.focus = n; i64 r = self.top[n] + (my - self.py[n] - 2) / self.ch; if r >= 0 && r < self.lines(n) { self.val[n] = r; return "select:" + self.id[n] + ":" + stg(r); } return ""; }
+            if n >= 0 && self.can_focus(n) && self.kind[n] == "tabs" { self.focus = n; i64 t = self.tab_at(n, mx); if t >= 0 { self.val[n] = t; return "tab:" + self.id[n] + ":" + stg(t); } return ""; }
             if n >= 0 && self.can_focus(n) { self.focus = n; self.pressed = n; if self.kind[n] == "textbox" { self.val[n] = self.cursor_at(n, mx); return "focus:" + self.id[n]; } }
             return "";
         }
@@ -207,6 +223,13 @@ struct Jexui {
             }
         }
         return "";
+    }
+    // the tab under x: each tab is its name + 16 wide, side by side
+    i64 tab_at(self, i64 n, i64 mx) {
+        String[] names = self.txt[n].split("|");
+        i64 x = self.px[n];
+        for i in 0..names.len { i64 w = self.text_w(names[i]) + 16; if mx >= x && mx < x + w { return i; } x += w; }
+        return 0 - 1;
     }
     // the place of the cursor in a text box for a click at mx
     i64 cursor_at(self, i64 n, i64 mx) {
@@ -233,6 +256,35 @@ struct Jexui {
         String kd = self.kind[f] + "";
         if kd == "button" { if k == 13 || k == 32 { return "click:" + self.id[f]; } return ""; }
         if kd == "check" { if k == 13 || k == 32 { if self.val[f] == 1 { self.val[f] = 0; } else { self.val[f] = 1; } return "check:" + self.id[f] + ":" + stg(self.val[f]); } return ""; }
+        if kd == "textview" || kd == "list" {
+            i64 total = self.lines(f);
+            i64 page = self.rows_shown(f);
+            if kd == "list" {
+                i64 sel = self.val[f];
+                if k == 1114112 && sel > 0 { sel -= 1; }
+                else if k == 1114113 && sel < total - 1 { sel += 1; }
+                else if k == 1114116 { sel = 0; }
+                else if k == 1114117 { sel = total - 1; }
+                else { return ""; }
+                self.val[f] = sel;
+                if sel < self.top[f] { self.top[f] = sel; }
+                if sel >= self.top[f] + page { self.top[f] = sel - page + 1; }
+                return "select:" + self.id[f] + ":" + stg(sel);
+            }
+            i64 t = self.top[f];
+            if k == 1114112 { t -= 1; } else if k == 1114113 { t += 1; } else if k == 1114116 { t = 0; } else if k == 1114117 { t = total; }
+            if t > total - page { t = total - page; }
+            if t < 0 { t = 0; }
+            self.top[f] = t;
+            return "";
+        }
+        if kd == "tabs" {
+            i64 cnt = self.txt[f].split("|").len;
+            i64 t = self.val[f];
+            if k == 1114118 && t > 0 { t -= 1; } else if k == 1114119 && t < cnt - 1 { t += 1; } else { return ""; }
+            self.val[f] = t;
+            return "tab:" + self.id[f] + ":" + stg(t);
+        }
         if kd == "textbox" {
             String s = self.txt[f] + "";
             i64 n = Utf8::count(s);
@@ -260,7 +312,7 @@ struct Jexui {
             double y = (double)self.py[i];
             double w = (double)self.pw[i];
             double h = (double)self.ph[i];
-            if self.is_box(i) || k == "spacer" { continue; }
+            if self.is_box(i) || k == "spacer" || self.hid[i] == 1 { continue; }
             bool focus = i == self.focus;
             if k == "label" { canvas_text(c, x, y + 1.0, self.txt[i] + "", 2.0, self.c_text); }
             if k == "button" {
@@ -278,6 +330,30 @@ struct Jexui {
                 c^.rect(x, y, w, h, self.c_panel);
                 canvas_text(c, x + 4.0, y + 4.0, self.txt[i] + "", 2.0, self.c_text);
                 if focus { c^.rect(x + 4.0 + (double)(self.val[i] * self.cw), y + 3.0, 2.0, h - 6.0, self.c_focus); }
+            }
+            if k == "textview" || k == "list" {
+                c^.rect(x, y, w, h, self.c_panel);
+                String[] ls = self.txt[i].split("\n");
+                i64 shown = self.rows_shown(i);
+                for r in 0..shown {
+                    i64 li = self.top[i] + r;
+                    if li >= ls.len { break; }
+                    double ry = y + 2.0 + (double)(r * self.ch);
+                    if k == "list" && li == self.val[i] { c^.rect(x, ry, w, (double)self.ch, self.c_accent); }
+                    canvas_text(c, x + 4.0, ry, ls[li], 2.0, self.c_text);
+                }
+            }
+            if k == "tabs" {
+                String[] names = self.txt[i].split("|");
+                double tx = x;
+                for t in 0..names.len {
+                    double tw = (double)(self.text_w(names[t]) + 16);
+                    i64 fill = self.c_panel;
+                    if t == self.val[i] { fill = self.c_accent; }
+                    c^.rect(tx, y, tw - 2.0, h, fill);
+                    canvas_text(c, tx + 8.0, y + 5.0, names[t], 2.0, self.c_text);
+                    tx += tw;
+                }
             }
             if k == "progress" {
                 c^.rect(x, y, w, h, self.c_panel);
