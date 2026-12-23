@@ -4,3 +4,5 @@ lessons/*.gpt.cfg
 lessons/*.mlp*
 i.tmp
 xor.jw
+__pycache__/
+*.pyc
