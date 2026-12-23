@@ -139,4 +139,4 @@ web 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/web
 websocket 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/websocket.j dcb6d9f01f1b77184a6369c3bb7271b539e71d1fd7edda2b75796916cc719b28
 xtorch 0.7.5 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/xtorch.j 61a2315c2dccf9901a4687b96c0bc124d3453a494297b8a035780c4be5499643
 xtorchgpu 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/xtorchgpu.j bbe2b166223a9f9a4498aedebc80077593acd10af45509d1e2150127b8b014b3
-zipcore 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/zipcore.j 7f4ec22884795e2887459855587ffb7ddbe1eefe6a5dbff365e46430fc8ac43a
+zipcore 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/zipcore.j facf6f09dc4f5712b9b119388a5232e263ee8186d6a64fe1a3cb96ec22163109

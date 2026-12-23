@@ -1,4 +1,4 @@
-// zipcore 0.1.1 -- CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String   #import <zipcore>   (license: MPL-2.0)
+// zipcore 0.1.2 -- CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String   #import <zipcore>   (license: MPL-2.0)
 //   using Zipcore;   // the short form: then write the calls without Zipcore::   (the full form Zipcore::name(...) always works)
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -112,21 +112,28 @@ void inf_tables() {
     inf_ready = true;
     len_base = arr(29);
     len_extra = arr(29);
-    i64[] lb = arr(29);
     String ls = "3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258";
     String[] lp = ls.split(" ");
     for i in 0..29 { len_base.push(lp[i].to_int()); }
+    for i in 0..lp.len { lp[i].free(); }
+    lp.free();
     String es = "0 0 0 0 0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3 4 4 4 4 5 5 5 5 0";
     String[] ep = es.split(" ");
     for i in 0..29 { len_extra.push(ep[i].to_int()); }
+    for i in 0..ep.len { ep[i].free(); }
+    ep.free();
     dist_base = arr(30);
     dist_extra = arr(30);
     String ds = "1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073 4097 6145 8193 12289 16385 24577";
     String[] dp = ds.split(" ");
     for i in 0..30 { dist_base.push(dp[i].to_int()); }
+    for i in 0..dp.len { dp[i].free(); }
+    dp.free();
     String xs = "0 0 0 0 1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13";
     String[] xp = xs.split(" ");
     for i in 0..30 { dist_extra.push(xp[i].to_int()); }
+    for i in 0..xp.len { xp[i].free(); }
+    xp.free();
     // the fixed codes
     i64[] l = arr(288);
     for i in 0..288 {
@@ -137,6 +144,7 @@ void inf_tables() {
     fix_lsym = arr(288);
     for i in 0..288 { fix_lsym.push(0); }
     huff_build(l, 288, fix_lcount, fix_lsym);
+    l.free();
     i64[] d = arr(30);
     for i in 0..30 { d.push(5); }
     fix_dcount = arr(16);
@@ -144,6 +152,7 @@ void inf_tables() {
     fix_dsym = arr(30);
     for i in 0..30 { fix_dsym.push(0); }
     huff_build(d, 30, fix_dcount, fix_dsym);
+    d.free();
 }
 
 bool inf_codes(i64[] lc, i64[] ls, i64[] dc, i64[] ds) {
@@ -380,6 +389,7 @@ void put16(String s, i64 v) { s.push((char)(v & 255)); s.push((char)((v >> 8) & 
 void put32(String s, i64 v) { put16(s, v & 65535); put16(s, (v >> 16) & 65535); }
 
 // one entry of the central directory
+bool zn_ready;
 String[] zn_name;
 i64[] zn_method;
 i64[] zn_flags;
@@ -391,6 +401,8 @@ i64[] zn_time;
 
 // reads the list of entries of a zip file (its bytes in z); false when it is not a zip
 bool zip_list(String z) {
+    if zn_ready { for i in 0..zn_name.len { zn_name[i].free(); } zn_name.free(); zn_method.free(); zn_flags.free(); zn_crc.free(); zn_csize.free(); zn_usize.free(); zn_offset.free(); zn_time.free(); }
+    zn_ready = true;
     zn_name = arr(8); zn_method = arr(8); zn_flags = arr(8); zn_crc = arr(8); zn_csize = arr(8); zn_usize = arr(8); zn_offset = arr(8); zn_time = arr(8);
     i64 at = z.len - 22;
     while at >= 0 && at >= z.len - 65557 {
@@ -442,6 +454,7 @@ String zip_extract(String z, i64 i, String password) {
         if (zn_flags[i] & 8) != 0 { check = (zn_time[i] >> 8) & 255; }
         if (dec[11] & 255) != check { zip_err = "password"; return ""; }
         raw = dec.slice(12, dec.len);
+        dec.free();
     } else { raw = z.slice(at, end); }
     String data = "";
     if zn_method[i] == 0 { data = raw; }
@@ -458,7 +471,8 @@ String zip_extract(String z, i64 i, String password) {
 String zw_out;
 String zw_dir;
 i64 zw_count;
-void zw_start() { zw_out = ""; zw_dir = ""; zw_count = 0; }
+bool zw_ready;
+void zw_start() { if zw_ready { zw_out.free(); zw_dir.free(); } zw_ready = true; zw_out = ""; zw_dir = ""; zw_count = 0; }
 void zw_add(String name, String data, bool isdir, String password) {
     crc_init();
     i64 crc = 0;
