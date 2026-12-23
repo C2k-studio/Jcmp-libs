@@ -1,7 +1,7 @@
 # 1.7 What jout prints for each type
 
 For: someone new to the language. Subject: Language. Assumes: lesson 2.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [49-variables](49-variables.md)
 
 ## Teach
 

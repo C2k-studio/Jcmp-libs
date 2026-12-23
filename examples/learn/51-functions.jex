@@ -1,0 +1,16 @@
+fn add(int a, int b = 10, int c = 100) { return a + b + c; }
+fn sq(int a) => a * a;
+
+struct Box {
+    int w;
+    int h;
+    fn area(self) => self.w * self.h;
+}
+
+fnv hello(str who) { jout << "hello " << who << "\n"; }
+
+void main() {
+    hello("fn");
+    Box b = {3, 4};
+    jout << add(1) << " " << add(1, 2) << " " << add(1, 2, 3) << " " << sq(7) << " " << b.area() << "\n";
+}

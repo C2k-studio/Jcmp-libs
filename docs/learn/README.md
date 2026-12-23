@@ -27,10 +27,10 @@ One chapter for each group of rows of the table in `SYNTAX.md`: what you write, 
 
 | chapter | title | state | Teach | Read | Show | Thai |
 |---|---|---|---|---|---|---|
-| 2.1 | Variables, types and `alias` | todo |  |  |  |  |
+| 2.1 | Variables, types and `alias` | done | [Teach](49-variables.md#teach) | [Read](49-variables.md#read) | [Show](49-variables.md#show) | [ไทย](49-variables.th.md) |
 | 2.2 | `if`, `while`, `for`: the loops and the choice | done (same page as 1.3) | [Teach](03-decisions-and-loops.md#teach) | [Read](03-decisions-and-loops.md#read) | [Show](03-decisions-and-loops.md#show) | [ไทย](03-decisions-and-loops.th.md) |
-| 2.3 | `switch` | todo |  |  |  |  |
-| 2.4 | Functions: `fn`, `fnv`, `=>`, default arguments | todo |  |  |  |  |
+| 2.3 | `switch` | done | [Teach](50-switch.md#teach) | [Read](50-switch.md#read) | [Show](50-switch.md#show) | [ไทย](50-switch.th.md) |
+| 2.4 | Functions: `fn`, `fnv`, `=>`, default arguments | done | [Teach](51-functions.md#teach) | [Read](51-functions.md#read) | [Show](51-functions.md#show) | [ไทย](51-functions.th.md) |
 | 2.5 | Structs and methods | done | [Teach](04-arrays-and-structs.md#teach) | [Read](04-arrays-and-structs.md#read) | [Show](04-arrays-and-structs.md#show) | [ไทย](04-arrays-and-structs.th.md) |
 | 2.6 | Enums, and enums that carry values | done | [Teach](22-data-enums.md#teach) | [Read](22-data-enums.md#read) | [Show](22-data-enums.md#show) | [ไทย](22-data-enums.th.md) |
 | 2.7 | Interfaces: `itf` and `impl` | done | [Teach](24-interfaces.md#teach) | [Read](24-interfaces.md#read) | [Show](24-interfaces.md#show) | [ไทย](24-interfaces.th.md) |
@@ -39,7 +39,7 @@ One chapter for each group of rows of the table in `SYNTAX.md`: what you write, 
 | 2.10 | `Option`, `Result` and `?` | done (Result; Option is 4.6) | [Teach](20-errors-result.md#teach) | [Read](20-errors-result.md#read) | [Show](20-errors-result.md#show) | [ไทย](20-errors-result.th.md) |
 | 2.11 | `defer` | done | [Teach](27-defer.md#teach) | [Read](27-defer.md#read) | [Show](27-defer.md#show) | [ไทย](27-defer.th.md) |
 | 2.12 | Lambdas and function pointers | done | [Teach](30-lambdas.md#teach) | [Read](30-lambdas.md#read) | [Show](30-lambdas.md#show) | [ไทย](30-lambdas.th.md) |
-| 2.13 | Pointers: `@x` and `p^` | todo |  |  |  |  |
+| 2.13 | Pointers: `@x` and `p^` | done | [Teach](52-pointers.md#teach) | [Read](52-pointers.md#read) | [Show](52-pointers.md#show) | [ไทย](52-pointers.th.md) |
 | 2.14 | Arrays: `arr`, `push`, `len` | done (same page as 2.5) | [Teach](04-arrays-and-structs.md#teach) | [Read](04-arrays-and-structs.md#read) | [Show](04-arrays-and-structs.md#show) | [ไทย](04-arrays-and-structs.th.md) |
 | 2.15 | `async`, `spawn`, `await` | done | [Teach](25-tasks.md#teach) | [Read](25-tasks.md#read) | [Show](25-tasks.md#show) | [ไทย](25-tasks.th.md) |
 | 2.16 | `chan` | done | [Teach](26-channels.md#teach) | [Read](26-channels.md#read) | [Show](26-channels.md#show) | [ไทย](26-channels.th.md) |
@@ -68,7 +68,7 @@ Text, lists, maps, records, enums and the values that may be missing.
 
 | chapter | title | state | Teach | Read | Show | Thai |
 |---|---|---|---|---|---|---|
-| 4.1 | Strings | todo (the basics are in 1.2) |  |  |  |  |
+| 4.1 | Strings | done | [Teach](53-strings.md#teach) | [Read](53-strings.md#read) | [Show](53-strings.md#show) | [ไทย](53-strings.th.md) |
 | 4.2 | Lists (growing arrays) | done | [Teach](28-lists-maps-sets.md#teach) | [Read](28-lists-maps-sets.md#read) | [Show](28-lists-maps-sets.md#show) | [ไทย](28-lists-maps-sets.th.md) |
 | 4.3 | Maps and sets | done (same page as 4.2) | [Teach](28-lists-maps-sets.md#teach) | [Read](28-lists-maps-sets.md#read) | [Show](28-lists-maps-sets.md#show) | [ไทย](28-lists-maps-sets.th.md) |
 | 4.4 | Structs | done (same page as 2.5) | [Teach](04-arrays-and-structs.md#teach) | [Read](04-arrays-and-structs.md#read) | [Show](04-arrays-and-structs.md#show) | [ไทย](04-arrays-and-structs.th.md) |
@@ -138,5 +138,5 @@ The programs of the project and how to write your own.
 
 ## Counts
 
-73 chapters are planned in Parts 1 to 7: 59 have a page, 14 are todo. (Pages are shared: 35 lessons exist as files.)
+73 chapters are planned in Parts 1 to 7: 64 have a page, 9 are todo. (Pages are shared: 35 lessons exist as files.)
 

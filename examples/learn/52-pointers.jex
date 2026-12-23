@@ -1,0 +1,18 @@
+fn add(int a, int b) { return a + b; }
+fn mul(int a, int b) { return a * b; }
+fn apply(int(int, int)^ f, int x, int y) { return f(x, y); }
+
+void main() {
+    int x = 10;
+    int^ p = @x;
+    p^ = p^ + 5;
+    int a[3];
+    int^ q = @a;
+    q[2] = 7;
+    int(int, int)^ op = add;
+    jout << x << " " << a[2] << " " << op(3, 4) << " ";
+    op = mul;
+    jout << apply(op, 3, 4) << "\n";
+    int(int, int)^ none = null;
+    if none == null { jout << "empty\n"; }
+}

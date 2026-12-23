@@ -1,0 +1,22 @@
+void main() {
+    String a = "abc";
+    String b = a;
+    b.push('d');
+    String c = a + "-" + b;
+    jout << c << " " << c.len << " " << c[0] << "\n";
+    jout << c.find("-") << " " << c.slice(2, 5) << "\n";
+    int x = 5;
+    String name = "Jao";
+    jout << "x = {x}, next = {x + 1}, hi {name}! {{braces}}\n";
+    String t = "  Hello  ";
+    String u = t.trim();
+    String up = u.upper();
+    String rep = up.replace("L", "l");
+    jout << "[" << rep << "] " << rep.contains("ll") << " " << rep.starts_with("HE") << "\n";
+    String csv = "a,b,c";
+    String[] parts = csv.split(",");
+    String n = "42";
+    jout << parts.len << " " << parts.join("+") << " " << n.to_int() + 1 << "\n";
+    String th = "สวัสดี";
+    jout << th.len << " " << th.count() << "\n";
+}

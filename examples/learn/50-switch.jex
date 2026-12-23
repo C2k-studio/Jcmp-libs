@@ -1,0 +1,25 @@
+enum class Kind { Num, Plus, Minus };
+
+int apply(Kind k, int a, int b) {
+    int r = 0;
+    switch k {
+        Kind::Plus: r = a + b;
+        Kind::Minus: { r = a - b; r += 0; }
+        _: r = -1;
+    }
+    return r;
+}
+
+String word(int n) {
+    switch n {
+        1, 2, 3: return "small";
+        10: return "ten";
+        _: return "other";
+    }
+    return "";
+}
+
+void main() {
+    jout << apply(Kind::Plus, 3, 4) << " " << apply(Kind::Minus, 9, 4) << " " << apply(Kind::Num, 1, 1) << "\n";
+    jout << word(2) << " " << word(10) << " " << word(7) << "\n";
+}

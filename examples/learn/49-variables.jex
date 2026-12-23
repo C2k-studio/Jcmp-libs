@@ -1,0 +1,16 @@
+alias Count = i64;
+#define MAX 100
+
+void main() {
+    int x = 5;
+    x += 2;
+    x++;
+    x xor= 1;
+    bool ok = x > 3 && x < 100;
+    int bits = (x << 2) | 0xFF;
+    char letter = 'A';
+    int a = 1, b = 2;
+    int c, d = 5;
+    Count big = 5000000000;
+    jout << x << " " << ok << " " << bits << " " << letter << " " << (a + b) << " " << c << " " << d << " " << MAX << " " << big << "\n";
+}
