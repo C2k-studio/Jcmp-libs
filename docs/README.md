@@ -71,6 +71,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<host>`](host.md) | 0.1.0 | files, links, copy, walk, temp folders and numbers of the machine |
 | [`<html>`](html.md) | 0.1.1 | an HTML subset read into a tree (the first stage of the mipo engine) |
 | [`<httpserver>`](httpserver.md) | 0.1.0 | a small HTTP/1.1 server: read a request, send an answer |
+| [`<imap>`](imap.md) | 0.1.0 | read and manage mail by IMAP (TLS, STARTTLS, LOGIN / XOAUTH2, search, fetch, flags, append) |
 | [`<ini>`](ini.md) | 0.1.2 | settings files with [sections] and name = value lines |
 | [`<jexcli>`](jexcli.md) | 0.1.0 | the command line of a tool described once (the CLI standard as a library) |
 | [`<jexgui>`](jexgui.md) | 0.1.0 | the frame of a graphical app: ui widgets on any Canvas2d with the screens, events and timers of app |

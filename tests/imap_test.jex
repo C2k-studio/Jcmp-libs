@@ -1,0 +1,44 @@
+// the cases of imap that need no server: modified UTF-7 of folder names (the examples of RFC 3501 5.1.3 and the usual ones, both ways, and a round trip of every kind of letter), the quoting of strings, the reading of numbers
+// in a FETCH answer, and the refusals before anything is sent. The talk with a server is in tests/imap_test.py.
+#import <stdlib>
+#import <imap>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    check_text("RFC 3501: ~peter/mail/&U,BTFw-/&ZeVnLIqe-", Imap::utf7_decode("~peter/mail/&U,BTFw-/&ZeVnLIqe-"), "~peter/mail/台北/日本語");
+    check_text("the same encoded", Imap::utf7_encode("~peter/mail/台北/日本語"), "~peter/mail/&U,BTFw-/&ZeVnLIqe-");
+    check_text("Entwürfe", Imap::utf7_decode("Entw&APw-rfe"), "Entwürfe");
+    check_text("and back", Imap::utf7_encode("Entwürfe"), "Entw&APw-rfe");
+    check_text("& is &-", Imap::utf7_encode("a & b"), "a &- b");
+    check_text("&- decodes to &", Imap::utf7_decode("a &- b"), "a & b");
+    check_text("plain ASCII is unchanged", Imap::utf7_decode("INBOX/Sub folder"), "INBOX/Sub folder");
+    check_text("a letter outside the first plane (U+1F600) is a surrogate pair", Imap::utf7_encode("😀"), "&2D3eAA-");
+    check_text("and decodes back", Imap::utf7_decode("&2D3eAA-"), "😀");
+    String all = "Thai สวัสดี, Latin é, CJK 日本語, emoji 😀, end";
+    check_text("a round trip of mixed letters", Imap::utf7_decode(Imap::utf7_encode(all)), all);
+    check_text("quote adds quotes", ImapClient::quote("INBOX"), "\"INBOX\"");
+    check_text("quote escapes a quote and a backslash", ImapClient::quote("a\"b\\c"), "\"a\\\"b\\\\c\"");
+    String line = "* 3 FETCH (UID 14 FLAGS (\\Seen) RFC822.SIZE 2048 BODY[HEADER] {5}";
+    check_int("UID after the key", ImapClient::number_after(line, "UID"), 14);
+    check_int("RFC822.SIZE", ImapClient::number_after(line, "RFC822.SIZE"), 2048);
+    check_int("a key that is not there", ImapClient::number_after(line, "MODSEQ"), 0 - 1);
+    ImapClient c = Imap::connect("localhost", 1, "bogus");
+    check_true("a wrong security word", !c.ok);
+    check_true("and says which", c.error.find("tls, starttls or none") >= 0);
+    check_true("login does nothing", !c.login("a", "b"));
+    check_true("select does nothing", !c.select("INBOX", false));
+    check_true("list does nothing", !c.list("*"));
+    check_true("expunge does nothing", !c.expunge());
+    check_int("search of a failed client is empty", c.search("ALL").len, 0);
+    check_text("fetch_message of a failed client is empty", c.fetch_message(1), "");
+    c.free();
+    ImapClient d = Imap::connect("localhost", 1, "none");
+    check_true("no server", !d.ok);
+    check_true("with the reason", d.error.find("cannot connect") >= 0);
+    d.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

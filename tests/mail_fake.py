@@ -110,3 +110,121 @@ class SmtpFake(Base):
         finally:
             try: s.close()
             except Exception: pass
+
+def utf7(s):
+    out = ""; buf = ""
+    def flush():
+        nonlocal out, buf
+        if buf: out += "&" + base64.b64encode(buf.encode("utf-16-be")).decode().rstrip("=").replace("/", ",") + "-"; buf = ""
+    for ch in s:
+        if 32 <= ord(ch) < 127:
+            flush(); out += "&-" if ch == "&" else ch
+        else: buf += ch
+    flush(); return out
+
+class ImapFake(Base):
+    """a mailbox in memory: folders {name: [ {uid, flags(set), raw(bytes)} ]}; users {name: password}"""
+    def __init__(self, certs=None, tls="none", starttls=False, users=None, folders=None, tokens=None, bind="127.0.0.1"):
+        super().__init__(certs, tls, bind); self.starttls = starttls; self.users = users or {"ann": "secret"}; self.tokens = tokens or {}
+        self.folders = folders if folders is not None else {"INBOX": []}; self.uidnext = {k: 1 + max([m["uid"] for m in v] or [0]) for k, v in self.folders.items()}; self.uidvalidity = 7777
+    def add(self, folder, raw, flags=()):
+        uid = self.uidnext.setdefault(folder, 1); self.uidnext[folder] = uid + 1
+        self.folders.setdefault(folder, []).append({"uid": uid, "flags": set(flags), "raw": raw}); return uid
+    def serve(self, s):
+        try:
+            if self.tls == "implicit": s = self.ctx().wrap_socket(s, server_side=True)
+            ch = Chan(s); secure = self.tls == "implicit"; auth = False; sel = None; ch.w("* OK fake IMAP ready\r\n")
+            def caps(): return "IMAP4rev1 AUTH=XOAUTH2" + (" STARTTLS" if self.starttls and not secure else "") + (" LOGINDISABLED" if False else "")
+            while True:
+                l = ch.line()
+                if l is None: return
+                self.note(l)
+                tag, _, rest = l.partition(" "); verb, _, args = rest.partition(" "); V = verb.upper()
+                if V == "CAPABILITY": ch.w("* CAPABILITY %s\r\n%s OK done\r\n" % (caps(), tag))
+                elif V == "STARTTLS":
+                    ch.w("%s OK begin TLS\r\n" % tag); ch.upgrade(self.ctx()); secure = True
+                elif V == "LOGIN":
+                    import shlex
+                    parts = shlex.split(args); ok = self.users.get(parts[0]) == parts[1]
+                    if ok: auth = True; ch.w("%s OK logged in\r\n" % tag)
+                    else: ch.w("%s NO [AUTHENTICATIONFAILED] bad credentials\r\n" % tag)
+                elif V == "AUTHENTICATE":
+                    blob = base64.b64decode(args.split(" ")[1]).decode(); name = blob.split("\x01")[0][5:]; tok = blob.split("\x01")[1][len("auth=Bearer "):]
+                    if self.tokens.get(name) == tok: auth = True; ch.w("%s OK authenticated\r\n" % tag)
+                    else: ch.w("+ eyJzdGF0dXMiOiI0MDEifQ==\r\n"); ch.line(); ch.w("%s NO token refused\r\n" % tag)
+                elif not auth: ch.w("%s BAD login first\r\n" % tag)
+                elif V == "LIST":
+                    for name in sorted(self.folders):
+                        ch.w('* LIST (\\HasNoChildren) "/" "%s"\r\n' % utf7(name).replace('"', '\\"'))
+                    ch.w("%s OK listed\r\n" % tag)
+                elif V in ("SELECT", "EXAMINE"):
+                    import shlex
+                    name = shlex.split(args)[0]
+                    real = next((k for k in self.folders if utf7(k) == name or k == name), None)
+                    if real is None: ch.w("%s NO no such folder\r\n" % tag); continue
+                    sel = real; msgs = self.folders[sel]
+                    ch.w("* %d EXISTS\r\n* 0 RECENT\r\n* OK [UIDVALIDITY %d] ok\r\n* OK [UIDNEXT %d] ok\r\n* FLAGS (\\Seen \\Answered \\Flagged \\Deleted \\Draft)\r\n%s OK [%s] done\r\n" % (len(msgs), self.uidvalidity, self.uidnext.get(sel, 1), tag, "READ-ONLY" if V == "EXAMINE" else "READ-WRITE"))
+                elif V == "UID" and sel is not None:
+                    sub, _, a2 = args.partition(" "); S = sub.upper(); msgs = self.folders[sel]
+                    def uidset(spec):
+                        out = set()
+                        for part in spec.split(","):
+                            if ":" in part:
+                                a, b = part.split(":"); lo = int(a); hi = (max([m["uid"] for m in msgs] or [0]) if b == "*" else int(b)); out |= {m["uid"] for m in msgs if lo <= m["uid"] <= hi}
+                            else: out |= {m["uid"] for m in msgs if m["uid"] == int(part)}
+                        return out
+                    if S == "SEARCH":
+                        import shlex, email
+                        toks = shlex.split(a2); hits = []
+                        for m in msgs:
+                            ok = True; i = 0; hdr = email.message_from_bytes(m["raw"])
+                            while i < len(toks):
+                                t = toks[i].upper()
+                                if t == "ALL": pass
+                                elif t == "UNSEEN": ok &= "\\Seen" not in m["flags"]
+                                elif t == "SEEN": ok &= "\\Seen" in m["flags"]
+                                elif t == "FROM": i += 1; ok &= toks[i].lower() in str(hdr["from"]).lower()
+                                elif t == "SUBJECT": i += 1; ok &= toks[i].lower() in str(hdr["subject"]).lower()
+                                i += 1
+                            if ok: hits.append(m["uid"])
+                        ch.w("* SEARCH%s\r\n%s OK searched\r\n" % ("".join(" %d" % u for u in hits), tag))
+                    elif S == "FETCH":
+                        spec, _, items = a2.partition(" "); ids = uidset(spec)
+                        for k, m in enumerate(msgs):
+                            if m["uid"] not in ids: continue
+                            raw = m["raw"]; head = raw.split(b"\r\n\r\n", 1)[0] + b"\r\n\r\n"; out = b"* %d FETCH (UID %d" % (k + 1, m["uid"]); it = items.upper()
+                            if "FLAGS" in it: out += b" FLAGS (" + " ".join(sorted(m["flags"])).encode() + b")"
+                            if "RFC822.SIZE" in it: out += b" RFC822.SIZE %d" % len(raw)
+                            if "BODY.PEEK[HEADER]" in it: out += b" BODY[HEADER] {%d}\r\n" % len(head) + head
+                            elif "BODY.PEEK[]" in it: out += b" BODY[] {%d}\r\n" % len(raw) + raw
+                            ch.w(out + b")\r\n")
+                        ch.w("%s OK fetched\r\n" % tag)
+                    elif S == "STORE":
+                        spec, how, flagtxt = a2.split(" ", 2); fl = set(flagtxt.strip("()").split())
+                        for m in msgs:
+                            if m["uid"] in uidset(spec):
+                                if how.upper() == "+FLAGS": m["flags"] |= fl
+                                elif how.upper() == "-FLAGS": m["flags"] -= fl
+                                else: m["flags"] = set(fl)
+                        ch.w("%s OK stored\r\n" % tag)
+                    else: ch.w("%s BAD unknown UID command\r\n" % tag)
+                elif V == "EXPUNGE" and sel is not None:
+                    msgs = self.folders[sel]; i = 0
+                    while i < len(msgs):
+                        if "\\Deleted" in msgs[i]["flags"]: del msgs[i]; ch.w("* %d EXPUNGE\r\n" % (i + 1))
+                        else: i += 1
+                    ch.w("%s OK expunged\r\n" % tag)
+                elif V == "APPEND":
+                    spec, n_txt = args.rsplit(" {", 1); n = int(n_txt.rstrip("}"))
+                    folder = spec.split('"')[1] if spec.startswith('"') else spec.split(" ")[0]
+                    flags = set(spec[spec.index("(") + 1:spec.index(")")].split()) if "(" in spec else set()
+                    ch.w("+ ready\r\n"); data = ch.exact(n); ch.line()
+                    self.add(folder, data, flags); ch.w("%s OK appended\r\n" % tag)
+                elif V == "NOOP": ch.w("%s OK\r\n" % tag)
+                elif V == "LOGOUT": ch.w("* BYE bye\r\n%s OK logout\r\n" % tag); return
+                else: ch.w("%s BAD unknown command\r\n" % tag)
+        except Exception as e:
+            self.note("server error: %r" % e)
+        finally:
+            try: s.close()
+            except Exception: pass

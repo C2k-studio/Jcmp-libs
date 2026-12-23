@@ -1,0 +1,79 @@
+// the client side of tests/imap_test.py. Arguments: PORT SECURITY HOST TRUST AUTH USER PASS SCENARIO (AUTH login | xoauth2 | none; SCENARIO basic | flags | delete | append | errors | nologin).
+// It prints "key=value" lines (one on each line); the bytes of a message go as hex.
+#import <stdlib>
+#import <imap>
+#import <digest>
+String hexs(String f) { String hex = "0123456789abcdef"; String o = ""; for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
+fnv main() {
+    String[] a = Env::args();
+    ImapClient c = Imap::connect_with(a[3], a[1].to_int(), a[2], a[4] == "1");
+    jout << "connect_ok=" << c.ok << "\nconnect_error=" << c.error << "\ncaps=" << c.caps << "\n";
+    if !c.ok { c.free(); return; }
+    bool authed = true;
+    if a[5] == "login" { authed = c.login(a[6], a[7]); }
+    if a[5] == "xoauth2" { authed = c.login_xoauth2(a[6], a[7]); }
+    if a[5] != "none" { jout << "auth_ok=" << authed << "\nauth_error=" << c.error << "\n"; }
+    if !authed || a[8] == "nologin" { c.logout(); c.free(); return; }
+    String sc = a[8];
+    if sc == "basic" {
+        c.list("*");
+        String folders = "";
+        for i in 0..c.f_name.len { if i > 0 { folders.push('|'); } folders = folders + c.f_name[i]; }
+        String decoded = "";
+        for i in 0..c.f_name.len { if i > 0 { decoded.push('|'); } decoded = decoded + Imap::utf7_decode(c.f_name[i]); }
+        jout << "folders=" << folders << "\nfolders_decoded=" << decoded << "\ndelim=" << c.f_delim << "\n";
+        bool sel = c.select("INBOX", false);
+        jout << "select_ok=" << sel << "\nexists=" << c.exists << "\nuidvalidity=" << c.uidvalidity << "\nuidnext=" << c.uidnext << "\n";
+        i64[] all = c.search("ALL");
+        String ids = "";
+        for i in 0..all.len { if i > 0 { ids.push(','); } ids = ids + stg(all[i]); }
+        jout << "all=" << ids << "\n";
+        i64[] un = c.search("UNSEEN");
+        String uns = "";
+        for i in 0..un.len { if i > 0 { uns.push(','); } uns = uns + stg(un[i]); }
+        jout << "unseen=" << uns << "\n";
+        i64[] fr = c.search("FROM \"carol\"");
+        jout << "from_carol=" << fr.len << "\n";
+        i64[] sub = c.search("SUBJECT \"report\"");
+        jout << "subject_report=" << sub.len << "\n";
+        c.fetch_headers("1:*");
+        for i in 0..c.m_uid.len { jout << "h" << i << "=" << c.m_uid[i] << " " << hexs(c.m_flags[i]) << " " << c.m_size[i] << " " << Md5::hex(c.m_head[i]) << "\n"; }
+        for i in 0..all.len {
+            String raw = c.fetch_message(all[i]);
+            jout << "m" << all[i] << "=" << raw.len << " " << Md5::hex(raw) << "\n";
+        }
+        bool ro = c.select("INBOX", true);
+        jout << "examine_ok=" << ro << "\n";
+    }
+    if sc == "flags" {
+        c.select("INBOX", false);
+        jout << "store_ok=" << c.store("1", "+FLAGS", "\\Seen") << "\n";
+        i64[] un = c.search("UNSEEN");
+        jout << "unseen_after=" << un.len << "\n";
+        jout << "store2_ok=" << c.store("1:2", "-FLAGS", "\\Seen") << "\n";
+        jout << "unseen_after2=" << c.search("UNSEEN").len << "\n";
+        c.store("2", "FLAGS", "\\Flagged \\Answered");
+        c.fetch_headers("2");
+        jout << "flags2=" << c.m_flags[0] << "\n";
+    }
+    if sc == "delete" {
+        c.select("INBOX", false);
+        c.store("2", "+FLAGS", "\\Deleted");
+        jout << "expunge_ok=" << c.expunge() << "\n";
+        c.select("INBOX", false);
+        jout << "exists_after=" << c.exists << "\n";
+    }
+    if sc == "append" {
+        String msg = "Subject: appended\r\nFrom: ann@example.org\r\n\r\nbody line\r\nsecond line\r\n";
+        jout << "append_ok=" << c.append("Sent", "\\Seen", msg) << "\nappend_error=" << c.error << "\n";
+        c.select("Sent", false);
+        jout << "sent_exists=" << c.exists << "\n";
+        String big = "Subject: big\r\n\r\n" + "z".repeat(1500000) + "\r\n";
+        jout << "append_big_ok=" << c.append("Sent", "", big) << "\n";
+    }
+    if sc == "errors" {
+        jout << "select_missing=" << c.select("Nope", false) << "\nerror=" << c.error << "\nstatus=" << c.status << "\n";
+    }
+    c.logout();
+    c.free();
+}

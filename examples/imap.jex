@@ -1,0 +1,11 @@
+// folder names in IMAP are in modified UTF-7; and what a failed connection says (no server is needed)
+#import <stdlib>
+#import <imap>
+
+fnv main() {
+    jout << Imap::utf7_encode("Archive/ข่าว") << "\n";
+    jout << Imap::utf7_decode("~peter/mail/&U,BTFw-/&ZeVnLIqe-") << "\n";
+    ImapClient c = Imap::connect("localhost", 1, "starttls");
+    jout << "connected: " << c.ok << "\n" << c.error << "\n";
+    c.free();
+}
