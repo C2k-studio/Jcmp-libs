@@ -1,0 +1,18 @@
+// write a small map as CBOR, print its bytes and its diagnostic notation, read it back
+#import <stdlib>
+#import <cbor>
+
+fnv main() {
+    CborWriter w = Cbor::writer();
+    w.map(3);
+    w.text("name"); w.text("Ann");
+    w.text("age"); w.integer(30);
+    w.text("ratio"); w.number(1.5);
+    String b = w.take();
+    jout << Cbor::hex(b) << "\n" << Cbor::diag(b) << "\n";
+    CborReader r = Cbor::reader(b);
+    i64 n = r.map_len();
+    for i in 0..n { String k = r.text(); jout << k << " is a " << r.kind() << "\n"; r.skip(); }
+    r.free();
+    w.free();
+}

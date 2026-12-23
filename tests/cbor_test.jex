@@ -1,0 +1,96 @@
+// cbor: the examples of RFC 8949 appendix A (the hex of each item and its diagnostic notation, copied from the RFC), the writer must give the same hex, errors by hand.
+#import <stdlib>
+#import <cbor>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexval(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; i64 i = 0; while i + 1 < h.len { o.push((char)(hexval(h[i]) * 16 + hexval(h[i + 1]))); i += 2; } return o; }
+void check_diag(String hex, String want) { check_text("diag of " + hex, Cbor::diag(unhex(hex)), want); }
+void check_err(String hex, String part) { String d = Cbor::diag(unhex(hex)); check_true("error of " + hex + ": " + d, d.starts_with("error: ") && d.find(part) >= 0); }
+fnv main() {
+    check_diag("00", "0");
+    check_diag("01", "1");
+    check_diag("0a", "10");
+    check_diag("17", "23");
+    check_diag("1818", "24");
+    check_diag("1819", "25");
+    check_diag("1864", "100");
+    check_diag("1903e8", "1000");
+    check_diag("1a000f4240", "1000000");
+    check_diag("1b000000e8d4a51000", "1000000000000");
+    check_diag("20", "-1");
+    check_diag("29", "-10");
+    check_diag("3863", "-100");
+    check_diag("3903e7", "-1000");
+    check_diag("f90000", "0.0");
+    check_diag("f93c00", "1.0");
+    check_diag("fb3ff199999999999a", "1.1");
+    check_diag("f93e00", "1.5");
+    check_diag("f97bff", "65504.0");
+    check_diag("fa47c35000", "100000.0");
+    check_diag("f9c400", "-4.0");
+    check_diag("f97c00", "Infinity");
+    check_diag("f97e00", "NaN");
+    check_diag("f9fc00", "-Infinity");
+    check_diag("f4", "false");
+    check_diag("f5", "true");
+    check_diag("f6", "null");
+    check_diag("f7", "undefined");
+    check_diag("f0", "simple(16)");
+    check_diag("f8ff", "simple(255)");
+    check_diag("c11a514b67b0", "1(1363896240)");
+    check_diag("d74401020304", "23(h'01020304')");
+    check_diag("4401020304", "h'01020304'");
+    check_diag("40", "h''");
+    check_diag("60", "\"\"");
+    check_diag("6161", "\"a\"");
+    check_diag("6449455446", "\"IETF\"");
+    check_diag("62225c", "\"\\\"\\\\\"");
+    check_diag("62c3bc", "\"ü\"");
+    check_diag("80", "[]");
+    check_diag("83010203", "[1, 2, 3]");
+    check_diag("8301820203820405", "[1, [2, 3], [4, 5]]");
+    check_diag("a0", "{}");
+    check_diag("a201020304", "{1: 2, 3: 4}");
+    check_diag("a26161016162820203", "{\"a\": 1, \"b\": [2, 3]}");
+    check_diag("826161a161626163", "[\"a\", {\"b\": \"c\"}]");
+    // the writer gives the hex of the RFC
+    CborWriter w = Cbor::writer();
+    w.uint(0); w.uint(24); w.uint(1000000); w.uint(1000000000000); w.integer(0 - 1); w.integer(0 - 100); w.integer(0 - 1000);
+    check_text("writer integers", Cbor::hex(w.take()), "0018181a000f42401b000000e8d4a510002038633903e7");
+    w.number(0.0); w.number(1.0); w.number(1.1); w.number(1.5); w.number(65504.0); w.number(100000.0); w.number(0.0 - 4.0); w.number(Math::inf());
+    check_text("writer floats in the shortest size", Cbor::hex(w.take()), "f90000f93c00fb3ff199999999999af93e00f97bfffa47c35000f9c400f97c00");
+    w.number(Math::pow(2.0, 0.0 - 24.0)); w.number(Math::pow(2.0, 0.0 - 14.0)); w.number((2.0 - Math::pow(2.0, 0.0 - 23.0)) * Math::pow(2.0, 127.0)); w.number(Math::pow(2.0, 1000.0));
+    check_text("writer: a half subnormal, the smallest half normal, the biggest single, 2^1000 as a double", Cbor::hex(w.take()), "f90001f90400fa7f7ffffffb7e70000000000000");
+    w.map(2); w.text("a"); w.integer(1); w.text("b"); w.array(2); w.integer(2); w.integer(3);
+    check_text("writer map", Cbor::hex(w.take()), "a26161016162820203");
+    w.tag(1); w.uint(1363896240); w.bytes(unhex("01020304")); w.text("IETF"); w.boolean(true); w.boolean(false); w.null(); w.undefined(); w.simple(16);
+    check_text("writer tag, bytes, text, simple values", Cbor::hex(w.take()), "c11a514b67b044010203046449455446f5f4f6f7f0");
+    w.free();
+    // the reader
+    CborReader r = Cbor::reader(unhex("a26161016162820203"));
+    check_true("map of 2", r.map_len() == 2);
+    check_text("key a", r.text(), "a"); check_true("value 1", r.integer() == 1); check_text("key b", r.text(), "b");
+    check_true("array of 2", r.array_len() == 2); check_true("2", r.integer() == 2); check_true("3", r.integer() == 3);
+    check_true("done and ok", r.done() && r.ok);
+    r.free();
+    r = Cbor::reader(unhex("3903e7f93e00fa47c35000fb3ff199999999999a"));
+    check_true("negative integer -1000", r.integer() == 0 - 1000);
+    check_true("half 1.5", r.number() == 1.5); check_true("single 100000.0", r.number() == 100000.0); check_true("double 1.1", r.number() == 1.1);
+    r.free();
+    r = Cbor::reader(unhex("6161"));
+    check_text("kind of a text", r.kind(), "text"); r.integer();
+    check_true("a wrong kind is an error", !r.ok && r.error.find("an integer was expected, found text") >= 0);
+    r.free();
+    r = Cbor::reader(unhex("83010203")); r.skip(); check_true("skip takes the whole array", r.done() && r.ok); check_text("kind at the end", r.kind(), "end"); r.free();
+    // damaged data
+    check_err("18", "ends inside a head"); check_err("1a0000", "ends inside a head"); check_err("62c3", "ends inside"); check_err("8301020300", "bytes are left");
+    check_err("8301", "longer than the data"); check_err("a101", "ended"); check_err("8201", "longer than the data"); check_err("5f", "indefinite"); check_err("1c", "reserved"); check_err("1bffffffffffffffff", "2^63"); check_err("9b00ffffffffffffff", "longer than the data"); check_err("", "ended");
+    String deep = "";
+    for i in 0..70 { deep.append("81"); }
+    deep.append("00");
+    check_true("nesting 70 deep is refused", Cbor::diag(unhex(deep)).find("deeper than 64") >= 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
