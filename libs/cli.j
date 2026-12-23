@@ -1,11 +1,14 @@
-// cli 0.2.1 -- the wrong-word part of the command line standard: which word was meant, and which level is wrong.   #import <cli>   (license: MPL-2.0)
+// cli 0.3.0 -- the wrong-word part of the command line standard: which word was meant, and which level is wrong.   #import <cli>   (license: MPL-2.0)
 //   using Cli;   // the short form: then write the calls without Cli::   (the full form Cli::name(...) always works)
 //   Cli::cost("lsit", "list")              // letters to add, drop, change or swap to get one word from the other (99 when a word has more than 40 letters)
 //   Cli::nearest("lsit", "list add login") // the word of the list that was probably meant, "" when none is near (2 letters away; 1 for words up to 3 letters)
 //   Cli::wrong("simucli", Cli::SUB(), "simucli distro", "lsit", "list add login", "simucli help distro")   // prints the message to jerr, returns 2
 //   Cli::wrap(text, 38)                    // the text with every line cut at a space so that it is at most 38 columns (the indent of a line is kept for its next lines)
+//   Cli::window("Title", "body text", 30, "round")   // a box with a title and a body that is wrapped to fit: styles single double round heavy ascii; Cli::beside(a, b, 2) puts two blocks side by side;
+//   Cli::pad(s, n)  Cli::centre(s, n)  Cli::clip(s, n)  Cli::width(s)   // by the columns a text takes on a terminal (Thai, CJK, emoji), not by bytes
 // The levels: Cli::COMMAND(), Cli::SUB(), Cli::FLAG(), Cli::VALUE(). The message names the level, marks the word with ^ and lists what is valid there.
 #import <stdlib>
+#import <utf8>
 
 struct Cli {
     static i64 COMMAND() { return 0; }
@@ -140,5 +143,235 @@ struct Cli {
         else if level == 0 { jerr << "\ncommands: " << words << "\n"; }
         if help.len > 0 { jerr << "see: " << help << "\n"; }
         return 2;
+    }
+
+    // ---- 0.3.0: windows (boxes with a title), panels side by side, a screen of cells ----
+    // the box characters of a style: "single", "double", "round", "heavy" or "ascii" (another name is single): six characters top-left, top-right, bottom-left, bottom-right, horizontal, vertical
+    static String[] box_chars(String style) {
+        String[] c = arr(6);
+        if style == "double" { c.push("╔"); c.push("╗"); c.push("╚"); c.push("╝"); c.push("═"); c.push("║"); }
+        else if style == "round" { c.push("╭"); c.push("╮"); c.push("╰"); c.push("╯"); c.push("─"); c.push("│"); }
+        else if style == "heavy" { c.push("┏"); c.push("┓"); c.push("┗"); c.push("┛"); c.push("━"); c.push("┃"); }
+        else if style == "ascii" { c.push("+"); c.push("+"); c.push("+"); c.push("+"); c.push("-"); c.push("|"); }
+        else { c.push("┌"); c.push("┐"); c.push("└"); c.push("┘"); c.push("─"); c.push("│"); }
+        return c;
+    }
+    // the columns a text takes on a terminal (Thai marks 0, Chinese / Japanese / Korean letters and emoji 2)
+    static i64 width(String s) { return Utf8::text_width(s); }
+    // the text cut so that it takes at most `cols` columns; a cut text ends in "…" (one column)
+    static String clip(String s, i64 cols) {
+        if cols <= 0 { return ""; }
+        if Utf8::text_width(s) <= cols { return s + ""; }
+        String o = "";
+        i64 used = 0;
+        i64 n = Utf8::count(s);
+        for k in 0..n {
+            String ch = Utf8::text_at(s, k);
+            i64 w = Utf8::text_width(ch);
+            if used + w > cols - 1 { break; }
+            o.append(ch);
+            used += w;
+        }
+        return o + "…";
+    }
+    // the text with spaces after it up to `cols` columns (a longer text is cut with clip)
+    static String pad(String s, i64 cols) {
+        String t = Cli::clip(s, cols);
+        i64 w = Utf8::text_width(t);
+        String o = t + "";
+        for i in w..cols { o.push(' '); }
+        return o;
+    }
+    static String centre(String s, i64 cols) {
+        String t = Cli::clip(s, cols);
+        i64 w = Utf8::text_width(t);
+        i64 left = (cols - w) / 2;
+        String o = "";
+        for i in 0..left { o.push(' '); }
+        o.append(t);
+        for i in left + w..cols { o.push(' '); }
+        return o;
+    }
+    // a window: `width` columns wide (6 or more: a smaller number is 6), the title in the top line, the body cut into lines that fit (a new line in the body is kept), a bottom line. Every line has the same width.
+    //   ┌─ Title ─────┐
+    //   │ the body    │
+    //   └─────────────┘
+    static String window(String title, String body, i64 width, String style) {
+        if width < 6 { width = 6; }
+        String[] c = Cli::box_chars(style);
+        i64 inner = width - 2;
+        String o = c[0];
+        String t = "";
+        if title.len > 0 { t = " " + Cli::clip(title, inner - 3) + " "; }
+        o.append(c[4]);
+        if title.len > 0 { o.append(t); }
+        i64 used = 1 + Utf8::text_width(t);
+        for i in used..inner { o.append(c[4]); }
+        o.append(c[1]);
+        o.append("\n");
+        String[] paras = body.split("\n");
+        for p in 0..paras.len {
+            String[] ls = Cli::wrap(paras[p], inner - 2).split("\n");
+            for l in 0..ls.len {
+                o.append(c[5]);
+                o.append(" ");
+                o.append(Cli::pad(ls[l], inner - 2));
+                o.append(" ");
+                o.append(c[5]);
+                o.append("\n");
+            }
+        }
+        o.append(c[2]);
+        for i in 0..inner { o.append(c[4]); }
+        o.append(c[3]);
+        return o;
+    }
+    // two blocks of lines side by side with `gap` spaces between (the shorter one is filled with blanks; the left one is padded to its widest line)
+    static String beside(String a, String b, i64 gap) {
+        String[] la = a.split("\n");
+        String[] lb = b.split("\n");
+        i64 wa = 0;
+        for i in 0..la.len { i64 w = Utf8::text_width(la[i]); if w > wa { wa = w; } }
+        i64 wb = 0;
+        for i in 0..lb.len { i64 w = Utf8::text_width(lb[i]); if w > wb { wb = w; } }
+        i64 n = la.len;
+        if lb.len > n { n = lb.len; }
+        String o = "";
+        for i in 0..n {
+            String x = "";
+            String y = "";
+            if i < la.len { x = la[i] + ""; }
+            if i < lb.len { y = lb[i] + ""; }
+            if i > 0 { o.push('\n'); }
+            o.append(Cli::pad(x, wa));
+            for g in 0..gap { o.push(' '); }
+            o.append(Cli::pad(y, wb));
+        }
+        return o;
+    }
+}
+
+// a screen of cells for text windows: draw text, fill, windows (that may overlap: the later one is on top), then render() gives the lines to write to a terminal, with colour codes only where the colour changes
+//   CliScreen sc = CliScreen::make(60, 12);
+//   sc.look("round", "36");   sc.window(0, 0, 30, 8, "Files", "a.txt\nb.txt");          // x, y, width, height, title, body; look(): style and colour (a number list for ESC[...m, "" none) of the windows after it
+//   sc.look("double", "33");  sc.window(20, 4, 36, 7, "Log", "started\nready");
+//   sc.text(2, 10, "q: quit", "1");   jout << sc.render() << "\n";   sc.free();
+// A wide letter takes two cells, a combining mark joins the cell before it; what falls outside the screen is cut. The body of a window is wrapped to its width and cut to its height (the last line ends in an ellipsis).
+struct CliScreen {
+    i64 w;
+    i64 h;
+    String[] ch;               // w * h cells: the letter of a cell (with its marks), " " for blank, "" for the second half of a wide letter
+    String[] sgr;              // w * h: the colour number list of a cell, "" none
+    String look_style;         // the style and the colour that window() uses (set with look())
+    String look_colour;
+    bool made;
+
+    static CliScreen make(i64 w, i64 h) {
+        CliScreen s;
+        if w < 1 { w = 1; }
+        if h < 1 { h = 1; }
+        s.w = w;
+        s.h = h;
+        s.ch = arr(w * h + 1);
+        s.sgr = arr(w * h + 1);
+        for i in 0..w * h { s.ch.push(" "); s.sgr.push(""); }
+        s.look_style = "single";
+        s.look_colour = "";
+        s.made = true;
+        return s;
+    }
+    // the style ("single", "double", "round", "heavy", "ascii") and the colour (a number list for ESC [ n m, such as "36" or "1;33", "" none) of the next windows
+    void look(self, String style, String colour) { self.look_style = style + ""; self.look_colour = colour + ""; }
+    void free(self) {
+        if !self.made { return; }
+        self.made = false;
+        self.look_style.free(); self.look_colour.free();
+        for i in 0..self.ch.len { self.ch[i].free(); self.sgr[i].free(); }
+        self.ch.free();
+        self.sgr.free();
+    }
+    void put(self, i64 x, i64 y, String letter, String colour) {
+        if x < 0 || y < 0 || x >= self.w || y >= self.h { return; }
+        i64 at = y * self.w + x;
+        // a wide letter is never left in half: when this cell is the second half of one, its first half becomes a blank; when it is the first half of one, its second half becomes a blank
+        if self.ch[at].len == 0 && x > 0 { self.ch[at - 1] = " "; }
+        if x + 1 < self.w && self.ch[at].len > 0 && Utf8::text_width(self.ch[at]) == 2 && self.ch[at + 1].len == 0 { self.ch[at + 1] = " "; }
+        self.ch[at] = letter + "";
+        self.sgr[at] = colour + "";
+    }
+    // text from (x, y) to the right; returns the column after it
+    i64 text(self, i64 x, i64 y, String s, String colour) {
+        i64 n = Utf8::count(s);
+        i64 cx = x;
+        i64 last = 0 - 1;
+        for k in 0..n {
+            String c = Utf8::text_at(s, k);
+            i64 cw = Utf8::text_width(c);
+            if cw == 0 {
+                if last >= 0 && last < self.w * self.h { self.ch[last] = self.ch[last] + c; }
+                continue;
+            }
+            if cx >= 0 && cx < self.w && y >= 0 && y < self.h { last = y * self.w + cx; }
+            else { last = 0 - 1; }
+            if cw == 2 && (cx < 0 || cx + 1 >= self.w) { self.put(cx, y, " ", colour); self.put(cx + 1, y, " ", colour); }       // half of it would be off the screen: blanks
+            else {
+                self.put(cx, y, c, colour);
+                if cw == 2 { self.put(cx + 1, y, "", colour); }
+            }
+            cx += cw;
+        }
+        return cx;
+    }
+    void fill(self, i64 x, i64 y, i64 bw, i64 bh, String letter, String colour) {
+        for yy in y..y + bh { for xx in x..x + bw { self.put(xx, yy, letter, colour); } }
+    }
+    // a window of exactly bw x bh cells at (x, y) (bw 6 or more, bh 3 or more), drawn over what is there
+    void window(self, i64 x, i64 y, i64 bw, i64 bh, String title, String body) {
+        String style = self.look_style + "";
+        String colour = self.look_colour + "";
+        if bw < 6 { bw = 6; }
+        if bh < 3 { bh = 3; }
+        String[] c = Cli::box_chars(style);
+        self.fill(x, y, bw, bh, " ", "");
+        self.put(x, y, c[0], colour);
+        self.put(x + bw - 1, y, c[1], colour);
+        self.put(x, y + bh - 1, c[2], colour);
+        self.put(x + bw - 1, y + bh - 1, c[3], colour);
+        for i in 1..bw - 1 { self.put(x + i, y, c[4], colour); self.put(x + i, y + bh - 1, c[4], colour); }
+        for j in 1..bh - 1 { self.put(x, y + j, c[5], colour); self.put(x + bw - 1, y + j, c[5], colour); }
+        if title.len > 0 { self.text(x + 2, y, " " + Cli::clip(title, bw - 7) + " ", colour); }
+        String[] lines = arr(8);
+        String[] paras = body.split("\n");
+        for p in 0..paras.len {
+            String[] ls = Cli::wrap(paras[p], bw - 4).split("\n");
+            for l in 0..ls.len { lines.push(ls[l] + ""); }
+        }
+        i64 room = bh - 2;
+        for j in 0..room {
+            if j >= lines.len { break; }
+            String t = lines[j] + "";
+            if j == room - 1 && lines.len > room { t = lines[j] + " …"; }
+            self.text(x + 2, y + 1 + j, Cli::clip(t, bw - 4), "");
+        }
+    }
+    // the screen as text: a line for each row, colour codes (ESC [ n m) where the colour changes and a reset at the end of each line
+    String render(self) {
+        String o = "";
+        String esc = "";
+        esc.push((char)27);
+        for y in 0..self.h {
+            String cur = "";
+            for x in 0..self.w {
+                i64 at = y * self.w + x;
+                if self.sgr[at] != cur {
+                    if self.sgr[at].len == 0 { o.append(esc + "[0m"); } else { o.append(esc + "[0;" + self.sgr[at] + "m"); }
+                    cur = self.sgr[at] + "";
+                }
+                o.append(self.ch[at]);
+            }
+            if cur.len > 0 { o.append(esc + "[0m"); }
+            if y + 1 < self.h { o.push('\n'); }
+        }
+        return o;
     }
 }

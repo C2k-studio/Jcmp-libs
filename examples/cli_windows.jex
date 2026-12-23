@@ -1,0 +1,13 @@
+// text windows: boxes with titles that overlap on a screen of cells, in colour
+#import <stdlib>
+#import <cli>
+fnv main() {
+    CliScreen sc = CliScreen::make(44, 10);
+    sc.look("round", "36");
+    sc.window(0, 0, 26, 7, "Files", "a.txt\nb.txt\nสวัสดี 日本語\nc.txt\nd.txt\ne.txt\nf.txt");
+    sc.look("double", "33");
+    sc.window(16, 4, 28, 5, "Log", "started and ready for work");
+    sc.text(2, 9, "q: quit  ก็ ok", "1");
+    jout << sc.render() << "\n";
+    sc.free();
+}

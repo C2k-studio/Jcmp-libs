@@ -101,6 +101,10 @@ jout << Cli::nearest("lsit", "list add login") << "\n";   // list
 | `Cli::wrong(tool, level, line_before, word, valid_words, help)` | prints the message, returns 2 |
 | `Cli::wrap(text, width)` | cut at spaces, indent kept |
 | `Cli::COMMAND() SUB() FLAG() VALUE()` | the levels |
+| `Cli::window(title, body, width, style)` | a box with a title; the body is wrapped; styles single double round heavy ascii |
+| `Cli::beside(a, b, gap)` | two blocks side by side |
+| `Cli::pad` `centre` `clip` `width` | by the columns on a terminal (Thai, CJK, emoji) |
+| `CliScreen::make(w, h)` | a screen of cells: `look(style, colour)` `window(x, y, w, h, title, body)` `text(x, y, s, colour)` `fill(...)` `render()` `free()`; windows overlap, the later is on top |
 
 ## Mistakes that people make
 
@@ -115,3 +119,38 @@ Small Strings.
 ## Cost
 
 `cost` is the product of two word lengths (at most 40 letters each).
+
+## Windows
+
+File `examples/cli_windows.jex` (colours are left out here):
+
+```jex
+// text windows: boxes with titles that overlap on a screen of cells, in colour
+#import <stdlib>
+#import <cli>
+fnv main() {
+    CliScreen sc = CliScreen::make(44, 10);
+    sc.look("round", "36");
+    sc.window(0, 0, 26, 7, "Files", "a.txt\nb.txt\nสวัสดี 日本語\nc.txt\nd.txt\ne.txt\nf.txt");
+    sc.look("double", "33");
+    sc.window(16, 4, 28, 5, "Log", "started and ready for work");
+    sc.text(2, 9, "q: quit  ก็ ok", "1");
+    jout << sc.render() << "\n";
+    sc.free();
+}
+```
+
+Output:
+
+```
+╭─ Files ────────────────╮                  
+│ a.txt                  │                  
+│ b.txt                  │                  
+│ สวัสดี 日本語            │                  
+│ c.txt         ╔═ Log ════════════════════╗
+│ d.txt …       ║ started and ready for    ║
+╰───────────────║ work                     ║
+                ║                          ║
+                ╚══════════════════════════╝
+  q: quit  ก็ ok                             
+```

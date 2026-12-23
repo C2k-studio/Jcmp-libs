@@ -1,0 +1,25 @@
+// plays a script of drawing steps on a CliScreen and prints the hex of render() (used by tests/cli_screen_test.py). Argument 1: the script file, argument 2: width, argument 3: height.
+// steps: look STYLE COLOUR (a "." is the empty colour) | window X Y W H TITLEHEX BODYHEX | text X Y HEX COLOUR | fill X Y W H HEX COLOUR
+#import <stdlib>
+#import <cli>
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String col(String c) { if c == "." { return ""; } return c + ""; }
+fnv main() {
+    String[] a = Env::args();
+    CliScreen sc = CliScreen::make(a[2].to_int(), a[3].to_int());
+    String[] ls = Fs::read_text(a[1]).take().split("\n");
+    for li in 0..ls.len {
+        String[] f = ls[li].split(" ");
+        if f[0] == "look" { sc.look(f[1], col(f[2])); }
+        if f[0] == "window" { sc.window(f[1].to_int(), f[2].to_int(), f[3].to_int(), f[4].to_int(), unhex(f[5]), unhex(f[6])); }
+        if f[0] == "text" { sc.text(f[1].to_int(), f[2].to_int(), unhex(f[3]), col(f[4])); }
+        if f[0] == "fill" { sc.fill(f[1].to_int(), f[2].to_int(), f[3].to_int(), f[4].to_int(), unhex(f[5]), col(f[6])); }
+    }
+    String r = sc.render();
+    String hex = "0123456789abcdef";
+    String o = "";
+    for i in 0..r.len { i64 v = r[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); }
+    jout << o << "\n";
+    sc.free();
+}
