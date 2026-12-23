@@ -1,0 +1,87 @@
+// the cases of sqlite (stage 1) that are worked by hand from the file format: varints (the examples of the format: one byte, two, nine bytes with the full last byte), the column names and the rowid alias of CREATE TABLE
+// texts with quotes, brackets, constraints and defaults, the REAL affinity rule, WITHOUT ROWID, and the refusals of open. The comparison with real SQLite on written files is in tests/sqlite_test.py.
+#import <stdlib>
+#import <sqlite>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+String cols_text(SqliteDb^ d, String sql, i64^ alias, i64^ wr) { String[] c = d^.columns_of(sql, alias, wr); String o = ""; for i in 0..c.len { if i > 0 { o.push(','); } o = o + c[i]; } c.free(); return o; }
+
+fnv main() {
+    SqliteDb d = Sqlite::blank();
+    i64 len = 0;
+    String b = "";
+    b.push((char)0x7f);
+    d.data = b;
+    check_int("varint 0x7f", d.varint(0, @len), 127);
+    check_int("one byte", len, 1);
+    String b2 = "";
+    b2.push((char)0x81); b2.push((char)0x00);
+    d.data = b2;
+    check_int("varint 0x81 0x00 is 128", d.varint(0, @len), 128);
+    check_int("two bytes", len, 2);
+    String b3 = "";
+    b3.push((char)0xff); b3.push((char)0x7f);
+    d.data = b3;
+    check_int("varint 0xff 0x7f is 16383", d.varint(0, @len), 16383);
+    String b9 = "";
+    for i in 0..9 { b9.push((char)0xff); }
+    d.data = b9;
+    check_int("nine bytes of 0xff are -1 (the last byte gives all 8 bits)", d.varint(0, @len), 0 - 1);
+    check_int("nine bytes", len, 9);
+    String b9b = "";
+    for i in 0..8 { b9b.push((char)0x80); }
+    b9b.push((char)0x01);
+    d.data = b9b;
+    check_int("0x80 x 8 then 1 is 1", d.varint(0, @len), 1);
+    String cut = "";
+    cut.push((char)0x81);
+    d.data = cut;
+    d.varint(0, @len);
+    check_int("a varint cut by the end of the data has length 0", len, 0);
+    i64 al = 0;
+    i64 wr = 0;
+    check_text("plain columns", cols_text(@d, "CREATE TABLE t(a, b INTEGER, c TEXT)", @al, @wr), "a,b,c");
+    check_int("no rowid alias", al, 0 - 1);
+    check_text("INTEGER PRIMARY KEY is the alias (column 0)", cols_text(@d, "CREATE TABLE t(id integer primary key, name text)", @al, @wr), "id,name");
+    check_int("alias 0", al, 0);
+    cols_text(@d, "CREATE TABLE t(name text, id INTEGER PRIMARY KEY AUTOINCREMENT)", @al, @wr);
+    check_int("alias in the second column", al, 1);
+    cols_text(@d, "CREATE TABLE t(a INTEGER, b TEXT, PRIMARY KEY(a))", @al, @wr);
+    check_int("PRIMARY KEY(a) as a table constraint on an INTEGER column is the alias too", al, 0);
+    cols_text(@d, "CREATE TABLE t(a INT, b TEXT, PRIMARY KEY(a))", @al, @wr);
+    check_int("but a column declared INT (not INTEGER) is not", al, 0 - 1);
+    cols_text(@d, "CREATE TABLE t(a INTEGER, b INTEGER, PRIMARY KEY(a, b))", @al, @wr);
+    check_int("nor is a key of two columns", al, 0 - 1);
+    cols_text(@d, "CREATE TABLE t(a INTEGER PRIMARY KEY DESC, b)", @al, @wr);
+    check_int("INTEGER PRIMARY KEY DESC is not an alias (SQLite keeps the column)", al, 0 - 1);
+    check_text("quoted names", cols_text(@d, "CREATE TABLE \"my t\"(\"weird name\" text, [other] int, `third` real)", @al, @wr), "weird name,other,third");
+    check_text("constraints are not columns", cols_text(@d, "CREATE TABLE t(a int, b int, PRIMARY KEY(a, b), UNIQUE(b), CHECK(a > 0), FOREIGN KEY(a) REFERENCES u(x), CONSTRAINT c CHECK(b))", @al, @wr), "a,b");
+    check_text("a default with a comma and a bracket in a string", cols_text(@d, "CREATE TABLE t(a text default 'x,y(z', b int)", @al, @wr), "a,b");
+    check_text("a type with a size: varchar(10, 2)", cols_text(@d, "CREATE TABLE t(a varchar(10), b numeric(10, 2), c int)", @al, @wr), "a,b,c");
+    cols_text(@d, "CREATE TABLE t(a, b) WITHOUT ROWID", @al, @wr);
+    check_int("WITHOUT ROWID is noticed", wr, 1);
+    check_text("no brackets: no columns", cols_text(@d, "CREATE VIEW v AS SELECT 1", @al, @wr), "");
+    check_true("REAL", SqliteDb::is_real_affinity("REAL"));
+    check_true("DOUBLE PRECISION", SqliteDb::is_real_affinity("DOUBLE PRECISION"));
+    check_true("FLOAT", SqliteDb::is_real_affinity("FLOAT"));
+    check_true("INT wins over FLOA in POINT? (it has INT: not real)", !SqliteDb::is_real_affinity("POINT"));
+    check_true("TEXT is not real", !SqliteDb::is_real_affinity("TEXT"));
+    check_true("a declared type with CHAR and REAL: CHAR first", !SqliteDb::is_real_affinity("CHARREAL"));
+    check_true("no type: no affinity", !SqliteDb::is_real_affinity(""));
+    check_true("NUMERIC is not real", !SqliteDb::is_real_affinity("NUMERIC"));
+    d.free();
+    SqliteDb e = Sqlite::open("not a database at all, not even close, not even close, not even close, not even close, not even close, not even close");
+    check_true("not a database", !e.ok);
+    check_text("its reason", e.error, "not an SQLite 3 database");
+    e.free();
+    SqliteDb f = Sqlite::open("");
+    check_true("an empty file", !f.ok);
+    SqliteRows rr = f.rows("t");
+    check_true("rows of a failed database gives an error text", rr.error.len > 0);
+    rr.free();
+    f.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

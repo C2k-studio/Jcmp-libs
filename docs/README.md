@@ -122,6 +122,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<softcanvas>`](softcanvas.md) | 0.2.2 | a Canvas2d that draws into memory (no screen, no GPU): for tests of screens, for pictures of an interface |
 | [`<sprite>`](sprite.md) | 0.1.4 | pictures for games: a Sprite is a picture with see-through dots; draw it, a part of it (a sprite sheet), turned, scaled |
 | [`<spritebatch>`](spritebatch.md) | 0.1.3 | many sprites drawn in order: a texture atlas and a batch |
+| [`<sqlite>`](sqlite.md) | 0.1.0 | a reader of SQLite 3 database files (stage 1 of the port) |
 | [`<stats>`](stats.md) | 0.9.188 | numbers about a list of numbers |
 | [`<sync>`](sync.md) | 0.1.0 | locks, semaphores, condition variables and barriers for threads |
 | [`<sysinfo>`](sysinfo.md) | 0.1.0 | facts about the machine and a way to run programs |
