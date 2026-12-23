@@ -1,0 +1,123 @@
+// jexask with a fake terminal: the keys are fed, the text that was written (with the cursor and colour codes) is compared with strings worked out by hand from the rules of the standard (CLI-STANDARD section 7)
+#import <stdlib>
+#import <jexask>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_bool(String name, bool got, bool want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+fnv main() {
+    String clear = "\r\e[2K";
+    // a line with a default: Enter takes it
+    Jexask a = Jexask::make_fake(false);
+    a.feed(Jexask::ENTER());
+    JexaskResult r = a.ask("Email address", "me@example.org", "email");
+    check_bool("default: ok", r.ok, true); check_text("default: text", r.text, "me@example.org");
+    check_text("default: written", a.out, "? Email address: (me@example.org) " + clear + "? Email address: me@example.org\n");
+    r.free(); a.free();
+    // typed letters are echoed; Enter closes the line with the answer
+    a = Jexask::make_fake(false);
+    a.feed_text("Ann"); a.feed(Jexask::ENTER());
+    r = a.ask("Name", "", "name");
+    check_text("typed: text", r.text, "Ann"); check_text("typed: written", a.out, "? Name: Ann" + clear + "? Name: Ann\n");
+    r.free(); a.free();
+    // Backspace takes a letter back: A b <back> n -> An
+    a = Jexask::make_fake(false);
+    a.feed_text("Ab"); a.feed(Jexask::BACKSPACE()); a.feed_text("n"); a.feed(Jexask::ENTER());
+    r = a.ask("Name", "", "name");
+    check_text("backspace: text", r.text, "An"); check_text("backspace: written", a.out, "? Name: Ab\b \bn" + clear + "? Name: An\n");
+    r.free(); a.free();
+    // Esc cancels; the keys running out cancel too
+    a = Jexask::make_fake(false);
+    a.feed(Jexask::ESC());
+    r = a.ask("Name", "", "name");
+    check_bool("esc: cancelled", r.cancelled, true); check_bool("esc: not ok", r.ok, false); check_text("esc: written", a.out, "? Name: \n");
+    r.free(); a.free();
+    a = Jexask::make_fake(false);
+    r = a.ask("Name", "", "name");
+    check_bool("no keys: cancelled", r.cancelled, true);
+    r.free(); a.free();
+    // no terminal: the default is taken without a question, or the error names the flag
+    a = Jexask::make_fake(false);
+    a.tty = false;
+    r = a.ask("Name", "Bo", "name");
+    check_text("no tty with default", r.text, "Bo"); check_text("no tty: nothing written", a.out, "");
+    r.free();
+    r = a.ask("Name", "", "name");
+    check_bool("no tty without default", r.ok, false); check_text("no tty: error", r.error, "cannot ask without a terminal: give the answer with --name");
+    r.free();
+    JexaskResult cc = a.choose("Pick", "A\nB", "method");
+    check_text("no tty: choose names the flag", cc.error, "cannot ask without a terminal: give the answer with --method");
+    cc.free(); a.free();
+    // yes or no
+    a = Jexask::make_fake(false);
+    a.feed_text("y");
+    r = a.confirm("Remove the account?", false, "yes");
+    check_text("yes: text", r.text, "Yes"); check_text("yes: index", stg(r.index), "1"); check_text("yes: written", a.out, "? Remove the account? (y/N) " + clear + "? Remove the account? Yes\n");
+    r.free(); a.free();
+    a = Jexask::make_fake(false);
+    a.feed(Jexask::ENTER());
+    r = a.confirm("Remove the account?", false, "yes");
+    check_text("Enter takes the default No", r.text, "No");
+    r.free(); a.free();
+    a = Jexask::make_fake(false);
+    a.feed_text("x"); a.feed(Jexask::ENTER());
+    r = a.confirm("Go on?", true, "yes");
+    check_text("other keys are ignored, Enter takes Yes", r.text, "Yes"); check_text("(Y/n) when the default is yes", a.out, "? Go on? (Y/n) " + clear + "? Go on? Yes\n");
+    r.free(); a.free();
+    // a list: the first is chosen; Down moves; Enter closes it with the answer
+    String hint = "[Use arrows to move, type to filter]";
+    a = Jexask::make_fake(false);
+    a.feed(Jexask::DOWN()); a.feed(Jexask::ENTER());
+    r = a.choose("Pick", "A\nBb\nC", "method");
+    String first = "? Pick  " + hint + "\n> A\n  Bb\n  C\n";
+    String second = "\e[4A\r\e[J? Pick  " + hint + "\n  A\n> Bb\n  C\n";
+    String closed = "\e[4A\r\e[J? Pick Bb\n";
+    check_text("choose: text", r.text, "Bb"); check_text("choose: index", stg(r.index), "1"); check_text("choose: written", a.out, first + second + closed);
+    r.free(); a.free();
+    // Up from the first goes to the last
+    a = Jexask::make_fake(false);
+    a.feed(Jexask::UP()); a.feed(Jexask::ENTER());
+    r = a.choose("Pick", "A\nBb\nC", "method");
+    check_text("up wraps to the last", r.text, "C");
+    r.free(); a.free();
+    // typing filters (not case sensitive): "c" leaves C
+    a = Jexask::make_fake(false);
+    a.feed_text("c"); a.feed(Jexask::ENTER());
+    r = a.choose("Pick", "A\nBb\nC", "method");
+    String filtered = "\e[4A\r\e[J? Pick  " + hint + " filter: c\n> C\n";
+    check_text("filter: text", r.text, "C"); check_text("filter: index in the whole list", stg(r.index), "2"); check_text("filter: written", a.out, first + filtered + "\e[2A\r\e[J? Pick C\n");
+    r.free(); a.free();
+    // no match: the list says so, Enter does nothing, Backspace brings the list back, Esc leaves
+    a = Jexask::make_fake(false);
+    a.feed_text("z"); a.feed(Jexask::ENTER()); a.feed(Jexask::BACKSPACE()); a.feed(Jexask::ESC());
+    r = a.choose("Pick", "A\nBb\nC", "method");
+    String none = "\e[4A\r\e[J? Pick  " + hint + " filter: z\n  (no match)\n";
+    String back = "\e[2A\r\e[J? Pick  " + hint + "\n> A\n  Bb\n  C\n";
+    check_bool("esc in a list: cancelled", r.cancelled, true); check_text("no match: written", a.out, first + none + back + "\e[4A\r\e[J");
+    r.free(); a.free();
+    // colours: bold question, cyan answer
+    a = Jexask::make_fake(true);
+    a.feed_text("A"); a.feed(Jexask::ENTER());
+    r = a.ask("Name", "", "name");
+    check_text("colour", a.out, "\e[1m? Name: \e[0mA" + clear + "\e[1m? Name: \e[0m\e[36mA\e[0m\n");
+    r.free(); a.free();
+    a = Jexask::make_fake(true);
+    a.feed(Jexask::ENTER());
+    r = a.choose("Pick", "A", "method");
+    check_text("colour in a list", a.out, "\e[1m? Pick\e[0m  \e[36m" + hint + "\e[0m\n\e[36m> A\e[0m\n\e[2A\r\e[J\e[1m? Pick \e[0m\e[36mA\e[0m\n");
+    r.free(); a.free();
+    // the hint line
+    a = Jexask::make_fake(false);
+    a.hint("Did you know?");
+    check_text("hint", a.out, "! Did you know?\n");
+    a.free();
+    // the message of a wrong subcommand (the form of gh)
+    check_text("unknown command", Jexask::unknown_command("mailcli auth", "help", "--help", "<command> [flags]", "login\nlogout\nstatus"),
+        "unknown command \"help\" for \"mailcli auth\"\n\nDid you mean this?\n        --help\n\nUsage:  mailcli auth <command> [flags]\n\nAvailable commands:\n  login\n  logout\n  status\n");
+    check_text("unknown command without a near word", Jexask::unknown_command("tool", "zz", "", "<command> [flags]", "a\nb"),
+        "unknown command \"zz\" for \"tool\"\n\nUsage:  tool <command> [flags]\n\nAvailable commands:\n  a\n  b\n");
+    // the parts of a help page: the names are padded so that the text lines up
+    check_text("help sections", Jexask::help_sections("mailcli", "exit-codes|Exit codes used by mailcli\nenvironment|Environment variables", "--help|Show help for command\n--version|Show mailcli version", "mailcli auth login\nmailcli send", false),
+        "HELP TOPICS\n  exit-codes:  Exit codes used by mailcli\n  environment: Environment variables\n\nFLAGS\n  --help      Show help for command\n  --version   Show mailcli version\n\nEXAMPLES\n  $ mailcli auth login\n  $ mailcli send\n\nLEARN MORE\n  Use `mailcli <command> <subcommand> --help` for more information about a command.\n");
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

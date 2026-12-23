@@ -1,0 +1,18 @@
+// questions as the standard says, shown with a fake terminal (keys are fed, no person is needed)
+#import <stdlib>
+#import <jexask>
+
+void main() {
+    Jexask t = Jexask::make_fake(false);
+    t.feed(Jexask::DOWN());
+    t.feed(Jexask::ENTER());
+    JexaskResult r = t.choose("How do you want to log in?", "App password\nSign in with the browser (OAuth2)", "method");
+    jout << "chosen " << r.index << ": " << r.text << "\n";
+    r.free();
+    t.feed_text("y");
+    JexaskResult y = t.confirm("Remove the account?", false, "yes");
+    jout << y.text << "\n";
+    y.free();
+    jout << Jexask::unknown_command("mailcli auth", "help", "--help", "<command> [flags]", "login\nlogout\nstatus");
+    t.free();
+}

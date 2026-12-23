@@ -62,6 +62,7 @@ html 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ht
 httpserver 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/httpserver.j e339fad5b2bda87e28aa818dddc82d309aba035bc354c679a58e1a4a7f365cd8
 imap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/imap.j e20e2186ab35f4b03e772d1ed94efa4d9add1f6b0b47ea535a13f5abc2b16730
 ini 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ini.j c49e7cbfea8d8db0747e259d0b080ec95a52c0bf70dff814be3e12eb4a902261
+jexask 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexask.j 98c9a322d72559aa1530c4b5a07c74b9353790b0be46961bb2962d73a8e05d3e
 jexcli 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexcli.j e8fcce9b5099c0d17028167b10e04d30783db15a61300fbf90c6307f882cd006
 jexgui 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jexgui.j cec5e92da6a7c4154de34685d38b0685f8f5f0e070e4b725ecc88e116dd68ee4
 jextui 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jextui.j c0c943e4a5242113e5593c7c797e60f5d0a59466f310be3cb88a09babaab9459

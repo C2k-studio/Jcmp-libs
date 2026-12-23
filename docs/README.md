@@ -76,6 +76,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<httpserver>`](httpserver.md) | 0.1.0 | a small HTTP/1.1 server: read a request, send an answer |
 | [`<imap>`](imap.md) | 0.1.0 | read and manage mail by IMAP (TLS, STARTTLS, LOGIN / XOAUTH2, search, fetch, flags, append) |
 | [`<ini>`](ini.md) | 0.1.2 | settings files with [sections] and name = value lines |
+| [`<jexask>`](jexask.md) | 0.1.0 | questions of a command-line tool (ask, confirm, choose) in the style of gh |
 | [`<jexcli>`](jexcli.md) | 0.1.0 | the command line of a tool described once (the CLI standard as a library) |
 | [`<jexgui>`](jexgui.md) | 0.1.0 | the frame of a graphical app: ui widgets on any Canvas2d with the screens, events and timers of app |
 | [`<jextui>`](jextui.md) | 0.1.0 | a terminal user interface with windows, widgets and a focus moved by keys |
