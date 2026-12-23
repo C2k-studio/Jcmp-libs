@@ -1,0 +1,118 @@
+// msgpack: values and their bytes taken from the MessagePack specification (the format tables and the msgpack.org example {"compact": true, "schema": 0}), the writer must give the same bytes, damaged data by hand.
+#import <stdlib>
+#import <msgpack>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+i64 hexval(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; i64 i = 0; while i + 1 < h.len { o.push((char)(hexval(h[i]) * 16 + hexval(h[i + 1]))); i += 2; } return o; }
+void check_show(String hex, String want) { check_text("show of " + hex, Msgpack::show(unhex(hex)), want); }
+void check_err(String hex, String part) { String d = Msgpack::show(unhex(hex)); check_true("error of " + hex + ": " + d, d.starts_with("error: ") && d.find(part) >= 0); }
+fnv main() {
+    check_show("c0", "null");
+    check_show("c2", "false");
+    check_show("c3", "true");
+    check_show("00", "0");
+    check_show("01", "1");
+    check_show("7f", "127");
+    check_show("cc80", "128");
+    check_show("ccff", "255");
+    check_show("cd0100", "256");
+    check_show("cdffff", "65535");
+    check_show("ce00010000", "65536");
+    check_show("ceffffffff", "4294967295");
+    check_show("cf0000000100000000", "4294967296");
+    check_show("ff", "-1");
+    check_show("e0", "-32");
+    check_show("d0df", "-33");
+    check_show("d080", "-128");
+    check_show("d1ff7f", "-129");
+    check_show("d18000", "-32768");
+    check_show("d2ffff7fff", "-32769");
+    check_show("d280000000", "-2147483648");
+    check_show("d3ffffffff7fffffff", "-2147483649");
+    check_show("d38000000000000000", "-9223372036854775808");
+    check_show("cf7fffffffffffffff", "9223372036854775807");
+    check_show("cfffffffffffffffff", "18446744073709551615");
+    check_show("cf8000000000000000", "9223372036854775808");
+    check_show("ca3fc00000", "1.5");
+    check_show("cb3ff8000000000000", "1.5");
+    check_show("cb3ff199999999999a", "1.1");
+    check_show("cac2c80000", "-100.0");
+    check_show("ca00000000", "0.0");
+    check_show("a0", "\"\"");
+    check_show("a161", "\"a\"");
+    check_show("a5776f726c64", "\"world\"");
+    check_show("a3e0b881", "\"ก\"");
+    check_show("c403010203", "h'010203'");
+    check_show("c400", "h''");
+    check_show("90", "[]");
+    check_show("93010203", "[1, 2, 3]");
+    check_show("9293010203a161", "[[1, 2, 3], \"a\"]");
+    check_show("80", "{}");
+    check_show("82a7636f6d70616374c3a6736368656d6100", "{\"compact\": true, \"schema\": 0}");
+    check_show("d401ab", "ext(1, h'ab')");
+    check_show("d5ff0102", "ext(-1, h'0102')");
+    check_show("c70301010203", "ext(1, h'010203')");
+    check_show("d6ff5e0b0a00", "ext(-1, h'5e0b0a00')");
+    // the writer: the shortest form of each number
+    MsgpackWriter w = Msgpack::writer();
+    w.integer(0); w.integer(127); w.integer(128); w.integer(255); w.integer(256); w.integer(65535); w.integer(65536); w.integer(4294967295); w.integer(4294967296);
+    check_text("writer: unsigned", Msgpack::hex(w.take()), "007fcc80ccffcd0100cdffffce00010000ceffffffffcf0000000100000000");
+    w.integer(0 - 1); w.integer(0 - 32); w.integer(0 - 33); w.integer(0 - 128); w.integer(0 - 129); w.integer(0 - 32768); w.integer(0 - 32769); w.integer(0 - 2147483648); w.integer(0 - 2147483649);
+    check_text("writer: negative", Msgpack::hex(w.take()), "ffe0d0dfd080d1ff7fd18000d2ffff7fffd280000000d3ffffffff7fffffff");
+    w.number(1.5); w.number(1.1); w.number(0.0 - 100.0); w.number(0.0); w.float64(1.5);
+    check_text("writer: floats (32 bits when exact)", Msgpack::hex(w.take()), "ca3fc00000cb3ff199999999999acac2c80000ca00000000cb3ff8000000000000");
+    w.uint64_bits(0 - 1);
+    check_text("writer: 2^64 - 1", Msgpack::hex(w.take()), "cfffffffffffffffff");
+    w.map(2); w.str("compact"); w.boolean(true); w.str("schema"); w.integer(0);
+    check_text("writer: the msgpack.org example", Msgpack::hex(w.take()), "82a7636f6d70616374c3a6736368656d6100");
+    w.str("a"); w.bin(unhex("010203")); w.nil(); w.array(3); w.integer(1); w.integer(2); w.integer(3); w.ext(0 - 1, unhex("5e0b0a00")); w.ext(1, unhex("010203"));
+    check_text("writer: str, bin, nil, array, ext", Msgpack::hex(w.take()), "a161c403010203c093010203d6ff5e0b0a00c70301010203");
+    String s31 = "";
+    String s32 = "";
+    for i in 0..31 { s31.push('x'); }
+    for i in 0..32 { s32.push('x'); }
+    w.str(s31); String h31 = Msgpack::hex(w.take());
+    w.str(s32); String h32 = Msgpack::hex(w.take());
+    check_true("a string of 31 bytes has a fixstr head (bf)", h31.starts_with("bf78") && h31.len == 2 + 62);
+    check_true("a string of 32 bytes has a str8 head (d920)", h32.starts_with("d92078") && h32.len == 4 + 64);
+    String s256 = "";
+    for i in 0..256 { s256.push('y'); }
+    w.str(s256);
+    check_true("256 bytes: str16 (da0100)", Msgpack::hex(w.take()).starts_with("da010079"));
+    w.array(16); check_text("array of 16: array16", Msgpack::hex(w.take()), "dc0010");
+    w.map(16); check_text("map of 16: map16", Msgpack::hex(w.take()), "de0010");
+    w.free();
+    // the reader
+    MsgpackReader r = Msgpack::reader(unhex("82a7636f6d70616374c3a6736368656d6100"));
+    check_true("map of 2", r.map_len() == 2);
+    check_text("key", r.str(), "compact"); check_true("true", r.boolean()); check_text("key 2", r.str(), "schema"); check_true("0", r.integer() == 0);
+    check_true("done", r.done() && r.ok);
+    r.free();
+    r = Msgpack::reader(unhex("d3ffffffff7fffffffcb3ff199999999999aca3fc00000"));
+    check_true("int64 -2147483649", r.integer() == 0 - 2147483649); check_true("float64", r.number() == 1.1); check_true("float32", r.number() == 1.5); r.free();
+    r = Msgpack::reader(unhex("cfffffffffffffffff"));
+    check_text("kind uint64", r.kind(), "uint64");
+    check_true("uint64_bits is all ones", r.uint64_bits() == 0 - 1 && r.ok); r.free();
+    r = Msgpack::reader(unhex("cfffffffffffffffff")); r.integer();
+    check_true("integer() refuses 2^64 - 1", !r.ok && r.error.find("uint64_bits") >= 0); r.free();
+    r = Msgpack::reader(unhex("d6ff5e0b0a00"));
+    i64 ty = 0;
+    String eb = r.ext(@ty);
+    String ebh = Msgpack::hex(eb);
+    check_true("ext type -1 and its 4 bytes", ty == 0 - 1 && ebh == "5e0b0a00" && r.ok);
+    r.free();
+    r = Msgpack::reader(unhex("a161")); r.integer();
+    check_true("a wrong kind is an error", !r.ok && r.error.find("found str") >= 0); r.free();
+    r = Msgpack::reader(unhex("93010203")); r.skip(); check_true("skip", r.done() && r.ok); check_text("kind at the end", r.kind(), "end"); r.free();
+    // damaged data
+    check_err("cd01", "ends inside"); check_err("a261", "ends inside"); check_err("c4ff01", "ends inside"); check_err("9301", "longer than the data"); check_err("c1", "reserved"); check_err("", "ended");
+    check_err("a1ff", "not valid UTF-8"); check_err("a2c328", "not valid UTF-8"); check_err("a3eda080", "not valid UTF-8"); check_err("d5", "ends inside"); check_err("0100", "bytes are left");
+    String deep = "";
+    for i in 0..70 { deep.append("91"); }
+    deep.append("00");
+    check_true("nesting 70 deep is refused", Msgpack::show(unhex(deep)).find("deeper than 64") >= 0);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

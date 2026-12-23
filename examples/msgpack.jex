@@ -1,0 +1,18 @@
+// write a small map as MessagePack, print the bytes and the text form, read it back
+#import <stdlib>
+#import <msgpack>
+
+fnv main() {
+    MsgpackWriter w = Msgpack::writer();
+    w.map(3);
+    w.str("name"); w.str("Ann");
+    w.str("age"); w.integer(30);
+    w.str("ratio"); w.number(1.5);
+    String b = w.take();
+    jout << Msgpack::hex(b) << "\n" << Msgpack::show(b) << "\n";
+    MsgpackReader r = Msgpack::reader(b);
+    i64 n = r.map_len();
+    for i in 0..n { String k = r.str(); jout << k << " is a " << r.kind() << "\n"; r.skip(); }
+    r.free();
+    w.free();
+}

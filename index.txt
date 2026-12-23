@@ -79,6 +79,7 @@ menu 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/me
 metrics 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/metrics.j 8e8e70fac25a3c96cf03d3084d9f04143854a9227c739748593aa9ebaeb887c1
 mime 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/mime.j ca9f5a68a19410b7f06c730b309717eb098aebcb1b9ecc1e7073ac275f0348e7
 mlp 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/mlp.j c5be331e700778d742bd65d965912e6c7d05e45b4120ae860d3b4805a85e3e1c
+msgpack 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/msgpack.j b6954524516c9fd1327f9bf363a577e2f77249bcb108d3dd2e5c69c124a64291
 native 0.1.6 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/native.j bcc8a8abd385ae0e067d428d294aa378e762ad81612a37a746d1df487f41d256
 noise 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/noise.j 843c77510b34865d7f8cb44930959c281ca76310a47418d0c463bfa4ed592bf9
 npu 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/npu.j cc27cf5d711abdf6bf51daf4bc1e62d8f534f0195d305a03989640cca8f3e78e
