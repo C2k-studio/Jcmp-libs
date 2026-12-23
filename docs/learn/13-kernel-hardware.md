@@ -1,7 +1,7 @@
 # A kernel: where is the hardware?
 
 For: someone new to the language. Assumes: lesson 12.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [14-data-formats](14-data-formats.md)
 
 A boot loader hands the kernel a device tree: a blob of bytes that says where the memory is and which devices there are. `<fdt>` reads it. This program builds a tiny blob by hand (the header, an empty reservation list, a structure block of nodes and properties, and a strings block, all in big endian as the specification says), then asks: where is the memory, and where is the serial port and which driver does it need? `reg` holds an address and a size in as many 4-byte cells as the parent says (`#address-cells` and `#size-cells`, here 2 and 2).
 

@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **docs/learn** lessons 14-19 (MessagePack and CBOR, XML, reading a mail message, a window layout with jexui, cookies, uploads with multipart), English and Thai, with programs in `examples/learn/` whose outputs were worked out by hand; `tests/learn_test.py` runs all nineteen.
 * **docs/learn** lesson 13 (`fdt`: where is the hardware?), English and Thai; `tests/learn_test.py` -> 4 more checks per lesson set.
 * **Added: `fdt` 0.1.0** (GAP-AUDIT, kernel libraries): `Fdt::parse` into `FdtDoc` (nodes with paths, properties, reservations, versions 16 and 17), lookups by path, cell, string, `compatible`, `reg`; every offset checked, depth limit 64. `tests/fdt_test.py` `PASS 203/203` (150 random trees from an encoder written from the specification, a tree like QEMU virt with 37 questions, 12 refusals, truncations and changed bytes never crash) and `tests/fdt_test.jex` `PASS 27/27`.
 * **docs/learn** lessons 11 (`atomicx`: counters two CPUs share) and 12 (`syncx`: a lock and a one-time setup), English and Thai, with `examples/learn/11-*.jex`, `12-*.jex` (two threads; the output is the same on every run); `tests/learn_test.py` 70 -> `PASS 84/84`.

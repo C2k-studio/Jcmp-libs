@@ -1,0 +1,22 @@
+#import <stdlib>
+#import <jexui>
+
+void main() {
+    Jexui u = Jexui::make();
+    u.pad[0] = 4;
+    u.gap[0] = 6;
+    i64 bar = u.row(0, "bar", 0, 8);
+    i64 ok = u.button(bar, "ok", "OK");
+    i64 msg = u.label(bar, "msg", "ready");
+    i64 sp = u.spacer(bar, 1);
+    i64 dark = u.check(bar, "dark", "dark", false);
+    u.layout(320, 100);
+    jout << "button " << u.x(ok) << "," << u.y(ok) << " " << u.w(ok) << "x" << u.h(ok) << "\n";
+    jout << "label at " << u.x(msg) << ", spacer " << u.w(sp) << " wide, check at " << u.x(dark) << "\n";
+    String down = u.mouse(1, 10, 10);
+    String up = u.mouse(3, 10, 10);
+    jout << "click gives [" << down << "] then [" << up << "]\n";
+    u.mouse(1, 270, 10);
+    jout << u.mouse(3, 270, 10) << " " << u.checked("dark") << "\n";
+    u.free();
+}

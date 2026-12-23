@@ -17,3 +17,9 @@ Lessons from zero to the first real programs, in the order of reading (the lesso
 | [11-kernel-counters](11-kernel-counters.md) · [ไทย](11-kernel-counters.th.md) | A kernel: counters that two CPUs share | writing a kernel |
 | [12-kernel-locks](12-kernel-locks.md) · [ไทย](12-kernel-locks.th.md) | A kernel: a lock and a one-time setup | writing a kernel |
 | [13-kernel-hardware](13-kernel-hardware.md) · [ไทย](13-kernel-hardware.th.md) | A kernel: where is the hardware? | writing a kernel |
+| [14-data-formats](14-data-formats.md) · [ไทย](14-data-formats.th.md) | Data formats: MessagePack and CBOR | data formats |
+| [15-xml](15-xml.md) · [ไทย](15-xml.th.md) | Data formats: XML | data formats |
+| [16-mail-message](16-mail-message.md) · [ไทย](16-mail-message.th.md) | Mail: reading a message | mail |
+| [17-gui-layout](17-gui-layout.md) · [ไทย](17-gui-layout.th.md) | A window: layout and events | windows |
+| [18-cookies](18-cookies.md) · [ไทย](18-cookies.th.md) | Networking: cookies | networking |
+| [19-uploads](19-uploads.md) · [ไทย](19-uploads.th.md) | Networking: uploading a file | networking |

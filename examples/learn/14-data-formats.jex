@@ -1,0 +1,29 @@
+#import <stdlib>
+#import <msgpack>
+#import <cbor>
+
+void main() {
+    // the same value {"a": 1, "b": [2, 3]} in two binary formats
+    MsgpackWriter m = Msgpack::writer();
+    m.map(2);
+    m.str("a");
+    m.integer(1);
+    m.str("b");
+    m.array(2);
+    m.integer(2);
+    m.integer(3);
+    String mb = m.take();
+    CborWriter c = Cbor::writer();
+    c.map(2);
+    c.text("a");
+    c.integer(1);
+    c.text("b");
+    c.array(2);
+    c.integer(2);
+    c.integer(3);
+    String cb = c.take();
+    jout << "msgpack " << mb.len << " bytes " << Msgpack::hex(mb) << " " << Msgpack::show(mb) << "\n";
+    jout << "cbor " << cb.len << " bytes " << Cbor::hex(cb) << " " << Cbor::diag(cb) << "\n";
+    m.free();
+    c.free();
+}
