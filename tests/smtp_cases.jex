@@ -1,0 +1,27 @@
+// the client side of tests/smtp_test.py. Arguments: PORT SECURITY HOST TRUST AUTH USER PASS SCENARIO  (TRUST 1: trust_loopback; AUTH plain | login | xoauth2 | none; SCENARIO send | refuse | allrefused | big | datafail | nosend).
+// It prints lines "key=value": connect_ok, connect_error, auth_ok, auth_error, send_ok, send_error, rejected, code.
+#import <stdlib>
+#import <smtp>
+fnv main() {
+    String[] a = Env::args();
+    i64 port = a[1].to_int();
+    SmtpClient s = Smtp::connect_with(a[3], port, a[2], "test.host", a[4] == "1");
+    jout << "connect_ok=" << s.ok << "\n";
+    jout << "connect_error=" << s.error << "\n";
+    if !s.ok { s.free(); return; }
+    bool authed = true;
+    if a[5] == "plain" { authed = s.auth_plain(a[6], a[7]); }
+    if a[5] == "login" { authed = s.auth_login(a[6], a[7]); }
+    if a[5] == "xoauth2" { authed = s.auth_xoauth2(a[6], a[7]); }
+    if a[5] != "none" { jout << "auth_ok=" << authed << "\nauth_error=" << s.error << "\n"; }
+    if !authed || a[8] == "nosend" { s.quit(); s.free(); return; }
+    String body = "Subject: test\r\n\r\nline one\n.starts with a dot\n..two dots\nlast line without end";
+    String to = "bob@example.org, Carol <carol@example.org>";
+    if a[8] == "refuse" { to = "bob@example.org, nobody@example.org"; }
+    if a[8] == "allrefused" { to = "nobody@example.org"; }
+    if a[8] == "big" { body = body + "x".repeat(5000); }
+    bool sent = s.send("ann@example.org", to, body);
+    jout << "send_ok=" << sent << "\nsend_error=" << s.error << "\nrejected=" << s.rejected << "\ncode=" << s.code << "\n";
+    s.quit();
+    s.free();
+}

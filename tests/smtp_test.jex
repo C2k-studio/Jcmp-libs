@@ -1,0 +1,29 @@
+// the cases of smtp that need no server: the form that DATA sends (CRLF line ends, doubled dots, the end line), the angle brackets, and the refusals before anything is sent. The talk with a server is in tests/smtp_test.py.
+#import <stdlib>
+#import <smtp>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    check_text("LF line ends become CRLF and the end line is added", SmtpClient::data_form("a\nb"), "a\r\nb\r\n.\r\n");
+    check_text("a text that ends with a line end gets no empty line", SmtpClient::data_form("a\r\nb\r\n"), "a\r\nb\r\n.\r\n");
+    check_text("a dot at the start of a line is doubled", SmtpClient::data_form(".a\n..b\nc."), "..a\r\n...b\r\nc.\r\n.\r\n");
+    check_text("an empty message", SmtpClient::data_form(""), ".\r\n");
+    check_text("a lone dot line", SmtpClient::data_form("x\n.\ny"), "x\r\n..\r\ny\r\n.\r\n");
+    check_text("angle brackets are added", SmtpClient::angle("a@b.c"), "<a@b.c>");
+    check_text("and not doubled", SmtpClient::angle("<a@b.c>"), "<a@b.c>");
+    check_text("spaces are trimmed", SmtpClient::angle("  a@b.c "), "<a@b.c>");
+    SmtpClient s = Smtp::connect("localhost", 1, "bogus", "x");
+    check_true("a wrong security word", !s.ok);
+    check_true("is told", s.error.find("tls, starttls or none") >= 0);
+    check_true("and a later call does nothing", !s.send("a@b.c", "d@e.f", "x"));
+    check_true("auth on a failed client is false", !s.auth_plain("a", "b"));
+    s.free();
+    SmtpClient t = Smtp::connect("localhost", 1, "none", "x");
+    check_true("no server: not ok", !t.ok);
+    check_true("with the reason", t.error.find("cannot connect") >= 0);
+    t.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

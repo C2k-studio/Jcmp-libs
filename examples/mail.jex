@@ -1,0 +1,11 @@
+// secrets are hidden before a line goes to a log
+#import <stdlib>
+#import <mail>
+
+fnv main() {
+    jout << Mail::redact("A1 LOGIN ann hunter2\nAUTH PLAIN AGFubgBodW50ZXIy\nAuthorization: Bearer abc.def.ghi\nMAIL FROM:<ann@example.org>") << "\n";
+    MailConn c = MailConn::make();
+    bool ok = c.open("localhost", 1, false);
+    jout << "open: " << ok << "\n" << c.error << "\n";
+    c.free();
+}

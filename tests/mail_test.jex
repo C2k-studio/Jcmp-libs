@@ -1,0 +1,29 @@
+// the cases of mail that need no server: Mail::redact on every kind of secret line, and the failures of open (no such name, nothing listening). The reading of lines and of exact numbers of bytes, the limits, the
+// timeout and TLS are tested against a fake server in tests/mail_conn_test.py and tests/smtp_test.py.
+#import <stdlib>
+#import <mail>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    check_text("AUTH PLAIN", Mail::redact("AUTH PLAIN dGVzdA=="), "AUTH PLAIN ***");
+    check_text("lower case auth plain", Mail::redact("auth plain dGVzdA=="), "auth plain ***");
+    check_text("AUTH XOAUTH2", Mail::redact("AUTH XOAUTH2 dXNlcj0="), "AUTH XOAUTH2 ***");
+    check_text("IMAP LOGIN with a tag", Mail::redact("a1 LOGIN ann hunter2"), "a1 LOGIN ***");
+    check_text("POP3 PASS", Mail::redact("PASS hunter2"), "PASS ***");
+    check_text("a Bearer token", Mail::redact("Authorization: Bearer abc.def"), "Authorization: Bearer ***");
+    check_text("a line with no secret is the same", Mail::redact("MAIL FROM:<a@b.c>"), "MAIL FROM:<a@b.c>");
+    check_text("many lines, only the secret ones change", Mail::redact("EHLO x\nAUTH PLAIN abc\nQUIT"), "EHLO x\nAUTH PLAIN ***\nQUIT");
+    check_text("an empty text", Mail::redact(""), "");
+    MailConn c = MailConn::make();
+    check_true("open of a closed port fails", !c.open("localhost", 1, false));
+    check_true("and says it cannot connect", c.error.find("cannot connect") >= 0);
+    check_true("open of a name that does not exist fails", !c.open("no-such-host.invalid", 25, false));
+    check_true("and says it cannot find the server", c.error.find("cannot find the server") >= 0);
+    check_true("send on a closed connection fails", !c.send("x"));
+    check_text("line on a closed connection is empty", c.line(), "");
+    c.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

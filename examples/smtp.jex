@@ -1,0 +1,11 @@
+// what SMTP sends for a message (no server needed), and what a failed connection says
+#import <stdlib>
+#import <smtp>
+
+fnv main() {
+    String raw = "Subject: hi\r\n\r\nhello\n.a line that starts with a dot\n";
+    jout << SmtpClient::data_form(raw);
+    SmtpClient s = Smtp::connect("localhost", 1, "starttls", "my.host");
+    jout << "connected: " << s.ok << "\n" << s.error << "\n";
+    s.free();
+}

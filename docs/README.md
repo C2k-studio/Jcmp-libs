@@ -84,6 +84,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<lists>`](lists.md) | 0.1.1 | the things done to a list again and again: add up, find, turn round, no doubles, join |
 | [`<llama>`](llama.md) | 0.2.4 | runs Llama-style language models from GGUF files on the phone (CPU): the forward pass, a SentencePiece tokenizer, sampling |
 | [`<logger>`](logger.md) | 0.1.0 | structured logs: levels, fields, logfmt or JSON, files that turn over |
+| [`<mail>`](mail.md) | 0.1.0 | the shared connection of the mail libraries (plain, TLS, STARTTLS, lines, redaction) |
 | [`<mathx>`](mathx.md) | 0.1.0 | gcd, primes, modular powers, erf, gamma and the normal distribution |
 | [`<menu>`](menu.md) | 0.1.3 | interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings |
 | [`<metrics>`](metrics.md) | 0.1.0 | numbers that say how good a model is: accuracy, confusion matrix, F1, errors, R squared |
@@ -113,6 +114,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<shaders>`](shaders.md) | 0.1.3 | shader source from files: #include, #define from the program, and a check for a changed file (hot reload) |
 | [`<simd>`](simd.md) | 0.10.0 | vectors of 2 or 4 numbers in one register (NEON) |
 | [`<slab>`](slab.md) | 0.1.0 | memory in blocks of one size: take a block, give it back, take it again |
+| [`<smtp>`](smtp.md) | 0.1.0 | send mail by SMTP (TLS, STARTTLS, PLAIN / LOGIN / XOAUTH2) |
 | [`<socbt>`](socbt.md) | 0.1.0 | the Bluetooth devices around you: a scan with the name, the address and the strength, and pair / unpair |
 | [`<socwifi>`](socwifi.md) | 0.1.0 | the WiFi networks around you: a scan, with the strength, the channel and the kind of security of each |
 | [`<shlex>`](shlex.md) | 0.1.0 | split a command line into words the way a POSIX shell does, and quote a word for a shell |

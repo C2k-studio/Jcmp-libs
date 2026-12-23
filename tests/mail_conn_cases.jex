@@ -1,0 +1,47 @@
+// the client side of tests/mail_conn_test.py. Arguments: PORT SCENARIO. It prints "key=value" lines.
+#import <stdlib>
+#import <mail>
+String hexs(String f) { String hex = "0123456789abcdef"; String o = ""; for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
+fnv main() {
+    String[] a = Env::args();
+    MailConn c = MailConn::make();
+    c.timeout = 2;
+    bool ok = c.open("127.0.0.1", a[1].to_int(), false);
+    jout << "open=" << ok << "\n";
+    if a[2] == "lines" {
+        jout << "l1=" << c.line() << "\nl2=" << c.line() << "\nl3=" << c.line() << "\n";
+        String l4 = c.line();
+        jout << "l4=" << l4 << "\neof=" << c.eof << "\n";
+    }
+    if a[2] == "literal" {
+        String head = c.line();
+        String lit = c.take(10);
+        String tail = c.line();
+        String rest = c.line();
+        jout << "head=" << head << "\nlit=" << hexs(lit) << "\ntail=" << tail << "\nrest=" << rest << "\n";
+        String short_lit = c.take(100);
+        jout << "short=" << short_lit.len << "\neof=" << c.eof << "\n";
+    }
+    if a[2] == "long" {
+        String l = c.line();
+        jout << "len=" << l.len << "\nerror=" << c.error << "\n";
+    }
+    if a[2] == "silent" {
+        i64 t0 = Time::now_ms();
+        String l = c.line();
+        jout << "line=" << l.len << "\nerror=" << c.error << "\neof=" << c.eof << "\nms=" << (Time::now_ms() - t0) << "\n";
+    }
+    if a[2] == "echo" {
+        c.send("hello\r\n");
+        jout << "echo=" << c.line() << "\n";
+    }
+    if a[2] == "big" {
+        String lit = c.take(2000000);
+        jout << "big=" << lit.len << "\n";
+    }
+    if a[2] == "toobig" {
+        String lit = c.take(200000000);
+        jout << "toobig=" << lit.len << "\nerror=" << c.error << "\n";
+    }
+    c.free();
+}
