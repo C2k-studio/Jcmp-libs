@@ -228,3 +228,61 @@ class ImapFake(Base):
         finally:
             try: s.close()
             except Exception: pass
+
+
+class Pop3Fake(Base):
+    """a POP3 mailbox in memory: messages is a list of bytes; users {name: password}; starttls: offer STLS"""
+    def __init__(self, certs=None, tls="none", starttls=False, users=None, messages=None, bind="127.0.0.1"):
+        super().__init__(certs, tls, bind); self.starttls = starttls; self.users = users or {"ann": "secret"}; self.messages = list(messages or []); self.deleted = set(); self.committed = None
+    def serve(self, s):
+        try:
+            if self.tls == "implicit": s = self.ctx().wrap_socket(s, server_side=True)
+            ch = Chan(s); secure = self.tls == "implicit"; user = None; auth = False; ch.w("+OK fake POP3 ready\r\n"); gone = set()
+            def stuff(b):
+                out = []
+                for ln in b.split(b"\r\n"):
+                    out.append((b"." + ln) if ln.startswith(b".") else ln)
+                return b"\r\n".join(out)
+            while True:
+                l = ch.line()
+                if l is None: return
+                self.note(l); parts = l.split(" "); V = parts[0].upper()
+                if V == "STLS":
+                    if not self.starttls or secure: ch.w("-ERR no\r\n"); continue
+                    ch.w("+OK begin TLS\r\n"); ch.upgrade(self.ctx()); secure = True
+                elif V == "USER": user = parts[1] if len(parts) > 1 else ""; ch.w("+OK\r\n")
+                elif V == "PASS":
+                    ok = self.users.get(user) == (l[5:] if len(l) > 5 else "")
+                    if ok: auth = True; ch.w("+OK logged in\r\n")
+                    else: ch.w("-ERR invalid password\r\n")
+                elif not auth: ch.w("-ERR login first\r\n")
+                elif V == "STAT":
+                    live = [m for i, m in enumerate(self.messages) if i not in gone]; ch.w("+OK %d %d\r\n" % (len(live), sum(len(m) for m in live)))
+                elif V in ("LIST", "UIDL"):
+                    ch.w("+OK\r\n")
+                    for i, m in enumerate(self.messages):
+                        if i in gone: continue
+                        ch.w(("%d %d\r\n" % (i + 1, len(m))) if V == "LIST" else ("%d UID%05d\r\n" % (i + 1, i + 1)))
+                    ch.w(".\r\n")
+                elif V in ("RETR", "TOP"):
+                    i = int(parts[1]) - 1
+                    if i < 0 or i >= len(self.messages) or i in gone: ch.w("-ERR no such message\r\n"); continue
+                    m = self.messages[i]
+                    if V == "TOP":
+                        head, _, body = m.partition(b"\r\n\r\n"); m = head + b"\r\n\r\n" + b"\r\n".join(body.split(b"\r\n")[:int(parts[2])]) + b"\r\n"
+                    if not m.endswith(b"\r\n"): m += b"\r\n"
+                    ch.w(b"+OK\r\n" + stuff(m) + b".\r\n")
+                elif V == "DELE":
+                    i = int(parts[1]) - 1
+                    if i < 0 or i >= len(self.messages) or i in gone: ch.w("-ERR no such message\r\n")
+                    else: gone.add(i); ch.w("+OK deleted\r\n")
+                elif V == "RSET": gone.clear(); ch.w("+OK\r\n")
+                elif V == "NOOP": ch.w("+OK\r\n")
+                elif V == "QUIT":
+                    self.deleted |= gone; ch.w("+OK bye\r\n"); return
+                else: ch.w("-ERR unknown\r\n")
+        except Exception as e:
+            self.note("server error: %r" % e)
+        finally:
+            try: s.close()
+            except Exception: pass

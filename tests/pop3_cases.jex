@@ -1,0 +1,45 @@
+// the client side of tests/pop3_test.py. Arguments: PORT SECURITY HOST TRUST USER PASS SCENARIO (SCENARIO basic | delete | errors | nologin). Prints "key=value" lines, one on each line.
+#import <stdlib>
+#import <pop3>
+#import <digest>
+fnv main() {
+    String[] a = Env::args();
+    Pop3Client c = Pop3::connect_with(a[3], a[1].to_int(), a[2], a[4] == "1");
+    jout << "connect_ok=" << c.ok << "\nconnect_error=" << c.error << "\n";
+    if !c.ok { c.free(); return; }
+    bool authed = c.login(a[5], a[6]);
+    jout << "auth_ok=" << authed << "\nauth_error=" << c.error << "\n";
+    if !authed || a[7] == "nologin" { c.quit(); c.free(); return; }
+    if a[7] == "basic" {
+        c.stat();
+        jout << "count=" << c.count << "\noctets=" << c.octets << "\n";
+        c.list();
+        String sz = "";
+        for i in 0..c.sizes.len { if i > 0 { sz.push(','); } sz = sz + stg(c.sizes[i]); }
+        jout << "sizes=" << sz << "\n";
+        c.uidl();
+        String ids = "";
+        for i in 0..c.uids.len { if i > 0 { ids.push(','); } ids = ids + c.uids[i]; }
+        jout << "uids=" << ids << "\n";
+        for i in 1..c.count + 1 { String raw = c.retr(i); jout << "m" << i << "=" << raw.len << " " << Md5::hex(raw) << "\n"; }
+        String top = c.top(1, 2);
+        jout << "top=" << top.len << " " << Md5::hex(top) << "\n";
+    }
+    if a[7] == "delete" {
+        jout << "dele1=" << c.dele(1) << "\n";
+        c.stat();
+        jout << "count_after=" << c.count << "\n";
+        jout << "retr_deleted=" << c.retr(1).len << "\nerror=" << c.error << "\n";
+        c.ok = true;
+        jout << "rset=" << c.rset() << "\n";
+        c.stat();
+        jout << "count_rset=" << c.count << "\n";
+        c.dele(2);
+    }
+    if a[7] == "errors" {
+        String x = c.retr(99);
+        jout << "retr_len=" << x.len << "\nerror=" << c.error << "\nok=" << c.ok << "\n";
+    }
+    c.quit();
+    c.free();
+}

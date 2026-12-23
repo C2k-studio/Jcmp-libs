@@ -1,0 +1,20 @@
+// the cases of pop3 that need no server: the refusals before anything is sent and the failures of connect. The talk with a server (byte stuffing, TOP, DELE / RSET / QUIT, TLS, STLS) is in tests/pop3_test.py.
+#import <stdlib>
+#import <pop3>
+int n_bad = 0;
+int n_run = 0;
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+fnv main() {
+    Pop3Client c = Pop3::connect("localhost", 1, "bogus");
+    check_true("a wrong security word", !c.ok);
+    check_true("is told", c.error.find("tls, starttls or none") >= 0);
+    check_true("login does nothing", !c.login("a", "b"));
+    check_true("stat does nothing", !c.stat());
+    check_true("retr gives an empty text", c.retr(1).len == 0);
+    c.free();
+    Pop3Client d = Pop3::connect("localhost", 1, "none");
+    check_true("no server", !d.ok);
+    check_true("with the reason", d.error.find("cannot connect") >= 0);
+    d.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

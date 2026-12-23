@@ -1,0 +1,9 @@
+// what a failed POP3 connection says (no server is needed)
+#import <stdlib>
+#import <pop3>
+
+fnv main() {
+    Pop3Client c = Pop3::connect("localhost", 1, "starttls");
+    jout << "connected: " << c.ok << "\n" << c.error << "\n";
+    c.free();
+}

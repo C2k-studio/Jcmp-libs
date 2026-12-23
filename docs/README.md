@@ -102,6 +102,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<phys2d>`](phys2d.md) | 0.2.1 | a body that falls and walks in a world of tiles, and a camera that follows it |
 | [`<png>`](png.md) | 0.1.3 | reads PNG pictures |
 | [`<pool>`](pool.md) | 0.1.2 | memory without an OS: blocks taken in a row from a range of addresses, all given back at once (no free of one block) |
+| [`<pop3>`](pop3.md) | 0.1.0 | download mail by POP3 (TLS, STLS, USER / PASS, RETR, TOP, DELE) |
 | [`<popupcanvas>`](popupcanvas.md) | 0.1.5 | the screen window of cmf as a canvas |
 | [`<process>`](process.md) | 0.1.0 | run another program and read its output, errors and exit code |
 | [`<profile>`](profile.md) | 0.2.3 | timers by name, for a frame or a function (a start and a stop cost about 0.2 to 0.4 us) |
