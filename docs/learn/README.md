@@ -109,16 +109,17 @@ What to reach for: files, programs, the net, mail, windows, formats, an operatin
 | 6.12 | Data formats: XML | done | [Teach](15-xml.md#teach) | [Read](15-xml.md#read) | [Show](15-xml.md#show) | [ไทย](15-xml.th.md) |
 | 6.13 | Reading a database: SQLite | done | [Teach](35-sqlite.md#teach) | [Read](35-sqlite.md#read) | [Show](35-sqlite.md#show) | [ไทย](35-sqlite.th.md) |
 | 6.14 | Data formats: JSON and DEFLATE (zip) | done | [Teach](55-json-zip.md#teach) | [Read](55-json-zip.md#read) | [Show](55-json-zip.md#show) | [ไทย](55-json-zip.th.md) |
-| 6.15 | Images: png and jpeg | todo |  |  |  |  |
-| 6.16 | Config files: toml, ini, yaml | todo |  |  |  |  |
-| 6.17 | A kernel 1: the frames of memory | done | [Teach](08-kernel-frames.md#teach) | [Read](08-kernel-frames.md#read) | [Show](08-kernel-frames.md#show) | [ไทย](08-kernel-frames.th.md) |
-| 6.18 | A kernel 2: objects of one size | done | [Teach](09-kernel-objects.md#teach) | [Read](09-kernel-objects.md#read) | [Show](09-kernel-objects.md#show) | [ไทย](09-kernel-objects.th.md) |
-| 6.19 | A kernel 3: reading the image to load | done | [Teach](10-kernel-image.md#teach) | [Read](10-kernel-image.md#read) | [Show](10-kernel-image.md#show) | [ไทย](10-kernel-image.th.md) |
-| 6.20 | A kernel 4: counters two CPUs share | done | [Teach](11-kernel-counters.md#teach) | [Read](11-kernel-counters.md#read) | [Show](11-kernel-counters.md#show) | [ไทย](11-kernel-counters.th.md) |
-| 6.21 | A kernel 5: a lock and a one-time setup | done | [Teach](12-kernel-locks.md#teach) | [Read](12-kernel-locks.md#read) | [Show](12-kernel-locks.md#show) | [ไทย](12-kernel-locks.th.md) |
-| 6.22 | A kernel 6: where is the hardware (device tree) | done | [Teach](13-kernel-hardware.md#teach) | [Read](13-kernel-hardware.md#read) | [Show](13-kernel-hardware.md#show) | [ไทย](13-kernel-hardware.th.md) |
-| 6.23 | A kernel 7: page tables and a file system | todo (the libraries `pagetable` and `fat` are not written yet) |  |  |  |  |
-| 6.24 | Sound: the engine sfxss | todo (the engine is being built) |  |  |  |  |
+| 6.15 | Images: png and jpeg | done | [Teach](56-images.md#teach) | [Read](56-images.md#read) | [Show](56-images.md#show) | [ไทย](56-images.th.md) |
+| 6.16 | Settings: `config` and `ini` | done | [Teach](57-settings.md#teach) | [Read](57-settings.md#read) | [Show](57-settings.md#show) | [ไทย](57-settings.th.md) |
+| 6.17 | Config files: toml and yaml | todo (toml is in the standard library; yaml is not written) |  |  |  |  |
+| 6.18 | A kernel 1: the frames of memory | done | [Teach](08-kernel-frames.md#teach) | [Read](08-kernel-frames.md#read) | [Show](08-kernel-frames.md#show) | [ไทย](08-kernel-frames.th.md) |
+| 6.19 | A kernel 2: objects of one size | done | [Teach](09-kernel-objects.md#teach) | [Read](09-kernel-objects.md#read) | [Show](09-kernel-objects.md#show) | [ไทย](09-kernel-objects.th.md) |
+| 6.20 | A kernel 3: reading the image to load | done | [Teach](10-kernel-image.md#teach) | [Read](10-kernel-image.md#read) | [Show](10-kernel-image.md#show) | [ไทย](10-kernel-image.th.md) |
+| 6.21 | A kernel 4: counters two CPUs share | done | [Teach](11-kernel-counters.md#teach) | [Read](11-kernel-counters.md#read) | [Show](11-kernel-counters.md#show) | [ไทย](11-kernel-counters.th.md) |
+| 6.22 | A kernel 5: a lock and a one-time setup | done | [Teach](12-kernel-locks.md#teach) | [Read](12-kernel-locks.md#read) | [Show](12-kernel-locks.md#show) | [ไทย](12-kernel-locks.th.md) |
+| 6.23 | A kernel 6: where is the hardware (device tree) | done | [Teach](13-kernel-hardware.md#teach) | [Read](13-kernel-hardware.md#read) | [Show](13-kernel-hardware.md#show) | [ไทย](13-kernel-hardware.th.md) |
+| 6.24 | A kernel 7: page tables and a file system | todo (the libraries `pagetable` and `fat` are not written yet) |  |  |  |  |
+| 6.25 | Sound: the engine sfxss | todo (the engine is being built) |  |  |  |  |
 
 ## Part 7. Tools
 
@@ -140,5 +141,5 @@ The programs of the project and how to write your own.
 
 ## Counts
 
-75 chapters are planned in Parts 1 to 7: 66 have a page, 9 are todo. (Pages are shared: 35 lessons exist as files.)
+76 chapters are planned in Parts 1 to 7: 68 have a page, 8 are todo. (Pages are shared: 35 lessons exist as files.)
 

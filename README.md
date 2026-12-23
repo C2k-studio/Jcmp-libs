@@ -95,6 +95,10 @@ Every library has a page `docs/NAME.md` (the list is [docs/README.md](docs/READM
 
 The same source builds for the other targets: `jexcmp -target x64 program.jex -o program` (Intel / AMD Linux).
 
+## Learn
+
+[docs/learn](docs/learn/README.md): a course of fifty-seven lessons (English and Thai), each with **Teach** (do it), **Read** (understand it) and **Show** (see it run): the language, the libraries, a kernel from a frame allocator to an ELF reader. Every program in them is run by a test.
+
 ## What it can do
 
 * **Formats and data:** mime, cbor, msgpack, xml, multipart, cookie, url, uuid, semver, glob, difflib, zipcore, png / jpeg / wav, sqlite (reading), deflate.

@@ -1,4 +1,4 @@
-# 6.18 A kernel: objects of one size
+# 6.19 A kernel: objects of one size
 
 For: someone new to the language. Subject: OS kernel. Assumes: lesson 8.
 Next: [10-kernel-image](10-kernel-image.md)

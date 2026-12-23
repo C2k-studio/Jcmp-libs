@@ -1,0 +1,25 @@
+#import <stdlib>
+#import <deflate>
+#import <png>
+#import <jpeg>
+
+void main() {
+    String[] a = Env::args();
+    bool ok = false;
+    Image p = Png::decode(Fs::read_bytes(a[1]).unwrap(), @ok);
+    jout << ok << " " << p.w << "x" << p.h << "\n";
+    for y in 0..p.h {
+        String line = "";
+        for x in 0..p.w {
+            i64 at = (y * p.w + x) * 4;
+            line = line + stg(p.px[at] & 255) + "," + stg(p.px[at + 1] & 255) + "," + stg(p.px[at + 2] & 255) + "," + stg(p.px[at + 3] & 255) + " ";
+        }
+        jout << line << "\n";
+    }
+    Image j = Jpeg::decode(Fs::read_bytes(a[2]).unwrap(), @ok);
+    i64 r = j.px[0] & 255;
+    i64 g = j.px[1] & 255;
+    i64 b = j.px[2] & 255;
+    bool red = r > 190 && r < 210 && g > 20 && g < 40 && b > 20 && b < 40;
+    jout << ok << " " << j.w << "x" << j.h << " " << red << "\n";
+}
