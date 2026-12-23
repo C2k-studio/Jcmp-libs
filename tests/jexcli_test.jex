@@ -1,0 +1,126 @@
+// the cases of jexcli. The expected texts are the ones that docs/CLI-STANDARD.md prints for the same mistakes (a wrong command, a wrong subcommand, a wrong flag with a near one, a missing argument, a bad value),
+// worked out by hand letter by letter; and what parse must give for the good lines (group, command, arguments, flags by long name and by short letter, --name=value, `--`, mixed order, help and version words).
+#import <stdlib>
+#import <jexcli>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n--- got\n" << got << "--- want\n" << want << "---\n"; n_bad += 1; } }
+Jexcli build() {
+    Jexcli c = Jexcli::make("simucli", "1.2.0", "run programs of other machines");
+    c.command("", "run", "run a program");
+    c.command("", "login", "log in");
+    c.command("distro", "list", "list the systems");
+    c.command("distro", "add", "add a system");
+    c.command("distro", "remove", "remove a system");
+    c.arg("run", "PROGRAM", true);
+    c.arg("run", "ARGS", false);
+    c.arg("distro add", "NAME", true);
+    c.flag("run", "output", "o", "FILE", "where the output goes");
+    c.flag("run", "verbose", "v", "", "say more");
+    c.flag("distro add", "from", "f", "KIND", "where to take it from");
+    c.choices("distro add", "from", "tar dir");
+    c.flag("distro add", "yes", "y", "", "do not ask");
+    c.example("run", "simucli run hello.elf -o out.txt");
+    return c;
+}
+JexcliResult go(Jexcli^ c, String line) {
+    String[] w = arr(8);
+    w.push("simucli");
+    String[] p = line.split(" ");
+    for i in 0..p.len { if p[i].len > 0 { w.push(p[i] + ""); } }
+    JexcliResult r = c^.parse(w);
+    for i in 0..w.len { w[i].free(); }
+    w.free();
+    return r;
+}
+
+fnv main() {
+    Jexcli c = build();
+    JexcliResult r1 = go(@c, "lsit");
+    check_int("a wrong command: exit 2", r1.exit_code, 2);
+    check_text("a wrong command: the message (login is 3 letters away from lsit: not near, so no did you mean)", r1.message, "simucli: unknown command \"lsit\"\n\n  simucli lsit\n          ^^^^\n\ncommands: run login distro\nsee: simucli help\n");
+    r1.free();
+    JexcliResult r2 = go(@c, "distro lsit");
+    check_text("a wrong subcommand", r2.message, "simucli: \"lsit\" is not a subcommand of \"distro\"\n\n  simucli distro lsit\n                 ^^^^\n\ndid you mean:  simucli distro list\n\nsubcommands of distro: list add remove\nsee: simucli help distro\n");
+    r2.free();
+    JexcliResult r3 = go(@c, "distro add x --frm tar");
+    check_int("a wrong flag: exit 2", r3.exit_code, 2);
+    check_text("a wrong flag", r3.message, "simucli: \"--frm\" is not a flag of \"distro add\"\ndid you mean:  --from\nflags of distro add: --from --yes --help --version\n");
+    r3.free();
+    JexcliResult r4 = go(@c, "distro add");
+    check_text("a missing argument", r4.message, "simucli: distro add needs NAME\nusage: simucli distro add NAME [flags]\n");
+    r4.free();
+    JexcliResult r5 = go(@c, "distro add box --from zip");
+    check_text("a value that is not one of the choices", r5.message, "simucli: --from: \"zip\" is not one of: tar dir\n");
+    r5.free();
+    JexcliResult r6 = go(@c, "distro add box --from");
+    check_text("a flag that needs a value and has none", r6.message, "simucli: --from needs a value (KIND)\nusage: simucli distro add NAME [flags]\n");
+    r6.free();
+    JexcliResult r7 = go(@c, "distro");
+    check_int("a group alone: exit 2", r7.exit_code, 2);
+    check_text("a group alone", r7.message, "simucli: distro needs a subcommand\nsubcommands of distro: list add remove\nsee: simucli help distro\n");
+    r7.free();
+    JexcliResult r8 = go(@c, "run a b c");
+    check_text("too many arguments", r8.message, "simucli: run takes at most 2 arguments, got 3\nusage: simucli run PROGRAM [ARGS] [flags]\n");
+    r8.free();
+    JexcliResult r9 = go(@c, "zzzzzz");
+    check_true("a word that is near to nothing has no 'did you mean'", r9.message.find("did you mean") < 0);
+    check_true("but lists the commands", r9.message.find("commands: run login distro") >= 0);
+    r9.free();
+    // good lines
+    JexcliResult g1 = go(@c, "run hello.elf -o out.txt extra");
+    check_int("ok", g1.exit_code, 0);
+    check_text("command", g1.command, "run");
+    check_text("no group", g1.group, "");
+    check_text("argument 0", g1.arg(0), "hello.elf");
+    check_text("argument 1", g1.arg(1), "extra");
+    check_text("short flag with a value: stored by its long name", g1.flag("output"), "out.txt");
+    check_true("has output", g1.has("output"));
+    check_true("has no verbose", !g1.has("verbose"));
+    g1.free();
+    JexcliResult g2 = go(@c, "run -v --output=a.txt prog");
+    check_text("--name=value", g2.value("output", "none"), "a.txt");
+    check_text("a yes / no flag is true", g2.flag("verbose"), "true");
+    check_text("flags before the argument", g2.arg(0), "prog");
+    g2.free();
+    JexcliResult g3 = go(@c, "distro add box -y --from tar");
+    check_text("group", g3.group, "distro");
+    check_text("command", g3.command, "add");
+    check_text("flag value", g3.flag("from"), "tar");
+    check_true("yes", g3.has("yes"));
+    g3.free();
+    JexcliResult g4 = go(@c, "run -- -weird-name");
+    check_text("after -- a word that looks like a flag is an argument", g4.arg(0), "-weird-name");
+    g4.free();
+    JexcliResult g5 = go(@c, "run prog -- x");
+    check_text("an argument after --", g5.arg(1), "x");
+    g5.free();
+    JexcliResult g6 = go(@c, "run prog --nope");
+    check_int("a wrong flag after good words", g6.exit_code, 2);
+    g6.free();
+    // help and version
+    JexcliResult h1 = go(@c, "--version");
+    check_true("version", h1.version);
+    check_text("the version line", h1.message, "simucli 1.2.0\n");
+    h1.free();
+    JexcliResult h2 = go(@c, "run --help");
+    check_true("help", h2.help);
+    check_int("exit 0", h2.exit_code, 0);
+    check_text("the page of a command", h2.message, "USAGE\n  simucli run PROGRAM [ARGS] [flags]\n\nrun a program\n\nARGUMENTS\n  PROGRAM\n  ARGS  (optional)\n\nFLAGS\n  -o, --output FILE        where the output goes\n  -v, --verbose            say more\n  -h, --help               show this page\n  -V, --version            show the version\n\nEXAMPLES\n  simucli run hello.elf -o out.txt\n");
+    h2.free();
+    JexcliResult h3 = go(@c, "help");
+    check_true("the word help gives the page of the tool", h3.help && h3.message.starts_with("simucli 1.2.0: run programs of other machines"));
+    h3.free();
+    JexcliResult h4 = go(@c, "");
+    check_true("no words at all: the page of the tool", h4.help);
+    check_true("and the page has the groups", h4.message.find("DISTRO COMMANDS") >= 0);
+    h4.free();
+    JexcliResult h5 = go(@c, "help distro add");
+    check_true("help of a command by words", h5.help && h5.message.starts_with("USAGE\n  simucli distro add NAME [flags]"));
+    h5.free();
+    check_text("usage_line", c.usage_line("distro list"), "usage: simucli distro list [flags]");
+    c.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

@@ -1,0 +1,23 @@
+// the command line of a tool, described once: the parse, a wrong word, the help page
+#import <stdlib>
+#import <jexcli>
+
+fnv main() {
+    Jexcli c = Jexcli::make("demo", "0.1.0", "a small demo tool");
+    c.command("", "greet", "say hello");
+    c.arg("greet", "NAME", true);
+    c.flag("greet", "shout", "s", "", "in capitals");
+    c.example("greet", "demo greet Ann --shout");
+    String[] good = arr(4);
+    good.push("demo"); good.push("greet"); good.push("Ann"); good.push("-s");
+    JexcliResult r = c.parse(good);
+    jout << "command " << r.command << ", name " << r.arg(0) << ", shout " << r.has("shout") << "\n";
+    r.free();
+    String[] bad = arr(2);
+    bad.push("demo"); bad.push("gret");
+    JexcliResult e = c.parse(bad);
+    jout << "exit code " << e.exit_code << "\n" << e.message;
+    e.free();
+    jout << c.command_page("greet", 78);
+    c.free();
+}

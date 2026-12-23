@@ -71,6 +71,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<html>`](html.md) | 0.1.1 | an HTML subset read into a tree (the first stage of the mipo engine) |
 | [`<httpserver>`](httpserver.md) | 0.1.0 | a small HTTP/1.1 server: read a request, send an answer |
 | [`<ini>`](ini.md) | 0.1.2 | settings files with [sections] and name = value lines |
+| [`<jexcli>`](jexcli.md) | 0.1.0 | the command line of a tool described once (the CLI standard as a library) |
 | [`<jobs>`](jobs.md) | 0.1.3 | run many small jobs on several threads |
 | [`<jpeg>`](jpeg.md) | 0.1.1 | reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers) |
 | [`<kdf>`](kdf.md) | 0.1.1 | passwords to keys: PBKDF2 (RFC 8018) with HMAC-SHA-256 / 384 / 512 |
