@@ -1,0 +1,47 @@
+// the client side of tests/fdt_test.py. dump FILE: prints "H version totalsize boot", "R addr size" for each reservation, and for each node "N path" then "P path name hex" for each property.
+// query FILE QFILE: each line of QFILE is a question: "find PATH", "u32 PATH PROP I", "u64 PATH PROP I", "text PATH PROP", "str PATH PROP I", "strn PATH PROP", "compat PATH WORD", "reg PATH I AC SC" (address and size), "kids PATH", "parent PATH".
+#import <stdlib>
+#import <fdt>
+String read_file(String path) {
+    String src = "";
+    i64 fd = Sys::open_read(path.c());
+    char buf[8192];
+    i64 got = Sys::read(fd, @buf, 8192);
+    while got > 0 { for i in 0..got { src.push(buf[i]); } got = Sys::read(fd, @buf, 8192); }
+    Sys::close(fd);
+    return src;
+}
+String hex(String s) { String o = ""; String d = "0123456789abcdef"; for i in 0..s.len { i64 b = s[i] & 255; o.push(d[b >> 4]); o.push(d[b & 15]); } return o; }
+fnv main() {
+    String[] a = Env::args();
+    FdtDoc d = Fdt::parse(read_file(a[2]));
+    if !d.ok { jout << "ERROR " << d.error << "\n"; d.free(); return; }
+    if a[1] == "dump" {
+        jout << "H " << d.version << " " << d.totalsize << " " << d.boot_cpu << "\n";
+        for i in 0..d.reserve_count() { jout << "R " << d.reserve_addr(i) << " " << d.reserve_size(i) << "\n"; }
+        for n in 0..d.node_count() {
+            jout << "N " << d.path(n) << "\n";
+            for k in 0..d.prop_count(n) { jout << "P " << d.path(n) << " " << d.prop_name(n, k) << " " << hex(d.prop(n, d.prop_name(n, k))) << "\n"; }
+        }
+    }
+    if a[1] == "query" {
+        String[] qs = read_file(a[3]).split("\n");
+        for i in 0..qs.len {
+            if qs[i].len == 0 { continue; }
+            String[] w = qs[i].split(" ");
+            i64 n = d.find(w[1]);
+            if w[0] == "find" { jout << n << "\n"; continue; }
+            if n < 0 { jout << "nonode\n"; continue; }
+            if w[0] == "u32" { jout << d.u32(n, w[2], w[3].to_int()) << "\n"; }
+            if w[0] == "u64" { jout << d.u64(n, w[2], w[3].to_int()) << "\n"; }
+            if w[0] == "text" { jout << d.text(n, w[2]) << "\n"; }
+            if w[0] == "str" { jout << d.string_at(n, w[2], w[3].to_int()) << "\n"; }
+            if w[0] == "strn" { jout << d.string_count(n, w[2]) << "\n"; }
+            if w[0] == "compat" { jout << d.compatible(n, w[2]) << "\n"; }
+            if w[0] == "reg" { jout << d.reg_addr(n, w[2].to_int(), w[3].to_int(), w[4].to_int()) << " " << d.reg_size(n, w[2].to_int(), w[3].to_int(), w[4].to_int()) << "\n"; }
+            if w[0] == "kids" { jout << d.child_count(n) << "\n"; }
+            if w[0] == "parent" { jout << d.path(d.parent(n)) << "\n"; }
+        }
+    }
+    d.free();
+}

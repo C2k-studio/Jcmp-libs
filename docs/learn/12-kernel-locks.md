@@ -1,7 +1,7 @@
 # A kernel: a lock and a one-time setup
 
 For: someone new to the language. Assumes: lesson 11.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [13-kernel-hardware](13-kernel-hardware.md)
 
 When a change is bigger than one number (a list, a table), a counter is not enough: a lock lets one CPU at a time into the place. `<syncx>` makes a lock of a whole number that is 0 when free: `Syncx::lock(@lock)` waits until it can take it, `Syncx::unlock(@lock)` gives it back. Here two threads add 1000 times each to a plain `shared` number inside the lock, so the total is exactly 2000. `Once` runs a setup once in the whole program: `once.first()` is true for the first caller only, so the setup ran 1 time although both threads asked. (Real kernel code uses the same idea with the instructions of the machine; this library lets you test the logic in user space first.)
 

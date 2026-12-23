@@ -1,6 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **docs/learn** lesson 13 (`fdt`: where is the hardware?), English and Thai; `tests/learn_test.py` -> 4 more checks per lesson set.
+* **Added: `fdt` 0.1.0** (GAP-AUDIT, kernel libraries): `Fdt::parse` into `FdtDoc` (nodes with paths, properties, reservations, versions 16 and 17), lookups by path, cell, string, `compatible`, `reg`; every offset checked, depth limit 64. `tests/fdt_test.py` `PASS 203/203` (150 random trees from an encoder written from the specification, a tree like QEMU virt with 37 questions, 12 refusals, truncations and changed bytes never crash) and `tests/fdt_test.jex` `PASS 27/27`.
 * **docs/learn** lessons 11 (`atomicx`: counters two CPUs share) and 12 (`syncx`: a lock and a one-time setup), English and Thai, with `examples/learn/11-*.jex`, `12-*.jex` (two threads; the output is the same on every run); `tests/learn_test.py` 70 -> `PASS 84/84`.
 * **docs/learn**: ten lessons (syntax 1-5, libraries 6-7, kernel 8-10) with their programs in `examples/learn/`, and the Thai version of each (`NN-name.th.md`, same program and output block); `tests/learn_test.py` `PASS 70/70` compiles every program, compares the printed text with the block (worked out by hand) and checks that the Thai pages carry the same blocks. README of the repository rewritten to the cover standard; `docs/use/README.md`, `docs/install/README.md` added.
 * **gpu 0.2.7 -> 0.2.8** (Q3, A chose option 2): `Gpu::release(self)` frees the command list and the two key lists by hand (call it after `close()`). `examples/gpu.jex` under `-d` outside the app: 3 leak lines -> 1 (48 bytes made in `Gpu::open`, not found: it is in the `Env::get` switch part); `tests/gpu_test.jex` 73 -> 74 checks.

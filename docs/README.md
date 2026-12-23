@@ -54,6 +54,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<errctx>`](errctx.md) | 0.1.0 | error context: wrap, chain, many errors, back off |
 | [`<example>`](example.md) | 1.2.0 | a tiny library that shows the format of a library for jex (this file is the whole library) |
 | [`<exapi>`](exapi.md) | 0.1.7 | exapi |
+| [`<fdt>`](fdt.md) | 0.1.0 | device tree blob (.dtb) reader for a kernel or a loader |
 | [`<font>`](font.md) | 0.1.2 | real text for apps: reads a TrueType font file (the fonts of the phone are in /system/fonts: Roboto-Regular.ttf, NotoSansThai-Regular.ttf ...), |
 | [`<fuzzy>`](fuzzy.md) | 0.1.0 | edit distance, Jaro-Winkler and "did you mean" for texts |
 | [`<gamej>`](gamej.md) | 0.3.0 | Jaric Engine: a small game engine |

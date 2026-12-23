@@ -43,6 +43,7 @@ elf 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/elf
 errctx 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/errctx.j e61c5ff143a229ee66cc0c7732796e86e944491f30c1fe129e50266eb91c0a86
 example 1.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/example.j 69828d47593bb8eff8a997d928091281f4f455d99bd6464f3805024cbb590764
 exapi 0.1.7 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/exapi.j ce25a47290ad29ca78816bfa9c137953d1414209d459c3b1f47aad97f954fc57
+fdt 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/fdt.j 836c87ea4f1f477f262bbd18843903647ba93833bb79a4b9be7ba8d3a595ed8e
 font 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/font.j 85ac0d4dcce3ae8dc3d9177d4114b36937da0166687e7c24ec80a3cbb68aa258
 fuzzy 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/fuzzy.j 2b0c6efaf9c8e2216379d6705ecfb9c4f7bfa9faa1fdc1685fca3d5cc3c2bf66
 gamej 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/gamej.j 6e328c1813b5752c618434040e8f18d4e2d2e93ec428c5046187b279128d50db
