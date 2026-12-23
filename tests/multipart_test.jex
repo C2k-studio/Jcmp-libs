@@ -1,0 +1,27 @@
+// multipart: small cases worked out by hand (the layouts and the random bodies against known parts are in tests/multipart_test.py)
+#import <stdlib>
+#import <multipart>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+fnv main() {
+    check_text("boundary plain", Multipart::boundary("multipart/form-data; boundary=abc123"), "abc123");
+    check_text("boundary quoted, in any case", Multipart::boundary("multipart/form-data; BOUNDARY=\"a b\""), "a b");
+    check_text("no boundary", Multipart::boundary("multipart/form-data"), "");
+    MultipartForm f = Multipart::parse("multipart/form-data; boundary=XyZ", "pre\r\n--XyZ\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nhello\r\n--XyZ\r\nContent-Disposition: form-data; name=\"up\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nline1\r\nline2\r\n--XyZ--\r\nepilogue");
+    check_int("count", f.count(), 2);
+    check_text("field value", f.get("title"), "hello"); check_int("find up", f.find("up"), 1); check_int("find zz", f.find("zz"), 0 - 1);
+    check_text("file name", f.filename(1), "a.txt"); check_text("is_file 0", stg(f.is_file(0)), "false"); check_text("file data keeps its inner CRLF", f.data(1), "line1\r\nline2"); check_text("file type", f.ctype(1), "text/plain");
+    f.free();
+    MultipartForm g = Multipart::parse("multipart/form-data; boundary=B", "--B\r\nContent-Disposition: form-data; name=\"a\"");
+    check_text("an unfinished body", g.error, "the data ends inside a part header");
+    g.free();
+    MultipartBuild b = Multipart::builder();
+    b.field("a", "1");
+    check_text("the builder boundary starts with ----jexform", stg(b.boundary.starts_with("----jexform")), "true");
+    String body = b.body();
+    check_text("a built body", body, "--" + b.boundary + "\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\n1\r\n--" + b.boundary + "--\r\n");
+    b.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

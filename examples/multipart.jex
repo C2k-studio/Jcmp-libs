@@ -1,0 +1,14 @@
+// build an upload body, then read it back as a server would
+#import <stdlib>
+#import <multipart>
+
+fnv main() {
+    MultipartBuild b = Multipart::builder();
+    b.field("title", "holiday");
+    b.file("photo", "a.txt", "text/plain", "line1\r\nline2");
+    MultipartForm f = Multipart::parse(b.content_type(), b.body());
+    for i in 0..f.count() { jout << f.name(i) << " [" << f.filename(i) << "] " << f.data(i).len << " bytes\n"; }
+    jout << f.get("title") << "\n";
+    f.free();
+    b.free();
+}

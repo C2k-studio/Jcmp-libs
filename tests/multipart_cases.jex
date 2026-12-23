@@ -1,0 +1,38 @@
+// the client side of tests/multipart_test.py. parse CT_FILE BODY_FILE: prints "name|filename|ctype|datahex" for each part (or "ERROR text"). build SPEC_FILE: the spec has lines "f|name|hex" and "u|name|filename|ctype|hex"; prints "CT <content type>" and "BODY <hex>".
+#import <stdlib>
+#import <multipart>
+String read_file(String path) {
+    String src = "";
+    i64 fd = Sys::open_read(path.c());
+    char buf[8192];
+    i64 got = Sys::read(fd, @buf, 8192);
+    while got > 0 { for i in 0..got { src.push(buf[i]); } got = Sys::read(fd, @buf, 8192); }
+    Sys::close(fd);
+    return src;
+}
+String hex(String s) { String o = ""; String d = "0123456789abcdef"; for i in 0..s.len { i64 b = s[i] & 255; o.push(d[b >> 4]); o.push(d[b & 15]); } return o; }
+i64 hv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { String o = ""; i64 i = 0; while i + 1 < h.len { o.push((char)(hv(h[i]) * 16 + hv(h[i + 1]))); i += 2; } return o; }
+fnv main() {
+    String[] a = Env::args();
+    if a[1] == "parse" {
+        String ct = read_file(a[2]);
+        String body = read_file(a[3]);
+        MultipartForm f = Multipart::parse(ct, body);
+        if !f.ok { jout << "ERROR " << f.error << "\n"; f.free(); return; }
+        for i in 0..f.count() { jout << f.name(i) << "|" << f.filename(i) << "|" << f.ctype(i) << "|" << hex(f.data(i)) << "\n"; }
+        f.free();
+    }
+    if a[1] == "build" {
+        String spec = read_file(a[2]);
+        MultipartBuild b = Multipart::builder();
+        String[] ls = spec.split("\n");
+        for i in 0..ls.len {
+            String[] p = ls[i].split("|");
+            if p.len == 3 && p[0] == "f" { b.field(p[1], unhex(p[2])); }
+            if p.len == 5 && p[0] == "u" { b.file(p[1], p[2], p[3], unhex(p[4])); }
+        }
+        jout << "CT " << b.content_type() << "\n" << "BODY " << hex(b.body()) << "\n";
+        b.free();
+    }
+}

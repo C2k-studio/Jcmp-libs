@@ -94,6 +94,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<mime>`](mime.md) | 0.1.0 | e-mail messages: headers, multipart, codecs, addresses, dates (read and write) |
 | [`<mlp>`](mlp.md) | 0.1.4 | train a small network in a few lines (on top of <xtorch>) |
 | [`<msgpack>`](msgpack.md) | 0.1.0 | MessagePack: writer, reader, text form |
+| [`<multipart>`](multipart.md) | 0.1.0 | multipart/form-data: parser and builder |
 | [`<native>`](native.md) | 0.1.6 | call the libraries of the system |
 | [`<noise>`](noise.md) | 0.1.1 | smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone) |
 | [`<npu>`](npu.md) | 0.3.1 | the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet) |
