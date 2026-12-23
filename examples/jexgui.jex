@@ -1,0 +1,30 @@
+// a screen of an app, run frame by frame on a canvas in memory: the idle frame is not a change, a tap on the button is
+#import <stdlib>
+#import <softcanvas>
+#import <jexgui>
+
+i64 plays = 0;
+void screen(void^ ctx) {
+    Jexgui^ g = (Jexgui^)ctx;
+    g^.ui.title("HOME");
+    if g^.ui.button("PLAY") { plays += 1; }
+}
+
+fnv main() {
+    SoftCanvas sc;
+    sc.make(200, 150);
+    Jexgui g = Jexgui::make("jexgui-demo", 400.0, 300.0);
+    g.app.set_dir("/tmp/jexgui-demo");
+    jout << "first frame changed: " << g.frame(@sc, 1000, screen, @g) << "\n";
+    jout << "idle frame changed: " << g.frame(@sc, 1000, screen, @g) << "\n";
+    for k in 0..30 {
+        if plays > 0 { break; }
+        g.touch(1, 100, k * 5);
+        g.frame(@sc, 2000 + k * 100, screen, @g);
+        g.touch(3, 100, k * 5);
+        g.frame(@sc, 2050 + k * 100, screen, @g);
+    }
+    jout << "the button was pressed: " << (plays > 0) << "\n";
+    sc.free();
+    g.free();
+}
