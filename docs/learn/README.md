@@ -109,7 +109,7 @@ What to reach for: files, programs, the net, mail, windows, formats, an operatin
 | 6.12 | Data formats: XML | done | [Teach](15-xml.md#teach) | [Read](15-xml.md#read) | [Show](15-xml.md#show) | [ไทย](15-xml.th.md) |
 | 6.13 | Reading a database: SQLite | done | [Teach](35-sqlite.md#teach) | [Read](35-sqlite.md#read) | [Show](35-sqlite.md#show) | [ไทย](35-sqlite.th.md) |
 | 6.14 | Data formats: JSON and DEFLATE (zip) | done | [Teach](55-json-zip.md#teach) | [Read](55-json-zip.md#read) | [Show](55-json-zip.md#show) | [ไทย](55-json-zip.th.md) |
-| 6.15 | Images: png and jpeg | todo |  |  |  |  |
+| 6.15 | Images: png and jpeg | done | [Teach](56-images.md#teach) | [Read](56-images.md#read) | [Show](56-images.md#show) | [ไทย](56-images.th.md) |
 | 6.16 | Config files: toml, ini, yaml | todo |  |  |  |  |
 | 6.17 | A kernel 1: the frames of memory | done | [Teach](08-kernel-frames.md#teach) | [Read](08-kernel-frames.md#read) | [Show](08-kernel-frames.md#show) | [ไทย](08-kernel-frames.th.md) |
 | 6.18 | A kernel 2: objects of one size | done | [Teach](09-kernel-objects.md#teach) | [Read](09-kernel-objects.md#read) | [Show](09-kernel-objects.md#show) | [ไทย](09-kernel-objects.th.md) |
@@ -140,5 +140,5 @@ The programs of the project and how to write your own.
 
 ## Counts
 
-75 chapters are planned in Parts 1 to 7: 66 have a page, 9 are todo. (Pages are shared: 35 lessons exist as files.)
+75 chapters are planned in Parts 1 to 7: 67 have a page, 8 are todo. (Pages are shared: 35 lessons exist as files.)
 

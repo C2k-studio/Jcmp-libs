@@ -1,7 +1,7 @@
 # 6.14 Data formats: JSON and DEFLATE
 
 For: someone new to the language. Subject: Data formats. Assumes: lesson 14.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [56-images](56-images.md)
 
 ## Teach
 
