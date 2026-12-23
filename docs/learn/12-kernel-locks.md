@@ -1,4 +1,4 @@
-# 6.19 A kernel: a lock and a one-time setup
+# 6.21 A kernel: a lock and a one-time setup
 
 For: someone new to the language. Subject: OS kernel. Assumes: lesson 11.
 Next: [13-kernel-hardware](13-kernel-hardware.md)

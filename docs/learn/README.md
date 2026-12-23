@@ -104,19 +104,21 @@ What to reach for: files, programs, the net, mail, windows, formats, an operatin
 | 6.7 | Reading a mail message | done | [Teach](16-mail-message.md#teach) | [Read](16-mail-message.md#read) | [Show](16-mail-message.md#show) | [ไทย](16-mail-message.th.md) |
 | 6.8 | Sending and fetching mail (smtp, imap, pop3, oauth) | todo |  |  |  |  |
 | 6.9 | A window: layout and events (jexui) | done | [Teach](17-gui-layout.md#teach) | [Read](17-gui-layout.md#read) | [Show](17-gui-layout.md#show) | [ไทย](17-gui-layout.th.md) |
-| 6.10 | Windows: tabs, tables, drawing | todo |  |  |  |  |
+| 6.10 | Windows: tabs, tables, drawing | done | [Teach](54-gui-widgets.md#teach) | [Read](54-gui-widgets.md#read) | [Show](54-gui-widgets.md#show) | [ไทย](54-gui-widgets.th.md) |
 | 6.11 | Data formats: MessagePack and CBOR | done | [Teach](14-data-formats.md#teach) | [Read](14-data-formats.md#read) | [Show](14-data-formats.md#show) | [ไทย](14-data-formats.th.md) |
 | 6.12 | Data formats: XML | done | [Teach](15-xml.md#teach) | [Read](15-xml.md#read) | [Show](15-xml.md#show) | [ไทย](15-xml.th.md) |
 | 6.13 | Reading a database: SQLite | done | [Teach](35-sqlite.md#teach) | [Read](35-sqlite.md#read) | [Show](35-sqlite.md#show) | [ไทย](35-sqlite.th.md) |
-| 6.14 | Data formats: zip, png, json, toml | todo |  |  |  |  |
-| 6.15 | A kernel 1: the frames of memory | done | [Teach](08-kernel-frames.md#teach) | [Read](08-kernel-frames.md#read) | [Show](08-kernel-frames.md#show) | [ไทย](08-kernel-frames.th.md) |
-| 6.16 | A kernel 2: objects of one size | done | [Teach](09-kernel-objects.md#teach) | [Read](09-kernel-objects.md#read) | [Show](09-kernel-objects.md#show) | [ไทย](09-kernel-objects.th.md) |
-| 6.17 | A kernel 3: reading the image to load | done | [Teach](10-kernel-image.md#teach) | [Read](10-kernel-image.md#read) | [Show](10-kernel-image.md#show) | [ไทย](10-kernel-image.th.md) |
-| 6.18 | A kernel 4: counters two CPUs share | done | [Teach](11-kernel-counters.md#teach) | [Read](11-kernel-counters.md#read) | [Show](11-kernel-counters.md#show) | [ไทย](11-kernel-counters.th.md) |
-| 6.19 | A kernel 5: a lock and a one-time setup | done | [Teach](12-kernel-locks.md#teach) | [Read](12-kernel-locks.md#read) | [Show](12-kernel-locks.md#show) | [ไทย](12-kernel-locks.th.md) |
-| 6.20 | A kernel 6: where is the hardware (device tree) | done | [Teach](13-kernel-hardware.md#teach) | [Read](13-kernel-hardware.md#read) | [Show](13-kernel-hardware.md#show) | [ไทย](13-kernel-hardware.th.md) |
-| 6.21 | A kernel 7: page tables and a file system | todo (the libraries `pagetable` and `fat` are not written yet) |  |  |  |  |
-| 6.22 | Sound: the engine sfxss | todo (the engine is being built) |  |  |  |  |
+| 6.14 | Data formats: JSON and DEFLATE (zip) | done | [Teach](55-json-zip.md#teach) | [Read](55-json-zip.md#read) | [Show](55-json-zip.md#show) | [ไทย](55-json-zip.th.md) |
+| 6.15 | Images: png and jpeg | todo |  |  |  |  |
+| 6.16 | Config files: toml, ini, yaml | todo |  |  |  |  |
+| 6.17 | A kernel 1: the frames of memory | done | [Teach](08-kernel-frames.md#teach) | [Read](08-kernel-frames.md#read) | [Show](08-kernel-frames.md#show) | [ไทย](08-kernel-frames.th.md) |
+| 6.18 | A kernel 2: objects of one size | done | [Teach](09-kernel-objects.md#teach) | [Read](09-kernel-objects.md#read) | [Show](09-kernel-objects.md#show) | [ไทย](09-kernel-objects.th.md) |
+| 6.19 | A kernel 3: reading the image to load | done | [Teach](10-kernel-image.md#teach) | [Read](10-kernel-image.md#read) | [Show](10-kernel-image.md#show) | [ไทย](10-kernel-image.th.md) |
+| 6.20 | A kernel 4: counters two CPUs share | done | [Teach](11-kernel-counters.md#teach) | [Read](11-kernel-counters.md#read) | [Show](11-kernel-counters.md#show) | [ไทย](11-kernel-counters.th.md) |
+| 6.21 | A kernel 5: a lock and a one-time setup | done | [Teach](12-kernel-locks.md#teach) | [Read](12-kernel-locks.md#read) | [Show](12-kernel-locks.md#show) | [ไทย](12-kernel-locks.th.md) |
+| 6.22 | A kernel 6: where is the hardware (device tree) | done | [Teach](13-kernel-hardware.md#teach) | [Read](13-kernel-hardware.md#read) | [Show](13-kernel-hardware.md#show) | [ไทย](13-kernel-hardware.th.md) |
+| 6.23 | A kernel 7: page tables and a file system | todo (the libraries `pagetable` and `fat` are not written yet) |  |  |  |  |
+| 6.24 | Sound: the engine sfxss | todo (the engine is being built) |  |  |  |  |
 
 ## Part 7. Tools
 
@@ -138,5 +140,5 @@ The programs of the project and how to write your own.
 
 ## Counts
 
-73 chapters are planned in Parts 1 to 7: 64 have a page, 9 are todo. (Pages are shared: 35 lessons exist as files.)
+75 chapters are planned in Parts 1 to 7: 66 have a page, 9 are todo. (Pages are shared: 35 lessons exist as files.)
 

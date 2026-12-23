@@ -1,4 +1,4 @@
-# 6.18 A kernel: counters that two CPUs share
+# 6.20 A kernel: counters that two CPUs share
 
 For: someone new to the language. Subject: OS kernel. Assumes: lesson 10; threads are the CPUs here.
 Next: [12-kernel-locks](12-kernel-locks.md)

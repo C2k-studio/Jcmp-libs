@@ -1,0 +1,22 @@
+#import <stdlib>
+#import <softcanvas>
+#import <jexui>
+
+void main() {
+    Jexui u = Jexui::make();
+    i64 tabs = u.tabs(0, "tabs", "One|Two|Three");
+    i64 table = u.table(0, "t", "name|size\nab|1\ncdef|22\ng|3");
+    u.set_size(table, 200, 36);
+    u.layout(300, 100);
+    jout << u.mouse(1, 45, 5) << "\n";
+    jout << u.key(Jexui::RIGHT()) << "\n";
+    jout << u.mouse(1, 10, 45) << "\n";
+    jout << u.key(Jexui::DOWN()) << " " << u.key(Jexui::END()) << "\n";
+    jout << "selected row " << u.selected("t") << " of " << u.lines(table) << "\n";
+    SoftCanvas sc;
+    sc.make(300, 100);
+    u.draw(@sc);
+    jout << (sc.get(82, 2) == u.c_accent) << " " << (sc.get(2, 2) == u.c_panel) << "\n";
+    sc.free();
+    u.free();
+}

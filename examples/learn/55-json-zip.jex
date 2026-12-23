@@ -1,0 +1,19 @@
+#import <stdlib>
+#import <data>
+#import <zipcore>
+
+void main() {
+    Result<JsonDoc, Error> r = Json::parse("{\"name\":\"Ann\",\"age\":31,\"tags\":[\"a\",\"b\"]}");
+    JsonDoc d = r.take();
+    i64 root = d.root();
+    i64 tags = d.get(root, "tags");
+    jout << d.text(d.get(root, "name")) << " " << d.integer(d.get(root, "age")) << " " << d.len(tags) << " " << d.text(d.at(tags, 1)) << "\n";
+    jout << Json::quote("a\"b") << "\n";
+    d.free();
+    String data = "";
+    for i in 0..100 { data.append("abc"); }
+    String z = Zipcore::deflate(data);
+    bool ok = false;
+    String back = Zipcore::inflate(z, @ok);
+    jout << Zipcore::crc32("123456789") << " " << data.len << " " << (z.len < data.len) << " " << ok << " " << (back == data) << "\n";
+}
