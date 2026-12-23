@@ -16,7 +16,7 @@ busy 0.3.5 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bu
 camera 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/camera.j e6d69959df9fea4fbc47c5122a2aa249ffc2526f8035962d3b9361996ae9f3ca
 canvas 0.9.191 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/canvas.j 71bfce94387704acab588e8e7696fa9ae59e1a98b93935d73d5dc65d5201f5f1
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/canvas2d.j fb36be6717e7f782652caf3943a6197e2bccfd69382d380ad8433468188cc603
-cbor 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cbor.j 2b71265d08782b1b32122967331bb7462fa51c2cd7fb4b5d95a3b1e0e879f67e
+cbor 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cbor.j e9f1fe30ba3f3b561a42736c863483ec9c6a23b66bef997980ed5862f3fa51a7
 cgate 0.7.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cgate.j e1f53c474229792b35503e59264d6762130f5f3282d664d48fa0cce005e103be
 checksum 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/checksum.j f284ee960a319ace6de709f4d63476ca891353a39a26efc499eac7aaf5f1d4c3
 cli 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cli.j 5b2655e52ff3d02392350c0d6c7418f89805aa0041a4372c94b9073f7761cf2b

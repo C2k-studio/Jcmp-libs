@@ -47,9 +47,10 @@ jout << Cbor::diag(b);               // {"a": 1}
 ## Mistakes that people make
 
 * After an error `r.ok` stays false and every later read gives 0 or "": check it once at the end.
-* Numbers of 2^63 or more are refused.
-* Indefinite lengths are refused with a clear text.
-* Text is not checked to be UTF-8.
+* `integer()` refuses numbers of 2^63 or more: use `uint_bits()` and `Cbor::u64_text`.
+* `array_len()` / `map_len()` give -1 for an indefinite length: read until `at_break()`.
+* Text that is not well-formed UTF-8 is an error.
+* For a deterministic map use `Cbor::map_builder()` (keys sorted as RFC 8949 4.2.1).
 * Free the writer and the reader.
 
 ## Memory

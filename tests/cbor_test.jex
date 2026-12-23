@@ -85,9 +85,64 @@ fnv main() {
     check_true("a wrong kind is an error", !r.ok && r.error.find("an integer was expected, found text") >= 0);
     r.free();
     r = Cbor::reader(unhex("83010203")); r.skip(); check_true("skip takes the whole array", r.done() && r.ok); check_text("kind at the end", r.kind(), "end"); r.free();
+    // indefinite lengths (RFC 8949 appendix A)
+    check_diag("5f42010243030405ff", "(_ h'0102', h'030405')");
+    check_diag("7f657374726561646d696e67ff", "(_ \"strea\", \"ming\")");
+    check_diag("9fff", "[_ ]");
+    check_diag("9f018202039f0405ffff", "[_ 1, [2, 3], [_ 4, 5]]");
+    check_diag("9f01820203820405ff", "[_ 1, [2, 3], [4, 5]]");
+    check_diag("83018202039f0405ff", "[1, [2, 3], [_ 4, 5]]");
+    check_diag("83019f0203ff820405", "[1, [_ 2, 3], [4, 5]]");
+    check_diag("bf61610161629f0203ffff", "{_ \"a\": 1, \"b\": [_ 2, 3]}");
+    check_diag("826161bf61626163ff", "[\"a\", {_ \"b\": \"c\"}]");
+    check_diag("bf6346756ef563416d7421ff", "{_ \"Fun\": true, \"Amt\": -2}");
+    // numbers up to 2^64 - 1
+    check_diag("1bffffffffffffffff", "18446744073709551615");
+    check_diag("1b8000000000000000", "9223372036854775808");
+    check_diag("1b7fffffffffffffff", "9223372036854775807");
+    check_diag("c249010000000000000000", "2(h'010000000000000000')");
+    // the writer of indefinite items, the reader of them, big numbers
+    CborWriter x = Cbor::writer();
+    x.array_open(); x.integer(1); x.array(2); x.integer(2); x.integer(3); x.array_open(); x.integer(4); x.integer(5); x.end(); x.end();
+    check_text("writer: indefinite arrays", Cbor::hex(x.take()), "9f018202039f0405ffff");
+    x.bytes_open(); x.bytes(unhex("0102")); x.bytes(unhex("030405")); x.end();
+    check_text("writer: indefinite bytes", Cbor::hex(x.take()), "5f42010243030405ff");
+    x.free();
+    CborReader q = Cbor::reader(unhex("9f0102ff"));
+    check_true("array_len is -1", q.array_len() == 0 - 1);
+    i64 sum = 0;
+    while !q.at_break() { sum += q.integer(); }
+    check_true("read until the break: 1 + 2", sum == 3 && q.ok && q.done());
+    q.free();
+    q = Cbor::reader(unhex("7f61616162ff"));
+    check_text("indefinite text is joined", q.text(), "ab");
+    q.free();
+    q = Cbor::reader(unhex("1bffffffffffffffff"));
+    check_true("uint_bits of 2^64 - 1 is all ones", q.uint_bits() == 0 - 1 && q.ok);
+    q.free();
+    q = Cbor::reader(unhex("1bffffffffffffffff"));
+    q.integer();
+    check_true("integer() refuses it", !q.ok && q.error.find("uint_bits") >= 0);
+    q.free();
+    // the deterministic order of map keys (RFC 8949 section 4.2.1: 10, 100, -1, "z", "aa", [100], [-1], false)
+    CborMapBuilder mb = Cbor::map_builder();
+    CborWriter kw = Cbor::writer();
+    kw.boolean(false); String k_false = kw.take();
+    kw.array(1); kw.integer(0 - 1); String k_arr_m1 = kw.take();
+    kw.array(1); kw.integer(100); String k_arr_100 = kw.take();
+    kw.text("aa"); String k_aa = kw.take();
+    kw.text("z"); String k_z = kw.take();
+    kw.integer(0 - 1); String k_m1 = kw.take();
+    kw.integer(100); String k_100 = kw.take();
+    kw.integer(10); String k_10 = kw.take();
+    kw.free();
+    String one = unhex("01");
+    mb.add(k_false, one); mb.add(k_arr_m1, one); mb.add(k_arr_100, one); mb.add(k_aa, one); mb.add(k_z, one); mb.add(k_m1, one); mb.add(k_100, one); mb.add(k_10, one);
+    check_text("the keys come out sorted bytewise", Cbor::hex(mb.build()), "a80a011864012001617a016261610181186401812001f401");
+    mb.free();
     // damaged data
     check_err("18", "ends inside a head"); check_err("1a0000", "ends inside a head"); check_err("62c3", "ends inside"); check_err("8301020300", "bytes are left");
-    check_err("8301", "longer than the data"); check_err("a101", "ended"); check_err("8201", "longer than the data"); check_err("5f", "indefinite"); check_err("1c", "reserved"); check_err("1bffffffffffffffff", "2^63"); check_err("9b00ffffffffffffff", "longer than the data"); check_err("", "ended");
+    check_err("8301", "longer than the data"); check_err("a101", "ended"); check_err("8201", "longer than the data"); check_err("5f", "ends inside"); check_err("9f01", "ends inside"); check_err("5f6161ff", "wrong chunk"); check_err("5f5f4101ffff", "wrong chunk"); check_err("62c328", "not valid UTF-8"); check_err("63eda080", "not valid UTF-8"); check_err("62c080", "not valid UTF-8"); check_err("64f4908080", "not valid UTF-8"); check_err("61ff", "not valid UTF-8"); check_err("1c", "reserved");  check_err("9b00ffffffffffffff", "longer than the data"); check_err("", "ended");
     String deep = "";
     for i in 0..70 { deep.append("81"); }
     deep.append("00");

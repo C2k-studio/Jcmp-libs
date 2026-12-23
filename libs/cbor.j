@@ -1,11 +1,14 @@
-// cbor 0.1.0 -- CBOR (RFC 8949): write the items of the data model (integers, byte strings, text, arrays, maps, tags, booleans, null, floats in the shortest exact size) and read them back, or print any item in the diagnostic notation.   #import <cbor>   (license: MPL-2.0)
+// cbor 0.2.0 -- CBOR (RFC 8949): write the items of the data model (integers, byte strings, text, arrays, maps, tags, booleans, null, floats in the shortest exact size) and read them back, or print any item in the diagnostic notation.   #import <cbor>   (license: MPL-2.0)
 //   using Cbor;   // the short form: then write the calls without Cbor::   (the full form Cbor::name(...) always works)
 //   CborWriter w = Cbor::writer();   w.map(2);   w.text("a");  w.integer(1);   w.text("b");  w.array(2);  w.integer(2);  w.integer(3);   String bytes = w.take();     // a2 61 61 01 61 62 82 02 03
 //   CborReader r = Cbor::reader(bytes);   i64 n = r.map_len();   String k = r.text();   i64 v = r.integer();    // in the order they were written; r.ok is false after the first error (r.error says why)
 //   String d = Cbor::diag(bytes);        // {"a": 1, "b": [2, 3]}     the notation of the RFC (section 8)
 //   w: uint(v>=0) integer(v) bytes(s) text(s) array(n) map(n) tag(n) boolean(b) null() undefined() simple(n) number(double) float64(double)      r: kind() integer() bytes() text() array_len() map_len() tag() boolean() number() skip() done()
-// kind() tells what comes next without reading it: "uint" "negint" "bytes" "text" "array" "map" "tag" "bool" "null" "undefined" "simple" "float" or "end". A number of 2^63 or more is refused (the i64 limit). Not here: indefinite lengths
-// (a refusal with a clear text), big numbers as tags 2 and 3 (read them as tag + bytes), a check that text is valid UTF-8, canonical sorting of map keys. Bytes live in a String; the depth limit is 64 and a length is checked against the bytes left.
+// kind() tells what comes next without reading it: "uint" "negint" "bytes" "text" "array" "map" "tag" "bool" "null" "undefined" "simple" "float" or "end".
+// Indefinite lengths: the writer has array_open() map_open() bytes_open() text_open() end(); the reader gives -1 from array_len() / map_len() and you read items until r.at_break(); bytes() and text() join the chunks by themselves.
+// Numbers up to 2^64 - 1: r.uint_bits() gives the 64 bits, Cbor::u64_text(bits) prints them (integer() refuses a number of 2^63 or more). Text is checked to be well-formed UTF-8 (no overlong forms, no surrogates).
+// Deterministic maps (RFC 8949 section 4.2.1): Cbor::map_builder(), add(encoded key, encoded value) ..., build(): the pairs come out sorted by their encoded keys. Not here: tags 2 and 3 as numbers (read them as tag + bytes),
+// shortest-form checks of the integers that are read. Bytes live in a String; the depth limit is 64 and a length is checked against the bytes left.
 #import <stdlib>
 
 struct CborWriter {
@@ -70,11 +73,24 @@ struct CborWriter {
         }
         self.float64(d);
     }
+    // items of an indefinite length: open, write the items, end(); strings: open, write the chunks (of bytes() or text()), end()
+    void array_open(self) { self.put(159); }
+    void map_open(self) { self.put(191); }
+    void bytes_open(self) { self.put(95); }
+    void text_open(self) { self.put(127); }
+    void end(self) { self.put(255); }
     // the bytes so far, and the writer starts again
     String take(self) { String s = self.out + ""; self.out.clear(); return s; }
 }
 
 struct CborText {
+    // an unsigned 64-bit number (the bits in an i64) as text
+    static String u64_text(i64 bits) {
+        if bits >= 0 { return stg(bits); }
+        i64 q = (bits >> 1 & 9223372036854775807) / 5;      // bits / 10 without a sign
+        i64 r = bits - q * 10;
+        return stg(q) + stg(r);
+    }
     static String hex(String s) {
         String o = "";
         String d = "0123456789abcdef";
@@ -92,14 +108,74 @@ struct CborText {
     }
 }
 
+struct CborUtf8 {
+    // true when s is well-formed UTF-8: shortest forms only, no surrogates, nothing above U+10FFFF
+    static bool valid(String s) {
+        i64 i = 0;
+        while i < s.len {
+            i64 c = s[i] & 255;
+            i64 n = 0;
+            i64 lo = 0;
+            if c < 128 { i += 1; continue; }
+            else if c >= 194 && c <= 223 { n = 1; lo = 128; }
+            else if c >= 224 && c <= 239 { n = 2; lo = 2048; }
+            else if c >= 240 && c <= 244 { n = 3; lo = 65536; }
+            else { return false; }
+            if i + n >= s.len + 0 && i + n > s.len - 1 { return false; }
+            i64 cp = c & (127 >> (n + 1));
+            for k in 1..n + 1 { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
+            if cp < lo || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return false; }
+            i += n + 1;
+        }
+        return true;
+    }
+}
+
+// a map with the keys in the deterministic order of RFC 8949 section 4.2.1 (the encoded keys sorted bytewise): add the encoded key and the encoded value, then build()
+struct CborMapBuilder {
+    String[] keys;
+    String[] vals;
+    bool made;
+    void free(self) { if !self.made { return; } self.made = false; for i in 0..self.keys.len { self.keys[i].free(); self.vals[i].free(); } self.keys.free(); self.vals.free(); }
+    void add(self, String key, String value) { self.keys.push(key + ""); self.vals.push(value + ""); }
+    static bool less(String a, String b) {
+        i64 n = a.len;
+        if b.len < n { n = b.len; }
+        for i in 0..n { i64 x = a[i] & 255; i64 y = b[i] & 255; if x != y { return x < y; } }
+        return a.len < b.len;
+    }
+    String build(self) {
+        i64 n = self.keys.len;
+        for i in 1..n {
+            i64 j = i;
+            while j > 0 && CborMapBuilder::less(self.keys[j], self.keys[j - 1]) {
+                String tk = self.keys[j]; self.keys[j] = self.keys[j - 1]; self.keys[j - 1] = tk;
+                String tv = self.vals[j]; self.vals[j] = self.vals[j - 1]; self.vals[j - 1] = tv;
+                j -= 1;
+            }
+        }
+        CborWriter w;
+        w.out = ""; w.made = true;
+        w.map(n);
+        String o = w.take();
+        for i in 0..n { o.append(self.keys[i]); o.append(self.vals[i]); }
+        w.free();
+        return o;
+    }
+}
+
 struct CborReader {
     String data;
     i64 pos;
     bool ok;
     String error;
     i64 depth;
+    bool big;
+    bool allow_big;
     bool made;
     void free(self) { if !self.made { return; } self.made = false; self.data.free(); self.error.free(); }
+    // an unsigned number up to 2^64 - 1 as its 64 bits (a number of 2^63 or more comes out negative: print it with `Cbor::u64_text`)
+    i64 uint_bits(self) { self.allow_big = true; i64 v = self.expect(0, "an unsigned integer"); self.allow_big = false; if !self.ok { return 0; } return v; }
     bool fail(self, String why) { if self.ok { self.ok = false; self.error = why + " (at byte " + stg(self.pos) + ")"; } return false; }
     bool done(self) { return self.pos >= self.data.len; }
     i64 byte_at(self, i64 i) { return self.data[i] & 255; }
@@ -134,7 +210,7 @@ struct CborReader {
         i64 v = 0;
         for i in 0..n { v = (v << 8) | self.byte_at(self.pos + i); }
         self.pos += n;
-        if n == 8 && v < 0 { self.fail("a number of 2^63 or more is not supported"); return 0 - 1; }
+        if n == 8 && v < 0 { self.big = true; if !self.allow_big { self.fail("a number of 2^63 or more: read it with uint_bits()"); return 0 - 1; } }
         return v;
     }
     // the head of the next item when its major type is `want`: the argument, else -1 and the error
@@ -155,19 +231,37 @@ struct CborReader {
         self.fail("an integer was expected, found " + self.kind());
         return 0;
     }
+    // true (and the byte is passed) when the next byte opens an indefinite item of this major type
+    bool indef(self, i64 major) { if self.ok && self.pos < self.data.len && self.byte_at(self.pos) == (major << 5) + 31 { self.pos += 1; return true; } return false; }
+    // true (and the byte is passed) at the end mark of an indefinite item
+    bool at_break(self) { if self.pos < self.data.len && self.byte_at(self.pos) == 255 { self.pos += 1; return true; } return false; }
     String take_bytes(self, i64 major, String what) {
+        if self.indef(major) {
+            String all = "";
+            while true {
+                if self.at_break() { break; }
+                if !self.ok || self.pos >= self.data.len { self.fail("the data ends inside an indefinite string"); return ""; }
+                if (self.byte_at(self.pos) >> 5) != major { self.fail("a chunk of another type inside an indefinite string"); return ""; }
+                if (self.byte_at(self.pos) & 31) == 31 { self.fail("an indefinite chunk inside an indefinite string"); return ""; }
+                all.append(self.take_bytes(major, what));
+                if !self.ok { return ""; }
+            }
+            if major == 3 && !CborUtf8::valid(all) { self.fail("the text is not valid UTF-8"); return ""; }
+            return all;
+        }
         i64 n = self.expect(major, what);
         if n < 0 { return ""; }
         if self.pos + n > self.data.len { self.fail("the data ends inside " + what); return ""; }
         String s = self.data.slice(self.pos, self.pos + n);
         self.pos += n;
+        if major == 3 && !CborUtf8::valid(s) { self.fail("the text is not valid UTF-8"); return ""; }
         return s;
     }
     String bytes(self) { return self.take_bytes(2, "a byte string"); }
     String text(self) { return self.take_bytes(3, "a text string"); }
-    // the number of items of an array, or of pairs of a map (the items follow; read them in order)
-    i64 array_len(self) { i64 n = self.expect(4, "an array"); if n > self.data.len - self.pos { self.fail("an array longer than the data"); return 0; } if n < 0 { return 0; } return n; }
-    i64 map_len(self) { i64 n = self.expect(5, "a map"); if n > self.data.len - self.pos { self.fail("a map longer than the data"); return 0; } if n < 0 { return 0; } return n; }
+    // the number of items of an array, or of pairs of a map (the items follow; read them in order); -1 when the length is indefinite: read items until at_break()
+    i64 array_len(self) { if self.indef(4) { return 0 - 1; } i64 n = self.expect(4, "an array"); if n > self.data.len - self.pos { self.fail("an array longer than the data"); return 0; } if n < 0 { return 0; } return n; }
+    i64 map_len(self) { if self.indef(5) { return 0 - 1; } i64 n = self.expect(5, "a map"); if n > self.data.len - self.pos { self.fail("a map longer than the data"); return 0; } if n < 0 { return 0; } return n; }
     i64 tag(self) { i64 n = self.expect(6, "a tag"); if n < 0 { return 0; } return n; }
     bool boolean(self) {
         if !self.ok { return false; }
@@ -226,8 +320,24 @@ struct CborReader {
         if self.pos >= self.data.len { self.fail("the data ended, an item was expected"); return ""; }
         if self.depth > 64 { self.fail("nesting deeper than 64"); return ""; }
         String k = self.kind();
-        if k == "uint" { return stg(self.integer()); }
+        if k == "uint" { i64 u = self.uint_bits(); if !self.ok { return ""; } if u < 0 { return CborText::u64_text(u); } return stg(u); }
         if k == "negint" { return stg(self.integer()); }
+        if (k == "bytes" || k == "text") && self.byte_at(self.pos) == (self.major() << 5) + 31 {
+            i64 mj = self.major();
+            self.pos += 1;
+            String o = "(_ ";
+            i64 cnt = 0;
+            while !self.at_break() {
+                if !self.ok || self.pos >= self.data.len { self.fail("the data ends inside an indefinite string"); return ""; }
+                if (self.byte_at(self.pos) >> 5) != mj || (self.byte_at(self.pos) & 31) == 31 { self.fail("a wrong chunk inside an indefinite string"); return ""; }
+                if cnt > 0 { o.append(", "); }
+                cnt += 1;
+                o.append(self.diag_item());
+                if !self.ok { return ""; }
+            }
+            o.append(")");
+            return o;
+        }
         if k == "bytes" { String s = self.bytes(); if !self.ok { return ""; } return "h'" + CborText::hex(s) + "'"; }
         if k == "text" { String s = self.text(); if !self.ok { return ""; } return CborText::quote(s); }
         if k == "bool" { if self.boolean() { return "true"; } return "false"; }
@@ -268,6 +378,21 @@ struct CborReader {
             String o = "[";
             if k == "map" { o = "{"; }
             self.depth += 1;
+            if n < 0 {
+                o.append("_ ");
+                i64 cnt = 0;
+                while !self.at_break() {
+                    if !self.ok || self.pos >= self.data.len { self.fail("the data ends inside an indefinite item"); return ""; }
+                    if cnt > 0 { o.append(", "); }
+                    cnt += 1;
+                    o.append(self.diag_item());
+                    if k == "map" { o.append(": "); o.append(self.diag_item()); }
+                    if !self.ok { return ""; }
+                }
+                self.depth -= 1;
+                if k == "map" { o.append("}"); } else { o.append("]"); }
+                return o;
+            }
             for i in 0..n {
                 if i > 0 { o.append(", "); }
                 o.append(self.diag_item());
@@ -286,10 +411,12 @@ struct CborReader {
 }
 
 struct Cbor {
+    static CborMapBuilder map_builder() { CborMapBuilder m; m.keys = arr(8); m.vals = arr(8); m.made = true; return m; }
     static CborWriter writer() { CborWriter w; w.out = ""; w.made = true; return w; }
-    static CborReader reader(String data) { CborReader r; r.data = data + ""; r.pos = 0; r.ok = true; r.error = ""; r.depth = 0; r.made = true; return r; }
+    static CborReader reader(String data) { CborReader r; r.data = data + ""; r.pos = 0; r.ok = true; r.error = ""; r.depth = 0; r.big = false; r.allow_big = false; r.made = true; return r; }
     static String hex(String s) { return CborText::hex(s); }
     static String quote(String s) { return CborText::quote(s); }
+    static String u64_text(i64 bits) { return CborText::u64_text(bits); }
     // the diagnostic notation of the first item, or "error: ..." (the whole data must be that one item)
     static String diag(String data) {
         CborReader r = Cbor::reader(data);
