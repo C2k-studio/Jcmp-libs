@@ -19,6 +19,8 @@ Lessons from zero to real programs. **Every lesson has three parts** (the wish o
 | Things that run at the same time: spawn and await | [Teach](25-tasks.md#teach) | [Read](25-tasks.md#read) | [Show](25-tasks.md#show) | [ไทย](25-tasks.th.md) |
 | Passing values between tasks: chan | [Teach](26-channels.md#teach) | [Read](26-channels.md#read) | [Show](26-channels.md#show) | [ไทย](26-channels.th.md) |
 | Cleaning up for sure: defer | [Teach](27-defer.md#teach) | [Read](27-defer.md#read) | [Show](27-defer.md#show) | [ไทย](27-defer.th.md) |
+| Collections: lists, maps and sets | [Teach](28-lists-maps-sets.md#teach) | [Read](28-lists-maps-sets.md#read) | [Show](28-lists-maps-sets.md#show) | [ไทย](28-lists-maps-sets.th.md) |
+| Files: write, read, check, remove | [Teach](29-files.md#teach) | [Read](29-files.md#read) | [Show](29-files.md#show) | [ไทย](29-files.th.md) |
 
 ## Libraries
 

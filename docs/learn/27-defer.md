@@ -1,7 +1,7 @@
 # Cleaning up for sure: defer
 
 For: someone new to the language. Subject: Language. Assumes: lesson 5.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [28-lists-maps-sets](28-lists-maps-sets.md)
 
 ## Teach
 

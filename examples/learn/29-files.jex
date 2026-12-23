@@ -1,0 +1,18 @@
+#import <stdlib>
+
+void main() {
+    String path = "learn-29.tmp";
+    Fs::write_text(path, "hello\nworld\n");
+    Fs::append_text(path, "again");
+    jout << Fs::exists(path) << " " << Fs::size(path).unwrap() << "\n";
+    switch Fs::read_lines(path) {
+        Result::Ok(lines): { jout << lines.len << " " << lines[0] << " " << lines[2] << "\n"; }
+        Result::Err(e): { jout << "error: " << e.message << "\n"; }
+    }
+    Fs::remove(path);
+    jout << Fs::exists(path) << "\n";
+    switch Fs::read_text("no-such-file.txt") {
+        Result::Ok(t): { jout << "found\n"; }
+        Result::Err(e): { jout << "not found\n"; }
+    }
+}

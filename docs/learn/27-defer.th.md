@@ -1,7 +1,7 @@
 # เก็บกวาดให้แน่: defer
 
 สำหรับ: ผู้เริ่มต้นกับภาษานี้ หัวข้อ: Language ต้องมีมาก่อน: บทที่ 5
-ต่อไป: หน้าของแต่ละไลบรารี (`docs/NAME.md`) หัวไฟล์ของไลบรารี และ `docs/LIBRARY-STYLE.md`
+ต่อไป: [28-lists-maps-sets](28-lists-maps-sets.th.md)
 
 ## Teach (สอน)
 

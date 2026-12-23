@@ -1,0 +1,27 @@
+#import <stdlib>
+
+void main() {
+    int[] xs = arr(4);
+    xs.push(5);
+    xs.push(-2);
+    xs.push(9);
+    xs.sort();
+    xs.insert(1, 7);
+    xs.remove(0);
+    jout << xs.len << " " << xs[0] << " " << xs.index_of(9) << " " << xs.contains(4) << "\n";
+    String[] names = arr(2);
+    names.push("carol");
+    names.push("alice");
+    names.sort();
+    jout << names[0] << " " << names[1] << "\n";
+    Map<String, int> ages;
+    ages.put("ann", 31);
+    ages.put("bob", 25);
+    jout << ages.get("bob") << " " << ages.has("zed") << " " << ages.len << "\n";
+    Set<int> seen;
+    bool first = seen.add(3);
+    bool again = seen.add(3);
+    jout << first << " " << again << "\n";
+    xs.free();
+    names.free();
+}
