@@ -9,6 +9,8 @@ fnv main() {
     for i in 0..w.len { jout << i << ": <" << w[i] << ">\n"; }
     jout << Shlex::quote("it's here") << "\n";
     jout << Shlex::join(w) << "\n";
-    Shlex::split("echo 'open", @ok);
+    w.free();
+    String[] bad = Shlex::split("echo 'open", @ok);
+    bad.free();
     jout << "open quote: ok is " << ok << "\n";
 }

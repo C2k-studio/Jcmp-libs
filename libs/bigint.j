@@ -1,16 +1,18 @@
-// bigint 0.1.2 -- whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number.   #import <bigint>   (license: MPL-2.0)
+// bigint 0.2.0 -- whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number.   #import <bigint>   (license: MPL-2.0)
 //   using Bigint;   // the short form: then write the calls without Bigint::   (the full form Bigint::name(...) always works)
 //   using BigInt;   // the short form: then write the calls without BigInt::   (the full form BigInt::name(...) always works)
 //   BigInt a = BigInt::parse("123456789012345678901234567890");
 //   BigInt b = BigInt::from(42);
-//   BigInt c = a.add(b);   BigInt d = a.mul(b);   BigInt e = a.sub(b);          // sub: b must not be larger than a (then the answer is 0)
+//   BigInt c = a.add(@b);   BigInt d = a.mul(@b);   BigInt e = a.sub(@b);          // sub: b must not be larger than a (then the answer is 0)
 //   i64 rest = 0;  BigInt q = a.div_small(7, @rest);                            // divide by 1 .. 1000000000
-//   a.compare(b)  (-1, 0, 1)    a.text()    a.digits()    a.is_zero()
-// Kept as groups of 9 digits, lowest first.
+//   a.compare(@b)  (-1, 0, 1)    a.text()    a.digits()    a.is_zero()
+// Kept as groups of 9 digits, lowest first. 0.2.0: a BigInt frees itself at the end of its block (it moves when passed by value: the calls that only read take a pointer, so write a.add(@b)).
 #import <stdlib>
 
 struct BigInt {
     i64[] part;
+
+    void free(self) { self.part.free(); }
 
     static BigInt zero() {
         BigInt n;
@@ -45,37 +47,37 @@ struct BigInt {
     }
     void trim(self) { while self.part.len > 0 && self.part[self.part.len - 1] == 0 { self.part.pop(); } }
     bool is_zero(self) { return self.part.len == 0; }
-    i64 compare(self, BigInt o) {
-        if self.part.len != o.part.len { if self.part.len < o.part.len { return 0 - 1; } return 1; }
+    i64 compare(self, BigInt^ o) {
+        if self.part.len != o^.part.len { if self.part.len < o^.part.len { return 0 - 1; } return 1; }
         i64 i = self.part.len - 1;
         while i >= 0 {
-            if self.part[i] != o.part[i] { if self.part[i] < o.part[i] { return 0 - 1; } return 1; }
+            if self.part[i] != o^.part[i] { if self.part[i] < o^.part[i] { return 0 - 1; } return 1; }
             i -= 1;
         }
         return 0;
     }
-    BigInt add(self, BigInt o) {
+    BigInt add(self, BigInt^ o) {
         BigInt r = BigInt::zero();
         i64 carry = 0;
         i64 n = self.part.len;
-        if o.part.len > n { n = o.part.len; }
+        if o^.part.len > n { n = o^.part.len; }
         for i in 0..n {
             i64 s = carry;
             if i < self.part.len { s += self.part[i]; }
-            if i < o.part.len { s += o.part[i]; }
+            if i < o^.part.len { s += o^.part[i]; }
             r.part.push(s % 1000000000);
             carry = s / 1000000000;
         }
         if carry > 0 { r.part.push(carry); }
         return r;
     }
-    BigInt sub(self, BigInt o) {
+    BigInt sub(self, BigInt^ o) {
         BigInt r = BigInt::zero();
         if self.compare(o) < 0 { return r; }
         i64 borrow = 0;
         for i in 0..self.part.len {
             i64 s = self.part[i] - borrow;
-            if i < o.part.len { s -= o.part[i]; }
+            if i < o^.part.len { s -= o^.part[i]; }
             borrow = 0;
             if s < 0 { s += 1000000000; borrow = 1; }
             r.part.push(s);
@@ -83,19 +85,19 @@ struct BigInt {
         r.trim();
         return r;
     }
-    BigInt mul(self, BigInt o) {
+    BigInt mul(self, BigInt^ o) {
         BigInt r = BigInt::zero();
-        if self.is_zero() || o.is_zero() { return r; }
-        for i in 0..self.part.len + o.part.len { r.part.push(0); }
+        if self.is_zero() || o^.is_zero() { return r; }
+        for i in 0..self.part.len + o^.part.len { r.part.push(0); }
         for i in 0..self.part.len {
             i64 carry = 0;
             i64 a = self.part[i];
-            for j in 0..o.part.len {
-                i64 s = r.part[i + j] + a * o.part[j] + carry;
+            for j in 0..o^.part.len {
+                i64 s = r.part[i + j] + a * o^.part[j] + carry;
                 r.part[i + j] = s % 1000000000;
                 carry = s / 1000000000;
             }
-            i64 k = i + o.part.len;
+            i64 k = i + o^.part.len;
             while carry > 0 {
                 i64 s = r.part[k] + carry;
                 r.part[k] = s % 1000000000;

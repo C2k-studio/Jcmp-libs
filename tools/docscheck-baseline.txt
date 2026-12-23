@@ -3,7 +3,6 @@ animsfx: no example
 astar: headings missing
 astar: no lesson
 bigint: headings missing
-bigint: no lesson
 busy: headings missing
 busy: no example
 busy: no lesson
