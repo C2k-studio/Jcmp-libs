@@ -1,0 +1,33 @@
+#import <stdlib>
+#import <cpu>
+#import <net>
+#import <httpserver>
+#import <web>
+
+HttpListener server;
+
+// the server: answers two requests, then stops
+void serve(void^ arg) {
+    for k in 0..2 {
+        Result<HttpRequest, Error> qr = server.next(10);
+        HttpRequest q = qr.take();
+        if q.path == "/hello" {
+            server.reply(200, "text/plain", "Hello, " + q.param("name") + "!");
+        } else {
+            server.reply(404, "text/plain", "no such page");
+        }
+    }
+}
+
+void main() {
+    Result<HttpListener, Error> lr = Httpserver::listen(0);
+    server = lr.take();
+    String base = "http://127.0.0.1:" + stg(server.port());
+    Thread t = Thread::create(serve, (void^)0);
+    HttpResponse a = Web::get(base + "/hello?name=Ann", "").unwrap();
+    HttpResponse b = Web::get(base + "/other", "").unwrap();
+    t.join();
+    jout << a.status << " " << a.body << "\n";
+    jout << b.status << " " << b.body << "\n";
+    server.close();
+}

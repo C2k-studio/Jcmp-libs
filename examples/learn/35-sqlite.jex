@@ -1,0 +1,38 @@
+#import <stdlib>
+#import <sqlite>
+
+String read_file(String path) {
+    String data = "";
+    i64 fd = Sys::open_read(path.c());
+    char buf[4096];
+    i64 got = Sys::read(fd, @buf, 4096);
+    while got > 0 {
+        for i in 0..got { data.push(buf[i]); }
+        got = Sys::read(fd, @buf, 4096);
+    }
+    Sys::close(fd);
+    return data;
+}
+
+void main() {
+    String[] args = Env::args();
+    SqliteDb db = Sqlite::open(read_file(args[1]));
+    if !db.ok { jout << "not a database\n"; return; }
+    jout << "page size " << db.page_size << ", " << db.pages << " pages, table " << db.tbl_name[0] << "\n";
+    String[] cols = db.columns("people");
+    SqliteRows r = db.rows("people");
+    for i in 0..r.count() {
+        String line = "row " + stg(r.rowid[i]);
+        for c in 0..r.ncols {
+            line = line + "  " + cols[c] + "=";
+            i64 k = r.kind(i, c);
+            if k == 1 { line = line + stg(r.int(i, c)); }
+            if k == 2 { line = line + stg(r.real(i, c)); }
+            if k == 3 { line = line + r.text(i, c); }
+        }
+        jout << line << "\n";
+    }
+    r.free();
+    cols.free();
+    db.free();
+}

@@ -27,7 +27,8 @@ for f in sorted(os.listdir(os.path.join(root, "docs", "learn"))):
     r = subprocess.run([jc, os.path.join(root, "examples", "learn", slug + ".jex"), "-o", exe], env=env, capture_output=True, text=True)
     check(slug + " compiles", r.returncode == 0, r.stderr[-300:])
     if r.returncode: continue
-    got = subprocess.run([exe], capture_output=True, text=True, timeout=60).stdout.rstrip("\n")
+    runline = re.search(r"&& \./prog([^`]*)`", md); progargs = runline.group(1).split() if runline else []
+    got = subprocess.run([exe] + progargs, capture_output=True, text=True, timeout=60, cwd=os.path.join(root, "examples", "learn")).stdout.rstrip("\n")
     check(slug + " prints the block", got == out.group(1), (got, out.group(1)))
     check(slug + " has a Next line or is the last", "Next:" in md)
     check(slug + " has the three parts Teach, Read, Show in this order", re.search(r"## Teach\n.*## Read\n.*## Show\n", md, re.S) is not None)

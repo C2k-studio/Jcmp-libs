@@ -1,7 +1,7 @@
 # Running other programs
 
 For: someone new to the language. Subject: Language. Assumes: lesson 29.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [34-http](34-http.md)
 
 ## Teach
 

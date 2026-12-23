@@ -50,6 +50,7 @@ Lessons from zero to real programs. **Every lesson has three parts** (the wish o
 |---|---|---|---|---|
 | Data formats: MessagePack and CBOR | [Teach](14-data-formats.md#teach) | [Read](14-data-formats.md#read) | [Show](14-data-formats.md#show) | [ไทย](14-data-formats.th.md) |
 | Data formats: XML | [Teach](15-xml.md#teach) | [Read](15-xml.md#read) | [Show](15-xml.md#show) | [ไทย](15-xml.th.md) |
+| Reading a database: SQLite | [Teach](35-sqlite.md#teach) | [Read](35-sqlite.md#read) | [Show](35-sqlite.md#show) | [ไทย](35-sqlite.th.md) |
 
 ## Mail
 
@@ -69,4 +70,5 @@ Lessons from zero to real programs. **Every lesson has three parts** (the wish o
 |---|---|---|---|---|
 | Networking: cookies | [Teach](18-cookies.md#teach) | [Read](18-cookies.md#read) | [Show](18-cookies.md#show) | [ไทย](18-cookies.th.md) |
 | Networking: uploading a file | [Teach](19-uploads.md#teach) | [Read](19-uploads.md#read) | [Show](19-uploads.md#show) | [ไทย](19-uploads.th.md) |
+| A web server and a web client | [Teach](34-http.md#teach) | [Read](34-http.md#read) | [Show](34-http.md#show) | [ไทย](34-http.th.md) |
 

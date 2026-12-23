@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **docs/learn** lessons 34 (a web server and a web client in one program, on 127.0.0.1) and 35 (reading a SQLite database: `examples/learn/people.db`, made by SQLite itself), English and Thai; `tests/learn_test.py` passes the arguments written on the Run line and runs in `examples/learn`: `PASS 315/315`.
 * **docs/learn** lessons 30 (lambdas), 31 (inheritance and virtual methods), 32 (modules: `examples/learn/greeting.j`), 33 (running other programs with `<process>`), English and Thai; `tests/learn_test.py` reads the program of the Show part (not the first block of the page) and runs all 33: `PASS 297/297`.
 * **docs/learn** lessons 28 (lists, maps and sets) and 29 (files), English and Thai, in the Teach / Read / Show form; `tests/learn_test.py` runs all 29.
 * **docs/learn**: every lesson (English and Thai) now has the three parts of the owner's wish, **Teach** (steps and an exercise), **Read** (the ideas and the why) and **Show** (a program with its output explained); the index `docs/learn/README.md` lists the lessons by subject with a link to each part. New lessons 20-27 (Result, Option, data enums, generics, interfaces, tasks, channels, defer) with programs whose outputs were worked out by hand; `tests/learn_test.py` runs all 27 and checks the three parts: `PASS 243/243`.
