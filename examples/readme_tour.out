@@ -1,0 +1,5 @@
+https example.org 8080 /a/b
+a%20b%26c a b&c
+true true
+true false
+25! = 15511210043330985984000000

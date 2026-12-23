@@ -1,0 +1,17 @@
+// the second example of README.md (the output is in the README)
+#import <stdlib>
+#import <url>
+#import <glob>
+#import <uuid>
+#import <bigint>
+
+fnv main() {
+    Url u = Url::parse("https://example.org:8080/a/b?x=1&y=two#top");
+    jout << u.scheme << " " << u.host << " " << u.port << " " << u.path << "\n";
+    jout << Url::encode("a b&c") << " " << Url::decode("a%20b%26c") << "\n";
+    jout << Glob::matches("*.jex", "main.jex") << " " << Glob::path_matches("src/**/*.jex", "src/a/b/x.jex") << "\n";
+    jout << Uuid::valid("123e4567-e89b-42d3-a456-426614174000") << " " << Uuid::valid("not-an-id") << "\n";
+    BigInt f = BigInt::from(1);
+    for i in 1..26 { BigInt n = BigInt::from(i); f = f.mul(@n); }
+    jout << "25! = " << f.text() << "\n";
+}
