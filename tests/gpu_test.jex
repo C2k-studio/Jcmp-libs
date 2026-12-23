@@ -138,5 +138,11 @@ fnv main() {
     g.quit();
     check_true("quit: not running", !g.running());
 
+    // release: the lists go back by hand
+    Gpu rg = Gpu::open(8, 8);
+    rg.rect(1, 2, 3, 4, 99);
+    check_true("a rect wrote its command before release", rg.cmd.len > 0);
+    rg.close();
+    rg.release();
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

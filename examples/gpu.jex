@@ -2,7 +2,7 @@
 #import <gpu>
 void main() {
     Gpu g = Gpu::open(320, 180);                    // in the Jaric app; elsewhere g.ok() is false
-    if !g.ok() { cout << "no graphics chip through the app here\n"; return; }
+    if !g.ok() { cout << "no graphics chip through the app here\n"; g.release(); return; }
     while g.running() {
         g.begin();
         g.clear(Gpu::rgb(10, 20, 40));
@@ -12,4 +12,5 @@ void main() {
         g.end();
     }
     g.close();
+    g.release();
 }

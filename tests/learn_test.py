@@ -11,7 +11,12 @@ def check(what, ok, extra=""):
     n += 1
     if not ok: bad += 1; print("FAIL", what, str(extra)[:300])
 for f in sorted(os.listdir(os.path.join(root, "docs", "learn"))):
-    if not re.match(r"\d\d-.*\.md$", f): continue
+    if re.match(r"\d\d-.*\.th\.md$", f):
+        th = open(os.path.join(root, "docs", "learn", f)).read(); en = open(os.path.join(root, "docs", "learn", f[:-6] + ".md")).read()
+        pat = (r"```jex\n(.*?)\n```", r"```text\n(.*?)\n```")
+        for q in pat: check(f + ": the same block as the English lesson", re.search(q, th, re.S) and re.search(q, en, re.S) and re.search(q, th, re.S).group(1) == re.search(q, en, re.S).group(1))
+        continue
+    if not re.match(r"\d\d-[^.]*\.md$", f): continue
     md = open(os.path.join(root, "docs", "learn", f)).read(); slug = f[:-3]
     code = re.search(r"```jex\n(.*?)\n```", md, re.S); out = re.search(r"The output is:\n\n```text\n(.*?)\n```", md, re.S)
     check(slug + " has a program and an output", bool(code and out))

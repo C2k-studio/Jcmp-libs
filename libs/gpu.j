@@ -1,4 +1,4 @@
-// gpu 0.2.7 -- the graphics chip for Jex programs.   #import <gpu>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
+// gpu 0.2.8 -- the graphics chip for Jex programs.   #import <gpu>   (needs jexcmp 1.1.0.0; license: MPL-2.0)
 //   using Gpu;   // the short form: then write the calls without Gpu::   (the full form Gpu::name(...) always works)
 //   Gpu g = Gpu::open(320, 180);                  // a picture of 320 x 180 logical pixels, scaled to the screen (in the Jaric app)
 //   if !g.ok() { jout << "no graphics chip here\n"; return; }
@@ -51,6 +51,9 @@ struct Gpu {
     bool touch_hit;
     i64[] key_at;
     i64[] key_hit;
+
+    // gives back the lists of the window by hand (a Gpu is copied by value, so it has no free(self)): call it once, after close(); do not use the Gpu afterwards
+    void release(self) { self.cmd.free(); self.key_at.free(); self.key_hit.free(); }
 
     static i64 rgb(i64 r, i64 g, i64 b) { return 0xff000000 | ((r & 255) << 16) | ((g & 255) << 8) | (b & 255); }
     static i64 rgba(i64 r, i64 g, i64 b, i64 a) { return ((a & 255) << 24) | ((r & 255) << 16) | ((g & 255) << 8) | (b & 255); }

@@ -53,7 +53,7 @@ glapp 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/g
 glcanvas 0.2.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/glcanvas.j f210b2c93aa952104464e9937a8ab90933cf08caeca5481cc6aa381f0b15b49c
 glob 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/glob.j fbc2946841e222a95a964f4184aa705041a90b9dae756460ee45448ccf006847
 golden 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/golden.j a2116c8369a0def32e59a4cbe5361631114dcba60184af4f00d4bb7530bf0eae
-gpu 0.2.7 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/gpu.j 4aa5c866a22c84031ea67c149f1f4f14a85e91dbdff0fb2412749bc61510bb65
+gpu 0.2.8 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/gpu.j f147a2885801d804181aa4ef9f96d644864aef6bcfc987711209f373cfff456e
 graph 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/graph.j 07557438b27bdb1490debff7f603b3ed7d9e5952f0000bd540d743d5a7078dbf
 heap 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/heap.j ca01f11b5ebb210cf4de3390ff87bf3e389ced71601100309767408970e4a9fc
 host 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/host.j 2542213969a4393aecb692ae7838d1e16a57b21f9528d471e1a8467be2765dee
