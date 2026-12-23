@@ -1,0 +1,95 @@
+// the cases of mime that are worked by hand (the comparison with Python's email package is in tests/mime_test.py): the decoders on small known inputs, the broken messages (no boundary, a cut multipart, a multipart
+// nested too deep, more than 1000 parts, a charset that is not converted) never stop the read and tell what was wrong, an 8-bit header is read as windows-1252, an empty message is one empty part.
+#import <stdlib>
+#import <mime>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+
+fnv main() {
+    check_text("base64 of Man", Mime::base64_encode("Man", false), "TWFu");
+    check_text("base64 of Ma", Mime::base64_encode("Ma", false), "TWE=");
+    check_text("base64 of M", Mime::base64_encode("M", false), "TQ==");
+    check_text("base64 decode", Mime::base64_decode("TWFu"), "Man");
+    check_text("base64 decode with a line break and a bad letter", Mime::base64_decode("TW\r\nF!u"), "Man");
+    check_text("base64 decode stops at =", Mime::base64_decode("TWE=garbage"), "Ma");
+    String[] b64lines = Mime::base64_encode("x".repeat(100), true).split("\r\n");
+    check_int("a long base64 is cut in lines of 76", b64lines[0].len, 76);
+    check_text("qp decode =C3=A9", Mime::qp_decode("caf=C3=A9"), "café");
+    check_text("qp soft line break", Mime::qp_decode("a=\r\nb"), "ab");
+    check_text("qp a lone = stays", Mime::qp_decode("a=zz"), "a=zz");
+    check_text("qp encode of a space before a line end is =20", Mime::qp_encode("a \nb"), "a=20\r\nb");
+    check_text("qp encode of =", Mime::qp_encode("a=b"), "a=3Db");
+    check_text("word B", Mime::decode_words("=?utf-8?B?4LiB?="), "ก");
+    check_text("word Q with _", Mime::decode_words("=?utf-8?Q?a_b?="), "a b");
+    check_text("words with a space between: joined", Mime::decode_words("=?utf-8?Q?a?= =?utf-8?Q?b?="), "ab");
+    check_text("a word then text keeps the space", Mime::decode_words("=?utf-8?Q?a?= text"), "a text");
+    check_text("latin1 word", Mime::decode_words("=?iso-8859-1?Q?caf=E9?="), "café");
+    check_text("windows-1252 euro", Mime::decode_words("=?windows-1252?Q?=80?="), "€");
+    check_text("a word that is cut stays", Mime::decode_words("=?utf-8?B?4Li"), "=?utf-8?B?4Li");
+    check_text("encode_word of ASCII is the text", Mime::encode_word("hello"), "hello");
+    check_true("encode_word of Thai is an encoded word", Mime::encode_word("สวัสดี").starts_with("=?utf-8?B?"));
+    check_text("encode then decode", Mime::decode_words(Mime::encode_word("สวัสดีครับ ทดสอบ hello 😀")), "สวัสดีครับ ทดสอบ hello 😀");
+    check_text("date of 0", Mime::date(0), "Thu, 1 Jan 1970 00:00:00 +0000");
+    check_text("date of 1700000000000", Mime::date(1700000000000), "Tue, 14 Nov 2023 22:13:20 +0000");
+    String[] names = arr(4);
+    String[] addrs = arr(4);
+    Mime::address_list("Ann <a@b.c>, \"Doe, John\" <j@d.e>, plain@x.y", names, addrs);
+    check_int("three addresses", addrs.len, 3);
+    check_text("name 1", names[1], "Doe, John");
+    check_text("address 1", addrs[1], "j@d.e");
+    check_text("a plain address has no name", names[2], "");
+    // messages
+    MimeMsg e = Mime::parse("");
+    check_int("an empty message is one part", e.parts(), 1);
+    check_text("of type text/plain", e.ctype(0), "text/plain");
+    e.free();
+    MimeMsg h = Mime::parse("Subject: caf\xe9\r\n\r\nx");
+    check_text("an 8-bit header is read as windows-1252", h.header("subject"), "café");
+    h.free();
+    MimeMsg nb = Mime::parse("Content-Type: multipart/mixed\r\n\r\nbody");
+    check_true("no boundary is told", nb.problems.find("without a boundary") >= 0);
+    check_int("and the message is one part", nb.parts(), 1);
+    nb.free();
+    MimeMsg cut = Mime::parse("Content-Type: multipart/mixed; boundary=zz\r\n\r\n--zz\r\nContent-Type: text/plain\r\n\r\nnever closed");
+    check_int("a cut multipart still gives its part (the message and one part)", cut.parts(), 2);
+    check_text("with its text", cut.text(1), "never closed");
+    cut.free();
+    MimeMsg cs = Mime::parse("Content-Type: text/plain; charset=koi8-r\r\n\r\nabc");
+    check_true("a charset that is not converted is told", cs.problems.find("koi8-r") >= 0);
+    check_text("and the text is left as it is", cs.text(0), "abc");
+    cs.free();
+    MimeMsg l1 = Mime::parse("Content-Type: text/plain; charset=iso-8859-1\r\n\r\ncaf\xe9");
+    check_text("latin1 body to UTF-8", l1.text(0), "café");
+    check_int("the bytes are the raw ones", l1.bytes(0).len, 4);
+    l1.free();
+    // 1001 parts
+    String many = "Content-Type: multipart/mixed; boundary=B\r\n\r\n";
+    for i in 0..1100 { many.append("--B\r\nContent-Type: text/plain\r\n\r\np\r\n"); }
+    many.append("--B--\r\n");
+    MimeMsg big = Mime::parse(many);
+    check_int("at most 1000 parts are read", big.parts(), 1000);
+    check_true("and it is told", big.problems.find("1000 parts") >= 0);
+    big.free();
+    // 20 levels deep
+    String deep = "";
+    for i in 0..20 { deep.append("Content-Type: multipart/mixed; boundary=L" + stg(i) + "\r\n\r\n--L" + stg(i) + "\r\n"); }
+    deep.append("Content-Type: text/plain\r\n\r\nbottom\r\n");
+    for i in 0..20 { deep.append("--L" + stg(19 - i) + "--\r\n"); }
+    MimeMsg dp = Mime::parse(deep);
+    check_true("a message nested deeper than 16 is cut and told", dp.problems.find("deeper than 16") >= 0);
+    check_true("and still gives parts", dp.parts() >= 16);
+    dp.free();
+    MimeBuild b = MimeBuild::make();
+    b.header("Subject", "x");
+    String r = b.render(0);
+    check_true("a built message has a Date", r.find("Date: Thu, 1 Jan 1970") >= 0);
+    check_true("a Message-ID", r.find("Message-ID: <") >= 0);
+    check_true("MIME-Version", r.find("MIME-Version: 1.0\r\n") >= 0);
+    b.free();
+    names.free();
+    addrs.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

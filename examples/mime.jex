@@ -1,0 +1,23 @@
+// make a message with an attachment, then read it back
+#import <stdlib>
+#import <mime>
+
+fnv main() {
+    MimeBuild b = MimeBuild::make();
+    b.header("From", "Ann <ann@example.org>");
+    b.header("To", "bob@example.org");
+    b.header("Subject", "สวัสดี hello");
+    b.text("see the file\nสวัสดีครับ");
+    b.attach("notes.txt", "text/plain", "some notes\n");
+    String raw = b.render(1700000000000);
+    MimeMsg m = Mime::parse(raw);
+    jout << "subject: " << m.header("subject") << "\n";
+    for i in 0..m.parts() {
+        jout << "part " << i << ": " << m.ctype(i);
+        if m.filename(i).len > 0 { jout << " file " << m.filename(i); }
+        jout << "\n";
+    }
+    jout << "text: " << m.first_text("text/plain") << "\n";
+    m.free();
+    b.free();
+}

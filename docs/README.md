@@ -87,6 +87,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<mathx>`](mathx.md) | 0.1.0 | gcd, primes, modular powers, erf, gamma and the normal distribution |
 | [`<menu>`](menu.md) | 0.1.3 | interactive menus for the terminal: a list to choose from (arrows, Enter, a number, Esc), a command palette (type to filter, fuzzy), a list of settings |
 | [`<metrics>`](metrics.md) | 0.1.0 | numbers that say how good a model is: accuracy, confusion matrix, F1, errors, R squared |
+| [`<mime>`](mime.md) | 0.1.0 | e-mail messages: headers, multipart, codecs, addresses, dates (read and write) |
 | [`<mlp>`](mlp.md) | 0.1.4 | train a small network in a few lines (on top of <xtorch>) |
 | [`<native>`](native.md) | 0.1.6 | call the libraries of the system |
 | [`<noise>`](noise.md) | 0.1.1 | smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone) |

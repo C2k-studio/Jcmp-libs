@@ -73,6 +73,7 @@ logger 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/
 mathx 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/mathx.j fc80c17b5279b32e654326ebcfb93746e22e41525fce0fb124f88f8585db81ca
 menu 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/menu.j 783a27c1ac1fae7209ffa96ff44d94466377cdfd5d406a22d1266876e71a1646
 metrics 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/metrics.j 8e8e70fac25a3c96cf03d3084d9f04143854a9227c739748593aa9ebaeb887c1
+mime 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/mime.j ca9f5a68a19410b7f06c730b309717eb098aebcb1b9ecc1e7073ac275f0348e7
 mlp 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/mlp.j c5be331e700778d742bd65d965912e6c7d05e45b4120ae860d3b4805a85e3e1c
 native 0.1.6 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/native.j bcc8a8abd385ae0e067d428d294aa378e762ad81612a37a746d1df487f41d256
 noise 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/noise.j 843c77510b34865d7f8cb44930959c281ca76310a47418d0c463bfa4ed592bf9

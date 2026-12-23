@@ -1,0 +1,58 @@
+// the program of tests/mime_test.py. Modes (argument 1):
+//   parse FILE...        for each file: the headers subject and message-id decoded, and each part: index parent type filename charset disposition and the md5 of the text (UTF-8) or of the bytes
+//   words FILE           each line of the file is a header value (hex): prints the decoded text (hex)
+//   qp FILE              each line is hex: prints hex of qp_encode and of qp_decode(qp_encode(x))
+//   addr FILE            each line is a hex address list: prints the names and addresses
+//   date FILE            each line is milliseconds: prints Mime::date(ms)
+//   build FILE           each line: FROMHEX TOHEX SUBJECTHEX BODYHEX NATT then NATT times NAMEHEX TYPEHEX DATAHEX: prints the hex of the message made with the time 1700000000000
+#import <stdlib>
+#import <digest>
+#import <mime>
+i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String tohex(String f) { if f.len == 0 { return "."; } String hex = "0123456789abcdef"; String o = ""; for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
+String lines_of(String path) { Result<String, Error> r = Fs::read_bytes(path); String t = ""; switch r { Result::Ok(v): { t = v; } Result::Err(e): { } } return t; }
+fnv main() {
+    String[] a = Env::args();
+    String mode = a[1];
+    if mode == "parse" {
+        for k in 2..a.len {
+            MimeMsg m = Mime::parse(lines_of(a[k]));
+            jout << "MSG " << (k - 2) << " subject " << tohex(m.header("subject")) << " id " << tohex(m.raw_header("message-id")) << "\n";
+            for i in 0..m.parts() {
+                String body = "";
+                if m.ctype(i).starts_with("multipart/") { body = "-"; }
+                else if m.ctype(i).starts_with("text/") { body = Md5::hex(m.text(i)); }
+                else { body = Md5::hex(m.bytes(i)); }
+                jout << "P " << i << " " << m.parent(i) << " " << m.ctype(i) << " " << tohex(m.filename(i)) << " " << m.charset(i) << " " << tohex(m.disposition(i)) << " " << body << "\n";
+            }
+            m.free();
+        }
+        return;
+    }
+    String[] ls = lines_of(a[2]).split("\n");
+    for li in 0..ls.len {
+        String l = ls[li] + "";
+        if l.len == 0 { continue; }
+        if mode == "words" { jout << tohex(Mime::decode_words(unhex(l))) << "\n"; }
+        if mode == "qp" { String x = unhex(l); String e = Mime::qp_encode(x); jout << tohex(e) << " " << tohex(Mime::qp_decode(e)) << "\n"; }
+        if mode == "date" { jout << Mime::date(l.to_int()) << "\n"; }
+        if mode == "addr" {
+            String[] names = arr(4);
+            String[] addrs = arr(4);
+            Mime::address_list(unhex(l), names, addrs);
+            String o = stg(names.len);
+            for i in 0..names.len { o = o + " " + tohex(names[i]) + " " + tohex(addrs[i]); }
+            jout << o << "\n";
+        }
+        if mode == "build" {
+            String[] f = l.split(" ");
+            MimeBuild b = MimeBuild::make();
+            b.header("From", unhex(f[0])); b.header("To", unhex(f[1])); b.header("Subject", unhex(f[2])); b.text(unhex(f[3]));
+            i64 n = f[4].to_int();
+            for k in 0..n { b.attach(unhex(f[5 + 3 * k]), unhex(f[6 + 3 * k]), unhex(f[7 + 3 * k])); }
+            jout << tohex(b.render(1700000000000)) << "\n";
+            b.free();
+        }
+    }
+}
