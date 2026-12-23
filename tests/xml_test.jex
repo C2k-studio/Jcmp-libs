@@ -1,0 +1,52 @@
+// xml: the calls of the tree and the writer, worked out by hand. The parser against Python's ElementTree is in tests/xml_test.py.
+#import <stdlib>
+#import <xml>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_bool(String name, bool got, bool want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+fnv main() {
+    XmlDoc d = Xml::parse("<r xmlns=\"urn:d\" xmlns:p=\"urn:p\">\n<p:a x=\"1\" y=\"2\">t1<b/>t2</p:a>\n<c><!--skip-->text</c></r>");
+    check_bool("ok", d.ok, true);
+    i64 r = d.root();
+    check_text("root name", d.name(r), "r"); check_int("root is line 1", d.line(r), 1);
+    i64 a = d.child(r, "p:a");
+    check_text("prefix", d.prefix(a), "p"); check_text("local", d.local(a), "a"); check_text("namespace of p:a", d.ns_uri(a), "urn:p"); check_text("default namespace of r", d.ns_uri(r), "urn:d");
+    check_int("p:a is on line 2", d.line(a), 2);
+    check_int("attr count", d.attr_count(a), 2); check_text("attr 0", d.attr_name(a, 0), "x"); check_text("attr value", d.attr_value(a, 1), "2");
+    check_bool("has x", d.has_attr(a, "x"), true); check_bool("has z", d.has_attr(a, "z"), false); check_text("attr z is empty", d.attr(a, "z"), "");
+    check_text("text_of joins the text inside", d.text_of(a), "t1t2");
+    check_int("children of p:a: text, element, text", d.child_count(a), 1);
+    i64 k = d.first(a);
+    check_bool("first is a text", d.is_text(k), true); check_text("its text", d.text(k), "t1");
+    i64 b = d.next(k);
+    check_text("then the element b", d.name(b), "b"); check_int("b has parent p:a", d.parent(b), a);
+    check_text("then text", d.text(d.next(b)), "t2"); check_int("and no more", d.next(d.next(b)), 0 - 1);
+    check_text("the comment is skipped", d.text_of(d.child(r, "c")), "text");
+    check_int("child of a missing name", d.child(r, "zz"), 0 - 1);
+    d.free();
+    XmlDoc e = Xml::parse("<a><b></a>");
+    check_bool("bad doc", e.ok, false); check_text("the error", e.error, "</a> closes <b> (line 1)");
+    e.free();
+    e = Xml::parse("<a>\n\n<b>&nope;</b></a>");
+    check_text("an undefined entity names itself and the line", e.error, "an undefined entity &nope; (line 3)");
+    e.free();
+    e = Xml::parse("<a><b></b></a>x");
+    check_text("text after the root", e.error, "something follows the root element (line 1)");
+    e.free();
+    String deep = "";
+    for i in 0..300 { deep.append("<a>"); }
+    e = Xml::parse(deep);
+    check_text("depth", e.error, "nesting deeper than 256 (line 1)");
+    e.free();
+    XmlWriter w = Xml::writer();
+    w.start("a"); w.attr("x", "1<2 \"q\"\n&"); w.start("b"); w.text("hi & <bye> ]]>"); w.end(); w.start("c"); w.end(); w.text("tail");
+    check_text("writer", w.take(), "<a x=\"1&lt;2 &quot;q&quot;&#10;&amp;\"><b>hi &amp; &lt;bye&gt; ]]&gt;</b><c/>tail</a>");
+    w.free();
+    XmlDoc f = Xml::parse("<a x=\"1&lt;2 &quot;q&quot;&#10;&amp;\"><b>hi &amp; &lt;bye&gt; ]]&gt;</b><c/>tail</a>");
+    check_text("the writer's attribute reads back", f.attr(f.root(), "x"), "1<2 \"q\"\n&");
+    check_text("the writer's text reads back", f.text_of(f.child(f.root(), "b")), "hi & <bye> ]]>");
+    f.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

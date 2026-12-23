@@ -153,6 +153,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<wav>`](wav.md) | 0.1.2 | read and write WAV sound files |
 | [`<web>`](web.md) | 0.1.3 | an HTTP client for the APIs of the web (any method, headers, a body, the status), over http and https |
 | [`<websocket>`](websocket.md) | 0.3.1 | a WebSocket client (RFC 6455) over ws and wss |
+| [`<xml>`](xml.md) | 0.1.0 | XML: tree reader and writer |
 | [`<xtorch>`](xtorch.md) | 0.7.5 | tensors and small neural networks that train on the phone |
 | [`<xtorchgpu>`](xtorchgpu.md) | 0.1.2 | the matrix product of <xtorch> on the GPU (a compute shader, tiles of 16 x 16) |
 | [`<zipcore>`](zipcore.md) | 0.1.1 | CRC-32, DEFLATE (inflate and a compressor), the ZIP format and its old password (ZipCrypto). Bytes live in a String |

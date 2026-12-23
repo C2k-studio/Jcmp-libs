@@ -139,6 +139,7 @@ vulkan 0.3.6 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/
 wav 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/wav.j 84e2e5229ed3b6963a35ec23619e9d8253912158fe1eef89aa2fa057e6b7dce1
 web 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/web.j 93bc0c329eeb50f058eb3f88944bcebc68bf76fde052f568f1a076e5483af2e8
 websocket 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/websocket.j dcb6d9f01f1b77184a6369c3bb7271b539e71d1fd7edda2b75796916cc719b28
+xml 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/xml.j 6f9fff17dc6bf34744ba6fe0456c30ccde8bba42672fc76642a11813789f9c57
 xtorch 0.7.5 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/xtorch.j 61a2315c2dccf9901a4687b96c0bc124d3453a494297b8a035780c4be5499643
 xtorchgpu 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/xtorchgpu.j bbe2b166223a9f9a4498aedebc80077593acd10af45509d1e2150127b8b014b3
 zipcore 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/zipcore.j facf6f09dc4f5712b9b119388a5232e263ee8186d6a64fe1a3cb96ec22163109

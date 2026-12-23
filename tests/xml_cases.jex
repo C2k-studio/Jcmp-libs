@@ -1,0 +1,39 @@
+// the client side of tests/xml_test.py. Argument: a file. Prints one line for each node in document order: "E name k=v|k=v" (attributes sorted by name) or "T text", with \ n r t p e escaped; or "ERROR ..." when the document is refused.
+#import <stdlib>
+#import <xml>
+
+String esc(String s) {
+    String o = "";
+    for i in 0..s.len {
+        char c = s[i];
+        if c == '\\' { o.append("\\\\"); } else if c == '\n' { o.append("\\n"); } else if c == '\r' { o.append("\\r"); } else if c == '\t' { o.append("\\t"); } else if c == '|' { o.append("\\p"); } else if c == '=' { o.append("\\e"); } else { o.push(c); }
+    }
+    return o;
+}
+void dump(XmlDoc^ d, i64 n, i64 depth) {
+    String pad = "";
+    for i in 0..depth { pad.push(' '); }
+    if d^.is_text(n) { jout << pad << "T " << esc(d^.text(n)) << "\n"; return; }
+    i64 k = d^.attr_count(n);
+    String[] names = arr(4);
+    for i in 0..k { names.push(d^.attr_name(n, i)); }
+    for i in 1..k { i64 j = i; while j > 0 && names[j] < names[j - 1] { String t = names[j]; names[j] = names[j - 1]; names[j - 1] = t; j -= 1; } }
+    String at = "";
+    for i in 0..k { if i > 0 { at.push('|'); } at = at + esc(names[i]) + "=" + esc(d^.attr(n, names[i])); }
+    jout << pad << "E " << d^.name(n) << " " << at << "\n";
+    i64 c = d^.first(n);
+    while c >= 0 { dump(d, c, depth + 1); c = d^.next(c); }
+}
+fnv main() {
+    String[] a = Env::args();
+    String src = "";
+    i64 fd = Sys::open_read(a[1].c());
+    char buf[8192];
+    i64 got = Sys::read(fd, @buf, 8192);
+    while got > 0 { for i in 0..got { src.push(buf[i]); } got = Sys::read(fd, @buf, 8192); }
+    Sys::close(fd);
+    XmlDoc d = Xml::parse(src);
+    if !d.ok { jout << "ERROR " << d.error << "\n"; d.free(); return; }
+    dump(@d, d.root(), 0);
+    d.free();
+}

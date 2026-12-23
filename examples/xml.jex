@@ -1,0 +1,15 @@
+// read a small document, look things up, write another
+#import <stdlib>
+#import <xml>
+
+fnv main() {
+    XmlDoc d = Xml::parse("<list><item id=\"1\">apples &amp; pears</item><item id=\"2\"><![CDATA[<raw>]]></item></list>");
+    if !d.ok { jout << d.error << "\n"; return; }
+    i64 n = d.first(d.root());
+    while n >= 0 { jout << d.attr(n, "id") << ": " << d.text_of(n) << "\n"; n = d.next(n); }
+    XmlWriter w = Xml::writer();
+    w.start("note"); w.attr("to", "Ann & Bo"); w.text("1 < 2");
+    jout << w.take() << "\n";
+    w.free();
+    d.free();
+}
