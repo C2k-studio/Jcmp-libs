@@ -6,7 +6,7 @@ here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
 jc = os.environ.get("JCMP", os.path.expanduser("~/Jcmp/bin/jcmp"))
 env = dict(os.environ, JCMP_LIB=os.path.expanduser("~/Jcmp/Library"), J2K_PATH=os.path.join(root, "libs"))
 CLEAN = """shlex textwrap vision camera metrics dataset kmeans collide difflib bpe atomics threadpool slab fuzzy graph host process app mathx sync logger errctx config checksum
-bigint cpuinfo""".split()
+bigint cpuinfo savedata""".split()
 tmp = tempfile.mkdtemp(prefix="leaks"); n = bad = 0
 for name in CLEAN:
     ex = os.path.join(root, "examples", name + ".jex")

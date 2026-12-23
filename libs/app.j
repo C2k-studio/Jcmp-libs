@@ -72,11 +72,10 @@ struct App {
         for i in 0..self.stack.len { self.stack[i].free(); }
         for i in 0..self.ev_kind.len { self.ev_kind[i].free(); self.ev_name[i].free(); }
         for i in 0..self.t_name.len { self.t_name[i].free(); }
-        for i in 0..self.settings.keys.len { self.settings.keys[i].free(); self.settings.vals[i].free(); }
         self.name.free(); self.dir.free(); self.kind.free(); self.ev_name_now.free();
         self.stack.free(); self.ev_kind.free(); self.ev_name.free(); self.ev_x.free(); self.ev_y.free();
         self.t_name.free(); self.t_at.free(); self.t_period.free(); self.t_live.free();
-        self.settings.keys.free(); self.settings.vals.free();
+        self.settings.free();
     }
 
     // ---- events
@@ -197,11 +196,9 @@ struct App {
         if d.len == 0 { return false; }
         bool ok = false;
         SaveData t = SaveData::load(Path::join(d, "settings.txt"), @ok);
-        if !ok { t.keys.free(); t.vals.free(); return false; }
+        if !ok { t.free(); return false; }
         for i in 0..t.keys.len { self.settings.set(t.keys[i], t.vals[i]); }
-        for i in 0..t.keys.len { t.keys[i].free(); t.vals[i].free(); }
-        t.keys.free();
-        t.vals.free();
+        t.free();
         return true;
     }
 }

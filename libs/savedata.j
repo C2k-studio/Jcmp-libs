@@ -1,4 +1,4 @@
-// savedata 0.1.1 -- save and load a game: names with values in a text file that can be read by eye.   #import <savedata>   (license: MPL-2.0)
+// savedata 0.2.0 -- save and load a game: names with values in a text file that can be read by eye.   #import <savedata>   (license: MPL-2.0)
 //   using Savedata;   // the short form: then write the calls without Savedata::   (the full form Savedata::name(...) always works)
 //   SaveData s = SaveData::make();
 //   s.set_int("day", 12);   s.set("name", "Lan");   s.set_bool("rain", true);
@@ -6,17 +6,27 @@
 //   SaveData t = SaveData::load("farm.save", @ok); // ok false: no file (t is empty)
 //   i64 day = t.get_int("day", 1);  String n = t.get("name", "?");  bool r = t.get_bool("rain", false);
 //   if t.has("day") { ... }   t.remove("day");     t.keys.len
+// 0.2.0: a SaveData frees itself at the end of its block (it moves when passed by value: pass a SaveData^).
 // The file: one "name=value" per line; a new line, a backslash and '=' inside a name or a value are written as \n, \\ and \e.
 #import <stdlib>
 
 struct SaveData {
     String[] keys;
     String[] vals;
+    bool made;                 // false for a value that was moved away
+
+    void free(self) {
+        if !self.made { return; }
+        self.made = false;
+        for i in 0..self.keys.len { self.keys[i].free(); self.vals[i].free(); }
+        self.keys.free(); self.vals.free();
+    }
 
     static SaveData make() {
         SaveData s;
         s.keys = arr(16);
         s.vals = arr(16);
+        s.made = true;
         return s;
     }
 
@@ -129,7 +139,8 @@ struct SaveData {
         Result<String, Error> r = Fs::read_text(path);
         if !r.is_ok() { ok[0] = false; return SaveData::make(); }
         ok[0] = true;
-        String t = r.take();
+        String t = "";
+        switch r { Result::Ok(v): { t = v; } Result::Err(e): { } }
         return SaveData::parse(t);
     }
 }
