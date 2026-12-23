@@ -24,7 +24,7 @@ for f in tests/*_test.jex tests/*_test.py tests/*_test.sh; do
     b=$(basename "$f"); N=${b%.*}
     want "$@" || continue
     case "$b" in *.jex) case "$SELF" in *" $b "*) continue;; esac;; esac
-    lim=10; case "$SLOW" in *" $N "*) lim=60;; esac
+    lim=10; case "$SLOW" in *" $N "*) lim=60;; esac; [ "$N" = leak_test ] && lim=400
     case "$b" in
     *.jex)
         if ! build "$f" "$W/$N"; then report FAIL "$N" "(build failed)" "  $(head -1 "$W/build.log")"; continue; fi

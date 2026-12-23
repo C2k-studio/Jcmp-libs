@@ -10,6 +10,7 @@ args 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ar
 astar 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/astar.j a35cd4450a809598582ec71d98f8443e176131f6ee4e54ce05461817c2dd38eb
 atomics 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/atomics.j ac1282fbf6959deeb3a9f6f47cdb334363ed67f5a42a7316c403e5f7f27ff998
 bigint 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bigint.j 71db6bc203c348c7189c37d222a2b6e206393c4904b343042999c3e7a540a35e
+bitmap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bitmap.j 6243d64af050d03f331067768747e619d98cca1ab847708b4f28e9404dea901a
 bpe 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bpe.j 7adb99715cf062c28496b9655647b42b9402754b53de8cd2a1f17b8708028c1d
 busy 0.3.5 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/busy.j 7792dda719657ea8d8dd3ca77368a1f156b8ac16cbaa9dacc5ece2d7c1c7d2f9
 camera 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/camera.j e6d69959df9fea4fbc47c5122a2aa249ffc2526f8035962d3b9361996ae9f3ca

@@ -21,6 +21,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<astar>`](astar.md) | 0.2.1 | the shortest way on a grid of tiles (A*): for characters that walk around walls |
 | [`<atomics>`](atomics.md) | 0.1.0 | the whole set of atomic operations on a whole number that threads share |
 | [`<bigint>`](bigint.md) | 0.1.2 | whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number |
+| [`<bitmap>`](bitmap.md) | 0.1.0 | a bit map and aligned first-fit runs for page frames |
 | [`<bpe>`](bpe.md) | 0.1.0 | byte pair encoding tokenizer for language models |
 | [`<busy>`](busy.md) | 0.3.5 | a spinner for a wait that cannot be drawn by the program itself (it is blocked in a call: the net, a file, a build) |
 | [`<canvas>`](canvas.md) | 0.9.191 | drawing with characters, with a depth buffer |

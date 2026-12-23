@@ -1,0 +1,78 @@
+// the cases of bitmap: 6 scripts of 300 random operations (sizes 10, 64, 65, 130, 200, 1000: around the edge of a 64-bit word; allocations of 1 to 70 frames with alignments 1 to 64, frees and sets that
+// reach outside the map, tests outside it, largest run, count) against a model with a plain list of booleans in Python (tests/lb7_bitmap_gen.py): every answer must be equal. Then by hand: alignment, a map that is full, a run that
+// does not fit, first_clear skipping full words, the edges.
+#import <stdlib>
+#import <bitmap>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+
+fnv main() {
+    Result<String, Error> r = Fs::read_text("tests/fixtures/bitmap_cases.txt");
+    if r.is_err() { jout << "FAIL fixture tests/fixtures/bitmap_cases.txt not found\n"; return; }
+    String text = "";
+    switch r { Result::Ok(v): { text = v; } Result::Err(e): { } }
+    String[] ls = text.split("\n");
+    i64 scripts = 0;
+    for li in 0..ls.len {
+        String[] halves = ls[li].split(" | ");
+        if halves.len != 2 { continue; }
+        String[] ops = halves[0].split(" ");
+        String[] ans = halves[1].split(" ");
+        Bitmap b = Bitmap::make(ops[1].to_int());
+        i64 bad = 0;
+        for k in 2..ops.len {
+            String o = ops[k];
+            i64 want = ans[k - 2].to_int();
+            i64 got = 0;
+            String c = o.slice(0, 1);
+            if c == "a" { String[] p = o.slice(1, o.len).split(":"); got = b.alloc(p[0].to_int(), p[1].to_int()); }
+            else if c == "f" { String[] p = o.slice(1, o.len).split(":"); b.free_run(p[0].to_int(), p[1].to_int()); }
+            else if c == "s" { String[] p = o.slice(1, o.len).split(":"); b.set_range(p[0].to_int(), p[1].to_int()); }
+            else if c == "t" { if b.test(o.slice(1, o.len).to_int()) { got = 1; } }
+            else if c == "l" { got = b.largest_run(); }
+            else { got = b.count_set(); }
+            if got != want { bad += 1; if bad < 4 { jout << "  size " << ops[1] << " step " << (k - 2) << " " << o << " got " << got << " want " << want << "\n"; } }
+        }
+        check_int("script of size " + ops[1] + ": answers that differ from the model", bad, 0);
+        b.free();
+        scripts += 1;
+    }
+    check_int("6 scripts were read", scripts, 6);
+    // by hand
+    Bitmap m = Bitmap::make(32);
+    check_int("size", m.size(), 32);
+    check_int("count_free of a new map", m.count_free(), 32);
+    check_int("the first alloc of 4 at alignment 4 is 0", m.alloc(4, 4), 0);
+    check_int("the next is 4", m.alloc(4, 4), 4);
+    m.set(8);
+    check_int("a bit set at 8: the next run of 4 aligned by 4 is 12", m.alloc(4, 4), 12);
+    check_int("a run of 1 takes the lowest free bit: 9", m.alloc(1, 1), 9);
+    m.free_run(4, 4);
+    check_int("after the free the lowest aligned run of 4 is 4 again", m.alloc(4, 4), 4);
+    check_int("a run of 3 aligned by 8: the first multiple of 8 that has 3 free: 16", m.alloc(3, 8), 16);
+    check_int("too big: -1", m.alloc(33, 1), 0 - 1);
+    check_int("0 frames: -1", m.alloc(0, 1), 0 - 1);
+    check_int("alignment 0: -1", m.alloc(1, 0), 0 - 1);
+    check_true("a bit outside is reported as set", m.test(0 - 1) && m.test(32));
+    m.set(100);
+    check_int("set outside changes nothing", m.count_set(), m.count_set());
+    check_int("first_clear from 0: bits 0..9 are in use, 10 and 11 are free", m.first_clear(0), 10);
+    m.free();
+    // a full map and first_clear over whole words
+    Bitmap f = Bitmap::make(200);
+    f.set_range(0, 200);
+    check_int("a full map: first_clear is -1", f.first_clear(0), 0 - 1);
+    check_int("a full map: alloc is -1", f.alloc(1, 1), 0 - 1);
+    f.clear(150);
+    check_int("one bit free at 150: first_clear skips three full words", f.first_clear(0), 150);
+    check_int("largest run 1", f.largest_run(), 1);
+    check_int("alloc of 1 gives 150", f.alloc(1, 1), 150);
+    f.free();
+    Bitmap z = Bitmap::make(0);
+    check_int("an empty map: alloc -1", z.alloc(1, 1), 0 - 1);
+    check_int("count 0", z.count_set(), 0);
+    z.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

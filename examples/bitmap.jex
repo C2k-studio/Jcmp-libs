@@ -1,0 +1,15 @@
+// the page frames of a small machine: the kernel takes some, a driver asks for an aligned run, frees it, asks again
+#import <stdlib>
+#import <bitmap>
+
+fnv main() {
+    Bitmap frames = Bitmap::make(1024);
+    frames.set_range(0, 16);
+    i64 dma = frames.alloc(4, 4);
+    jout << "a DMA buffer of 4 frames, aligned: frame " << dma << "\n";
+    i64 one = frames.alloc(1, 1);
+    jout << "one frame: " << one << ", in use " << frames.count_set() << ", largest free run " << frames.largest_run() << "\n";
+    frames.free_run(dma, 4);
+    jout << "after the free the same request gives frame " << frames.alloc(4, 4) << "\n";
+    frames.free();
+}
