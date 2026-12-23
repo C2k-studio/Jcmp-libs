@@ -1,7 +1,7 @@
 # A kernel: reading the image to load
 
 For: someone new to the language. Assumes: lesson 9.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`.
+Next: [11-kernel-counters](11-kernel-counters.md)
 
 To start a program (or itself) a loader reads an ELF image: the header says the machine and the entry point, the program headers say what to copy where (`ph_vaddr`, `ph_filesz` bytes from the file, `ph_memsz` in memory; the rest of memsz is zeroed). The program builds a tiny image by hand (64 + 56 bytes, little endian, written with a helper `le`) and reads it with `<elf>`.
 
@@ -41,5 +41,3 @@ ends at 0x402000
 ```
 
 **Try:** Change the flags to 6 (read + write) and the entry point; which line changes?
-
-That is the end of the lessons.

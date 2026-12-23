@@ -1,0 +1,23 @@
+#import <stdlib>
+#import <cpu>
+#import <atomicx>
+
+i64 cells[2];
+i64^ total;
+
+void work(void^ arg) {
+    for i in 0..1000 { Atomicx::inc(total); }
+    Atomicx::max(@total[1], (i64)arg * 10);
+}
+
+void main() {
+    total = @cells[0];
+    total[0] = 0;
+    total[1] = 0;
+    Thread a = Thread::create(work, (void^)1);
+    Thread b = Thread::create(work, (void^)2);
+    a.join();
+    b.join();
+    jout << "count " << Atomicx::load(total) << ", biggest offered " << Atomicx::load(@total[1]) << "\n";
+    jout << "cas 2000 -> 0: " << Atomicx::cas(total, 2000, 0) << ", now " << Atomicx::load(total) << "\n";
+}

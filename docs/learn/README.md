@@ -14,3 +14,5 @@ Lessons from zero to the first real programs, in the order of reading (the lesso
 | [08-kernel-frames](08-kernel-frames.md) · [ไทย](08-kernel-frames.th.md) | A kernel: the frames of memory | writing a kernel |
 | [09-kernel-objects](09-kernel-objects.md) · [ไทย](09-kernel-objects.th.md) | A kernel: objects of one size | writing a kernel |
 | [10-kernel-image](10-kernel-image.md) · [ไทย](10-kernel-image.th.md) | A kernel: reading the image to load | writing a kernel |
+| [11-kernel-counters](11-kernel-counters.md) · [ไทย](11-kernel-counters.th.md) | A kernel: counters that two CPUs share | writing a kernel |
+| [12-kernel-locks](12-kernel-locks.md) · [ไทย](12-kernel-locks.th.md) | A kernel: a lock and a one-time setup | writing a kernel |

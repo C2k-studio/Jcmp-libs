@@ -41,7 +41,7 @@ It prints `1.2.3-beta.1 -1` and `true` (this program is a test: `tests/learn_tes
 
 ## Where to go
 
-* **Learn:** [docs/learn](docs/learn/README.md): ten lessons, from the first program to a frame allocator and an ELF reader. Every program in them runs.
+* **Learn:** [docs/learn](docs/learn/README.md): twelve lessons, from the first program to a frame allocator, an ELF reader and locks. Every program in them runs.
 * **Use:** [docs/use](docs/use/README.md): how to call a library (one rule) and [the page of each library](docs/README.md).
 * **Install:** [docs/install](docs/install/README.md).
 

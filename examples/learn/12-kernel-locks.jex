@@ -1,0 +1,26 @@
+#import <stdlib>
+#import <cpu>
+#import <syncx>
+
+i64 lock;
+i64 shared;
+i64 setups;
+Once once;
+
+void work(void^ arg) {
+    if once.first() { setups += 1; }
+    for i in 0..1000 {
+        Syncx::lock(@lock);
+        shared += 1;
+        Syncx::unlock(@lock);
+    }
+}
+
+void main() {
+    once = Once::make();
+    Thread a = Thread::create(work, (void^)1);
+    Thread b = Thread::create(work, (void^)2);
+    a.join();
+    b.join();
+    jout << "total " << shared << ", setup ran " << setups << " time\n";
+}

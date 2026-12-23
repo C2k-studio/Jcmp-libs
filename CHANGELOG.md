@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **docs/learn** lessons 11 (`atomicx`: counters two CPUs share) and 12 (`syncx`: a lock and a one-time setup), English and Thai, with `examples/learn/11-*.jex`, `12-*.jex` (two threads; the output is the same on every run); `tests/learn_test.py` 70 -> `PASS 84/84`.
 * **docs/learn**: ten lessons (syntax 1-5, libraries 6-7, kernel 8-10) with their programs in `examples/learn/`, and the Thai version of each (`NN-name.th.md`, same program and output block); `tests/learn_test.py` `PASS 70/70` compiles every program, compares the printed text with the block (worked out by hand) and checks that the Thai pages carry the same blocks. README of the repository rewritten to the cover standard; `docs/use/README.md`, `docs/install/README.md` added.
 * **gpu 0.2.7 -> 0.2.8** (Q3, A chose option 2): `Gpu::release(self)` frees the command list and the two key lists by hand (call it after `close()`). `examples/gpu.jex` under `-d` outside the app: 3 leak lines -> 1 (48 bytes made in `Gpu::open`, not found: it is in the `Env::get` switch part); `tests/gpu_test.jex` 73 -> 74 checks.
 * **spritebatch 0.1.3 -> 0.1.4** (Q3, A chose option 2 on 2026-12-24): `Atlas::release(self)` frees the sheet and the four lists, `SpriteBatch::release(self)` frees the item list (the Atlas is copied by value, so it has no `free(self)`: release the batch, then the atlas once). `examples/spritebatch.jex` under `-d`: no leak line (before: 8 + 4 lines); `tests/spritebatch_test.jex` 51 -> 53 checks.
