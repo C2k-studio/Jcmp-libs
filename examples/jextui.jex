@@ -1,0 +1,20 @@
+// a small form on a terminal screen: keys are put in one by one (a program reads them with Jextui::read), the picture is the same text
+#import <stdlib>
+#import <jextui>
+
+fnv main() {
+    Jextui t = Jextui::make(30, 7);
+    t.window(0, 0, 30, 7, "Login");
+    t.label("l", 2, 1, "Name");
+    t.input("name", 8, 1, 14, "");
+    t.check("remember", 2, 3, "remember me", false);
+    t.button("ok", 2, 5, "OK");
+    String typed = "Ann";
+    for i in 0..typed.len { t.key(typed[i]); }
+    t.key(Jextui::TAB());
+    jout << t.key(32) << "\n";
+    t.key(Jextui::TAB());
+    jout << t.key(Jextui::ENTER()) << "\n";
+    jout << "name is " << t.text("name") << ", remember is " << t.checked("remember") << "\n";
+    t.free();
+}

@@ -1,0 +1,130 @@
+// the cases of jextui, with keys put in one by one: the order of the focus (Tab, Shift-Tab, wrap round), the events of a button, a check box, an input line (typing, Backspace, Delete, the cursor keys,
+// a Thai letter in the middle) and a list (moving, scrolling of a window of 3 lines over 6, bounds, picking); the numbers of the escape sequences of a terminal; and the drawing compared with a text drawn by hand
+// (the colour codes are taken out; the codes of the focus are checked apart).
+#import <stdlib>
+#import <jextui>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n--- got\n" << got << "\n--- want\n" << want << "\n---\n"; n_bad += 1; } }
+String plain(String s) {
+    String o = "";
+    i64 i = 0;
+    while i < s.len {
+        if s[i] == 27 { while i < s.len && s[i] != 'm' { i += 1; } i += 1; continue; }
+        o.push(s[i]);
+        i += 1;
+    }
+    return o;
+}
+String seq(String bytes) { return bytes; }
+
+fnv main() {
+    Jextui t = Jextui::make(40, 12);
+    t.label("l", 0, 0, "Name");
+    t.input("name", 6, 0, 12, "Ann");
+    t.check("dark", 0, 2, "dark", false);
+    t.list("files", 0, 4, 12, 3, "a\nb\nc\nd\ne\nf");
+    t.progress("p", 20, 4, 12, 50);
+    t.button("ok", 20, 8, "OK");
+    t.button("cancel", 28, 8, "Cancel");
+    check_text("the first widget that can have the focus has it", t.focused(), "name");
+    t.key(Jextui::TAB()); check_text("Tab: the check box", t.focused(), "dark");
+    t.key(Jextui::TAB()); check_text("Tab: the list (the label and the progress bar are passed)", t.focused(), "files");
+    t.key(Jextui::TAB()); check_text("Tab: ok", t.focused(), "ok");
+    t.key(Jextui::TAB()); check_text("Tab: cancel", t.focused(), "cancel");
+    t.key(Jextui::TAB()); check_text("Tab: round to the first", t.focused(), "name");
+    t.key(Jextui::SHIFT_TAB()); check_text("Shift-Tab: back round to cancel", t.focused(), "cancel");
+    t.key(Jextui::SHIFT_TAB()); check_text("Shift-Tab: ok", t.focused(), "ok");
+    // buttons
+    check_text("Enter on a button", t.key(13), "button:ok");
+    check_text("Space on a button", t.key(32), "button:ok");
+    check_text("a letter on a button does nothing", t.key('x'), "");
+    // check box
+    t.focus_on("dark");
+    check_text("Space turns the box on", t.key(32), "check:dark:1");
+    check_true("it is checked", t.checked("dark"));
+    check_text("Enter turns it off", t.key(13), "check:dark:0");
+    check_true("it is not checked", !t.checked("dark"));
+    // input
+    t.focus_on("name");
+    check_text("a letter at the end", t.key('a'), "input:name:Anna");
+    check_text("Backspace", t.key(127), "input:name:Ann");
+    t.key(Jextui::LEFT());
+    check_text("a letter before the last (the cursor went left)", t.key('X'), "input:name:AnXn");
+    check_text("Delete takes the letter after the cursor", t.key(Jextui::DELETE()), "input:name:AnX");
+    t.key(Jextui::HOME());
+    check_text("a letter at the start", t.key('_'), "input:name:_AnX");
+    t.key(Jextui::END());
+    check_text("a letter at the end again", t.key('!'), "input:name:_AnX!");
+    check_text("Backspace at the start does nothing", t.key(127), "input:name:_AnX");
+    t.key(Jextui::HOME());
+    check_text("Backspace at the start: no event", t.key(127), "");
+    check_text("Left at the start: no event", t.key(Jextui::LEFT()), "");
+    t.key(Jextui::END());
+    check_text("Right at the end: no event", t.key(Jextui::RIGHT()), "");
+    check_text("a Thai letter (U+0E01) is one letter", t.key(0x0E01), "input:name:_AnXก");
+    check_text("and Backspace takes the whole letter", t.key(127), "input:name:_AnX");
+    check_text("the text can be read", t.text("name"), "_AnX");
+    // list
+    t.focus_on("files");
+    check_int("the first line is selected", t.selected("files"), 0);
+    check_text("Down", t.key(Jextui::DOWN()), "list:files:1");
+    check_text("Down", t.key(Jextui::DOWN()), "list:files:2");
+    check_text("Down: the window of 3 lines scrolls", t.key(Jextui::DOWN()), "list:files:3");
+    check_int("the top line is now 1", t.top[t.find("files")], 1);
+    check_text("Up", t.key(Jextui::UP()), "list:files:2");
+    check_text("End goes to the last line", t.key(Jextui::END()), "list:files:5");
+    check_text("Down at the end: nothing", t.key(Jextui::DOWN()), "");
+    check_text("Home", t.key(Jextui::HOME()), "list:files:0");
+    check_text("Up at the top: nothing", t.key(Jextui::UP()), "");
+    check_text("PgDn moves a window of 3", t.key(Jextui::PGDN()), "list:files:3");
+    check_text("Enter picks", t.key(13), "pick:files:3");
+    check_text("PgUp", t.key(Jextui::PGUP()), "list:files:0");
+    // progress
+    t.set_progress("p", 250);
+    check_true("the percent is cut to 100", t.val[t.find("p")] == 100);
+    t.set_progress("p", 0 - 5);
+    check_true("and to 0", t.val[t.find("p")] == 0);
+    // the keys of a terminal
+    check_int("a letter", Jextui::decode("a"), 97);
+    check_int("Esc alone", Jextui::decode("\x1b"), 27);
+    String esc = "";
+    esc.push((char)27);
+    check_int("ESC [ A", Jextui::decode(esc + "[A"), 1114112);
+    check_int("ESC [ B", Jextui::decode(esc + "[B"), 1114113);
+    check_int("ESC [ C", Jextui::decode(esc + "[C"), 1114119);
+    check_int("ESC [ D", Jextui::decode(esc + "[D"), 1114118);
+    check_int("ESC O A (application mode)", Jextui::decode(esc + "OA"), 1114112);
+    check_int("ESC [ H", Jextui::decode(esc + "[H"), 1114116);
+    check_int("ESC [ F", Jextui::decode(esc + "[F"), 1114117);
+    check_int("ESC [ Z is Shift-Tab", Jextui::decode(esc + "[Z"), 1114120);
+    check_int("ESC [ 5 ~", Jextui::decode(esc + "[5~"), 1114114);
+    check_int("ESC [ 6 ~", Jextui::decode(esc + "[6~"), 1114115);
+    check_int("ESC [ 3 ~ is Delete", Jextui::decode(esc + "[3~"), 1114121);
+    check_int("ESC [ 1 ~ is Home", Jextui::decode(esc + "[1~"), 1114116);
+    check_int("ESC [ 4 ~ is End", Jextui::decode(esc + "[4~"), 1114117);
+    check_int("a sequence that is not known", Jextui::decode(esc + "[99~"), 0 - 1);
+    check_int("nothing", Jextui::decode(""), 0 - 1);
+    check_int("a Thai letter from the terminal (3 bytes)", Jextui::decode("ก"), 0x0E01);
+    t.free();
+    // the drawing, by hand
+    Jextui d = Jextui::make(24, 7);
+    d.window(0, 0, 24, 7, "Demo");
+    d.label("l", 2, 1, "Name");
+    d.input("name", 8, 1, 10, "Ann");
+    d.check("c", 2, 3, "on", true);
+    d.progress("p", 2, 4, 12, 50);
+    d.button("ok", 14, 5, "OK");
+    String want = "╭─ Demo ───────────────╮\n│ Name  Ann            │\n│                      │\n│ [x] on               │\n│ [#####.....]         │\n│             [ OK ]   │\n╰──────────────────────╯";
+    String got = plain(d.render());
+    check_text("the drawing", got, "╭─ Demo ───────────────╮\n│ Name  Ann            │\n│                      │\n│ [x] on               │\n│ [#####.....]         │\n│             [ OK ]   │\n╰──────────────────────╯");
+    String coded = d.render();
+    check_true("the widget with the focus (the input) is drawn with the codes 4;7 for the cursor", coded.find("4;7") >= 0);
+    d.focus_on("ok");
+    String coded2 = d.render();
+    check_true("with the focus on the button: the code 7 is in the picture", coded2.find("[0;7m") >= 0);
+    d.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
