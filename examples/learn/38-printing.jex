@@ -1,0 +1,12 @@
+void main() {
+    double r = 2.0;
+    float half = 0.5;
+    double area = 3.14159 * r * r;
+    int whole = (int)area;
+    jout << area << " " << whole << " " << half << "\n";
+    bool ok = 3 > 2;
+    int^ p = null;
+    jout << ok << " " << p << nl;
+    jout << (i64)p << "\n";
+    jerr << "this line goes to the error output\n";
+}

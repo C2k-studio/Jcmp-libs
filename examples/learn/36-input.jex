@@ -1,0 +1,11 @@
+void main() {
+    int age;
+    char name[16];
+    double height;
+    jin >> name >> age;
+    jin >> height;
+    jout << name << " is " << age << "\n";
+    jout << height << "\n";
+    int n;
+    try { jin >> n; } catch (e) { jout << "not a number: " << e << "\n"; }
+}

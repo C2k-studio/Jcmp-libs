@@ -17,9 +17,9 @@ Variables, types, output, input, if and loops, functions: enough to write a smal
 | 1.2 | Numbers and text | done | [Teach](02-values-and-text.md#teach) | [Read](02-values-and-text.md#read) | [Show](02-values-and-text.md#show) | [ไทย](02-values-and-text.th.md) |
 | 1.3 | Choosing and repeating | done | [Teach](03-decisions-and-loops.md#teach) | [Read](03-decisions-and-loops.md#read) | [Show](03-decisions-and-loops.md#show) | [ไทย](03-decisions-and-loops.th.md) |
 | 1.4 | Functions, pointers and memory | done | [Teach](05-functions-and-memory.md#teach) | [Read](05-functions-and-memory.md#read) | [Show](05-functions-and-memory.md#show) | [ไทย](05-functions-and-memory.th.md) |
-| 1.5 | Reading input: jin | todo |  |  |  |  |
-| 1.6 | All the number types and casts | todo |  |  |  |  |
-| 1.7 | What jout prints for each type | todo |  |  |  |  |
+| 1.5 | Reading input: jin | done | [Teach](36-input.md#teach) | [Read](36-input.md#read) | [Show](36-input.md#show) | [ไทย](36-input.th.md) |
+| 1.6 | All the number types and casts | done | [Teach](37-number-types.md#teach) | [Read](37-number-types.md#read) | [Show](37-number-types.md#show) | [ไทย](37-number-types.th.md) |
+| 1.7 | What jout prints for each type | done | [Teach](38-printing.md#teach) | [Read](38-printing.md#read) | [Show](38-printing.md#show) | [ไทย](38-printing.th.md) |
 
 ## Part 2. The syntax, form by form
 
@@ -138,5 +138,5 @@ The programs of the project and how to write your own.
 
 ## Counts
 
-73 chapters are planned in Parts 1 to 7: 46 have a page, 27 are todo. (Pages are shared: 35 lessons exist as files.)
+73 chapters are planned in Parts 1 to 7: 49 have a page, 24 are todo. (Pages are shared: 35 lessons exist as files.)
 

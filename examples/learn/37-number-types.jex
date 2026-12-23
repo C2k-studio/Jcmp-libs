@@ -1,0 +1,15 @@
+void main() {
+    i8 a = 100;
+    i8 b = 100;
+    int sum = a + b;
+    i8 small = a + b;
+    u8 c = 250;
+    c += 10;
+    int n = -1;
+    u32 back = (u32)n;
+    double d = 7.9;
+    int cut = (int)d;
+    i64 big = 3000000000;
+    int wrapped = (int)big;
+    jout << sum << " " << small << " " << c << " " << back << " " << cut << " " << wrapped << "\n";
+}

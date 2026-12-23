@@ -1,6 +1,7 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **docs/learn**: the master table of contents `docs/learn/README.md` (Parts 1 to 9, chapters numbered Part.Chapter, state done / todo, B's Parts 8 and 9 linked as external), chapter numbers in the page titles, and the new chapters 1.5 (input with `jin`), 1.6 (number types and casts), 1.7 (what `jout` prints), English and Thai; `tests/learn_test.py` feeds the text written after `Input:` to a program: `PASS 333/333`.
 * **docs/learn** lessons 34 (a web server and a web client in one program, on 127.0.0.1) and 35 (reading a SQLite database: `examples/learn/people.db`, made by SQLite itself), English and Thai; `tests/learn_test.py` passes the arguments written on the Run line and runs in `examples/learn`: `PASS 315/315`.
 * **docs/learn** lessons 30 (lambdas), 31 (inheritance and virtual methods), 32 (modules: `examples/learn/greeting.j`), 33 (running other programs with `<process>`), English and Thai; `tests/learn_test.py` reads the program of the Show part (not the first block of the page) and runs all 33: `PASS 297/297`.
 * **docs/learn** lessons 28 (lists, maps and sets) and 29 (files), English and Thai, in the Teach / Read / Show form; `tests/learn_test.py` runs all 29.
