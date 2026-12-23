@@ -1,44 +1,54 @@
-# Jcmp-libs
+# Jexcmp-libs
 
-> **Learn:** every lesson of the project is on one page, [the learn hub](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.md) (one section for each part: the language, the machine and the kernel, the libraries, the tools and the app) · [ศูนย์สารบัญภาษาไทย](https://github.com/C2k-studio/Jexcmp/blob/main/docs/LEARN_HUB.th.md) · [the teaching map](https://github.com/C2k-studio/Jexcmp/blob/main/docs/learn/MAP.md)
+**The libraries of the [Jex language](https://github.com/C2k-studio/Jexcmp): 147 small libraries, each one file written in Jex, for programs, tools, games and the first steps of an operating system.**
 
-The index of libraries for `jex install NAME` (the command of the [Jex language](https://github.com/C2k-studio/Jexcmp); the tool lives in [cnf-pkg](https://github.com/C2k-studio/cnf-pkg)).
+## Install
+
+The compiler `jexcmp` comes first (see its page). Then the libraries come from this index with the tool `jex` ([cnf-pkg](https://github.com/C2k-studio/cnf-pkg)):
 
 ```
-jex list                  the libraries of this index
-jex install example       download, check the SHA-256, put in ~/.j2k/Library
+jex install semver
+jex installed            # shows semver
 ```
 
-then in your program: `#import <example>`.
+To try a library straight from a clone of this repository, no install is needed: `J2K_PATH=<clone>/libs jexcmp program.jex -o program`.
 
-## How to call any library: the one rule (the same for every library)
+## A first example
+
+```jex
+#import <stdlib>
+#import <semver>
+
+void main() {
+    Semver v = Semver::parse("v1.2.3-beta.1");
+    jout << Semver::text(v) << " " << Semver::compare(Semver::parse("1.2.3"), Semver::parse("1.10.0")) << "\n";
+    jout << Semver::satisfies(Semver::parse("1.4.0"), "^1.2.3") << "\n";
+}
 ```
-#import <semver>                 1. bring the library in
-Semver::parse("1.2.3")           2. call it as  Name::function(...)   (Name = the library name in CamelCase: Ansi::red, Kdf::pbkdf2_hex)
-using Semver;                    3. the short form: now  parse("1.2.3")  without  Semver::   (use it when you call the library many times)
-```
-Rule 2 always works; rule 3 only writes the same call shorter. If two libraries in `using` have the same function name, the compiler stops and asks you to write `Module::name`. The header of each library shows these lines; the rule is in [docs/LIBRARY-STYLE.md](docs/LIBRARY-STYLE.md), section 0. (Some older libraries do not show the short form yet: `python3 tools/stylecheck.py` lists them.)
 
-## What is here
+It prints `1.2.3-beta.1 -1` and `true` (this program is a test: `tests/learn_test.py`).
 
-| Path | What |
-|---|---|
-| `index.txt` | the index: a line `NAME VERSION URL SHA256` for each library |
-| `libs/NAME.j` | the source of a library of this repository (one file) |
-| `tools/add.sh` | `tools/add.sh NAME VERSION [URL]` writes the line of a library (the checksum is computed) |
-| `tools/check.sh` | checks the index (fields, names, checksums); run by GitHub on every push and pull request |
-| `docs/NAME.md` | **how to use each library**: what it is, an example that runs (with its output) and every function with what it does ([the list](docs/README.md)) |
-| `examples/NAME.jex` | the example of each library (it is compiled and run by `python3 tools/gendocs.py`) |
-| `tools/gendocs.py` | writes `docs/` from the libraries and the examples |
-| `docs/LIBRARY-STYLE.md` | how a library is called and taught: **the one rule** (section 0), the names, the teaching |
-| `tools/stylecheck.py` | checks every library against that style (`--check` fails when one gets worse than the baseline `tools/stylecheck-baseline.txt`) |
-| `tools/survey.py` | reads every library and writes a survey: its header, its functions, its imports, its example, test, doc and lesson, and whether it builds with the compiler now |
-| `docs/DRAWING.md` | **drawing in Jex**: the layers (interface, backends, helpers, widgets, terminal) and which library for which job |
-| `CONTRIBUTING.md` | how to add a library |
+## What it can do
 
-The libraries that come with the compiler (`cpu`, `net`, `math`, `text` ...) are **not** here: they are in the folder `Library` of every release of jcmp and need no install.
+* **Formats and data:** mime, cbor, msgpack, xml, multipart, cookie, url, uuid, semver, glob, difflib, zipcore, png / jpeg / wav, sqlite (reads files; writing is not done yet).
+* **Network and mail:** smtp, imap, pop3, oauth, mail (TLS 1.3 only: older servers cannot be reached), cgate, httpserver, websocket, udp.
+* **Programs and tools:** shlex, textwrap, cli (and jexcli, in progress), logger, config, process, host, app, metrics.
+* **Screens and games:** ui and jexui (widgets, layout, events), termcanvas, softcanvas, golden (picture tests), spritebatch, collide, camera, vision.
+* **Numbers and machine learning:** mathx, stats, bigint, kmeans, dataset, bpe, fuzzy, graph.
+* **For the author of a kernel:** bitmap (frames of memory), slab (objects of one size), elf (read an image), sysinfo, atomicx and syncx (shared data between threads), threadpool.
 
-## Add a library
+**Not done yet:** writing SQLite files; yaml; a real window for jexui; some libraries have no test yet and about 120 pages miss a heading (`python3 -I tools/docscheck.py` lists them). Nothing here was tried against a real mail server or the real sites: the tests use servers written for them.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one source file `libs/NAME.j` (a struct `Name` with `static` functions; the header shows the one rule), a test that prints `PASS n/n`, an example, then `tools/add.sh NAME 1.0`, `tools/check.sh`, `python3 tools/stylecheck.py --check`, commit, pull request.
-A library can also live somewhere else: give its address as the third argument of `tools/add.sh` (several addresses separated by `|` are mirrors).
+## Where to go
+
+* **Learn:** [docs/learn](docs/learn/README.md): ten lessons, from the first program to a frame allocator and an ELF reader. Every program in them runs.
+* **Use:** [docs/use](docs/use/README.md): how to call a library (one rule) and [the page of each library](docs/README.md).
+* **Install:** [docs/install](docs/install/README.md).
+
+## Help and contributing
+
+Questions and ideas: open an issue. To add or fix a library read [CONTRIBUTING.md](CONTRIBUTING.md) (one file `libs/NAME.j`, a test that prints `PASS n/n`, an example, a page, a line in the changelog). Checks: `python3 tools/stylecheck.py --check`, `python3 -I tools/docscheck.py --check`, `sh tools/check.sh`.
+
+## License
+
+The libraries are under the Mozilla Public License 2.0; the first line of each file says so.
