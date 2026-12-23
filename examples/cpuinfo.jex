@@ -9,5 +9,5 @@ fnv main() {
     jout << "vendor: " << c.vendor << "\n";
     jout << "model:  " << c.model << "\n";
     jout << "cores:  " << c.cores << "\n";
-    jout << "avx2:   " << Cpuinfo::has(c, "avx2") << "\n";
+    jout << "avx2:   " << Cpuinfo::has(@c, "avx2") << "\n";
 }

@@ -1,12 +1,13 @@
-// cpuinfo 0.1.1 -- what CPU the program runs on, from /proc/cpuinfo (Linux, WSL, Android).   #import <cpuinfo>   (license: MPL-2.0)
+// cpuinfo 0.2.0 -- what CPU the program runs on, from /proc/cpuinfo (Linux, WSL, Android).   #import <cpuinfo>   (license: MPL-2.0)
 //   using Cpuinfo;   // the short form: then write the calls without Cpuinfo::   (the full form Cpuinfo::name(...) always works)
 //   needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 //   Cpuinfo c = Cpuinfo::read();            // c.ok false: the file could not be read or had no processor line
 //   Cpuinfo c = Cpuinfo::parse(text);
 //   c.arch ("x86_64", "aarch64" or ""), c.vendor, c.model, c.cores, c.features, c.implementer, c.part
-//   Cpuinfo::has(c, "avx2")      Cpuinfo::arm_name(0x41, 0xd05)   // "Cortex-A55"
+//   Cpuinfo::has(@c, "avx2")      Cpuinfo::arm_name(0x41, 0xd05)   // "Cortex-A55"
 //   arch is a guess from the text: x86_64 when the flags have "lm", aarch64 when "CPU architecture" is 8.
 //   Only the first processor's values are kept (on a phone with two kinds of cores, only the first kind). Other lines, "Serial" too, are not kept.
+//   0.2.0: a Cpuinfo frees itself (it moves when passed by value: has() takes a pointer).
 //   The ARM codes are those of https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/cputype.h ; anything else is "unknown".
 #import <stdlib>
 
@@ -37,10 +38,20 @@ struct Cpuinfo {
     String[] features;
     i64 implementer;
     i64 part;
+    bool made;                 // false for a value that was moved away
+
+    void free(self) {
+        if !self.made { return; }
+        self.made = false;
+        self.arch.free(); self.vendor.free(); self.model.free();
+        for i in 0..self.features.len { self.features[i].free(); }
+        self.features.free();
+    }
 
     static Cpuinfo parse(String text) {
         Cpuinfo c;
         c.ok = false;
+        c.made = true;
         c.arch = "";
         c.vendor = "";
         c.model = "";
@@ -76,11 +87,12 @@ struct Cpuinfo {
     static Cpuinfo read() {
         Result<String, Error> r = Fs::read_text("/proc/cpuinfo");
         if !r.is_ok() { return Cpuinfo::parse(""); }
-        String s = r.take();
+        String s = "";
+        switch r { Result::Ok(v): { s = v; } Result::Err(e): { } }
         return Cpuinfo::parse(s);
     }
-    static bool has(Cpuinfo info, String feature) {
-        for i in 0..info.features.len { if info.features[i] == feature { return true; } }
+    static bool has(Cpuinfo^ info, String feature) {
+        for i in 0..info^.features.len { if info^.features[i] == feature { return true; } }
         return false;
     }
     static String arm_name(i64 implementer, i64 part) {

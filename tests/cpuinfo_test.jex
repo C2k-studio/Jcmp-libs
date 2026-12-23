@@ -25,8 +25,8 @@ fnv main() {
     check("x86 model", a.model, "AMD Ryzen 7 7445HS w/ Radeon 740M Graphics");
     check("x86 cores", stg(a.cores), "2");
     check("x86 features", stg(a.features.len), "5");
-    yes("x86 has avx2", Cpuinfo::has(a, "avx2"));
-    yes("x86 no part of a word", !Cpuinfo::has(a, "avx"));
+    yes("x86 has avx2", Cpuinfo::has(@a, "avx2"));
+    yes("x86 no part of a word", !Cpuinfo::has(@a, "avx"));
     Cpuinfo b = Cpuinfo::parse(arm);
     check("arm arch", b.arch, "aarch64");
     check("arm vendor", b.vendor, "ARM");
@@ -36,7 +36,7 @@ fnv main() {
     check("arm name", Cpuinfo::arm_name(b.implementer, b.part), "Cortex-A55");
     check("X2", Cpuinfo::arm_name(65, 3400), "Cortex-X2");
     check("other maker", Cpuinfo::arm_name(81, 3333), "unknown");
-    yes("arm has asimd", Cpuinfo::has(b, "asimd"));
+    yes("arm has asimd", Cpuinfo::has(@b, "asimd"));
     Cpuinfo e = Cpuinfo::parse("");
     yes("empty not ok", !e.ok);
     check("empty arch", e.arch, "");

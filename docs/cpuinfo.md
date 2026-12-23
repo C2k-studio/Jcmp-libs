@@ -29,7 +29,7 @@ needs: a jexcmp of 2026-12-08 or newer (older ones were not tried)
 Cpuinfo c = Cpuinfo::read();            // c.ok false: the file could not be read or had no processor line
 Cpuinfo c = Cpuinfo::parse(text);
 c.arch ("x86_64", "aarch64" or ""), c.vendor, c.model, c.cores, c.features, c.implementer, c.part
-Cpuinfo::has(c, "avx2")      Cpuinfo::arm_name(0x41, 0xd05)   // "Cortex-A55"
+Cpuinfo::has(@c, "avx2")      Cpuinfo::arm_name(0x41, 0xd05)   // "Cortex-A55"
 arch is a guess from the text: x86_64 when the flags have "lm", aarch64 when "CPU architecture" is 8.
 Only the first processor's values are kept (on a phone with two kinds of cores, only the first kind). Other lines, "Serial" too, are not kept.
 The ARM codes are those of https://github.com/torvalds/linux/blob/master/arch/arm64/include/asm/cputype.h ; anything else is "unknown".
@@ -55,7 +55,7 @@ fnv main() {
     jout << "vendor: " << c.vendor << "\n";
     jout << "model:  " << c.model << "\n";
     jout << "cores:  " << c.cores << "\n";
-    jout << "avx2:   " << Cpuinfo::has(c, "avx2") << "\n";
+    jout << "avx2:   " << Cpuinfo::has(@c, "avx2") << "\n";
 }
 ```
 

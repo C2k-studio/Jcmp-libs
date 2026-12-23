@@ -23,7 +23,7 @@ complex 0.9.187 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/li
 compute 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/compute.j fa15baf51f0f90b6f5ac3999cc2b08218fd718504c7aa994ee593143bf36dd7d
 config 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/config.j 99da1b30ef50f77210121d795c8f6b608763416db234bee87891aef088cd7c9f
 console 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/console.j 8fdfcace9820e52690ed43c478df4156be99fa01a08fb6acabf7d48385706f9b
-cpuinfo 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cpuinfo.j 6508310e625bd59652aeba75f0afc4dded5ed5f56e98bbd3c56daac3aeb3d3b8
+cpuinfo 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cpuinfo.j 07de083bb9b5101f09d8263d9cdbf936decf9070cfc0b1c84e95e0df418a5167
 csvx 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/csvx.j f1eef711156a6681a43e6e51010b1bb0edffe200a14b2aca788d824872fea123
 dataset 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/dataset.j 8d235a69f05ef0ceac618659f49f1dcc0ff588583be8afbaf9ef2c5e5ce65677
 datetime 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/datetime.j d55a2b748566d9a0dae99b84ffb81fb4091f0bda7fbf92ce6b8e508382302f5d
