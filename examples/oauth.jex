@@ -1,0 +1,11 @@
+// the pieces of OAuth that need no server: the PKCE pair, the address to open, the XOAUTH2 string for IMAP / SMTP
+#import <stdlib>
+#import <oauth>
+
+fnv main() {
+    String verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+    String challenge = Oauth::pkce_challenge(verifier);
+    jout << "challenge: " << challenge << "\n";
+    jout << "open: " << Oauth::auth_url("https://idp.example.org/auth", "my-client", "http://127.0.0.1:8765/cb", "mail", "xyz", challenge) << "\n";
+    jout << "xoauth2: " << Oauth::xoauth2("ann@example.org", "ACCESS-TOKEN") << "\n";
+}

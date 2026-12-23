@@ -1,0 +1,40 @@
+// the client side of tests/oauth_test.py. Arguments: BASE_URL SCENARIO. It prints "key=value" lines, one on each line.
+#import <stdlib>
+#import <oauth>
+fnv main() {
+    String[] a = Env::args();
+    String base = a[1];
+    String sc = a[2];
+    if sc == "device" {
+        OauthDevice d = Oauth::device_start(base + "/device", "cid", "mail offline");
+        jout << "ok=" << d.ok << "\nerror=" << d.error << "\nuser_code=" << d.user_code << "\nuri=" << d.verification_uri << "\ncomplete=" << d.verification_uri_complete << "\nexpires=" << d.expires_in << "\ninterval=" << d.interval << "\ndevice_code=" << d.device_code << "\n";
+        d.free();
+    }
+    if sc == "poll" || sc == "poll_denied" || sc == "poll_expired" || sc == "poll_slow" || sc == "poll_timeout" {
+        OauthDevice d = Oauth::device_start(base + "/device", "cid", "mail");
+        i64 t0 = Time::now_ms();
+        i64 wait = 20;
+        if sc == "poll_timeout" { wait = 1; }
+        OauthTokens t = Oauth::device_poll(base + "/token", "cid", "sec", @d, wait, 100);
+        jout << "ok=" << t.ok << "\ncode=" << t.code << "\nerror=" << t.error << "\naccess=" << t.access_token << "\nrefresh=" << t.refresh_token << "\nexpires=" << t.expires_in << "\ntype=" << t.token_type << "\nms=" << (Time::now_ms() - t0) << "\n";
+        t.free();
+        d.free();
+    }
+    if sc == "refresh" || sc == "refresh_bad" {
+        OauthTokens t = Oauth::refresh(base + "/token", "cid", "", "r-token/1 2");
+        jout << "ok=" << t.ok << "\ncode=" << t.code << "\nerror=" << t.error << "\naccess=" << t.access_token << "\nrefresh=" << t.refresh_token << "\n";
+        t.free();
+    }
+    if sc == "exchange" {
+        String v = Oauth::pkce_verifier();
+        String ch = Oauth::pkce_challenge(v);
+        OauthTokens t = Oauth::exchange_code(base + "/token", "cid", "sec", "the code", "http://127.0.0.1:9/cb", v);
+        jout << "ok=" << t.ok << "\naccess=" << t.access_token << "\nverifier=" << v << "\nchallenge=" << ch << "\nverifier_len=" << v.len << "\n";
+        t.free();
+    }
+    if sc == "notjson" || sc == "down" {
+        OauthTokens t = Oauth::refresh(base + "/token", "cid", "", "x");
+        jout << "ok=" << t.ok << "\nerror=" << t.error << "\n";
+        t.free();
+    }
+}

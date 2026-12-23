@@ -94,6 +94,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<native>`](native.md) | 0.1.6 | call the libraries of the system |
 | [`<noise>`](noise.md) | 0.1.1 | smooth random values for worlds, clouds, water and wobble (value noise; the same seed gives the same world on every phone) |
 | [`<npu>`](npu.md) | 0.3.1 | the NPU of the phone through NNAPI: layers with FIXED weights: NpuLinear, NpuConv2d, and a whole network as one model (NpuNet) |
+| [`<oauth>`](oauth.md) | 0.1.0 | OAuth 2.0 without a browser: device flow, refresh, PKCE, XOAUTH2 |
 | [`<obstacle>`](obstacle.md) | 0.1.1 | go, slow or stop from distance readings (a robot car, no hardware) |
 | [`<opengl3>`](opengl3.md) | 0.3.3 | OpenGL ES 3.1 / 2.0 on the real driver |
 | [`<os>`](os.md) | 0.2.1 | the upper layer of a machine without an operating system (a #target program, docs/BARE.md): Console, Pool and Heap |

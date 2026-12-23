@@ -80,6 +80,7 @@ mlp 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/mlp
 native 0.1.6 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/native.j bcc8a8abd385ae0e067d428d294aa378e762ad81612a37a746d1df487f41d256
 noise 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/noise.j 843c77510b34865d7f8cb44930959c281ca76310a47418d0c463bfa4ed592bf9
 npu 0.3.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/npu.j cc27cf5d711abdf6bf51daf4bc1e62d8f534f0195d305a03989640cca8f3e78e
+oauth 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/oauth.j 56562a673d78708a46943ff650dfc80ae6e7359946061c2a8ffae410bf359c9e
 obstacle 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/obstacle.j a4ec6380e17969ac68c2769619fdfbc5e407ffe6f7d0c274c9231cd91e7df2b1
 opengl3 0.3.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/opengl3.j 23252024beeaeb6edd6cea25523ebe48ab556b912c78580c8e2c3c56fd941c38
 os 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/os.j 7d6956e3efaa1ecd2cf145d1af92d006ee3f1a31083f5e729ab0e8f63ef72d13

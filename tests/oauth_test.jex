@@ -1,0 +1,21 @@
+// the cases of oauth that need no server: the RFC 7636 example of PKCE (appendix B: the verifier and its S256 challenge), the XOAUTH2 string of the documentation of Google, base64url, the authorization address with every
+// value escaped, the verifiers are different and of the allowed size. The flows against a server are in tests/oauth_test.py.
+#import <stdlib>
+#import <oauth>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+fnv main() {
+    check_text("RFC 7636 appendix B: the challenge of the example verifier", Oauth::pkce_challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+    check_text("XOAUTH2 of the Google documentation", Oauth::xoauth2("someuser@example.com", "ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg"), "dXNlcj1zb21ldXNlckBleGFtcGxlLmNvbQFhdXRoPUJlYXJlciB5YTI5LnZGOWRmdDRxbVRjMk52YjNSbGNrQmhkSFJoZG1semRHRXVZMjl0Q2cBAQ==");
+    check_text("base64url has no padding and no + or /", Oauth::base64url("\xfb\xff\xfe"), "-__-");
+    check_text("base64url of one byte", Oauth::base64url("M"), "TQ");
+    check_text("the authorization address", Oauth::auth_url("https://i.example/auth", "c id", "http://127.0.0.1:1/cb?x=1", "mail send", "s&t", "ch"), "https://i.example/auth?response_type=code&client_id=c%20id&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb%3Fx%3D1&scope=mail%20send&state=s%26t&code_challenge=ch&code_challenge_method=S256");
+    check_true("an endpoint that has a ? already gets &", Oauth::auth_url("https://i.example/auth?tenant=1", "c", "r", "s", "t", "h").find("auth?tenant=1&response_type=code") >= 0);
+    String v1 = Oauth::pkce_verifier();
+    String v2 = Oauth::pkce_verifier();
+    check_true("two verifiers differ", v1 != v2);
+    check_true("of 64 letters", v1.len == 64);
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
