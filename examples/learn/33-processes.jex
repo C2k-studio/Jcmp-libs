@@ -1,0 +1,13 @@
+#import <stdlib>
+#import <process>
+
+void main() {
+    switch Process::sh("echo hi | tr a-z A-Z") {
+        Result::Ok(o): { jout << o.status << " [" << o.out.trim() << "]\n"; }
+        Result::Err(e): { jout << "error: " << e.message << "\n"; }
+    }
+    switch Process::sh("exit 3") {
+        Result::Ok(o): { jout << "status " << o.status << "\n"; }
+        Result::Err(e): { jout << "error: " << e.message << "\n"; }
+    }
+}

@@ -1,0 +1,9 @@
+int apply(int(int, int)^ f, int x, int y) { return f(x, y); }
+
+void main() {
+    jout << apply(int(int a, int b) { return a + b; }, 3, 4) << "\n";
+    int(int)^ twice = int(int x) { return x * 2; };
+    jout << twice(5) << "\n";
+    void()^ hello = void() { jout << "hi\n"; };
+    hello();
+}

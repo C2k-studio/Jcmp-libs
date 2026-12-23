@@ -1,0 +1,6 @@
+#import <stdlib>
+#import "greeting"
+
+void main() {
+    jout << greet("Ann") << " " << twice(21) << "\n";
+}

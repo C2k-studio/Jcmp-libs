@@ -13,13 +13,13 @@ def check(what, ok, extra=""):
 for f in sorted(os.listdir(os.path.join(root, "docs", "learn"))):
     if re.match(r"\d\d-.*\.th\.md$", f):
         th = open(os.path.join(root, "docs", "learn", f)).read(); en = open(os.path.join(root, "docs", "learn", f[:-6] + ".md")).read()
-        pat = (r"```jex\n(.*?)\n```", r"```text\n(.*?)\n```")
+        pat = (r"## Show.*?```jex\n(.*?)\n```", r"```text\n(.*?)\n```")
         check(f + " has the three parts", re.search(r"## Teach .*## Read .*## Show ", th, re.S) is not None)
         for q in pat: check(f + ": the same block as the English lesson", re.search(q, th, re.S) and re.search(q, en, re.S) and re.search(q, th, re.S).group(1) == re.search(q, en, re.S).group(1))
         continue
     if not re.match(r"\d\d-[^.]*\.md$", f): continue
     md = open(os.path.join(root, "docs", "learn", f)).read(); slug = f[:-3]
-    code = re.search(r"```jex\n(.*?)\n```", md, re.S); out = re.search(r"The output is:\n\n```text\n(.*?)\n```", md, re.S)
+    code = re.search(r"## Show.*?```jex\n(.*?)\n```", md, re.S); out = re.search(r"The output is:\n\n```text\n(.*?)\n```", md, re.S)
     check(slug + " has a program and an output", bool(code and out))
     if not (code and out): continue
     check(slug + ": the block is the file of examples/learn", code.group(1) == open(os.path.join(root, "examples", "learn", slug + ".jex")).read().rstrip("\n"))

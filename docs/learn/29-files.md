@@ -1,7 +1,7 @@
 # Files: write, read, check, remove
 
 For: someone new to the language. Subject: Language. Assumes: lesson 20.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [30-lambdas](30-lambdas.md)
 
 ## Teach
 

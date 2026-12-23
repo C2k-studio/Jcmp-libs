@@ -1,0 +1,25 @@
+struct Animal {
+    int legs;
+    fnv init(self) { self.legs = 4; }
+    virtual void speak(self) { jout << "..."; }
+}
+
+struct Dog : Animal {
+    fnv init(self) { self.legs = 4; }
+    override void speak(self) { jout << "Woof"; }
+}
+
+void talk(Animal^ a) {
+    a^.speak();
+    jout << "\n";
+}
+
+void main() {
+    Animal a;
+    a.init();
+    Dog d;
+    d.init();
+    talk(@a);
+    talk(@d);
+    jout << d.legs << "\n";
+}

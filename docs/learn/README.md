@@ -21,6 +21,10 @@ Lessons from zero to real programs. **Every lesson has three parts** (the wish o
 | Cleaning up for sure: defer | [Teach](27-defer.md#teach) | [Read](27-defer.md#read) | [Show](27-defer.md#show) | [ไทย](27-defer.th.md) |
 | Collections: lists, maps and sets | [Teach](28-lists-maps-sets.md#teach) | [Read](28-lists-maps-sets.md#read) | [Show](28-lists-maps-sets.md#show) | [ไทย](28-lists-maps-sets.th.md) |
 | Files: write, read, check, remove | [Teach](29-files.md#teach) | [Read](29-files.md#read) | [Show](29-files.md#show) | [ไทย](29-files.th.md) |
+| Functions as values: lambdas | [Teach](30-lambdas.md#teach) | [Read](30-lambdas.md#read) | [Show](30-lambdas.md#show) | [ไทย](30-lambdas.th.md) |
+| Inheritance and virtual methods | [Teach](31-inheritance.md#teach) | [Read](31-inheritance.md#read) | [Show](31-inheritance.md#show) | [ไทย](31-inheritance.th.md) |
+| Splitting a program: modules | [Teach](32-modules.md#teach) | [Read](32-modules.md#read) | [Show](32-modules.md#show) | [ไทย](32-modules.th.md) |
+| Running other programs | [Teach](33-processes.md#teach) | [Read](33-processes.md#read) | [Show](33-processes.md#show) | [ไทย](33-processes.th.md) |
 
 ## Libraries
 
