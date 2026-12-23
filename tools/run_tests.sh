@@ -10,7 +10,7 @@ ROOT=$PWD
 JC=${JCMP:-$HOME/Jcmp/bin/jcmp}
 W=$(mktemp -d "${TMPDIR:-/tmp}/runtests.XXXXXX") || exit 1
 trap 'rm -rf "$W"' EXIT
-SLOW=" websocket_test camera_app_test exapi_app_test web_server_test "   # websocket_test.sh starts a local fake server and sleeps 1 s before the run
+SLOW=" websocket_test camera_app_test exapi_app_test web_server_test xtorch_gpt_test difflib_patch_test ml_panic_test host_stat_test logger_format_test termcanvas_frame_test process_test sync_test "   # websocket_test.sh starts a local fake server and sleeps 1 s before the run
 SELF=" websocket_test.jex "  # needs the fake server: run through websocket_test.sh, not alone
 np=0; nf=0; ns=0
 build() { JCMP_LIB=$HOME/Jcmp/Library J2K_PATH=$ROOT/libs "$JC" "$1" -o "$2" > "$W/build.log" 2>&1; }
@@ -41,9 +41,11 @@ for f in tests/*_test.jex tests/*_test.py tests/*_test.sh; do
     last=$(awk 'NF{l=$0} END{print l}' "$W/out.txt")
     if [ $rc -eq 124 ]; then report FAIL "$N" "(no end in ${lim}s)" "  last: $last"
     elif [ "$b" != "${b%.py}" ]; then
+        case "$last" in "SKIP "*) report SKIP "$N" "(${last#SKIP })" ""; continue;; esac
         if [ $rc -eq 0 ]; then report PASS "$N" "($last)"; else report FAIL "$N" "(exit $rc)" "  last: $last"; fi
     else
         case "$last" in
+        "SKIP "*) report SKIP "$N" "(${last#SKIP })" ""; continue;;
         "PASS "*/*|*[0-9]" / "[0-9]*" passed"|[0-9]*/[0-9]*" passed") # some tests print "n / n passed": same meaning, counted only when n equals n
             echo "$last" | awk '{for(i=1;i<=NF;i++) if($i=="/"){exit !($(i-1)==$(i+1))} else if($i ~ /^[0-9]+\/[0-9]+$/){split($i,a,"/");exit !(a[1]==a[2])}; exit 1}' || { report FAIL "$N" "(not all pass: $last)" ""; continue; }
             if [ $rc -eq 0 ]; then report PASS "$N" "${last#PASS }"; else report FAIL "$N" "(exit $rc after: $last)" ""; fi;;

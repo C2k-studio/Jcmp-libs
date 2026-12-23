@@ -3,6 +3,7 @@
 # the program runs twice: with CMF_API (inside the app) and without it. The last line is PASS n/n when both runs passed.
 set -eu
 cd "$(dirname "$0")/.."
+command -v python3 >/dev/null 2>&1 || { echo "SKIP python3 is needed for the fake server"; exit 0; }
 T=$(mktemp -d); trap 'kill $SP 2>/dev/null; rm -rf "$T"' EXIT
 python3 -I tools/ex_fake.py "$T/api.sock" > /dev/null 2>&1 &
 SP=$!

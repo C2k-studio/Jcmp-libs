@@ -55,7 +55,6 @@ jobs: no lesson
 jpeg: headings missing
 jpeg: no example
 jpeg: no lesson
-jpeg: no test
 kdf: headings missing
 kdf: no lesson
 keymap: headings missing

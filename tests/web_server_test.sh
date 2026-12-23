@@ -3,6 +3,7 @@
 # the last line is PASS n/n when every case of both programs passed, else FAILED.
 set -eu
 cd "$(dirname "$0")/.."
+command -v python3 >/dev/null 2>&1 || { echo "SKIP python3 is needed for the fake server"; exit 0; }
 T=$(mktemp -d); trap 'kill $SP $SP2 2>/dev/null; rm -rf "$T"' EXIT
 PORT=${WEB_TEST_PORT:-18791}
 WSPORT=$((PORT + 1))

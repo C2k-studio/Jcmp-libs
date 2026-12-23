@@ -57,7 +57,7 @@ html 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ht
 httpserver 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/httpserver.j e339fad5b2bda87e28aa818dddc82d309aba035bc354c679a58e1a4a7f365cd8
 ini 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ini.j c49e7cbfea8d8db0747e259d0b080ec95a52c0bf70dff814be3e12eb4a902261
 jobs 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jobs.j e638cec71eab2eac4666f4da78e81583b4f9ea46b021014626a5b00fced6e378
-jpeg 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jpeg.j 75a94765eff098a37a79bd2fa6dbc5496506b404874b34d2c8db8b8024e3fb3e
+jpeg 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/jpeg.j 1c81d165224bb05ee65a1466a2a6c8ca762b6bd53d0d33e4548f3567722318cd
 kdf 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/kdf.j d01ffa01a7ca0313ca33d7d31adebc107df346b8cb7fe321ade0f786fc700271
 keymap 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/keymap.j 45a0221eb2278b7ae72ade1f38c00d24d619e821e3a5c07530365132f35fc08d
 kmeans 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/kmeans.j 188b4de3a3d74fb675ccf978ace969acae622aa0b6759a7d459512963933f107

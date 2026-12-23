@@ -1,4 +1,4 @@
-// jpeg 0.1.1 -- reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers).   #import <jpeg>   (license: MPL-2.0)
+// jpeg 0.1.2 -- reads JPEG pictures (baseline and extended sequential Huffman, 8 bits: grey and YCbCr, any subsampling, restart markers).   #import <jpeg>   (license: MPL-2.0)
 //   using Jpeg;   // the short form: then write the calls without Jpeg::   (the full form Jpeg::name(...) always works)
 //   #import <deflate>   #import <png>   #import <jpeg>
 //   bool ok; Image im = Jpeg::decode(Fs::read_bytes("photo.jpg").unwrap(), @ok);   // the same Image as <png>: im.w, im.h, im.px (red, green, blue, alpha)
@@ -272,7 +272,7 @@ struct Jpeg {
                 i64 psize[4];
                 i64 ptotal = 0;
                 for c in 0..nc { psize[c] = stride[c] * mcuy * cv[c] * 8; ptotal += psize[c] + 16; }
-                char^ pbuf = (char^)alloc(ptotal);                       // all the planes in one block: it is freed when this block ends
+                char^ pbuf = (char^)Mem::alloc(ptotal);                       // all the planes in one block: it is freed when this block ends
                 i64 pat = 0;
                 for c in 0..nc {
                     planes[c] = (i64)pbuf + pat;
