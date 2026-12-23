@@ -9,10 +9,10 @@ fnv main() {
     w.n = 4;
     w.s = arr(5);
     w.s.push(0.0); w.s.push(0.5); w.s.push(0.0 - 0.5); w.s.push(1.0);
-    String bytes = wav_encode(w);
+    String bytes = wav_encode(@w);
     jout << "the file is " << bytes.len << " bytes\n";
     Wav back;
     String err = wav_decode(bytes, @back);
     jout << "error: <" << err << "> rate " << back.rate << " frames " << back.n << "\n";
-    jout << "peak " << wav_peak(back) << "\n";
+    jout << "peak " << wav_peak(@back) << "\n";
 }

@@ -112,7 +112,7 @@ fnv main() {
     e.n = 10;
     e.s = arr(11);
     for i in 0..10 { e.s.push(sm[i]); }
-    String eb = wav_encode(e);
+    String eb = wav_encode(@e);
     check_int("encode mono: the length is 44 + 20", eb.len, 64);
     check_true("encode mono: the same bytes as Python wave", same(eb, enc_mono_want()));
     Wav e2;
@@ -121,10 +121,10 @@ fnv main() {
     e2.n = 4;
     e2.s = arr(9);
     for i in 0..8 { e2.s.push(sm[i]); }
-    check_true("encode stereo: the same bytes as Python wave", same(wav_encode(e2), enc_stereo_want()));
+    check_true("encode stereo: the same bytes as Python wave", same(wav_encode(@e2), enc_stereo_want()));
     Wav e0;
     e0.rate = 8000; e0.ch = 1; e0.n = 0; e0.s = arr(1);
-    String z = wav_encode(e0);
+    String z = wav_encode(@e0);
     check_int("encode of no frames: a header of 44 bytes", z.len, 44);
     check_int("encode of no frames: data length 0", (z[40] & 255) + (z[41] & 255) + (z[42] & 255) + (z[43] & 255), 0);
     check_int("encode: RIFF length is 36 for no data", z[4] & 255, 36);
@@ -148,10 +148,10 @@ fnv main() {
     Wav pk;
     pk.rate = 8000; pk.ch = 1; pk.n = 4; pk.s = arr(5);
     pk.s.push(0.25); pk.s.push(0.0 - 0.75); pk.s.push(0.5); pk.s.push(0.0);
-    check_dbl("peak is the largest size, 0.75", wav_peak(pk), 0.75);
+    check_dbl("peak is the largest size, 0.75", wav_peak(@pk), 0.75);
     Wav pe;
     pe.rate = 8000; pe.ch = 1; pe.n = 0; pe.s = arr(1);
-    check_dbl("peak of no samples is 0", wav_peak(pe), 0.0);
+    check_dbl("peak of no samples is 0", wav_peak(@pe), 0.0);
     check_dbl("number 1.5", wav_number("1.5"), 1.5);
     check_dbl("number 42", wav_number("42"), 42.0);
     check_dbl("number .25", wav_number(".25"), 0.25);

@@ -1,16 +1,18 @@
-// wav 0.1.2 -- read and write WAV sound files.   #import <wav>   (license: MPL-2.0)
+// wav 0.2.0 -- read and write WAV sound files.   #import <wav>   (license: MPL-2.0)
 //   using Wav;   // the short form: then write the calls without Wav::   (the full form Wav::name(...) always works)
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 // distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 // A sound: rate (frames per second), ch (1 or 2 channels), n (frames), s (the samples one after the other: frame 0 channel 0, frame 0 channel 1, ...)
 // as numbers from -1.0 to 1.0. Reads 8, 16, 24 and 32 bit whole numbers and 32 / 64 bit floating point, 1 or 2 channels (more are refused).
 // Writes 16 bit whole numbers.
+// 0.2.0: a Wav frees its samples at the end of its block, so it moves when passed by value: wav_encode and wav_peak take a Wav^ (wav_encode(@w)).
 
 struct Wav {
     i64 rate;
     i64 ch;
     i64 n;
     double[] s;
+    void free(self) { self.s.free(); }
 }
 
 i64 wav_u16(String d, i64 at) { return (d[at] & 255) | ((d[at + 1] & 255) << 8); }
@@ -110,23 +112,23 @@ void wav_put16(String o, i64 v) { o.push((char)(v & 255)); o.push((char)((v >> 8
 void wav_put32(String o, i64 v) { wav_put16(o, v & 65535); wav_put16(o, (v >> 16) & 65535); }
 
 // the bytes of a 16 bit WAV file (a sample outside -1..1 is cut)
-String wav_encode(Wav w) {
-    i64 count = w.n * w.ch;
+String wav_encode(Wav^ w) {
+    i64 count = w^.n * w^.ch;
     String o = "";
     o.append("RIFF");
     wav_put32(o, 36 + count * 2);
     o.append("WAVEfmt ");
     wav_put32(o, 16);
     wav_put16(o, 1);
-    wav_put16(o, w.ch);
-    wav_put32(o, w.rate);
-    wav_put32(o, w.rate * w.ch * 2);
-    wav_put16(o, w.ch * 2);
+    wav_put16(o, w^.ch);
+    wav_put32(o, w^.rate);
+    wav_put32(o, w^.rate * w^.ch * 2);
+    wav_put16(o, w^.ch * 2);
     wav_put16(o, 16);
     o.append("data");
     wav_put32(o, count * 2);
     for k in 0..count {
-        double v = w.s[k];
+        double v = w^.s[k];
         if v > 1.0 { v = 1.0; }
         if v < 0.0 - 1.0 { v = 0.0 - 1.0; }
         i64 q = (i64)Math::floor(v * 32767.0 + 0.5);
@@ -136,10 +138,10 @@ String wav_encode(Wav w) {
 }
 
 // the largest sample, 0.0 to 1.0 or more
-double wav_peak(Wav w) {
+double wav_peak(Wav^ w) {
     double m = 0.0;
-    for k in 0..(w.n * w.ch) {
-        double v = w.s[k];
+    for k in 0..(w^.n * w^.ch) {
+        double v = w^.s[k];
         if v < 0.0 { v = 0.0 - v; }
         if v > m { m = v; }
     }
