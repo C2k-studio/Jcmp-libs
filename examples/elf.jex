@@ -1,0 +1,19 @@
+// reads this program's own ELF file and lists what a loader would map
+#import <stdlib>
+#import <elf>
+
+fnv main() {
+    String[] a = Env::args();
+    String data = "";
+    Result<String, Error> r = Fs::read_bytes(a[0]);
+    switch r { Result::Ok(v): { data = v; } Result::Err(e): { } }
+    Elf e = Elf::parse(data);
+    if !e.ok { jout << "not an ELF file: " << e.error << "\n"; e.free(); return; }
+    jout << e.bits << "-bit, machine " << Elf::machine_name(e.machine) << ", entry " << Elf::hex(e.entry) << "\n";
+    for i in 0..e.ph_type.len {
+        if e.ph_type[i] != 1 { continue; }
+        jout << "load " << Elf::hex(e.ph_vaddr[i]) << " size " << e.ph_memsz[i] << " (file " << e.ph_filesz[i] << ") flags " << e.ph_flags[i] << "\n";
+    }
+    jout << "ends at " << Elf::hex(Elf::load_end(@e)) << "\n";
+    e.free();
+}

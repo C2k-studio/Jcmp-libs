@@ -1,0 +1,77 @@
+// the cases of elf that can be worked by hand: a minimal ELF64 (a header and one program header) and a minimal ELF32 big-endian file are written byte by byte below, with the numbers that every field must read back as
+// (little and big endian, the top bit of an address), and the refusals. The comparison with a reader written from the specification, on real files, is in tests/elf_test.py.
+#import <stdlib>
+#import <elf>
+int n_bad = 0;
+int n_run = 0;
+void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void put(String s, i64 v, i64 n, bool little) { for i in 0..n { i64 sh = 8 * i; if !little { sh = 8 * (n - 1 - i); } s.push((char)((v >> sh) & 255)); } }
+
+fnv main() {
+    // ELF64 little endian: header 64 bytes, one program header of 56 bytes at 64
+    String a = "";
+    a.push((char)127); a.push('E'); a.push('L'); a.push('F'); a.push((char)2); a.push((char)1); a.push((char)1); a.push((char)0);
+    for i in 0..8 { a.push((char)0); }
+    put(a, 2, 2, true); put(a, 183, 2, true); put(a, 1, 4, true); put(a, 0x80000, 8, true); put(a, 64, 8, true); put(a, 0, 8, true);
+    put(a, 0, 4, true); put(a, 64, 2, true); put(a, 56, 2, true); put(a, 1, 2, true); put(a, 64, 2, true); put(a, 0, 2, true); put(a, 0, 2, true);
+    put(a, 1, 4, true); put(a, 5, 4, true); put(a, 0, 8, true); put(a, 0x80000, 8, true); put(a, 0x80000, 8, true); put(a, 0x1000, 8, true); put(a, 0x3000, 8, true); put(a, 0x1000, 8, true);
+    check_int("the file is 120 bytes", a.len, 120);
+    Elf e = Elf::parse(a);
+    check_true("ok", e.ok);
+    check_int("64 bits", e.bits, 64);
+    check_true("little endian", e.little);
+    check_int("type 2", e.etype, 2);
+    check_int("machine 183 (AArch64)", e.machine, 183);
+    check_text("machine name", Elf::machine_name(e.machine), "AArch64");
+    check_int("entry 0x80000", e.entry, 524288);
+    check_int("one program header", e.ph_type.len, 1);
+    check_int("it is a load", e.ph_type[0], 1);
+    check_int("flags 5 (read + execute)", e.ph_flags[0], 5);
+    check_int("vaddr", e.ph_vaddr[0], 524288);
+    check_int("filesz 0x1000", e.ph_filesz[0], 4096);
+    check_int("memsz 0x3000", e.ph_memsz[0], 12288);
+    check_int("no sections", e.sh_name.len, 0);
+    check_int("no symbols", e.sym_name.len, 0);
+    check_int("the image ends at 0x83000", Elf::load_end(@e), 536576);
+    check_text("hex of the entry", Elf::hex(e.entry), "0x80000");
+    check_text("hex of 0", Elf::hex(0), "0x0");
+    check_text("hex of a negative number is unsigned", Elf::hex(0 - 1), "0xffffffffffffffff");
+    check_text("hex of a kernel address", Elf::hex(1 << 63), "0x8000000000000000");
+    e.free();
+    // the same file with a kernel address in the entry
+    String hi = a.slice(0, 24);
+    put(hi, 0 - 1, 8, true);
+    hi.append(a.slice(32, a.len));
+    Elf k = Elf::parse(hi);
+    check_true("a high entry is read", k.ok);
+    check_text("0xffffffffffffffff", Elf::hex(k.entry), "0xffffffffffffffff");
+    k.free();
+    // ELF32 big endian, no program headers: the header is 52 bytes
+    String b = "";
+    b.push((char)127); b.push('E'); b.push('L'); b.push('F'); b.push((char)1); b.push((char)2); b.push((char)1); b.push((char)0);
+    for i in 0..8 { b.push((char)0); }
+    put(b, 2, 2, false); put(b, 8, 2, false); put(b, 1, 4, false); put(b, 0xA0000000, 4, false); put(b, 0, 4, false); put(b, 0, 4, false); put(b, 0, 4, false);
+    put(b, 52, 2, false); put(b, 32, 2, false); put(b, 0, 2, false); put(b, 40, 2, false); put(b, 0, 2, false); put(b, 0, 2, false);
+    check_int("the file is 52 bytes", b.len, 52);
+    Elf f = Elf::parse(b);
+    check_true("ok", f.ok);
+    check_int("32 bits", f.bits, 32);
+    check_true("big endian", !f.little);
+    check_int("machine 8 (MIPS)", f.machine, 8);
+    check_int("entry 0xA0000000 (a 32-bit number stays positive)", f.entry, 2684354560);
+    f.free();
+    // refusals
+    Elf r1 = Elf::parse("not an elf file at all, no");
+    check_true("not ELF", !r1.ok);
+    check_text("its reason", r1.error, "not an ELF file");
+    r1.free();
+    Elf r2 = Elf::parse(a.slice(0, 40));
+    check_true("a file cut short", !r2.ok);
+    r2.free();
+    Elf r3 = Elf::parse("");
+    check_true("an empty file", !r3.ok);
+    r3.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

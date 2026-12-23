@@ -1,0 +1,18 @@
+// prints what <elf> reads from each file named in the arguments, in the line format of tests/elf_test.py
+#import <stdlib>
+#import <elf>
+String hx(i64 v) { return Elf::hex(v); }
+fnv main() {
+    String[] a = Env::args();
+    for k in 1..a.len {
+        Result<String, Error> r = Fs::read_bytes(a[k]);
+        String data = "";
+        switch r { Result::Ok(v): { data = v; } Result::Err(e): { } }
+        Elf e = Elf::parse(data);
+        jout << "FILE " << k << " ok=" << e.ok << " bits=" << e.bits << " little=" << e.little << " type=" << e.etype << " machine=" << e.machine << " entry=" << hx(e.entry) << " ph=" << e.ph_type.len << " sh=" << e.sh_name.len << " sym=" << e.sym_name.len << " end=" << hx(Elf::load_end(@e)) << "\n";
+        for i in 0..e.ph_type.len { jout << "P " << e.ph_type[i] << " " << e.ph_flags[i] << " " << hx(e.ph_offset[i]) << " " << hx(e.ph_vaddr[i]) << " " << hx(e.ph_paddr[i]) << " " << hx(e.ph_filesz[i]) << " " << hx(e.ph_memsz[i]) << " " << hx(e.ph_align[i]) << "\n"; }
+        for i in 0..e.sh_name.len { jout << "S " << e.sh_name[i] << " " << e.sh_type[i] << " " << hx(e.sh_flags[i]) << " " << hx(e.sh_addr[i]) << " " << hx(e.sh_offset[i]) << " " << hx(e.sh_size[i]) << " " << e.sh_link[i] << "\n"; }
+        for i in 0..e.sym_name.len { jout << "Y " << e.sym_name[i] << " " << hx(e.sym_value[i]) << " " << hx(e.sym_size[i]) << " " << e.sym_info[i] << " " << e.sym_shndx[i] << "\n"; }
+        e.free();
+    }
+}

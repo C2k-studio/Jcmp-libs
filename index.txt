@@ -36,6 +36,7 @@ discord 0.2.5 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs
 draw2d 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/draw2d.j afc73fe58a27ea760090c98eb77f8813893c3beb665d87d809254d0f615740f6
 drive 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/drive.j 5d34f2c5009425373e71ebe3af478d1804215c95e52af3b20058dd86e916e7ad
 ease 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/ease.j f059ad4bd29c6beb9bfc2c9f46c9a541a7d001f6736f1200da9b55a144fabc72
+elf 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/elf.j f1295aa1c6f569655e0e61152dd6463d7a295964923aa921eaa6bd6e2f21ab71
 errctx 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/errctx.j e61c5ff143a229ee66cc0c7732796e86e944491f30c1fe129e50266eb91c0a86
 example 1.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/example.j 69828d47593bb8eff8a997d928091281f4f455d99bd6464f3805024cbb590764
 exapi 0.1.7 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/exapi.j ce25a47290ad29ca78816bfa9c137953d1414209d459c3b1f47aad97f954fc57

@@ -47,6 +47,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<draw2d>`](draw2d.md) | 0.1.2 | more shapes over any Canvas2d (OpenGL, memory, terminal ...): ellipses, rounded boxes, rings, arcs, curves, polygons, gradients, outlines |
 | [`<drive>`](drive.md) | 0.1.1 | the drives of Chemora OS (design 44): the letter before the colon, `h:/docs`, `0:/Download`, `:/x` (home), `r:/` |
 | [`<ease>`](ease.md) | 0.1.1 | easing curves for animation: how a value moves from 0 to 1 (slow start, slow end, bounce...) |
+| [`<elf>`](elf.md) | 0.1.0 | ELF reader for kernel and loader authors |
 | [`<errctx>`](errctx.md) | 0.1.0 | error context: wrap, chain, many errors, back off |
 | [`<example>`](example.md) | 1.2.0 | a tiny library that shows the format of a library for jex (this file is the whole library) |
 | [`<exapi>`](exapi.md) | 0.1.7 | exapi |
