@@ -1,4 +1,4 @@
-# A small tool
+# 6.1 A small tool
 
 For: someone new to the language. Subject: Libraries. Assumes: lesson 6.
 Next: [08-kernel-frames](08-kernel-frames.md)

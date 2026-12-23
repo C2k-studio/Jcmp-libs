@@ -1,4 +1,4 @@
-# Passing values between tasks: chan
+# 2.16 Passing values between tasks: chan
 
 For: someone new to the language. Subject: Language. Assumes: lesson 25.
 Next: [27-defer](27-defer.md)

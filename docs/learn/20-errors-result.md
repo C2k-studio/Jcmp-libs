@@ -1,4 +1,4 @@
-# Errors you can handle: Result
+# 2.10 Errors you can handle: Result
 
 For: someone new to the language. Subject: Language. Assumes: lesson 5.
 Next: [21-option](21-option.md)

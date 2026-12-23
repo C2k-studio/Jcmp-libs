@@ -1,4 +1,4 @@
-# Collections: lists, maps and sets
+# 4.2 Collections: lists, maps and sets
 
 For: someone new to the language. Subject: Language. Assumes: lesson 4.
 Next: [29-files](29-files.md)

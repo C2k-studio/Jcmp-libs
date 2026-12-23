@@ -1,4 +1,4 @@
-# Data formats: MessagePack and CBOR
+# 6.11 Data formats: MessagePack and CBOR
 
 For: someone new to the language. Subject: Data formats. Assumes: lesson 6.
 Next: [13-kernel-hardware](13-kernel-hardware.md)

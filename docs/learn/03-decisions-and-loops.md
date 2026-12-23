@@ -1,4 +1,4 @@
-# Decisions and loops
+# 1.3 Decisions and loops
 
 For: someone new to the language. Subject: Language. Assumes: lesson 2.
 Next: [04-arrays-and-structs](04-arrays-and-structs.md)

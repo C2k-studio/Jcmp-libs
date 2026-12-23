@@ -1,4 +1,4 @@
-# รูปแบบข้อมูล: MessagePack และ CBOR
+# 6.11 รูปแบบข้อมูล: MessagePack และ CBOR
 
 สำหรับ: ผู้เริ่มต้นกับภาษานี้ หัวข้อ: Data formats ต้องมีมาก่อน: บทที่ 6
 ต่อไป: [13-kernel-hardware](13-kernel-hardware.th.md)

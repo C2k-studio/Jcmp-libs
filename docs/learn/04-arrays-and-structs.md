@@ -1,4 +1,4 @@
-# Arrays, structs and enums
+# 2.5 Arrays, structs and enums
 
 For: someone new to the language. Subject: Language. Assumes: lesson 3.
 Next: [05-functions-and-memory](05-functions-and-memory.md)

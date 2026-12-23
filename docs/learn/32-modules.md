@@ -1,4 +1,4 @@
-# Splitting a program: modules
+# 2.17 Splitting a program: modules
 
 For: someone new to the language. Subject: Language. Assumes: lesson 6.
 Next: [33-processes](33-processes.md)

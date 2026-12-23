@@ -1,4 +1,4 @@
-# Networking: uploading a file
+# 6.6 Networking: uploading a file
 
 For: someone new to the language. Subject: Networking. Assumes: lesson 18.
 Next: [20-errors-result](20-errors-result.md)

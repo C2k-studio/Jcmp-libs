@@ -1,4 +1,4 @@
-# Many shapes, one call: interfaces
+# 2.7 Many shapes, one call: interfaces
 
 For: someone new to the language. Subject: Language. Assumes: lesson 23.
 Next: [25-tasks](25-tasks.md)

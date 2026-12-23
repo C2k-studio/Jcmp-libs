@@ -1,4 +1,4 @@
-# Inheritance and virtual methods
+# 2.8 Inheritance and virtual methods
 
 For: someone new to the language. Subject: Language. Assumes: lesson 24.
 Next: [32-modules](32-modules.md)

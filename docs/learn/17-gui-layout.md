@@ -1,4 +1,4 @@
-# A window: layout and events
+# 6.9 A window: layout and events
 
 For: someone new to the language. Subject: Windows (jexui). Assumes: lesson 5.
 Next: [18-cookies](18-cookies.md)

@@ -1,4 +1,4 @@
-# Using a library
+# 5.2 Using a library
 
 For: someone new to the language. Subject: Libraries. Assumes: lesson 5; the `jex` tool for `jex install`.
 Next: [07-a-small-tool](07-a-small-tool.md)

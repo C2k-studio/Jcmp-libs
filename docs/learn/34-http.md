@@ -1,4 +1,4 @@
-# A web server and a web client
+# 6.4 A web server and a web client
 
 For: someone new to the language. Subject: Networking. Assumes: lessons 12 and 18.
 Next: [35-sqlite](35-sqlite.md)

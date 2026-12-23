@@ -1,4 +1,4 @@
-# A kernel: where is the hardware?
+# 6.20 A kernel: where is the hardware?
 
 For: someone new to the language. Subject: OS kernel. Assumes: lesson 12.
 Next: [14-data-formats](14-data-formats.md)

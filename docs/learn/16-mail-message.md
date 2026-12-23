@@ -1,4 +1,4 @@
-# Mail: reading a message
+# 6.7 Mail: reading a message
 
 For: someone new to the language. Subject: Mail. Assumes: lesson 14.
 Next: [17-gui-layout](17-gui-layout.md)

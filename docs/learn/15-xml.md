@@ -1,4 +1,4 @@
-# Data formats: XML
+# 6.12 Data formats: XML
 
 For: someone new to the language. Subject: Data formats. Assumes: lesson 14.
 Next: [16-mail-message](16-mail-message.md)

@@ -1,4 +1,4 @@
-# A value that may be missing: Option
+# 4.6 A value that may be missing: Option
 
 For: someone new to the language. Subject: Language. Assumes: lesson 20.
 Next: [22-data-enums](22-data-enums.md)

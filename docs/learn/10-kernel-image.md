@@ -1,4 +1,4 @@
-# A kernel: reading the image to load
+# 6.17 A kernel: reading the image to load
 
 For: someone new to the language. Subject: OS kernel. Assumes: lesson 9.
 Next: [11-kernel-counters](11-kernel-counters.md)

@@ -1,4 +1,4 @@
-# Functions as values: lambdas
+# 2.12 Functions as values: lambdas
 
 For: someone new to the language. Subject: Language. Assumes: lesson 5.
 Next: [31-inheritance](31-inheritance.md)

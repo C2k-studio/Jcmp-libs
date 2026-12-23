@@ -1,4 +1,4 @@
-# Numbers and text
+# 1.2 Numbers and text
 
 For: someone new to the language. Subject: Language. Assumes: lesson 1.
 Next: [03-decisions-and-loops](03-decisions-and-loops.md)

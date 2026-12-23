@@ -1,4 +1,4 @@
-# Reading a database: SQLite
+# 6.13 Reading a database: SQLite
 
 For: someone new to the language. Subject: Data formats. Assumes: lesson 29.
 Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`

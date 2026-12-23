@@ -1,4 +1,4 @@
-# Networking: cookies
+# 6.5 Networking: cookies
 
 For: someone new to the language. Subject: Networking. Assumes: lesson 6.
 Next: [19-uploads](19-uploads.md)

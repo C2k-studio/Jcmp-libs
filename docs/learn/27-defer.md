@@ -1,4 +1,4 @@
-# Cleaning up for sure: defer
+# 2.11 Cleaning up for sure: defer
 
 For: someone new to the language. Subject: Language. Assumes: lesson 5.
 Next: [28-lists-maps-sets](28-lists-maps-sets.md)

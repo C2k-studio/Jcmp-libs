@@ -1,4 +1,4 @@
-# Things that run at the same time: spawn and await
+# 2.15 Things that run at the same time: spawn and await
 
 For: someone new to the language. Subject: Language. Assumes: lesson 5.
 Next: [26-channels](26-channels.md)

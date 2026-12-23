@@ -1,4 +1,4 @@
-# Files: write, read, check, remove
+# 6.2 Files: write, read, check, remove
 
 For: someone new to the language. Subject: Language. Assumes: lesson 20.
 Next: [30-lambdas](30-lambdas.md)

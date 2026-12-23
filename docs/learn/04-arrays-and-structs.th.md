@@ -1,4 +1,4 @@
-# อาร์เรย์ struct และ enum
+# 2.5 อาร์เรย์ struct และ enum
 
 สำหรับ: ผู้เริ่มต้นกับภาษานี้ หัวข้อ: Language ต้องมีมาก่อน: บทที่ 3
 ต่อไป: [05-functions-and-memory](05-functions-and-memory.th.md)

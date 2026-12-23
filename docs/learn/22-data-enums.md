@@ -1,4 +1,4 @@
-# Enums that carry values
+# 2.6 Enums that carry values
 
 For: someone new to the language. Subject: Language. Assumes: lesson 21.
 Next: [23-generics](23-generics.md)

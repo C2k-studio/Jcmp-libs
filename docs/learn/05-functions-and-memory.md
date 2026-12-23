@@ -1,4 +1,4 @@
-# Functions, pointers and memory
+# 1.4 Functions, pointers and memory
 
 For: someone new to the language. Subject: Language. Assumes: lesson 4.
 Next: [06-using-libraries](06-using-libraries.md)

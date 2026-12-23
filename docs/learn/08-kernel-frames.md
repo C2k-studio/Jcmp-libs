@@ -1,4 +1,4 @@
-# A kernel: the frames of memory
+# 6.15 A kernel: the frames of memory
 
 For: someone new to the language. Subject: OS kernel. Assumes: lesson 7; a little of what an operating system does.
 Next: [09-kernel-objects](09-kernel-objects.md)

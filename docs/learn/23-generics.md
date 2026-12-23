@@ -1,4 +1,4 @@
-# One function for many types: generics
+# 2.9 One function for many types: generics
 
 For: someone new to the language. Subject: Language. Assumes: lesson 22.
 Next: [24-interfaces](24-interfaces.md)
