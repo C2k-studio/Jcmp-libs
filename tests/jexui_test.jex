@@ -74,6 +74,20 @@ fnv main() {
     eq("a hidden widget takes no room: the textview moves up", w.y(tv), 24);
     eqs("and cannot be hit", stg(w.hit(10, 30)), stg(tv));
     w.free();
+    // table: header + 3 rows, 3 dots of room: 36-4 = 32 dots = 2 lines = the header + 1 data row
+    Jexui z = Jexui::make();
+    i64 tbl = z.table(0, "t", "name|size\nab|1\ncdef|22\ng|3");
+    z.set_size(tbl, 200, 36);
+    z.layout(300, 100);
+    i64[] cw = z.col_widths(tbl);
+    eq("column 0: widest cell 'cdef' = 4*8+16", cw[0], 48); eq("column 1: 'size' = 4*8+16", cw[1], 48);
+    cw.free();
+    eq("data rows", z.lines(tbl), 3);
+    eqs("click the first data row (below the header: y = 2 + 16 + 3)", z.mouse(1, 10, 21), "select:t:0");
+    eqs("Down", z.key(Jexui::DOWN()), "select:t:1");
+    eqs("only 1 data row fits: top follows", stg(z.top[tbl]), "1");
+    eqs("End", z.key(Jexui::END()), "select:t:2");
+    z.free();
     SoftCanvas sc;
     sc.make(320, 200);
     u.draw(@sc);

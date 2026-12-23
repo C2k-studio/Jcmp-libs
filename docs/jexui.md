@@ -46,6 +46,7 @@ u.draw(@canvas);
 | `key(code)` | Tab, Shift-Tab, letters, Backspace, Left, Right, Home, End, Enter, space |
 | `text(id)` `checked(id)` `focused()` `set_text` `set_progress` | read and change state |
 | `textview` `list` `tabs` (parent, id, lines or names) | lines split by `\n`, tab names by `\|`; events `select:id:i`, `tab:id:i`; `selected(id)` |
+| `table(parent, id, rows)` | header line + rows, cells split by `\|`; `select:id:i` counts data rows |
 | `set_hidden(id, bool)` | hide a widget and its room (show only the page of the chosen tab) |
 | `draw(@canvas)` | paint the whole picture |
 
