@@ -1,0 +1,24 @@
+#import <stdlib>
+#import <config>
+#import <ini>
+
+void main() {
+    Config c = Config::make("DEMO");
+    c.default_value("screen.width", "80");
+    c.default_value("colour", "on");
+    c.default_value("scale", "1.5");
+    c.load_ini("# a note\n[screen]\nwidth = 100\n");
+    String[] args = arr(4);
+    args.push("prog");
+    args.push("--screen.width=140");
+    args.push("--no-colour");
+    args.push("extra");
+    c.load_args(args);
+    jout << c.get_int("screen.width", 0) << " " << c.get_bool("colour", true) << " " << c.source("screen.width") << " " << c.source("scale") << " " << c.rest[0] << "\n";
+    jout << c.dump();
+    Ini f = Ini::parse("[screen]\nwidth = 80\n");
+    f.set("screen", "width", "100");
+    f.set("audio", "volume", "7");
+    jout << f.text();
+    args.free();
+}

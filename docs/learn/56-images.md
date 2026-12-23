@@ -1,7 +1,7 @@
 # 6.15 Pictures: PNG and JPEG
 
 For: someone new to the language. Subject: Data formats. Assumes: lesson 55.
-Next: the page of each library (`docs/NAME.md`), the headers of the libraries, and `docs/LIBRARY-STYLE.md`
+Next: [57-settings](57-settings.md)
 
 ## Teach
 
