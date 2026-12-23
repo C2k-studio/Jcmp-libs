@@ -1,4 +1,4 @@
-// cgate 0.6.7 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.7.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   using Cgate;   // the short form: then write the calls without Cgate::   (the full form Cgate::name(...) always works)
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
@@ -6,6 +6,8 @@
 //   Cgate::raw(url)                   // a github.com/USER/REPO/blob/REF/PATH page becomes its raw file address
 //   Cgate::get_many(specs, tos, jobs, quiet)  // several files at once (jobs at a time), one bar for each and one for the whole; returns the number that failed
 //   Cgate::bar(...) / size_text / speed_text / eta_text   // the pieces of the bar, so a tool can draw the same look
+//   Cgate::get_many_cb(specs, tos, jobs, quiet, done)   // the same, and done(index, ok) is called as soon as each file ends, while the others go on (i64 done(i64 index, i64 ok))
+//   Cgate::stall(seconds)             // a file that gets no new byte for this long is given up (default 30, 0 never): get_many goes on with the others
 //   Cgate::check_many(urls, jobs)     // ask several addresses at once (a HEAD request): the code and the size of each, fast; returns how many are not good
 //   Cgate::label(text)                // the name that the bar of the next single download shows (once)
 //   Cgate::name_of(url)               // the file name for an address: the last part of the path, without ? and #; index.html when there is none
@@ -25,8 +27,13 @@ i64 g_cgate_off;                          // milliseconds added to the clock of 
 i64 g_cgate_scene;                        // what get_many draws over its bars: 0 nothing, 1 the radar (the scene "combo"), 2 satellite, 3 wave, 4 stream (Cgate::look); set by Cgate::scene
 i64 g_cgate_has_label;                    // 1 when the next bar uses g_cgate_label as its name (set by Cgate::label, used once)
 String g_cgate_label;
+i64 g_cgate_stall;                        // seconds without a new byte of a file before get_many gives that file up (0 with g_cgate_stall_set 1: never); default 30
+i64 g_cgate_stall_set;
 i64 g_cgate_has_ok;                       // 1 when g_cgate_last_ok holds an address (a global String starts as null)
 struct Cgate {
+    // no new byte of a file for `seconds` (1 or more): get_many kills that download and counts it as failed, the others go on. 0: never give up. Default 30.
+    static void stall(i64 seconds) { g_cgate_stall = seconds; g_cgate_stall_set = 1; }
+    static i64 stall_seconds() { if g_cgate_stall_set == 1 { return g_cgate_stall; } return 30; }
     static bool is_tty() { return Sys::isatty(2) == 0; }
     static i64 run_prog(String cmd, String[] args) {
         switch Proc::run(cmd, args) {
@@ -427,7 +434,10 @@ struct Cgate {
     // specs[i] is fetched to tos[i], `jobs` at a time, each in its own process (a child does Cgate::get, so mirrors and the other tries still work).
     // On a terminal one line for each file (name, bar, %, size, speed, time left) and one for the whole; without one, a line when a file is done.
     // quiet: no lines. Returns how many failed.
-    static i64 get_many(String[] specs, String[] tos, i64 jobs, bool quiet) {
+    static i64 get_many(String[] specs, String[] tos, i64 jobs, bool quiet) { return Cgate::get_many_cb(specs, tos, jobs, quiet, null); }
+    // the same, and `done(index, ok)` is called in this process as soon as each file ends (ok 1: the file is in place, 0: it failed), while the others go on: a tool can install the files that are ready at once.
+    // The bars are taken off the screen before the call and drawn again after it, so the function may print.
+    static i64 get_many_cb(String[] specs, String[] tos, i64 jobs, bool quiet, i64(i64, i64)^ done) {
         i64 n = specs.len;
         if n == 0 { return 0; }
         if jobs < 1 { jobs = 1; }
@@ -438,6 +448,9 @@ struct Cgate {
         i64[] got = arr(n);
         i64[] speed = arr(n);
         i64[] t0 = arr(n);
+        i64[] grew = arr(n);        // the time of the last new byte of each file
+        i64 stall_ms = Cgate::stall_seconds() * 1000;
+        for i in 0..n { grew.push(0); }
         for i in 0..n { pid.push(0); state.push(0); total.push(0 - 1); got.push(0); speed.push(0); t0.push(0); }
         i64 cols = Cgate::columns();
         i64 next = 0;
@@ -470,6 +483,7 @@ struct Cgate {
                 pid[next] = p;
                 state[next] = 1;
                 t0[next] = Time::now_ms();
+                grew[next] = t0[next];
                 running += 1;
                 next += 1;
             }
@@ -483,6 +497,8 @@ struct Cgate {
                 i64 st = 0;
                 i64 r = Sys::try_wait(pid[i], @st);
                 i64 size = Cgate::file_size(tos[i] + ".part");
+                if size > got[i] { grew[i] = now; }
+                if r != pid[i] && stall_ms > 0 && now - grew[i] >= stall_ms { Sys::kill(pid[i], 9); }          // nothing came for too long: the next look finds the child ended and counts a failure
                 if r == pid[i] {
                     running -= 1;
                     finished += 1;
@@ -491,6 +507,12 @@ struct Cgate {
                     if !tty && !quiet {
                         if state[i] == 2 { jerr << Cgate::base_name(tos[i]) << "  " << Cgate::size_text(size) << "  ok\n"; }
                         else { jerr << Cgate::base_name(tos[i]) << "  FAILED\n"; }
+                    }
+                    if done != null {
+                        if tty && drawn > 0 { jerr << "\x1b[" << stg(drawn) << "A\x1b[J"; drawn = 0; }
+                        i64 okv = 0;
+                        if state[i] == 2 { okv = 1; }
+                        done(i, okv);
                     }
                 }
                 i64 gain = size - got[i];

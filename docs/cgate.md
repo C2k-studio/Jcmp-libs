@@ -44,6 +44,8 @@ jout << Cgate::size_text(1536000) << "\n";     // 1.5 MB
 | `text(spec)` | the answer as a String (Result) |
 | `fresh(spec, to, max_age)` | fetch only when the file is missing or old |
 | `get_many(specs, tos, jobs, quiet)` `check_many(urls, jobs)` | several at once |
+| `get_many_cb(specs, tos, jobs, quiet, done)` | the same; `done(index, ok)` is called as soon as each file ends, so a tool can use the finished files while the rest comes |
+| `Cgate::stall(seconds)` | a file with no new byte for this long is given up (default 30; 0 never); the others go on |
 | `raw(url)` `name_of(url)` | a GitHub page to its raw file / the file name |
 | `size_text` `speed_text` `eta_text` `bar` | the pieces of the bar |
 
@@ -52,6 +54,8 @@ jout << Cgate::size_text(1536000) << "\n";     // 1.5 MB
 * A bar is drawn when the output is a terminal; pass `quiet` for scripts.
 * A file is put in place only when it is complete (a `.part` file is renamed): do not read `to` while a fetch runs.
 * Mirrors are tried in order: put the fastest first.
+* `get_many` used to return only when ALL files were done and a silent server blocked for ever: since 0.7.0 a file that gets no byte for 30 s fails (`Cgate::stall`) and `get_many_cb` reports each file at once.
+* A download that is killed by the stall limit is the child of `get_many`; a program that the child started (`curl`) is not killed with it.
 
 ## Memory
 

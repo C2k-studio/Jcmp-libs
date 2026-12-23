@@ -1,0 +1,24 @@
+// the program of tests/cgate_many_test.py: five files from a local server (argument 1: the port, argument 2: the stall limit in seconds), get_many_cb with 3 jobs at once, quiet.
+// It prints a line "done INDEX OK MS" for each file as its callback is called, and at the end "failed N MS".
+#import <stdlib>
+#import <cgate>
+
+i64 t_start;
+i64 on_done(i64 index, i64 ok) {
+    jout << "done " << index << " " << ok << " " << (Time::now_ms() - t_start) << "\n";
+    return 0;
+}
+
+fnv main() {
+    String[] a = Env::args();
+    String base = "http://127.0.0.1:" + a[1];
+    Cgate::stall(a[2].to_int());
+    String[] names = arr(5);
+    names.push("fast1"); names.push("fast2"); names.push("steady"); names.push("silent"); names.push("dead");
+    String[] specs = arr(5);
+    String[] tos = arr(5);
+    for i in 0..names.len { specs.push(base + "/" + names[i]); tos.push(a[3] + "/" + names[i]); }
+    t_start = Time::now_ms();
+    i64 failed = Cgate::get_many_cb(specs, tos, 3, true, on_done);
+    jout << "failed " << failed << " " << (Time::now_ms() - t_start) << "\n";
+}
