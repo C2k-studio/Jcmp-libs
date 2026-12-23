@@ -1,0 +1,10 @@
+void main() {
+    for i = 0 < 5; i++ {
+        if i % 2 == 0 { jout << i << " even\n"; } else { jout << i << " odd\n"; }
+    }
+    int total = 0;
+    for k in 1..4 { total += k; }
+    int w = 10;
+    while w > 1 { w = w / 2; }
+    jout << total << " " << w << "\n";
+}

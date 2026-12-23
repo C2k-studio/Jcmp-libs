@@ -114,7 +114,7 @@ socbt 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/s
 socwifi 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/socwifi.j d1c35f670260223f7b87f84ca6fd422758f5fb77a259b18b6d5810a258d0756c
 softcanvas 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/softcanvas.j 9a7734d0c613072a24a8a75e8d11ad00de2c90f2fe75c56b29621d5295f6d3d0
 sprite 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/sprite.j 52d39e6fca7cc16fcfb07758dac64b409990f6a68c3a6f50f5bcf0901038fefc
-spritebatch 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/spritebatch.j b0d3bd9c63acfebee487ed381391c72846c7a2fa1f6ff1162fa42389fc06fee6
+spritebatch 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/spritebatch.j 15848cb4ce556e73e74f07927c2f8826e609621218f3b9d362d946485ac7dabe
 sqlite 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/sqlite.j d8f8f32c5b0fdcddd909962fa7fa60717f94b603350e764b5d3a386c15cc1450
 stats 0.10.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/stats.j f42c2f909a677d846027a692726b4648848d3e4611d1ea98cff10764f5ed8e6b
 syncx 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/syncx.j f118d8fca1db1774004cc30bd29cbac06175a5d530d958945d04ca1babb4bc61

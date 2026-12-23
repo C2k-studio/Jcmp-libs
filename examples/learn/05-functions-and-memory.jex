@@ -1,0 +1,13 @@
+int square(int x) { return x * x; }
+void bump(int^ v) { v[0] = v[0] + 1; }
+
+void main() {
+    int n = 4;
+    bump(@n);
+    jout << square(n) << "\n";
+    String s = "ab";
+    String t = s + "cd";
+    jout << t << " " << t.len << "\n";
+    s.free();
+    t.free();
+}

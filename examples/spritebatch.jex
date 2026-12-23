@@ -13,8 +13,12 @@ Sprite solid(i64 w, i64 h, i64 rgb) {
 
 fnv main() {
     Atlas a = Atlas::make(8, 8);
-    i64 red = a.add(solid(3, 2, 16711680));
-    i64 blue = a.add(solid(3, 2, 255));
+    Sprite sr = solid(3, 2, 16711680);
+    Sprite sb = solid(3, 2, 255);
+    i64 red = a.add(sr);
+    i64 blue = a.add(sb);
+    sr.argb.free();
+    sb.argb.free();
     SpriteBatch b = SpriteBatch::make(a);
     b.add(blue, 1, 0, 2);
     b.add(red, 0, 0, 1);
@@ -22,4 +26,7 @@ fnv main() {
     for i in 0..15 { dst.push(0); }
     b.flush_to(dst, 5, 3);
     jout << "dot (0,0) " << dst[0] << "  dot (1,0) " << dst[1] << "  dot (4,0) " << dst[4] << "  drawn " << b.drawn << "\n";
+    dst.free();
+    b.release();
+    a.release();
 }

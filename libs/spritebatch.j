@@ -1,4 +1,4 @@
-// spritebatch 0.1.3 -- many sprites drawn in order: a texture atlas and a batch.   #import <spritebatch>   (needs <deflate> <png> <gamej> <sprite>, jexcmp 1.2.1.0; license: MPL-2.0)
+// spritebatch 0.1.4 -- many sprites drawn in order: a texture atlas and a batch.   #import <spritebatch>   (needs <deflate> <png> <gamej> <sprite>, jexcmp 1.2.1.0; license: MPL-2.0)
 //   using Spritebatch;   // the short form: then write the calls without Spritebatch::   (the full form Spritebatch::name(...) always works)
 //   Atlas a = Atlas::make(256, 256);                 // one big picture; small sprites are packed into it row by row
 //   int hero = a.add(Sprites::load("hero.png", @ok)); int tree = a.add(tree_sprite);     // the number of the sprite, or -1 when the atlas is full
@@ -39,6 +39,9 @@ struct Atlas {
         a.row_h = 0;
         return a;
     }
+
+    // gives back the memory of the sheet and the lists (by hand: the Atlas is copied by value, so it has no free(self)); release it once, after every SpriteBatch made from it is released
+    void release(self) { self.sheet.argb.free(); self.rx.free(); self.ry.free(); self.rw.free(); self.rh.free(); }
 
     i64 count(self) { return self.rx.len; }
 
@@ -92,6 +95,9 @@ struct SpriteBatch {
         b.has_view = false;
         return b;
     }
+
+    // gives back the list of the batch (not the atlas: release that yourself, once)
+    void release(self) { self.items.free(); }
 
     // only sprites that touch this window are kept
     void view(self, i64 x, i64 y, i64 w, i64 h) {

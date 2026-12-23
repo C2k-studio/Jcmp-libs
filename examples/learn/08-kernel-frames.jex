@@ -1,0 +1,12 @@
+#import <stdlib>
+#import <bitmap>
+
+void main() {
+    Bitmap frames = Bitmap::make(64);
+    frames.set_range(0, 8);
+    i64 a = frames.alloc(4, 4);
+    i64 b = frames.alloc(1, 1);
+    frames.free_run(a, 4);
+    i64 c = frames.alloc(2, 1);
+    jout << a << " " << b << " " << c << " used " << frames.count_set() << " free " << frames.count_free() << " largest " << frames.largest_run() << "\n";
+}

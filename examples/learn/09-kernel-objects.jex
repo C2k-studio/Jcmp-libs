@@ -1,0 +1,19 @@
+#import <stdlib>
+#import <slab>
+
+void main() {
+    Slab tasks = Slab::make(2, 3);
+    i64 t1 = tasks.take();
+    i64 t2 = tasks.take();
+    i64^ p = tasks.ptr(t1);
+    p[0] = 11;
+    p[1] = 22;
+    tasks.give(t1);
+    i64 t3 = tasks.take();
+    i64^ q = tasks.ptr(t3);
+    jout << t1 << " " << t2 << " " << t3 << " " << q[0] << " " << tasks.used() << " " << tasks.left() << "\n";
+    bool once = tasks.give(t3);
+    bool twice = tasks.give(t3);
+    jout << once << " " << twice << "\n";
+    tasks.free();
+}

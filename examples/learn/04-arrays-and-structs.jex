@@ -1,0 +1,18 @@
+struct Point { int x; int y; }
+enum class Color { Red, Green, Blue };
+
+void main() {
+    int[] a = arr(4);
+    a.push(10);
+    a.push(20);
+    a.push(30);
+    int sum = 0;
+    for i in 0..a.len { sum += a[i]; }
+    Point p = {1, 2};
+    p.x = 5;
+    Color c = Color::Blue;
+    String name = "none";
+    if c == Color::Blue { name = "blue"; }
+    jout << a.len << " " << sum << " " << p.x + p.y << " " << name << "\n";
+    a.free();
+}

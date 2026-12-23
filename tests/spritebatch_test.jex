@@ -187,5 +187,16 @@ fnv main() {
     }
     check_true("property: 40 rounds of 30 sprites equal the plain painter (layer by layer, in add order)", prop_ok);
 
+    // release: the memory goes back by hand; the batch first, the atlas once (the leak report of -d is clean for this block)
+    Atlas ra = Atlas::make(4, 4);
+    Sprite rs = solid(2, 2, 255);
+    i64 rid = ra.add(rs);
+    rs.argb.free();
+    SpriteBatch rb = SpriteBatch::make(ra);
+    rb.add(rid, 0, 0, 0);
+    check_int("a batch of one sprite before release", rb.count, 1);
+    rb.release();
+    ra.release();
+    check_int("release leaves the program running", 1, 1);
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
 }

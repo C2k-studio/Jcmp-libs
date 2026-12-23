@@ -1,0 +1,8 @@
+#import <stdlib>
+#import <semver>
+
+void main() {
+    Semver v = Semver::parse("v1.2.3-beta.1");
+    jout << Semver::text(v) << " " << Semver::compare(Semver::parse("1.2.3"), Semver::parse("1.10.0")) << "\n";
+    jout << Semver::satisfies(Semver::parse("1.4.0"), "^1.2.3") << "\n";
+}

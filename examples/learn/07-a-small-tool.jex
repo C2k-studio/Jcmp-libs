@@ -1,0 +1,8 @@
+#import <stdlib>
+#import <textwrap>
+
+void main() {
+    String text = "the quick brown fox jumps over the lazy dog";
+    String[] lines = Textwrap::wrap(text, 16);
+    for i in 0..lines.len { jout << "> " << lines[i] << "\n"; }
+}

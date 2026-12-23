@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""The lessons of docs/learn: the first ```jex block of each lesson is the same text as its file in examples/learn, it compiles, and the output of the program is the block under "The output is:" (written by hand
+in the lesson from a calculation, not taken from the program). Run: python3 -I tests/learn_test.py   (the last line is PASS n/n)"""
+import os, re, subprocess, sys, tempfile
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
+jc = os.environ.get("JCMP", os.path.expanduser("~/Jcmp/bin/jcmp"))
+env = dict(os.environ, JCMP_LIB=os.path.expanduser("~/Jcmp/Library"), J2K_PATH=os.path.join(root, "libs"))
+tmp = tempfile.mkdtemp(prefix="learn"); n = bad = 0
+def check(what, ok, extra=""):
+    global n, bad
+    n += 1
+    if not ok: bad += 1; print("FAIL", what, str(extra)[:300])
+for f in sorted(os.listdir(os.path.join(root, "docs", "learn"))):
+    if not re.match(r"\d\d-.*\.md$", f): continue
+    md = open(os.path.join(root, "docs", "learn", f)).read(); slug = f[:-3]
+    code = re.search(r"```jex\n(.*?)\n```", md, re.S); out = re.search(r"The output is:\n\n```text\n(.*?)\n```", md, re.S)
+    check(slug + " has a program and an output", bool(code and out))
+    if not (code and out): continue
+    check(slug + ": the block is the file of examples/learn", code.group(1) == open(os.path.join(root, "examples", "learn", slug + ".jex")).read().rstrip("\n"))
+    exe = os.path.join(tmp, slug)
+    r = subprocess.run([jc, os.path.join(root, "examples", "learn", slug + ".jex"), "-o", exe], env=env, capture_output=True, text=True)
+    check(slug + " compiles", r.returncode == 0, r.stderr[-300:])
+    if r.returncode: continue
+    got = subprocess.run([exe], capture_output=True, text=True, timeout=60).stdout.rstrip("\n")
+    check(slug + " prints the block", got == out.group(1), (got, out.group(1)))
+    check(slug + " has a Next line or is the last", "Next:" in md)
+subprocess.run(["rm", "-r", tmp])
+print("PASS %d/%d" % (n - bad, n) if not bad else "FAILED %d of %d" % (bad, n)); sys.exit(1 if bad else 0)

@@ -1,0 +1,9 @@
+void main() {
+    int a = 7;
+    int b = 2;
+    jout << a + b << " " << a - b << " " << a * b << " " << a / b << " " << a % b << "\n";
+    double d = 2.5;
+    jout << (int)(d * 4.0) << "\n";
+    String s = "hello world";
+    jout << s.len << " " << s.slice(0, 5) << " " << s.find("world") << " " << "42".to_int() + 1 << " " << s.split(" ").len << "\n";
+}
