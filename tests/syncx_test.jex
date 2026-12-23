@@ -1,10 +1,10 @@
-// the cases of sync: Sync::lock, RwLock, Semaphore, Condvar, Barrier, Once, each with several threads. Nothing depends on speed (every wait is for a state, with no limit on the time): the expected values are
+// the cases of sync: Syncx::lock, RwLock, Semaphore, Condvar, Barrier, Once, each with several threads. Nothing depends on speed (every wait is for a state, with no limit on the time): the expected values are
 // the things that must hold whatever the order of the threads: a counter changed under a lock reaches 4 x 2000; readers never see two numbers that a writer changes together differ; a semaphore of 2 never lets 3 in;
 // notify_all wakes every waiter and notify_one wakes one; no thread passes a barrier before all have come, and one of them is "last" in every round; Once is won by exactly one thread.
 #import <stdlib>
 #import <cpu>
-#import <atomics>
-#import <sync>
+#import <atomicx>
+#import <syncx>
 int n_bad = 0;
 int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
@@ -17,30 +17,30 @@ Condvar gcv;
 Barrier gbar;
 Once gonce;
 
-void w_lock(void^ arg) { for i in 0..2000 { Sync::lock(@g[0]); i64 v = g[1]; Thread::yield(); g[1] = v + 1; Sync::unlock(@g[0]); } }
+void w_lock(void^ arg) { for i in 0..2000 { Syncx::lock(@g[0]); i64 v = g[1]; Thread::yield(); g[1] = v + 1; Syncx::unlock(@g[0]); } }
 void w_writer(void^ arg) { for i in 0..300 { grw.write_lock(); g[2] += 1; Thread::yield(); g[3] += 1; grw.write_unlock(); } }
 void w_reader(void^ arg) { for i in 0..600 { grw.read_lock(); i64 a = g[2]; Thread::yield(); i64 b = g[3]; if a != b { Atomic::add(@g[4], 1); } grw.read_unlock(); } }
 void w_sem(void^ arg) {
     for i in 0..200 {
         gsem.acquire();
         i64 now = Atomic::add(@g[5], 1) + 1;
-        Atomics::max(@g[6], now);
+        Atomicx::max(@g[6], now);
         Thread::yield();
         Atomic::add(@g[5], 0 - 1);
         gsem.release();
     }
 }
 void w_wait(void^ arg) {
-    Sync::lock(@g[0]);
+    Syncx::lock(@g[0]);
     while g[7] == 0 { gcv.wait(@g[0]); }
-    Sync::unlock(@g[0]);
+    Syncx::unlock(@g[0]);
     Atomic::add(@g[8], 1);
 }
 void w_wait_one(void^ arg) {
-    Sync::lock(@g[0]);
+    Syncx::lock(@g[0]);
     while g[7] == 0 { gcv.wait(@g[0]); }
     g[7] -= 1;
-    Sync::unlock(@g[0]);
+    Syncx::unlock(@g[0]);
     Atomic::add(@g[8], 1);
 }
 void w_bar(void^ arg) {
@@ -61,11 +61,11 @@ fnv main() {
     for k in 0..4 { ts[k] = Thread::create(w_lock, (void^)k); }
     for k in 0..4 { ts[k].join(); }
     check_int("4 threads x 2000 steps of read, yield, write under a lock: 8000", g[1], 8000);
-    check_true("try_lock of a free lock", Sync::try_lock(@g[0]));
-    check_true("try_lock of a lock that is held", !Sync::try_lock(@g[0]));
-    Sync::unlock(@g[0]);
-    check_true("and free again after unlock", Sync::try_lock(@g[0]));
-    Sync::unlock(@g[0]);
+    check_true("try_lock of a free lock", Syncx::try_lock(@g[0]));
+    check_true("try_lock of a lock that is held", !Syncx::try_lock(@g[0]));
+    Syncx::unlock(@g[0]);
+    check_true("and free again after unlock", Syncx::try_lock(@g[0]));
+    Syncx::unlock(@g[0]);
     // RwLock
     grw = RwLock::make();
     for k in 0..2 { ts[k] = Thread::create(w_writer, (void^)k); }
@@ -102,9 +102,9 @@ fnv main() {
     for k in 0..3 { ts[k] = Thread::create(w_wait, (void^)k); }
     Thread::sleep(30);
     check_int("nobody passes before the change", g[8], 0);
-    Sync::lock(@g[0]);
+    Syncx::lock(@g[0]);
     g[7] = 1;
-    Sync::unlock(@g[0]);
+    Syncx::unlock(@g[0]);
     gcv.notify_all();
     for k in 0..3 { ts[k].join(); }
     check_int("notify_all woke all 3", g[8], 3);
@@ -114,9 +114,9 @@ fnv main() {
     for k in 0..3 { ts[k] = Thread::create(w_wait_one, (void^)k); }
     Thread::sleep(30);
     for k in 0..3 {
-        Sync::lock(@g[0]);
+        Syncx::lock(@g[0]);
         g[7] += 1;
-        Sync::unlock(@g[0]);
+        Syncx::unlock(@g[0]);
         gcv.notify_one();
         Thread::sleep(10);
     }

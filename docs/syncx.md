@@ -1,6 +1,6 @@
-# `<sync>` — what threads use to wait for each other: locks, semaphores, condition variables, barriers
+# `<syncx>` — what threads use to wait for each other: locks, semaphores, condition variables, barriers
 
-Version 0.1.0 · source: [`libs/sync.j`](../libs/sync.j) · license MPL-2.0
+Version 0.1.0 · source: [`libs/syncx.j`](../libs/syncx.j) · license MPL-2.0
 
 ## Install and use
 
@@ -13,7 +13,7 @@ jex remove sync         # take it away
 In your program:
 
 ```
-#import <sync>
+#import <syncx>
 ```
 
 Build: `jexcmp program.jex -o program`
@@ -25,9 +25,9 @@ The waiting tools of threads, on the atomic operations of the std library: a loc
 ## The first minute
 
 ```
-#import <sync>
+#import <syncx>
 i64 m = 0;
-Sync::lock(@m);  /* the work */  Sync::unlock(@m);
+Syncx::lock(@m);  /* the work */  Syncx::unlock(@m);
 Barrier b = Barrier::make(4);
 bool last = b.wait();
 ```
@@ -36,7 +36,7 @@ bool last = b.wait();
 
 | call | what it does |
 |---|---|
-| `Sync::lock(@m)` `try_lock` `unlock` | a lock on a number (0 is free) |
+| `Syncx::lock(@m)` `try_lock` `unlock` | a lock on a number (0 is free) |
 | `RwLock` `read_lock` `read_unlock` `write_lock` `write_unlock` | readers together or one writer; a waiting writer stops new readers |
 | `Semaphore::make(n)` `acquire` `try_acquire` `release` `value` | n places |
 | `Condvar` `wait(@m)` `notify_one` `notify_all` | wait for a change |
@@ -60,17 +60,17 @@ A waiting thread yields (a lock) or sleeps 1 ms between looks (the others).
 
 ## See also
 
-`<atomics>`, `<threadpool>`, `<tasks>`, the std `Mutex` and `Thread`.
+`<atomicx>`, `<threadpool>`, `<tasks>`, the std `Mutex` and `Thread`.
 
 ## About (the header of the library)
 
 ```
-sync 0.1.0 -- what threads use to wait for each other: a lock, a lock for many readers or one writer, a semaphore, a condition variable, a barrier, a run-once flag.   #import <sync>   (license: MPL-2.0)
-  using Sync;   // the short form: then write the calls without Sync::   (the full form Sync::name(...) always works)
-  i64 m = 0;   Sync::lock(@m);   ... the work that one thread at a time may do ...   Sync::unlock(@m);        // a lock is a whole number that is 0 when free: a global, or a place of an array both threads see
+sync 0.1.0 -- what threads use to wait for each other: a lock, a lock for many readers or one writer, a semaphore, a condition variable, a barrier, a run-once flag.   #import <syncx>   (license: MPL-2.0)
+  using Syncx;   // the short form: then write the calls without Syncx::   (the full form Syncx::name(...) always works)
+  i64 m = 0;   Syncx::lock(@m);   ... the work that one thread at a time may do ...   Syncx::unlock(@m);        // a lock is a whole number that is 0 when free: a global, or a place of an array both threads see
   RwLock rw = RwLock::make();   rw.read_lock();   rw.read_unlock();   rw.write_lock();   rw.write_unlock();      // many readers together, or one writer alone; a waiting writer stops new readers
   Semaphore s = Semaphore::make(3);   s.acquire();   s.release();   s.try_acquire();   s.value();                // at most 3 threads in a place
-  Condvar cv = Condvar::make();   Sync::lock(@m);  while !ready { cv.wait(@m); }  Sync::unlock(@m);   cv.notify_one();   cv.notify_all();   // wait for a change: always test the condition again in a loop
+  Condvar cv = Condvar::make();   Syncx::lock(@m);  while !ready { cv.wait(@m); }  Syncx::unlock(@m);   cv.notify_one();   cv.notify_all();   // wait for a change: always test the condition again in a loop
   Barrier b = Barrier::make(4);   bool last = b.wait();                  // the threads wait until 4 have come; the last one gets true; the barrier can be used again
   Once o = Once::make();   if o.first() { ... the setup, once in the whole program ... }
 All of them are built on the atomic operations of the std library: a thread that waits yields the processor (the lock) or sleeps 1 ms between looks (condition, semaphore, barrier). Nothing is fair: a thread that waits long
@@ -79,27 +79,27 @@ may be passed. The values are shared by copies of the struct (they are arrays), 
 
 ## Example
 
-File `examples/sync.jex`; build and run it:
+File `examples/syncx.jex`; build and run it:
 
 ```
-jexcmp examples/sync.jex -o sync && ./sync
+jexcmp examples/syncx.jex -o sync && ./sync
 ```
 
 ```jex
 // a lock, and a barrier: 4 threads count together, wait for each other, and one of them reports
 #import <stdlib>
 #import <cpu>
-#import <atomics>
-#import <sync>
+#import <atomicx>
+#import <syncx>
 
 i64[] shared;
 Barrier bar;
 
 void worker(void^ arg) {
     for i in 0..1000 {
-        Sync::lock(@shared[0]);
+        Syncx::lock(@shared[0]);
         shared[1] += 1;
-        Sync::unlock(@shared[0]);
+        Syncx::unlock(@shared[0]);
     }
     if bar.wait() { jout << "all 4 threads are done counting: " << shared[1] << "\n"; }
 }

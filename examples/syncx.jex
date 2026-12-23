@@ -1,17 +1,17 @@
 // a lock, and a barrier: 4 threads count together, wait for each other, and one of them reports
 #import <stdlib>
 #import <cpu>
-#import <atomics>
-#import <sync>
+#import <atomicx>
+#import <syncx>
 
 i64[] shared;
 Barrier bar;
 
 void worker(void^ arg) {
     for i in 0..1000 {
-        Sync::lock(@shared[0]);
+        Syncx::lock(@shared[0]);
         shared[1] += 1;
-        Sync::unlock(@shared[0]);
+        Syncx::unlock(@shared[0]);
     }
     if bar.wait() { jout << "all 4 threads are done counting: " << shared[1] << "\n"; }
 }

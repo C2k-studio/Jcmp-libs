@@ -1,9 +1,9 @@
-// sync 0.1.0 -- what threads use to wait for each other: a lock, a lock for many readers or one writer, a semaphore, a condition variable, a barrier, a run-once flag.   #import <sync>   (license: MPL-2.0)
-//   using Sync;   // the short form: then write the calls without Sync::   (the full form Sync::name(...) always works)
-//   i64 m = 0;   Sync::lock(@m);   ... the work that one thread at a time may do ...   Sync::unlock(@m);        // a lock is a whole number that is 0 when free: a global, or a place of an array both threads see
+// syncx 0.1.0 -- what threads use to wait for each other: a lock, a lock for many readers or one writer, a semaphore, a condition variable, a barrier, a run-once flag.   #import <syncx>   (license: MPL-2.0)
+//   using Syncx;   // the short form: then write the calls without Syncx::   (the full form Syncx::name(...) always works)
+//   i64 m = 0;   Syncx::lock(@m);   ... the work that one thread at a time may do ...   Syncx::unlock(@m);        // a lock is a whole number that is 0 when free: a global, or a place of an array both threads see
 //   RwLock rw = RwLock::make();   rw.read_lock();   rw.read_unlock();   rw.write_lock();   rw.write_unlock();      // many readers together, or one writer alone; a waiting writer stops new readers
 //   Semaphore s = Semaphore::make(3);   s.acquire();   s.release();   s.try_acquire();   s.value();                // at most 3 threads in a place
-//   Condvar cv = Condvar::make();   Sync::lock(@m);  while !ready { cv.wait(@m); }  Sync::unlock(@m);   cv.notify_one();   cv.notify_all();   // wait for a change: always test the condition again in a loop
+//   Condvar cv = Condvar::make();   Syncx::lock(@m);  while !ready { cv.wait(@m); }  Syncx::unlock(@m);   cv.notify_one();   cv.notify_all();   // wait for a change: always test the condition again in a loop
 //   Barrier b = Barrier::make(4);   bool last = b.wait();                  // the threads wait until 4 have come; the last one gets true; the barrier can be used again
 //   Once o = Once::make();   if o.first() { ... the setup, once in the whole program ... }
 // All of them are built on the atomic operations of the std library: a thread that waits yields the processor (the lock) or sleeps 1 ms between looks (condition, semaphore, barrier). Nothing is fair: a thread that waits long
@@ -11,7 +11,7 @@
 #import <stdlib>
 #import <cpu>
 
-struct Sync {
+struct Syncx {
     // takes the lock (waits); the cell is 0 when free
     static void lock(i64^ m) {
         while Atomic::cas(m, 0, 1) != 0 { Thread::yield(); }
@@ -69,7 +69,7 @@ struct Condvar {
     void wait(self, i64^ m) {
         i64 g = Atomic::add(@self.c[0], 0);
         Atomic::add(@self.c[1], 1);
-        Sync::unlock(m);
+        Syncx::unlock(m);
         while true {
             if Atomic::add(@self.c[0], 0) != g { break; }
             i64 p = Atomic::add(@self.c[2], 0);
@@ -77,7 +77,7 @@ struct Condvar {
             Thread::sleep(1);
         }
         Atomic::add(@self.c[1], 0 - 1);
-        Sync::lock(m);
+        Syncx::lock(m);
     }
     void notify_one(self) { if Atomic::add(@self.c[1], 0) > Atomic::add(@self.c[2], 0) { Atomic::add(@self.c[2], 1); } }
     void notify_all(self) { Atomic::add(@self.c[0], 1); }

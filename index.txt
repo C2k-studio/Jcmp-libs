@@ -8,7 +8,7 @@ ansi 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/an
 app 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/app.j ef8440155170abbc2cb1baa13428718d7d3e7588ae4bd5ec2acb70f2f572f0a2
 args 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/args.j 081815778091671c8bd933c55795d4c3f5f757511eaf2be6ac622b80743ada94
 astar 0.2.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/astar.j a35cd4450a809598582ec71d98f8443e176131f6ee4e54ce05461817c2dd38eb
-atomics 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/atomics.j ac1282fbf6959deeb3a9f6f47cdb334363ed67f5a42a7316c403e5f7f27ff998
+atomicx 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/atomicx.j 0be5a810477778281031fbda77d6aa35b4299036f11a8dcb4ad3c6dd686ee283
 bigint 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bigint.j 71db6bc203c348c7189c37d222a2b6e206393c4904b343042999c3e7a540a35e
 bitmap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bitmap.j 6243d64af050d03f331067768747e619d98cca1ab847708b4f28e9404dea901a
 bpe 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/bpe.j 7adb99715cf062c28496b9655647b42b9402754b53de8cd2a1f17b8708028c1d
@@ -110,7 +110,7 @@ sprite 0.1.4 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/
 spritebatch 0.1.3 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/spritebatch.j b0d3bd9c63acfebee487ed381391c72846c7a2fa1f6ff1162fa42389fc06fee6
 sqlite 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/sqlite.j d8f8f32c5b0fdcddd909962fa7fa60717f94b603350e764b5d3a386c15cc1450
 stats 0.10.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/stats.j f42c2f909a677d846027a692726b4648848d3e4611d1ea98cff10764f5ed8e6b
-sync 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/sync.j 4204a0a0bf4db11b37741b43a5be4b6fb6a6babaaa6fd8229da89153a89dcbf6
+syncx 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/syncx.j f118d8fca1db1774004cc30bd29cbac06175a5d530d958945d04ca1babb4bc61
 sysinfo 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/sysinfo.j b662c160cb2634cc14d06ad5dde9b6afe7477bf4befdbb7e1558c0f066a5995d
 table 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/table.j c82e8db477a0add9e4820e0dbe6b530e3798a740c5d4a586619a0ea6358febc9
 tasks 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/tasks.j cac6d00174f94b4ea3eab0befaa31ec7c8198ac6e5ce03f0412834fbdbb8858c
@@ -119,7 +119,7 @@ template 0.1.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/lib
 termcanvas 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/termcanvas.j 7b85ee322e03bf0fb21652e301a90e3afa93d93a27f9140e566efce3476125f1
 test 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/test.j 090ac227c9501bcd48cdf7c91706c3021aa3037c7799afa1e734e270e13dceb6
 textwrap 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/textwrap.j c88993c67487653ad2e5eed92cff5d71005c05199cff2854389fd41ab7b8752e
-threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/threadpool.j 1f835ebccded69f25bc1060e6611300d40eda2942150ef246e758441c451ae7f
+threadpool 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/threadpool.j 1c809975186399a3d9f0bc848da212fda8967120bdf51438dce440bba6262c3d
 tilemap 0.2.2 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/tilemap.j 27d21b15d5eae9c06d4159fcd88d429c57e001ec5a006634bba824b83490204f
 timer 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/timer.j b82dce5f41d6a1364a00566ceb20763f2bba2cfed7218692dcc29117afc69bcc
 tween 0.1.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/tween.j c5636074958b47cdc7b30fc9c8a5e8e4b378035e87439a8bf79c9e0972293933

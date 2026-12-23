@@ -6,11 +6,11 @@
 //   p.wait();                                                    // returns when every job that was submitted has ended
 //   p.close();                                                   // the jobs that are waiting are still done, then the threads end and are joined; the pool cannot be used again
 // Jobs run in the order they were submitted, on whichever thread is free (a job that takes long does not hold the others). A job must not throw out of its function (catch inside); jobs share memory:
-// guard shared data with <atomics> or a Mutex. `Jobs::run` (the library jobs) is the better tool for "do n jobs now and be done"; this one is for work that keeps coming (a server, a loader).
+// guard shared data with <atomicx> or a Mutex. `Jobs::run` (the library jobs) is the better tool for "do n jobs now and be done"; this one is for work that keeps coming (a server, a loader).
 // The queue is a ring of `capacity` places guarded by a spin lock (a short hold); an idle thread sleeps 1 ms between looks at the queue. At most 64 threads.
 #import <stdlib>
 #import <cpu>
-#import <atomics>
+#import <atomicx>
 
 // the shared state (memory from Mem::alloc, so that the threads and the Threadpool value both reach it):
 //   [0] lock  [1] head (next to take)  [2] tail (next free place)  [3] jobs not ended (queued or running)  [4] closed  [5] capacity  [6 ..] pairs: function, argument
@@ -19,20 +19,20 @@ void tpool_worker(void^ arg) {
     while true {
         i64 f = 0;
         i64 a = 0;
-        while Atomics::flag_set(@s[0]) { Thread::yield(); }
+        while Atomicx::flag_set(@s[0]) { Thread::yield(); }
         if s[1] != s[2] {
             i64 at = s[1] % s[5];
             f = s[6 + at * 2];
             a = s[7 + at * 2];
             s[1] += 1;
         }
-        Atomics::store(@s[0], 0);
+        Atomicx::store(@s[0], 0);
         if f != 0 {
             void(void^)^ job = (void(void^)^)f;
             job((void^)a);
-            Atomics::dec(@s[3]);
+            Atomicx::dec(@s[3]);
         } else {
-            if Atomics::load(@s[4]) != 0 && Atomics::load(@s[3]) == 0 { return; }
+            if Atomicx::load(@s[4]) != 0 && Atomicx::load(@s[3]) == 0 { return; }
             Thread::sleep(1);
         }
     }
@@ -64,34 +64,34 @@ struct Threadpool {
     // true when the job is in the queue; it waits for a free place; false after close()
     bool submit(self, void(void^)^ f, void^ arg) {
         while true {
-            if Atomics::load(@self.state[4]) != 0 { return false; }
-            while Atomics::flag_set(@self.state[0]) { Thread::yield(); }
+            if Atomicx::load(@self.state[4]) != 0 { return false; }
+            while Atomicx::flag_set(@self.state[0]) { Thread::yield(); }
             if self.state[2] - self.state[1] < self.state[5] {
                 i64 at = self.state[2] % self.state[5];
                 self.state[6 + at * 2] = (i64)f;
                 self.state[7 + at * 2] = (i64)arg;
                 self.state[2] += 1;
-                Atomics::inc(@self.state[3]);
-                Atomics::store(@self.state[0], 0);
+                Atomicx::inc(@self.state[3]);
+                Atomicx::store(@self.state[0], 0);
                 return true;
             }
-            Atomics::store(@self.state[0], 0);
+            Atomicx::store(@self.state[0], 0);
             Thread::yield();
         }
         return false;
     }
 
     // the number of jobs that are waiting or running
-    i64 pending(self) { return Atomics::load(@self.state[3]); }
+    i64 pending(self) { return Atomicx::load(@self.state[3]); }
 
     // returns when every job that was submitted has ended
     void wait(self) {
-        while Atomics::load(@self.state[3]) != 0 { Thread::sleep(1); }
+        while Atomicx::load(@self.state[3]) != 0 { Thread::sleep(1); }
     }
 
     // no more jobs are taken; the ones waiting are done, then the threads end
     void close(self) {
-        Atomics::store(@self.state[4], 1);
+        Atomicx::store(@self.state[4], 1);
         if !self.joined {
             for k in 0..self.th.len { self.th[k].join(); }
             self.joined = true;

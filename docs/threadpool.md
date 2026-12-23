@@ -45,7 +45,7 @@ p.close();
 ## Mistakes that people make
 
 * Call `close()` before the pool goes out of scope: the threads must end first (`free` only gives the memory back).
-* A job must not throw out of its function; shared data needs `<atomics>` or a Mutex.
+* A job must not throw out of its function; shared data needs `<atomicx>` or a Mutex.
 * Jobs run in the order submitted, but several run at once: do not rely on their end order.
 
 ## Memory
@@ -58,7 +58,7 @@ An idle thread sleeps 1 ms between looks at the queue; a job costs one lock of a
 
 ## See also
 
-`<jobs>` (do n jobs now), `<tasks>` (one function on a thread, a Channel), `<atomics>`.
+`<jobs>` (do n jobs now), `<tasks>` (one function on a thread, a Channel), `<atomicx>`.
 
 ## About (the header of the library)
 
@@ -71,7 +71,7 @@ threadpool 0.1.0 -- a few threads that stay alive and take jobs one after the ot
   p.wait();                                                    // returns when every job that was submitted has ended
   p.close();                                                   // the jobs that are waiting are still done, then the threads end and are joined; the pool cannot be used again
 Jobs run in the order they were submitted, on whichever thread is free (a job that takes long does not hold the others). A job must not throw out of its function (catch inside); jobs share memory:
-guard shared data with <atomics> or a Mutex. `Jobs::run` (the library jobs) is the better tool for "do n jobs now and be done"; this one is for work that keeps coming (a server, a loader).
+guard shared data with <atomicx> or a Mutex. `Jobs::run` (the library jobs) is the better tool for "do n jobs now and be done"; this one is for work that keeps coming (a server, a loader).
 The queue is a ring of `capacity` places guarded by a spin lock (a short hold); an idle thread sleeps 1 ms between looks at the queue. At most 64 threads.
 ```
 
@@ -87,12 +87,12 @@ jexcmp examples/threadpool.jex -o threadpool && ./threadpool
 // four threads that stay alive and take jobs from a queue
 #import <stdlib>
 #import <cpu>
-#import <atomics>
+#import <atomicx>
 #import <threadpool>
 
 i64 cell;
 i64^ sum;
-void add_job(void^ arg) { Atomics::add(sum, (i64)arg); }
+void add_job(void^ arg) { Atomicx::add(sum, (i64)arg); }
 
 fnv main() {
     sum = @cell;

@@ -3,7 +3,7 @@
 // takes 500 jobs (submit waits), a closed pool takes no job, wait on an idle pool returns at once, and pools can follow each other.
 #import <stdlib>
 #import <cpu>
-#import <atomics>
+#import <atomicx>
 #import <threadpool>
 int n_bad = 0;
 int n_run = 0;
@@ -11,10 +11,10 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 
 i64^ g;                  // [0] the sum, [1] the count of jobs, [2] the next place of the order list, [3 ..] slots
-void add_job(void^ arg) { Atomics::add(@g[0], (i64)arg); Atomics::inc(@g[1]); }
-void slot_job(void^ arg) { i64 i = (i64)arg; Atomics::inc(@g[8 + i]); }
-void order_job(void^ arg) { i64 at = Atomics::fetch_add(@g[2], 1); g[3000 + at] = (i64)arg; }
-void slow_job(void^ arg) { Thread::sleep(5); Atomics::inc(@g[1]); }
+void add_job(void^ arg) { Atomicx::add(@g[0], (i64)arg); Atomicx::inc(@g[1]); }
+void slot_job(void^ arg) { i64 i = (i64)arg; Atomicx::inc(@g[8 + i]); }
+void order_job(void^ arg) { i64 at = Atomicx::fetch_add(@g[2], 1); g[3000 + at] = (i64)arg; }
+void slow_job(void^ arg) { Thread::sleep(5); Atomicx::inc(@g[1]); }
 
 fnv main() {
     g = (i64^)Mem::alloc(8 * 8000);
