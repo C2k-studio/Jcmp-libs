@@ -1,0 +1,25 @@
+enum class Op { Add, Sub };
+
+int apply(Op o, int a, int b) {
+    switch o {
+        Op::Add: return a + b;
+        Op::Sub: return a - b;
+    }
+    return 0;
+}
+
+void main() {
+    int total = 0;
+    int i = 0;
+    loop {
+        i += 1;
+        if i == 2 { continue; }
+        if i > 5 { break; }
+        total += i;
+    }
+    for k in 0..3 { total += k; }
+    int w = 3;
+    while w > 0 { w -= 1; }
+    if total > 10 { jout << "big "; } else { jout << "small "; }
+    jout << total << " " << w << " " << apply(Op::Sub, 9, 4) << "\n";
+}

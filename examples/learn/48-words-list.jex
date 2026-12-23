@@ -1,0 +1,6 @@
+void main() {
+    int loop_count = 3;
+    int total_size = loop_count * 2;
+    String name_text = "ok";
+    jout << name_text << " " << total_size << "\n";
+}

@@ -51,16 +51,16 @@ Every word that you may not use as a name, in groups, with what it does and one 
 
 | chapter | title | state | Teach | Read | Show | Thai |
 |---|---|---|---|---|---|---|
-| 3.1 | Control words: `if else while for in return break continue switch case default loop goto` | todo |  |  |  |  |
-| 3.2 | Declaration words: `struct enum class itf using module import export local operator pool packed` | todo |  |  |  |  |
-| 3.3 | Memory and ownership words: `new delete move view sizeof null defer` | todo |  |  |  |  |
-| 3.4 | Error words: `try catch throw`, and `true false` | todo |  |  |  |  |
-| 3.5 | Function words: `fn fnv fnf fnd self test xor shl shr` | todo |  |  |  |  |
-| 3.6 | Low-level words: `naked frame interrupt align abi device register clobber raw asm reg fnos` | todo |  |  |  |  |
-| 3.7 | The types (29 words) | todo |  |  |  |  |
-| 3.8 | The built-in names (20 words: `jout jin jerr nl stg arr alloc free Mem Fs Dir Env Sys ...`) | todo |  |  |  |  |
-| 3.9 | The lines that begin with `#` (10 words) | todo |  |  |  |  |
-| 3.10 | The list of words you may NOT use as names | todo |  |  |  |  |
+| 3.1 | Control words: `if else while for in return break continue switch case default loop goto` | done | [Teach](39-words-control.md#teach) | [Read](39-words-control.md#read) | [Show](39-words-control.md#show) | [ไทย](39-words-control.th.md) |
+| 3.2 | Declaration words: `struct enum class itf using module import export local operator pool packed` | done | [Teach](40-words-declaration.md#teach) | [Read](40-words-declaration.md#read) | [Show](40-words-declaration.md#show) | [ไทย](40-words-declaration.th.md) |
+| 3.3 | Memory and ownership words: `new delete move view sizeof null defer` | done | [Teach](41-words-memory.md#teach) | [Read](41-words-memory.md#read) | [Show](41-words-memory.md#show) | [ไทย](41-words-memory.th.md) |
+| 3.4 | Error words: `try catch throw`, and `true false` | done | [Teach](42-words-errors.md#teach) | [Read](42-words-errors.md#read) | [Show](42-words-errors.md#show) | [ไทย](42-words-errors.th.md) |
+| 3.5 | Function words: `fn fnv fnf fnd self test xor shl shr` | done | [Teach](43-words-functions.md#teach) | [Read](43-words-functions.md#read) | [Show](43-words-functions.md#show) | [ไทย](43-words-functions.th.md) |
+| 3.6 | Low-level words: `naked frame interrupt align abi device register clobber raw asm reg fnos` | done | [Teach](44-words-lowlevel.md#teach) | [Read](44-words-lowlevel.md#read) | [Show](44-words-lowlevel.md#show) | [ไทย](44-words-lowlevel.th.md) |
+| 3.7 | The types (29 words) | done | [Teach](45-words-types.md#teach) | [Read](45-words-types.md#read) | [Show](45-words-types.md#show) | [ไทย](45-words-types.th.md) |
+| 3.8 | The built-in names (20 words: `jout jin jerr nl stg arr alloc free Mem Fs Dir Env Sys ...`) | done | [Teach](46-words-builtin.md#teach) | [Read](46-words-builtin.md#read) | [Show](46-words-builtin.md#show) | [ไทย](46-words-builtin.th.md) |
+| 3.9 | The lines that begin with `#` (10 words) | done | [Teach](47-words-directives.md#teach) | [Read](47-words-directives.md#read) | [Show](47-words-directives.md#show) | [ไทย](47-words-directives.th.md) |
+| 3.10 | The list of words you may NOT use as names | done | [Teach](48-words-list.md#teach) | [Read](48-words-list.md#read) | [Show](48-words-list.md#show) | [ไทย](48-words-list.th.md) |
 
 ## Part 4. Data
 
@@ -138,5 +138,5 @@ The programs of the project and how to write your own.
 
 ## Counts
 
-73 chapters are planned in Parts 1 to 7: 49 have a page, 24 are todo. (Pages are shared: 35 lessons exist as files.)
+73 chapters are planned in Parts 1 to 7: 59 have a page, 14 are todo. (Pages are shared: 35 lessons exist as files.)
 

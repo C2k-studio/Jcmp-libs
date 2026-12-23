@@ -1,0 +1,11 @@
+#import <stdlib>
+using stdlib;
+
+void main() {
+    int^ p = (int^)alloc(16);
+    p[0] = 7;
+    String s = stg(p[0]);
+    jout << s << nl;
+    free(p);
+    jout << Dir::exists(".") << " " << Env::args().len << nl;
+}

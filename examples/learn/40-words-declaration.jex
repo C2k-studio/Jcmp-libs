@@ -1,0 +1,32 @@
+#import <stdlib>
+
+struct Money {
+    int cents;
+    operator Money add(self, Money o) { Money r = {self.cents + o.cents}; return r; }
+}
+
+itf Named { int id(self); }
+
+struct Dev impl Named {
+    int n;
+    fnv init(self) { }
+    int id(self) { return self.n; }
+}
+
+local fn twice(int a) { return a * 2; }
+
+struct Bullet { double x; i64 life; }
+
+packed struct Hdr { u8 a; u32 b; }
+
+void main() {
+    Money a = {250};
+    Money b = a + a;
+    Dev d;
+    d.init();
+    d.n = 7;
+    pool<Bullet> bullets(4);
+    Bullet^ p = bullets.take();
+    p^.life = 60;
+    jout << b.cents << " " << d.id() << " " << twice(21) << " " << bullets.used << " " << sizeof(Hdr) << "\n";
+}

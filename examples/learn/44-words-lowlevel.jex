@@ -1,0 +1,7 @@
+packed struct Hdr { u8 a; u32 b; }
+struct Loose { u8 a; u32 b; }
+align(16) i64 g;
+
+void main() {
+    jout << sizeof(Hdr) << " " << sizeof(Loose) << "\n";
+}

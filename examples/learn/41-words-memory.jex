@@ -1,0 +1,17 @@
+#import <stdlib>
+using stdlib;
+
+struct Node { int value; Node^ next; }
+
+void main() {
+    int[] a = arr(4);
+    a.push(1);
+    a.push(2);
+    a.push(3);
+    int[] b = move(a);
+    Node^ n = (Node^)alloc(sizeof(Node));
+    n^.value = 9;
+    n^.next = null;
+    defer jout << "bye\n";
+    jout << b.len << " " << sizeof(Node) << " " << (n^.next == null) << "\n";
+}

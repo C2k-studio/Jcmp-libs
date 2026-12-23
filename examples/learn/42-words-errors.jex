@@ -1,0 +1,16 @@
+fn divide(int a, int b) {
+    if b == 0 { throw "division by zero"; }
+    return a / b;
+}
+
+void main() {
+    try {
+        jout << divide(10, 2) << "\n";
+        jout << divide(1, 0) << "\n";
+    } catch (e) {
+        jout << "error: " << e << "\n";
+    }
+    bool yes = true;
+    bool no = false;
+    jout << yes << " " << no << " " << (1 < 2) << " " << (2 < 1) << "\n";
+}

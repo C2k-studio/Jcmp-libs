@@ -1,0 +1,11 @@
+#define LIMIT 4
+
+#if LIMIT > 3
+fn mode() { return 1; }
+#else
+fn mode() { return 2; }
+#end
+
+void main() {
+    jout << LIMIT << " " << mode() << "\n";
+}

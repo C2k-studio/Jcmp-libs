@@ -1,0 +1,16 @@
+struct S {
+    int v;
+    fn get(self) { return self.v; }
+}
+
+fn sq(int a) => a * a;
+fnf half(float x) { return x / 2.0; }
+fnd third(double x) { return x / 3.0; }
+fnv hi() { jout << "hi\n"; }
+
+void main() {
+    hi();
+    S s = {7};
+    jout << sq(5) << " " << s.get() << " " << (5 xor 3) << " " << (1 shl 4) << " " << (256 shr 2) << "\n";
+    jout << half(5.0) << " " << third(1.0) << "\n";
+}

@@ -1,0 +1,5 @@
+void main() {
+    jout << sizeof(i8) << " " << sizeof(i16) << " " << sizeof(int) << " " << sizeof(i64) << "\n";
+    jout << sizeof(u8) << " " << sizeof(u16) << " " << sizeof(u32) << " " << sizeof(u64) << "\n";
+    jout << sizeof(float) << " " << sizeof(double) << " " << sizeof(bool) << " " << sizeof(char) << "\n";
+}
