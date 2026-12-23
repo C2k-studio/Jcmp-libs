@@ -1,0 +1,69 @@
+// cookie: the matching rules of RFC 6265 (section 5.1.3 domain-match, 5.1.4 default-path and path-match), the jar, the request header and the builder. Worked out by hand from the RFC.
+#import <stdlib>
+#import <cookie>
+int n_bad = 0;
+int n_run = 0;
+void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+void check_bool(String name, bool got, bool want) { n_run += 1; if got != want { jout << "FAIL " << name << "\n"; n_bad += 1; } }
+fnv main() {
+    check_bool("domain-match: equal", Cookie::domain_match("example.org", "example.org"), true);
+    check_bool("domain-match: a subdomain", Cookie::domain_match("www.example.org", "example.org"), true);
+    check_bool("domain-match: leading dot", Cookie::domain_match("www.example.org", ".example.org"), true);
+    check_bool("domain-match: not a suffix of letters", Cookie::domain_match("badexample.org", "example.org"), false);
+    check_bool("domain-match: the parent is not covered by a child domain", Cookie::domain_match("example.org", "www.example.org"), false);
+    check_bool("domain-match: case", Cookie::domain_match("WWW.Example.ORG", "example.org"), true);
+    check_bool("path-match: same", Cookie::path_match("/foo", "/foo"), true);
+    check_bool("path-match: a deeper path", Cookie::path_match("/foo/bar", "/foo"), true);
+    check_bool("path-match: with a slash", Cookie::path_match("/foo/", "/foo"), true);
+    check_bool("path-match: a longer word is not under", Cookie::path_match("/foobar", "/foo"), false);
+    check_bool("path-match: root", Cookie::path_match("/anything", "/"), true);
+    check_bool("path-match: shorter request", Cookie::path_match("/", "/foo"), false);
+    check_text("default-path of /", Cookie::default_path("/"), "/");
+    check_text("default-path of /foo", Cookie::default_path("/foo"), "/");
+    check_text("default-path of /foo/bar", Cookie::default_path("/foo/bar"), "/foo");
+    check_text("default-path of /foo/", Cookie::default_path("/foo/"), "/foo");
+    check_text("default-path of empty", Cookie::default_path(""), "/");
+    CookieList l = Cookie::parse_request("a=1; b=\"two\"; c; =x; d = 4 ;e=");
+    check_text("count: c and =x are skipped", stg(l.count()), "4");
+    check_text("a", l.get("a"), "1"); check_text("quotes are removed", l.get("b"), "two"); check_text("spaces are trimmed", l.get("d"), "4"); check_text("an empty value", l.get("e"), ""); check_bool("has e", l.has("e"), true); check_bool("has c", l.has("c"), false);
+    l.free();
+    check_text("builder", Cookie::set_header("id", "abc", "/", "example.org", 3600, true, true, "Lax"), "id=abc; Path=/; Domain=example.org; Max-Age=3600; Secure; HttpOnly; SameSite=Lax");
+    check_text("builder: only name and value", Cookie::set_header("id", "abc", "", "", 0 - 1, false, false, ""), "id=abc");
+    check_text("builder refuses a space in the value", Cookie::set_header("id", "a b", "", "", 0 - 1, false, false, ""), "");
+    check_text("builder refuses ';' in the value", Cookie::set_header("id", "a;b", "", "", 0 - 1, false, false, ""), "");
+    check_text("builder refuses a new line", Cookie::set_header("id", "a\nb", "", "", 0 - 1, false, false, ""), "");
+    check_text("builder refuses a name with =", Cookie::set_header("a=b", "x", "", "", 0 - 1, false, false, ""), "");
+    // the jar: times in ms (now = 2027-01-15, after the 2015 date used below)
+    CookieJar j = Cookie::jar();
+    i64 now = 1800000000000;
+    check_bool("host-only cookie stored", j.store("example.org", "/app/x", true, "id=abc; Path=/", now), true);
+    check_text("sent to the same host", j.header_for("example.org", "/", true, now), "id=abc");
+    check_text("not to a subdomain (host-only)", j.header_for("www.example.org", "/", true, now), "");
+    check_bool("a domain cookie from a subdomain", j.store("a.example.org", "/", true, "d=1; Domain=example.org", now + 10), true);
+    check_text("sent to a sibling", j.header_for("b.example.org", "/", true, now + 20), "d=1");
+    check_bool("a Domain of another site is refused", j.store("evil.com", "/", true, "x=1; Domain=example.org", now), false);
+    check_bool("a bare top-level Domain is refused", j.store("a.example.org", "/", true, "x=1; Domain=org", now), false);
+    check_bool("Secure over http is refused", j.store("example.org", "/", false, "s=1; Secure", now), false);
+    check_bool("Secure over https is kept", j.store("example.org", "/", true, "s=1; Secure", now + 30), true);
+    check_text("Secure is not sent over http", j.header_for("example.org", "/", false, now + 40), "id=abc; d=1");
+    check_text("and is sent over https, older first", j.header_for("example.org", "/", true, now + 40), "id=abc; d=1; s=1");
+    check_bool("a deeper path", j.store("example.org", "/app/x", true, "p=1; Path=/app", now + 50), true);
+    check_text("the longer path goes first", j.header_for("example.org", "/app/y", true, now + 60), "p=1; id=abc; d=1; s=1");
+    check_text("not for another path", j.header_for("example.org", "/other", true, now + 60), "id=abc; d=1; s=1");
+    check_bool("the default path comes from the request", j.store("example.org", "/dir/page", true, "q=1", now + 70), true);
+    check_text("so q is under /dir only", j.header_for("example.org", "/dir/x", true, now + 80), "q=1; id=abc; d=1; s=1");
+    check_text("and not under /", j.header_for("example.org", "/", true, now + 80), "id=abc; d=1; s=1");
+    check_bool("the same name replaces the old value", j.store("example.org", "/", true, "id=new; Path=/", now + 90), true);
+    check_text("and keeps the old creation time (first)", j.header_for("example.org", "/", true, now + 100), "id=new; d=1; s=1");
+    check_bool("Max-Age=60 expires", j.store("example.org", "/", true, "t=1; Path=/; Max-Age=60", now + 110), true);
+    check_text("it is there before the time", j.header_for("example.org", "/", true, now + 59000), "id=new; d=1; s=1; t=1");
+    check_text("and gone after (60 s after the store)", j.header_for("example.org", "/", true, now + 110 + 60000), "id=new; d=1; s=1");
+    check_bool("Max-Age=0 removes", j.store("example.org", "/", true, "id=gone; Path=/; Max-Age=0", now + 200), true);
+    check_text("id is gone", j.header_for("example.org", "/", true, now + 210), "d=1; s=1; t=1");
+    check_bool("Max-Age wins over Expires", j.store("example.org", "/", true, "m=1; Path=/; Expires=Wed, 21 Oct 2015 07:28:00 GMT; Max-Age=100", now + 300), true);
+    check_text("so m is kept though Expires is in the past", j.header_for("example.org", "/", true, now + 310), "d=1; s=1; t=1; m=1");
+    check_bool("an Expires in the past alone: not kept", j.store("example.org", "/", true, "o=1; Path=/; Expires=Wed, 21 Oct 2015 07:28:00 GMT", now + 400), true);
+    check_text("o is not sent", j.header_for("example.org", "/", true, now + 410), "d=1; s=1; t=1; m=1");
+    j.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}

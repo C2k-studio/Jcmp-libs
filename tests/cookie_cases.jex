@@ -1,0 +1,25 @@
+// the client side of tests/cookie_test.py. date FILE: one date text on each line, prints its ms (or -1). set FILE: one Set-Cookie header on each line, prints "ok|name|value|domain|path|max_age|expires|secure|httponly|samesite".
+#import <stdlib>
+#import <cookie>
+String read_file(String path) {
+    String src = "";
+    i64 fd = Sys::open_read(path.c());
+    char buf[8192];
+    i64 got = Sys::read(fd, @buf, 8192);
+    while got > 0 { for i in 0..got { src.push(buf[i]); } got = Sys::read(fd, @buf, 8192); }
+    Sys::close(fd);
+    return src;
+}
+fnv main() {
+    String[] a = Env::args();
+    String[] ls = read_file(a[2]).split("\n");
+    for i in 0..ls.len {
+        if ls[i].len == 0 { continue; }
+        if a[1] == "date" { jout << Cookie::date_ms(ls[i]) << "\n"; }
+        if a[1] == "set" {
+            SetCookie c = Cookie::parse_set(ls[i]);
+            jout << c.ok << "|" << c.name << "|" << c.value << "|" << c.domain << "|" << c.path << "|" << c.max_age << "|" << c.expires_ms << "|" << c.secure << "|" << c.http_only << "|" << c.same_site << "\n";
+            c.free();
+        }
+    }
+}

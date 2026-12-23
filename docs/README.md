@@ -36,6 +36,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<compute>`](compute.md) | 0.1.3 | GPU compute that is compiled once and run many times on numbers that stay on the chip |
 | [`<config>`](config.md) | 0.1.0 | settings from defaults, a file, the environment and the command line |
 | [`<console>`](console.md) | 0.1.1 | text on the console of a machine without an OS (a #target with a console line: a byte register of a UART) |
+| [`<cookie>`](cookie.md) | 0.1.0 | HTTP cookies: parse, write, and a jar |
 | [`<cpuinfo>`](cpuinfo.md) | 0.1.1 | what CPU the program runs on |
 | [`<csvx>`](csvx.md) | 0.1.2 | read and write comma-separated text |
 | [`<dataset>`](dataset.md) | 0.1.0 | the table of numbers that a model learns from: CSV, scaling, one-hot, split, batches |

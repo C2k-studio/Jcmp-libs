@@ -1,0 +1,14 @@
+// a jar: store the cookies of a response, then see what a later request sends
+#import <stdlib>
+#import <cookie>
+
+fnv main() {
+    CookieJar j = Cookie::jar();
+    i64 now = 1800000000000;
+    j.store("example.org", "/login", true, "sid=abc123; Path=/; Max-Age=3600; Secure; HttpOnly", now);
+    j.store("www.example.org", "/", true, "theme=dark; Domain=example.org", now);
+    jout << j.header_for("example.org", "/inbox", true, now + 1000) << "\n";
+    jout << "[" << j.header_for("example.org", "/inbox", false, now + 1000) << "]\n";
+    jout << Cookie::set_header("lang", "th", "/", "", 86400, false, false, "Lax") << "\n";
+    j.free();
+}
