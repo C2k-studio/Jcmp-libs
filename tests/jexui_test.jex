@@ -1,0 +1,61 @@
+// jexui: layout numbers computed by hand from the rules in the header (see the comments), and the events. No display: a SoftCanvas.
+#import <stdlib>
+#import <softcanvas>
+#import <jexui>
+int n_bad = 0;
+int n_run = 0;
+void eq(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
+void eqs(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
+fnv main() {
+    Jexui u = Jexui::make();
+    u.pad[0] = 4; u.gap[0] = 6;
+    i64 bar = u.row(0, "bar", 0, 8);
+    i64 ok = u.button(bar, "ok", "OK");
+    i64 msg = u.label(bar, "msg", "ready");
+    i64 sp = u.spacer(bar, 1);
+    i64 dk = u.check(bar, "dark", "dark", false);
+    i64 nm = u.textbox(0, "name", "Ann");
+    i64 pr = u.progress(0, "p", 40);
+    u.layout(320, 200);
+    // row: x 4, y 4, w 320-8 = 312, h 24 (the button 8 + 16)
+    eq("bar x", u.x(bar), 4); eq("bar y", u.y(bar), 4); eq("bar w", u.w(bar), 312); eq("bar h", u.h(bar), 24);
+    eq("button w = 2*8+16", u.w(ok), 32); eq("label x = 4+32+8", u.x(msg), 44); eq("label w = 5*8", u.w(msg), 40);
+    eq("spacer takes the rest: 312-32-40-56-3*8", u.w(sp), 160); eq("spacer x", u.x(sp), 92);
+    eq("check x", u.x(dk), 260); eq("check w = 24+4*8", u.w(dk), 56);
+    eq("textbox y = 4+24+6", u.y(nm), 34); eq("textbox w", u.w(nm), 312); eq("textbox h", u.h(nm), 24);
+    eq("progress y = 34+24+6", u.y(pr), 64); eq("progress h", u.h(pr), 12);
+    // weights 1 : 2 share 100 as 33 and 67 (the last takes what is left)
+    Jexui v = Jexui::make();
+    i64 r = v.row(0, "r", 0, 0);
+    i64 a = v.spacer(r, 1);
+    i64 b = v.spacer(r, 2);
+    v.layout(100, 10);
+    eq("share 1/3", v.w(a), 33); eq("share 2/3", v.w(b), 67); eq("b x", v.x(b), 33);
+    v.free();
+    // events
+    eqs("focus starts at the first focusable", u.focused(), "ok");
+    eqs("down on a button gives nothing", u.mouse(1, 10, 10), "");
+    eqs("up on the same button clicks", u.mouse(3, 10, 10), "click:ok");
+    eqs("down on a button, up elsewhere: no click", u.mouse(1, 10, 10) + u.mouse(3, 100, 10), "");
+    eqs("check toggles on", u.mouse(1, 270, 10) + u.mouse(3, 270, 10), "check:dark:1");
+    eqs("and is checked", stg(u.checked("dark")), "true");
+    eqs("click in a text box focuses it", u.mouse(1, 4 + 4 + 16, 40), "focus:name");
+    eq("cursor after 2 letters", u.val[nm], 2);
+    eqs("typing a letter", u.key(88), "text:name:AnXn");
+    eqs("backspace", u.key(127), "text:name:Ann");
+    eqs("Home then typing", u.key(1114116) + u.key(122), "text:name:zAnn");
+    eqs("Tab moves on (to the button: the textbox is last)", u.key(9), "");
+    eqs("Tab wraps to the first", u.focused(), "ok");
+    eqs("Enter on a button clicks", u.key(13), "click:ok");
+    eqs("Shift-Tab goes back", u.key(1114120), "");
+    eqs("to the last focusable", u.focused(), "name");
+    SoftCanvas sc;
+    sc.make(320, 200);
+    u.draw(@sc);
+    eq("the background", sc.get(300, 190), u.c_bg);
+    eq("the progress bar is filled to 40%", sc.get(4 + 100, 64 + 6), u.c_accent);
+    eq("and not beyond", sc.get(4 + 140, 64 + 6), u.c_panel);
+    sc.free();
+    u.free();
+    if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }
+}
