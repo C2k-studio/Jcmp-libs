@@ -17,7 +17,7 @@ camera 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/
 canvas 0.9.191 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/canvas.j 4a30fc345a80aa1da822badcd2d370053d77830df5e8079f15225753e06a0879
 canvas2d 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/canvas2d.j 9e7ab72cdb4c193cecb48b275b393b8a89c09f51f863b9580a5d4e6001d04470
 cbor 0.2.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cbor.j eb4aa1ba1105f3fce75277316f04cd695af1e028338b14cb9c06886e813721ca
-cgate 0.7.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cgate.j f895ec1ef5721033a697498362a504d192f7fa755bac64280904a36fdfb8127f
+cgate 0.7.1 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cgate.j e1bf813e979eb6eb093fef89427bc41df78a69b29f2a30e87d33547ced5bf87a
 checksum 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/checksum.j af0e90ae938e4d0dab27b051bd2967ca400e484827eae2ac09f50c4728d29f00
 cli 0.3.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/cli.j cdac86aad44189a3ed9eca0bb0cc17173ef8010109c05cc2090445bca4bc67a8
 collide 0.1.0 https://raw.githubusercontent.com/C2k-studio/Jexcmp-libs/main/libs/collide.j 79d54086f5eeaaaf357bc58d863bbf3cc8b0019c87ef527d24b853d5843c9c00

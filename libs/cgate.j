@@ -1,4 +1,4 @@
-// cgate 0.7.0 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
+// cgate 0.7.1 -- libcgate: the way in and out of the machine to the network (the library under the tool cgate; cnf and the others use it too).   #import <cgate>
 //   using Cgate;   // the short form: then write the calls without Cgate::   (the full form Cgate::name(...) always works)
 //   Cgate::get(spec, to, quiet)       // fetch to the file `to` ("-" = the screen); spec = one address, or several parted by | (mirrors): the first that works
 //   Cgate::text(spec)                 // the answer as a String (Result): mirrors are tried in order
@@ -384,6 +384,15 @@ struct Cgate {
         while r.len < n { r = " " + r; }
         return r;
     }
+    // the height of the terminal in lines (24 when it is not told): the picture of get_many must be lower than this, or the cursor cannot go back up to redraw it
+    static i64 rows() {
+        char ws[8];
+        if Sys::window_size(2, @ws) >= 0 {
+            i64 r = (ws[0] & 255) | ((ws[1] & 255) << 8);
+            if r >= 5 { return r; }
+        }
+        return 24;
+    }
     static i64 columns() {
         char ws[8];
         if Sys::window_size(2, @ws) >= 0 {
@@ -566,7 +575,14 @@ struct Cgate {
                 i64 sum_speed = 0;
                 i64 running_now = 0;
                 for i = 0 < n; i++ { if state[i] == 1 { running_now += 1; } }
-                bool blocks = running_now <= 2 && cols >= 34 && g_cgate_style != 1;           // one or two downloads: the block of four lines for each; more: a line each
+                i64 waiting_n = 0; i64 done_n = 0;
+                for i = 0 < n; i++ { if state[i] == 0 { waiting_n += 1; } else if state[i] == 2 { done_n += 1; } }
+                // many files: only what runs (and what failed) gets a line; the rest is one line of numbers, so that the picture is always lower than the screen
+                i64 room = Cgate::rows() - 4 - drawn;
+                if room < 3 { room = 3; }
+                bool compact = n + 1 > room;
+                i64 shown_n = 0;
+                bool blocks = running_now <= 2 && cols >= 34 && g_cgate_style != 1 && !compact;           // one or two downloads: the block of four lines for each; more: a line each
                 for i = 0 < n; i++ {
                     String shown = Cgate::base_name(tos[i]);
                     if g_cgate_has_label == 1 && n == 1 { shown = g_cgate_label + ""; }
@@ -607,8 +623,18 @@ struct Cgate {
                         if Cgate::vlen(line) > cols - 1 { line = name + " " + b + " " + pc + eta; }
                         if Cgate::vlen(line) > cols - 1 { line = Cgate::cut_visible(line, cols - 1); }
                     }
-                    
+                    if compact {
+                        if state[i] == 0 || state[i] == 2 { continue; }
+                        if shown_n >= room - 2 { continue; }
+                        shown_n += 1;
+                    }
                     jerr << "\x1b[2K" << line << "\n";
+                    drawn += 1;
+                }
+                if compact && n > 1 {
+                    String sl = "  " + stg(done_n) + " done, " + stg(running_now) + " running, " + stg(waiting_n) + " waiting";
+                    if failed > 0 { sl = sl + ", " + stg(failed) + " FAILED"; }
+                    jerr << "\x1b[2K" << Cgate::cut_visible(sl, cols - 1) << "\n";
                     drawn += 1;
                 }
                 if n > 1 {
