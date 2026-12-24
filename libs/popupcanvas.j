@@ -107,13 +107,13 @@ struct PopupCanvas {
         p.fd = Sys::open_write(p.path.c());
         if p.fd < 0 { p.why = "cannot write " + p.path; return p; }
         p.buf = (char^)Mem::alloc(width * height * 4 + 16);
-        for i in 0..width * height * 4 { p.buf[i] = 0; }
+        for i = 0 < width * height * 4; i++ { p.buf[i] = 0; }
         Sys::write(p.fd, p.buf, width * height * 4);
         p.sc.init();                                                       // a struct with virtual methods needs its init once (the table of its methods)
         p.sc.make(width, height);
         Sys::tty_get(0, @popupcanvas_tio);          // the keys come one by one: no echo, no line editing, no signals
         char r[64];
-        for i in 0..64 { r[i] = popupcanvas_tio[i]; }
+        for i = 0 < 64; i++ { r[i] = popupcanvas_tio[i]; }
         r[12] = r[12] & 244;
         Sys::tty_set(0, @r);
         p.raw = true;
@@ -136,7 +136,7 @@ struct PopupCanvas {
     void present(self) {
         if !self.ok { return; }
         i64 n = self.w * self.h;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 c = self.sc.px[i];
             self.buf[i * 4] = (char)(c & 255);                       // blue
             self.buf[i * 4 + 1] = (char)((c >> 8) & 255);            // green

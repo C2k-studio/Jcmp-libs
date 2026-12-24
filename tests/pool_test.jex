@@ -98,7 +98,7 @@ fnv main() {
     q.init(base, 256);
     i64 expect_off = 0;
     i64 ok_all = 1;
-    for s in 1..21 {
+    for s = 1 < 21; s++ {
         i64 r = (s + 7) / 8 * 8;
         i64 got = (i64)q.take(s);
         if expect_off + r <= 256 {

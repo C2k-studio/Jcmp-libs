@@ -5,7 +5,7 @@
 struct Stats {
     static double sum(double[] xs) {
         double s = 0.0;
-        for i in 0..xs.len { s += xs[i]; }
+        for i = 0 < xs.len; i++ { s += xs[i]; }
         return s;
     }
     static double mean(double[] xs) {
@@ -15,13 +15,13 @@ struct Stats {
     static double min(double[] xs) {
         if xs.len == 0 { return 0.0; }
         double m = xs[0];
-        for i in 1..xs.len { if xs[i] < m { m = xs[i]; } }
+        for i = 1 < xs.len; i++ { if xs[i] < m { m = xs[i]; } }
         return m;
     }
     static double max(double[] xs) {
         if xs.len == 0 { return 0.0; }
         double m = xs[0];
-        for i in 1..xs.len { if xs[i] > m { m = xs[i]; } }
+        for i = 1 < xs.len; i++ { if xs[i] > m { m = xs[i]; } }
         return m;
     }
     // the variance of the whole list (divided by n)
@@ -29,7 +29,7 @@ struct Stats {
         if xs.len == 0 { return 0.0; }
         double m = Stats::mean(xs);
         double s = 0.0;
-        for i in 0..xs.len { s += (xs[i] - m) * (xs[i] - m); }
+        for i = 0 < xs.len; i++ { s += (xs[i] - m) * (xs[i] - m); }
         return s / (double)xs.len;
     }
     static double stddev(double[] xs) { return Math::sqrt(Stats::variance(xs)); }
@@ -38,8 +38,8 @@ struct Stats {
         i64 n = xs.len;
         if n == 0 { return 0.0; }
         double[] c = arr(n);
-        for i in 0..n { c.push(xs[i]); }
-        for i in 1..n {
+        for i = 0 < n; i++ { c.push(xs[i]); }
+        for i = 1 < n; i++ {
             double v = c[i];
             i64 j = i - 1;
             while j >= 0 && c[j] > v {
@@ -58,8 +58,8 @@ struct Stats {
     static double[] sorted(double[] xs) {
         i64 n = xs.len;
         double[] c = arr(n + 1);
-        for i in 0..n { c.push(xs[i]); }
-        for i in 1..n {
+        for i = 0 < n; i++ { c.push(xs[i]); }
+        for i = 1 < n; i++ {
             double v = c[i];
             i64 j = i - 1;
             while j >= 0 && c[j] > v { c[j + 1] = c[j]; j -= 1; }
@@ -72,7 +72,7 @@ struct Stats {
         if xs.len < 2 { return 0.0; }
         double m = Stats::mean(xs);
         double s = 0.0;
-        for i in 0..xs.len { s += (xs[i] - m) * (xs[i] - m); }
+        for i = 0 < xs.len; i++ { s += (xs[i] - m) * (xs[i] - m); }
         return s / (double)(xs.len - 1);
     }
     static double sample_stddev(double[] xs) { return Math::sqrt(Stats::sample_variance(xs)); }
@@ -99,7 +99,7 @@ struct Stats {
         double best = c[0];
         i64 bestn = 0;
         i64 run = 0;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             if i > 0 && c[i] == c[i - 1] { run += 1; } else { run = 1; }
             if run > bestn { bestn = run; best = c[i]; }
         }
@@ -112,7 +112,7 @@ struct Stats {
         double mx = Stats::mean(xs);
         double my = Stats::mean(ys);
         double s = 0.0;
-        for i in 0..xs.len { s += (xs[i] - mx) * (ys[i] - my); }
+        for i = 0 < xs.len; i++ { s += (xs[i] - mx) * (ys[i] - my); }
         return s / (double)xs.len;
     }
     // Pearson's r, -1 .. 1; 0.0 when a list has no spread, the lengths differ, or there are none
@@ -128,23 +128,23 @@ struct Stats {
         if sd == 0.0 { return 0.0; }
         double m = Stats::mean(xs);
         double s = 0.0;
-        for i in 0..xs.len { double d = (xs[i] - m) / sd; s += d * d * d; }
+        for i = 0 < xs.len; i++ { double d = (xs[i] - m) / sd; s += d * d * d; }
         return s / (double)xs.len;
     }
     // the running sum: out[i] = xs[0] + .. + xs[i]
     static double[] cumsum(double[] xs) {
         double[] o = arr(xs.len + 1);
         double s = 0.0;
-        for i in 0..xs.len { s += xs[i]; o.push(s); }
+        for i = 0 < xs.len; i++ { s += xs[i]; o.push(s); }
         return o;
     }
     // the mean of each window of `w` neighbours: xs.len - w + 1 numbers; an empty list when w < 1 or w > xs.len
     static double[] moving_average(double[] xs, i64 w) {
         double[] o = arr(xs.len + 1);
         if w < 1 || w > xs.len { return o; }
-        for i in 0..xs.len - w + 1 {
+        for i = 0 < xs.len - w + 1; i++ {
             double s = 0.0;
-            for k in 0..w { s += xs[i + k]; }
+            for k = 0 < w; k++ { s += xs[i + k]; }
             o.push(s / (double)w);
         }
         return o;
@@ -153,8 +153,8 @@ struct Stats {
     static i64[] histogram(double[] xs, i64 bins, double lo, double hi) {
         i64[] o = arr(bins + 1);
         if bins < 1 || hi <= lo { return o; }
-        for b in 0..bins { o.push(0); }
-        for i in 0..xs.len {
+        for b = 0 < bins; b++ { o.push(0); }
+        for i = 0 < xs.len; i++ {
             double x = xs[i];
             if x < lo || x > hi { continue; }
             i64 b = (i64)((x - lo) / (hi - lo) * (double)bins);

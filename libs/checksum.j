@@ -12,9 +12,9 @@ struct Checksum {
     // the reflected CRC-32 of a polynomial (3988292384 is 0xEDB88320, the one of zlib / PNG / ZIP; 2197175160 is 0x82F63B78, CRC-32C of iSCSI / ext4)
     static i64 crc32_poly(i64 start, String s, i64 poly) {
         i64 c = start xor 4294967295;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             c = c xor (s[i] & 255);
-            for k in 0..8 {
+            for k = 0 < 8; k++ {
                 if (c & 1) == 1 { c = (c >> 1) xor poly; } else { c = c >> 1; }
             }
         }
@@ -28,9 +28,9 @@ struct Checksum {
     // CRC-16/CCITT-FALSE: polynomial 0x1021, start 0xFFFF, not reflected
     static i64 crc16(String s) {
         i64 c = 65535;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             c = c xor ((s[i] & 255) << 8);
-            for k in 0..8 {
+            for k = 0 < 8; k++ {
                 if (c & 32768) != 0 { c = ((c << 1) xor 4129) & 65535; } else { c = (c << 1) & 65535; }
             }
         }
@@ -39,9 +39,9 @@ struct Checksum {
     // CRC-16/MODBUS: reflected polynomial 0xA001, start 0xFFFF
     static i64 crc16_modbus(String s) {
         i64 c = 65535;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             c = c xor (s[i] & 255);
-            for k in 0..8 {
+            for k = 0 < 8; k++ {
                 if (c & 1) == 1 { c = (c >> 1) xor 40961; } else { c = c >> 1; }
             }
         }
@@ -50,7 +50,7 @@ struct Checksum {
     static i64 adler32(String s) {
         i64 a = 1;
         i64 b = 0;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             a = (a + (s[i] & 255)) % 65521;
             b = (b + a) % 65521;
         }
@@ -59,7 +59,7 @@ struct Checksum {
     static i64 fletcher16(String s) {
         i64 a = 0;
         i64 b = 0;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             a = (a + (s[i] & 255)) % 255;
             b = (b + a) % 255;
         }

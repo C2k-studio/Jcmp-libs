@@ -9,11 +9,11 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
 // the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 // two byte strings are the same (length and every byte)
 bool same(String a, String b) {
     if a.len != b.len { return false; }
-    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    for i = 0 < a.len; i++ { if (a[i] & 255) != (b[i] & 255) { return false; } }
     return true;
 }
 #import <wav>
@@ -55,19 +55,19 @@ void case_decode(String name, String file, i64 rate, i64 ch, double[] want) {
     check_int(name + ": channels", w.ch, ch);
     check_int(name + ": frames", w.n, want.len / ch);
     check_int(name + ": sample count", w.s.len, want.len);
-    for i in 0..want.len { if i < w.s.len { check_dbl(name + ": sample " + stg(i), w.s[i], want[i]); } }
+    for i = 0 < want.len; i++ { if i < w.s.len { check_dbl(name + ": sample " + stg(i), w.s[i], want[i]); } }
 }
 // does `s` contain `t`
 bool has(String s, String t) {
     if t.len > s.len { return false; }
-    for i in 0..(s.len - t.len + 1) {
+    for i = 0 < (s.len - t.len + 1); i++ {
         bool m = true;
-        for j in 0..t.len { if s[i + j] != t[j] { m = false; break; } }
+        for j = 0 < t.len; j++ { if s[i + j] != t[j] { m = false; break; } }
         if m { return true; }
     }
     return false;
 }
-String first(String s, i64 n) { String o = ""; for i in 0..n { o.push(s[i]); } return o; }
+String first(String s, i64 n) { String o = ""; for i = 0 < n; i++ { o.push(s[i]); } return o; }
 String why(String file) { Wav w; return wav_decode(file, @w); }
 
 fnv main() {
@@ -111,7 +111,7 @@ fnv main() {
     double[] sm = enc_in();
     e.n = 10;
     e.s = arr(11);
-    for i in 0..10 { e.s.push(sm[i]); }
+    for i = 0 < 10; i++ { e.s.push(sm[i]); }
     String eb = wav_encode(@e);
     check_int("encode mono: the length is 44 + 20", eb.len, 64);
     check_true("encode mono: the same bytes as Python wave", same(eb, enc_mono_want()));
@@ -120,7 +120,7 @@ fnv main() {
     e2.ch = 2;
     e2.n = 4;
     e2.s = arr(9);
-    for i in 0..8 { e2.s.push(sm[i]); }
+    for i = 0 < 8; i++ { e2.s.push(sm[i]); }
     check_true("encode stereo: the same bytes as Python wave", same(wav_encode(@e2), enc_stereo_want()));
     Wav e0;
     e0.rate = 8000; e0.ch = 1; e0.n = 0; e0.s = arr(1);
@@ -135,7 +135,7 @@ fnv main() {
     check_true("round trip decodes", err == "");
     check_int("round trip: frames", back.n, 10);
     check_int("round trip: rate", back.rate, 22050);
-    for i in 0..10 {
+    for i = 0 < 10; i++ {
         double want = sm[i];
         if want > 1.0 { want = 1.0; }
         if want < 0.0 - 1.0 { want = 0.0 - 1.0; }

@@ -18,12 +18,12 @@ i64 grey(i64 v) { return 0xff000000 | (v << 16) | (v << 8) | v; }
 // how many pixels are not black, and the sum of (red / 255) over the picture (the lit area, for a white shape on black)
 i64 lit(SoftCanvas^ c) {
     i64 n = 0;
-    for y in 0..c^.h { for x in 0..c^.w { if (c^.get(x, y) & 255) != 0 { n += 1; } } }
+    for y = 0 < c^.h; y++ { for x = 0 < c^.w; x++ { if (c^.get(x, y) & 255) != 0 { n += 1; } } }
     return n;
 }
 double area(SoftCanvas^ c) {
     double a = 0.0;
-    for y in 0..c^.h { for x in 0..c^.w { a += (double)(c^.get(x, y) & 255) / 255.0; } }
+    for y = 0 < c^.h; y++ { for x = 0 < c^.w; x++ { a += (double)(c^.get(x, y) & 255) / 255.0; } }
     return a;
 }
 

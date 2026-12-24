@@ -17,7 +17,7 @@ fnv main() {
     names.push("fast1"); names.push("fast2"); names.push("steady"); names.push("silent"); names.push("dead");
     String[] specs = arr(5);
     String[] tos = arr(5);
-    for i in 0..names.len { specs.push(base + "/" + names[i]); tos.push(a[3] + "/" + names[i]); }
+    for i = 0 < names.len; i++ { specs.push(base + "/" + names[i]); tos.push(a[3] + "/" + names[i]); }
     t_start = Time::now_ms();
     i64 failed = Cgate::get_many_cb(specs, tos, 3, true, on_done);
     jout << "failed " << failed << " " << (Time::now_ms() - t_start) << "\n";

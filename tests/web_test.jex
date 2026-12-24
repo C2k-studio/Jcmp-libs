@@ -6,7 +6,7 @@ int n_bad = 0;
 int n_run = 0;
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 String why(String url) {
     Result<HttpResponse, Error> r = Web::get(url, "");
     switch r {

@@ -178,7 +178,7 @@ struct GlCanvas impl Canvas2d {
     // a fan of 32 triangles
     void circle(self, double cx, double cy, double r, i64 argb) {
         double step = 6.283185307179586 / 32.0;
-        for i in 0..32 {
+        for i = 0 < 32; i++ {
             double a0 = step * (double)i;
             double a1 = step * (double)(i + 1);
             self.vertex(cx, cy, argb);
@@ -219,7 +219,7 @@ struct GlCanvas impl Canvas2d {
         double hy[6] = {0.0 - 0.5, 0.0 - 0.5, 0.5, 0.0 - 0.5, 0.5, 0.5};
         double us[6] = {0.0, 1.0, 1.0, 0.0, 1.0, 0.0};
         double vs[6] = {0.0, 0.0, 1.0, 0.0, 1.0, 1.0};
-        for i in 0..6 {
+        for i = 0 < 6; i++ {
             double px = hx[i] * w;
             double py = hy[i] * h;
             q.set(i * 4, (float)(cx + px * ca - py * sa));

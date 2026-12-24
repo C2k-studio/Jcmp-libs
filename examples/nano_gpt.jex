@@ -19,7 +19,7 @@ i64 gain3;
 i64 forward(i64[] ids) {
     i64 t = ids.len;
     i64[] pids = arr(t);
-    for i in 0..t { pids.push(i); }
+    for i = 0 < t; i++ { pids.push(i); }
     i64 x = g.add(g.embed(emb, ids), g.embed(pos, pids));
     i64 n1 = g.rms_norm(x, gain1);
     i64 att = g.attention(g.apply(wq, n1), g.apply(wk, n1), g.apply(wv, n1), 2);
@@ -32,13 +32,13 @@ i64 forward(i64[] ids) {
 void main() {
     String text = "the cat sat on the mat. the dog sat on the log. ";
     String all = "";
-    for r in 0..12 { all = all + text; }
+    for r = 0 < 12; r++ { all = all + text; }
     // the vocabulary: the characters of the text
     String chars = "";
-    for i in 0..text.len { if !chars.contains(text.slice(i, i + 1)) { chars = chars + text.slice(i, i + 1); } }
+    for i = 0 < text.len; i++ { if !chars.contains(text.slice(i, i + 1)) { chars = chars + text.slice(i, i + 1); } }
     i64 v = chars.len;
     i64[] tok = arr(all.len + 1);
-    for i in 0..all.len { tok.push(chars.find(all.slice(i, i + 1))); }
+    for i = 0 < all.len; i++ { tok.push(chars.find(all.slice(i, i + 1))); }
 
     i64 d = 32;
     i64 ctx = 16;
@@ -46,7 +46,7 @@ void main() {
     emb = g.param(Tensor32::random(v, d, 1, 0.3));
     pos = g.param(Tensor32::random(ctx, d, 2, 0.3));
     Tensor32 ones = Tensor32::zeros(1, d);
-    for k in 0..d { ones.d[k] = 1.0; }
+    for k = 0 < d; k++ { ones.d[k] = 1.0; }
     gain1 = g.param(ones.copy());
     gain2 = g.param(ones.copy());
     gain3 = g.param(ones.copy());
@@ -62,11 +62,11 @@ void main() {
     double first = 0.0;
     double last = 0.0;
     i64 steps = 500;
-    for step in 0..steps {
+    for step = 0 < steps; step++ {
         i64 start = (step * 7) % (tok.len - ctx - 1);
         i64[] inp = arr(ctx);
         i64[] want = arr(ctx);
-        for i in 0..ctx { inp.push(tok[start + i]); want.push(tok[start + i + 1]); }
+        for i = 0 < ctx; i++ { inp.push(tok[start + i]); want.push(tok[start + i + 1]); }
         i64 loss = g.softmax_ce(forward(inp), want);
         if step == 0 { first = (double)g.value(loss).d[0]; }
         last = (double)g.value(loss).d[0];
@@ -79,16 +79,16 @@ void main() {
 
     // greedy writing: start with "the c" and add the most likely next character, 30 times
     String made = "the c";
-    for k in 0..30 {
+    for k = 0 < 30; k++ {
         i64[] inp = arr(ctx);
         i64 from = made.len - ctx;
         if from < 0 { from = 0; }
-        for i in from..made.len { inp.push(chars.find(made.slice(i, i + 1))); }
+        for i = from < made.len; i++ { inp.push(chars.find(made.slice(i, i + 1))); }
         Tensor32 sc = g.value(forward(inp));
         g.clear();
         i64 row = inp.len - 1;
         i64 best = 0;
-        for c in 1..v { if sc.d[row * v + c] > sc.d[row * v + best] { best = c; } }
+        for c = 1 < v; c++ { if sc.d[row * v + c] > sc.d[row * v + best] { best = c; } }
         made = made + chars.slice(best, best + 1);
     }
     cout << "written: " << made << "\n";

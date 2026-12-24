@@ -123,22 +123,22 @@ fnv main() {
     String[] piece = arr(8);
     piece.push("a"); piece.push("="); piece.push("\\"); piece.push("\n"); piece.push("n"); piece.push("e"); piece.push(" "); piece.push("é");
     bool round_ok = true;
-    for k in 0..500 {
+    for k = 0 < 500; k++ {
         SaveData w = SaveData::make();
         i64 seed = (k + 1) * 2654435761 % 4294967296;
         i64 nk = 1 + k % 4;
-        for q in 0..nk {
+        for q = 0 < nk; q++ {
             String name = "k" + stg(q);
             i64 np = (seed >> (q * 2)) % 5;
-            for z in 0..np { name += piece[(seed >> (q * 11 + z * 3 + 1)) % 8]; }
+            for z = 0 < np; z++ { name += piece[(seed >> (q * 11 + z * 3 + 1)) % 8]; }
             String val = "";
             i64 nv = (seed >> (q * 3 + 7)) % 6;
-            for z in 0..nv { val += piece[(seed >> (q * 5 + z * 3 + 2)) % 8]; }
+            for z = 0 < nv; z++ { val += piece[(seed >> (q * 5 + z * 3 + 2)) % 8]; }
             w.set(name, val);
         }
         SaveData back = SaveData::parse(w.text());
         if back.keys.len != w.keys.len { round_ok = false; }
-        else { for q in 0..w.keys.len { if back.keys[q] != w.keys[q] || back.vals[q] != w.vals[q] { round_ok = false; } } }
+        else { for q = 0 < w.keys.len; q++ { if back.keys[q] != w.keys[q] || back.vals[q] != w.vals[q] { round_ok = false; } } }
     }
     check_true("property: text() then parse() gives the same keys and values (500 saves)", round_ok);
 

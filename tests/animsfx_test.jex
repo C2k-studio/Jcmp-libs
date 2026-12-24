@@ -11,7 +11,7 @@ fnv check(String name, bool got, bool want) {
 i64 main() {
     String[] names = Sfx::names().split(" ");
     check("eleven sounds", names.len == 11, true);
-    for i in 0..names.len {
+    for i = 0 < names.len; i++ {
         String n = names[i] + "";
         String w = Sfx::wav(n);
         String h0 = w.slice(0, 4) + "";
@@ -26,7 +26,7 @@ i64 main() {
         check(n + ": the length fits what it is for", samples > lo && samples < 22050 * 16 / 10, true);
         i64 peak = 0;
         i64 quiet_end = 1;
-        for k in 44..w.len - 1 {
+        for k = 44 < w.len - 1; k++ {
             if (k - 44) % 2 == 0 {
                 i64 v = (w[k] & 255) | ((w[k + 1] & 255) << 8);
                 if v >= 32768 { v = v - 65536; }

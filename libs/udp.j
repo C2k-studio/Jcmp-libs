@@ -44,7 +44,7 @@ struct UdpSocket {
         self.peer[0] = ((sa[4] & 255) << 24) | ((sa[5] & 255) << 16) | ((sa[6] & 255) << 8) | (sa[7] & 255);
         self.peer[1] = ((sa[2] & 255) << 8) | (sa[3] & 255);
         String s = "";
-        for i in 0..n { s.push(buf[i]); }
+        for i = 0 < n; i++ { s.push(buf[i]); }
         return Result<String, Error>::Ok(s);
     }
 

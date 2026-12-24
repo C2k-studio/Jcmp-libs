@@ -67,7 +67,7 @@ fnv main() {
     check_true("theme 3: dark text", ((u.th.text >> 16) & 255) < 64);
     u.theme(4);
     check_true("theme 4 differs from the light one", u.th.bg != 0xfff4f6fc);
-    for n in 0..5 {
+    for n = 0 < 5; n++ {
         u.theme(n);
         check_int("theme " + stg(n) + ": the background is opaque", (u.th.bg >> 24) & 255, 255);
         check_int("theme " + stg(n) + ": the accent is opaque", (u.th.accent >> 24) & 255, 255);

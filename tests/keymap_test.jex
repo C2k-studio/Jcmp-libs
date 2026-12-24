@@ -92,23 +92,23 @@ fnv main() {
 
     // property: every printable key (33 .. 126) and the named ones keep their name through code(name_of(key)); the comma is the one that does not (see below)
     bool names_ok = true;
-    for key in 33..127 { if KeyMap::code(KeyMap::name_of(key)) != key { names_ok = false; } }
+    for key = 33 < 127; key++ { if KeyMap::code(KeyMap::name_of(key)) != key { names_ok = false; } }
     check_true("property: code(name_of(key)) = key for 33 .. 126 (94 keys, the comma too)", names_ok);
     bool named_ok = true;
     i64[] named = arr(10);
     named.push(257); named.push(258); named.push(259); named.push(260); named.push(10); named.push(27); named.push(32); named.push(9); named.push(127);
-    for q in 0..named.len { if KeyMap::code(KeyMap::name_of(named[q])) != named[q] { named_ok = false; } }
+    for q = 0 < named.len; q++ { if KeyMap::code(KeyMap::name_of(named[q])) != named[q] { named_ok = false; } }
     check_true("property: code(name_of(key)) = key for the nine named keys", named_ok);
 
     // round trip of every key that has a name (up down right left enter esc space tab backspace comma): bind + text() + load() into a new KeyMap
     i64[] nk = arr(12);
     nk.push(257); nk.push(258); nk.push(259); nk.push(260); nk.push(10); nk.push(27); nk.push(32); nk.push(9); nk.push(127); nk.push(44);
     KeyMap rt = KeyMap::make();
-    for q in 0..nk.len { rt.bind("act" + stg(q), nk[q]); }
+    for q = 0 < nk.len; q++ { rt.bind("act" + stg(q), nk[q]); }
     KeyMap rt2 = KeyMap::make();
     check_int("named keys: load of the saved text has no bad word", rt2.load(rt.text()), 0);
     bool named_rt = true;
-    for q in 0..nk.len { if rt2.action(nk[q]) != "act" + stg(q) { named_rt = false; } }
+    for q = 0 < nk.len; q++ { if rt2.action(nk[q]) != "act" + stg(q) { named_rt = false; } }
     check_true("named keys: every one of the 10 named keys comes back with its action", named_rt);
 
     // property: bind many keys to three actions by a counter, save with text(), load into a new map: every key gives the same action (the comma is left out: KNOWN BUG case below)
@@ -116,7 +116,7 @@ fnv main() {
     String[] act = arr(4);
     act.push("a1"); act.push("b2"); act.push("c3");
     i64 bound = 0;
-    for key in 33..127 {
+    for key = 33 < 127; key++ {
         big.bind(act[key % 3], key);
         bound += 1;
     }
@@ -125,7 +125,7 @@ fnv main() {
     KeyMap back = KeyMap::make();
     check_int("property: the saved text loads with no bad word", back.load(big.text()), 0);
     bool same = true;
-    for key in 0..300 { if back.action(key) != big.action(key) { same = false; } }
+    for key = 0 < 300; key++ { if back.action(key) != big.action(key) { same = false; } }
     check_true("property: text() then load() gives the same action for keys 0 .. 299 (94 printable keys and two named)", same);
     check_int("property: 94 printable keys were bound", bound, 94);
 

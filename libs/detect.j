@@ -34,8 +34,8 @@ struct Detect {
         if a.len < w * h || (mode == 0 && b.len < w * h) { return f; }
         i64 sx = 0;
         i64 sy = 0;
-        for y in 0..h {
-            for x in 0..w {
+        for y = 0 < h; y++ {
+            for x = 0 < w; x++ {
                 i64 other = colour;
                 if mode == 0 { other = b[y * w + x]; }
                 i64 p = a[y * w + x];
@@ -68,10 +68,10 @@ struct Detect {
     static i64 grey(i64 p) { return (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255)) / 3; }
     static i64[] edges(i64[] pix, i64 w, i64 h) {
         i64[] out = arr(w * h + 1);
-        for i in 0..w * h { out.push(0); }
+        for i = 0 < w * h; i++ { out.push(0); }
         if pix.len < w * h { return out; }
-        for y in 1..h - 1 {
-            for x in 1..w - 1 {
+        for y = 1 < h - 1; y++ {
+            for x = 1 < w - 1; x++ {
                 i64 at = y * w + x;
                 i64 nw = Detect::grey(pix[at - w - 1]);
                 i64 n = Detect::grey(pix[at - w]);

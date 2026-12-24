@@ -1,6 +1,8 @@
 # Jcmp-libs changelog (what changed in the libraries, newest first)
 
 ## Unreleased
+* **Changed: every loop is written in the counting form of the owner** (`for i = a < b; i++`, spec 111 of the language): 2,194 loops in `libs/` (121 files), `tests/` and `examples/`, made by `tools/loop_migrate.py` of the compiler repository and checked by `tools/check.sh`; the versions of the libraries stay (no function changed), the checksums in `index.txt` are new. Two loops of the backward pass of attention in `xtorch` stay in the range form (a note is in the code): with the other counter the float sums of that pass round differently and the trained model of `t559_gpt` says other words.
+
 * **docs/learn** chapter 6.16 (settings: `config` and `ini`: the later place wins, where a value came from), English and Thai; the todo row for config files is now toml and yaml (toml is in the standard library, yaml is not written); TOC: 76 chapters, 68 with a page, 8 todo; `tests/learn_test.py` `PASS 513/513`.
 * **docs/learn** chapter 6.15 (pictures: PNG and JPEG, with `examples/learn/tiny.png` and `tiny.jpg` made by Pillow: the PNG pixels come back exactly, the JPEG colour within a margin), English and Thai; (JSON and DEFLATE is 6.14); TOC: 75 chapters, 67 with a page, 8 todo; `tests/learn_test.py` `PASS 504/504`.
 * **docs/learn** chapters 6.10 (jexui: tabs and tables, drawn on a SoftCanvas) and 6.15 (JSON and DEFLATE: `Json`, `Zipcore`; the CRC-32 check value 3421780262 of `123456789` agrees with Python's zlib), English and Thai; two new todo rows (images, config files); TOC: 75 chapters, 66 with a page; `tests/learn_test.py` `PASS 495/495`.

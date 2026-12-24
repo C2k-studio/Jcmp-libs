@@ -42,7 +42,7 @@ struct GpuBuffer {
         if mapped != 0 {
             char^ src_p = (char^)mapped;
             char^ dst_p = (char^)out.ptr;
-            for i in 0..self.n * 4 { dst_p[i] = src_p[i]; }
+            for i = 0 < self.n * 4; i++ { dst_p[i] = src_p[i]; }
             Native::call1(self.gl.fn("glUnmapBuffer"), 37074);
         }
         return out;

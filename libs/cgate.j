@@ -48,7 +48,7 @@ struct Cgate {
         String[] w = u.slice(p.len, u.len).split("/");
         if w.len < 5 || w[2] != "blob" { return u; }
         String r = "https://raw.githubusercontent.com/" + w[0] + "/" + w[1] + "/" + w[3];
-        for i in 4..w.len { r = r + "/" + w[i]; }
+        for i = 4 < w.len; i++ { r = r + "/" + w[i]; }
         return r;
     }
     static String name_of(String url) {
@@ -61,7 +61,7 @@ struct Cgate {
         i64 start = 0;
         if s >= 0 { start = s + 3; }
         i64 last = 0 - 1;
-        for i in start..u.len { if u[i] == '/' { last = i; } }
+        for i = start < u.len; i++ { if u[i] == '/' { last = i; } }
         if last < 0 || last + 1 >= u.len { return "index.html"; }
         return u.slice(last + 1, u.len);
     }
@@ -122,8 +122,8 @@ struct Cgate {
         String[] out = arr(list.len + 1);
         String first = "";
         if g_cgate_has_ok == 1 { first = g_cgate_last_ok; }
-        for i in 0..list.len { String m = list[i].trim(); if m.len > 0 && m == first { out.push(m + ""); } }
-        for i in 0..list.len { String m = list[i].trim(); if m.len > 0 && m != first { out.push(m + ""); } }
+        for i = 0 < list.len; i++ { String m = list[i].trim(); if m.len > 0 && m == first { out.push(m + ""); } }
+        for i = 0 < list.len; i++ { String m = list[i].trim(); if m.len > 0 && m != first { out.push(m + ""); } }
         return out;
     }
     // quiet = false on a screen: the bar of get_many is drawn for this one file (a child does the download, this process draws)
@@ -136,7 +136,7 @@ struct Cgate {
             return Cgate::get_many(one, dest, 1, false) == 0;
         }
         String[] list = Cgate::order(Cgate::raw(spec));
-        for i in 0..list.len {
+        for i = 0 < list.len; i++ {
             if Cgate::one(list[i], to, quiet) { g_cgate_last_ok = list[i] + ""; g_cgate_has_ok = 1; return true; }
         }
         return false;
@@ -144,7 +144,7 @@ struct Cgate {
     static Result<String, Error> text(String spec) {
         String[] list = Cgate::order(Cgate::raw(spec));
         String why = "no address";
-        for i in 0..list.len {
+        for i = 0 < list.len; i++ {
             if list[i].starts_with("http://") || list[i].starts_with("https://") {
                 switch Net::http.try_get(list[i]) {
                     Result::Ok(body): { g_cgate_last_ok = list[i] + ""; g_cgate_has_ok = 1; return Result<String, Error>::Ok(body); }
@@ -158,7 +158,7 @@ struct Cgate {
         char st[128];
         if Sys::stat(path.c(), @st) != 0 { return 0; }
         i64 t = 0;
-        for i in 0..8 { t = t | ((st[88 + i] & 255) << (8 * i)); }
+        for i = 0 < 8; i++ { t = t | ((st[88 + i] & 255) << (8 * i)); }
         return t;
     }
     static bool fresh(String spec, String to, i64 max_age) {
@@ -194,7 +194,7 @@ struct Cgate {
     static i64 vlen(String t) {
         i64 n = 0;
         bool code = false;
-        for i in 0..t.len {
+        for i = 0 < t.len; i++ {
             i64 b = t[i] & 255;
             if code { if b == 109 { code = false; } continue; }
             if b == 27 { code = true; continue; }
@@ -206,7 +206,7 @@ struct Cgate {
     static String cut_visible(String t, i64 n) {
         i64 seen = 0;
         bool code = false;
-        for i in 0..t.len {
+        for i = 0 < t.len; i++ {
             i64 b = t[i] & 255;
             if code { if b == 109 { code = false; } continue; }
             if b == 27 { code = true; continue; }
@@ -237,7 +237,7 @@ struct Cgate {
         // the trail is made of # (owner, 2026-12-19: "# that follows is better than grey"): five of them behind the marker, each cell its own colour from bright cyan to purple, never grey
         String[] shade = "1;96 36 94 34 35".split(" ");
         String b = "[";
-        for i in 0..width {
+        for i = 0 < width; i++ {
             i64 d = 0;                                        // the distance behind the marker (1 = the next to it); 0: not in the trail
             if right && i < p && p - i <= 5 { d = p - i; }
             if !right && i > p + 1 && i - (p + 1) <= 5 { d = i - (p + 1); }
@@ -253,7 +253,7 @@ struct Cgate {
     // a finished download: the whole bar, green
     static String full(i64 width, bool colour) {
         String b = "[";
-        for i in 0..width { b.append("#"); }
+        for i = 0 < width; i++ { b.append("#"); }
         b.append("]");
         if colour { return "\x1b[92m" + b + "\x1b[0m"; }
         return b;
@@ -292,14 +292,14 @@ struct Cgate {
         if total > 0 {
             i64 fill = done * width / total;
             if fill > width { fill = width; }
-            for i in 0..width {
+            for i = 0 < width; i++ {
                 if i < fill - 1 || (i == fill - 1 && done >= total) { b.append("="); }
                 else if i == fill - 1 { b.append(">"); }
                 else { b.append(" "); }
             }
         } else {
             i64 at = tick % width;
-            for i in 0..width { if i == at { b.append("<"); } else if i == at + 1 { b.append(">"); } else { b.append(" "); } }
+            for i = 0 < width; i++ { if i == at { b.append("<"); } else if i == at + 1 { b.append(">"); } else { b.append(" "); } }
         }
         return b + "]";
     }
@@ -308,7 +308,7 @@ struct Cgate {
     // the first `n` letters (a letter is never cut in the middle)
     static String cut_letters(String t, i64 n) {
         i64 seen = 0;
-        for i in 0..t.len {
+        for i = 0 < t.len; i++ {
             i64 b = t[i] & 255;
             if (b & 192) != 128 {
                 if seen == n { return t.slice(0, i) + ""; }
@@ -396,18 +396,18 @@ struct Cgate {
         char st[128];
         if Sys::stat(path.c(), @st) != 0 { return 0; }
         i64 t = 0;
-        for i in 0..8 { t = t | ((st[48 + i] & 255) << (8 * i)); }
+        for i = 0 < 8; i++ { t = t | ((st[48 + i] & 255) << (8 * i)); }
         return t;
     }
     // the size and the code of an address by a HEAD request: "CODE SIZE" (size -1 when the server does not say)
     static String lower(String s) {
         String r = "";
-        for i in 0..s.len { char c = s[i]; if c >= 'A' && c <= 'Z' { c = c + 32; } r.push(c); }
+        for i = 0 < s.len; i++ { char c = s[i]; if c >= 'A' && c <= 'Z' { c = c + 32; } r.push(c); }
         return r;
     }
     static String base_name(String path) {
         i64 last = 0 - 1;
-        for i in 0..path.len { if path[i] == '/' { last = i; } }
+        for i = 0 < path.len; i++ { if path[i] == '/' { last = i; } }
         return path.slice(last + 1, path.len);
     }
     static String head(String url) {
@@ -450,8 +450,8 @@ struct Cgate {
         i64[] t0 = arr(n);
         i64[] grew = arr(n);        // the time of the last new byte of each file
         i64 stall_ms = Cgate::stall_seconds() * 1000;
-        for i in 0..n { grew.push(0); }
-        for i in 0..n { pid.push(0); state.push(0); total.push(0 - 1); got.push(0); speed.push(0); t0.push(0); }
+        for i = 0 < n; i++ { grew.push(0); }
+        for i = 0 < n; i++ { pid.push(0); state.push(0); total.push(0 - 1); got.push(0); speed.push(0); t0.push(0); }
         i64 cols = Cgate::columns();
         i64 next = 0;
         i64 running = 0;
@@ -492,7 +492,7 @@ struct Cgate {
             i64 now = Time::now_ms();
             i64 dt = now - last;
             if dt < 1 { dt = 1; }
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 if state[i] != 1 { continue; }
                 i64 st = 0;
                 i64 r = Sys::try_wait(pid[i], @st);
@@ -529,7 +529,7 @@ struct Cgate {
                 drawn = 0;
                 if g_cgate_scene == 1 && cols >= 40 {
                     String blips = "";
-                    for i in 0..n {
+                    for i = 0 < n; i++ {
                         String bn = Cgate::base_name(tos[i]);
                         if bn.ends_with(".sums") { continue; }
                         String cw = "n";
@@ -539,7 +539,7 @@ struct Cgate {
                     }
                     String pic = Anim::radar_color(Time::now_ms() - start + g_cgate_off, 1600, 23, 11, blips);
                     String[] pl = pic.split("\n");
-                    for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
+                    for r = 0 < pl.len; r++ { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
                 } else if g_cgate_scene >= 2 && cols >= 30 {                          // satellite, wave or stream: over the bars, with the percent and the speed of all the files
                     i64 tnow = Time::now_ms() - start;
                     i64 rate = 0;
@@ -553,7 +553,7 @@ struct Cgate {
                     else if g_cgate_scene == 4 { if sw > 60 { sw = 60; } pic = Anim::stream(tnow, sw, scene_pct, rate); }
                     else { if sw > 40 { sw = 40; } pic = Anim::scene(g_cgate_look, tnow, sw, 7, scene_pct, rate); }          // a scene by its name (rocket, orbit, fireworks, ecg ...)
                     String[] pl = pic.split("\n");
-                    for r in 0..pl.len { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
+                    for r = 0 < pl.len; r++ { jerr << "\x1b[2K" << pl[r] << "\n"; drawn += 1; }
                 }
                 i64 namew = 14;
                 if cols < 70 { namew = 10; }
@@ -565,9 +565,9 @@ struct Cgate {
                 bool known = true;
                 i64 sum_speed = 0;
                 i64 running_now = 0;
-                for i in 0..n { if state[i] == 1 { running_now += 1; } }
+                for i = 0 < n; i++ { if state[i] == 1 { running_now += 1; } }
                 bool blocks = running_now <= 2 && cols >= 34 && g_cgate_style != 1;           // one or two downloads: the block of four lines for each; more: a line each
-                for i in 0..n {
+                for i = 0 < n; i++ {
                     String shown = Cgate::base_name(tos[i]);
                     if g_cgate_has_label == 1 && n == 1 { shown = g_cgate_label + ""; }
                     if blocks && state[i] == 1 {
@@ -578,7 +578,7 @@ struct Cgate {
                         if total[i] > 0 { sum_total += total[i]; } else { known = false; }
                         sum_speed += speed[i];
                         String[] bl = Cgate::block(shown, got[i], total[i], speed[i], tick, bw).split("\n");
-                        for q in 0..bl.len {
+                        for q = 0 < bl.len; q++ {
                             String one = bl[q] + "";
                             if one.len > cols - 1 && q != 1 { one = Cgate::cut_letters(one, cols - 1); }
                             jerr << "\x1b[2K" << one << "\n"; drawn += 1;
@@ -638,7 +638,7 @@ struct Cgate {
         String base = tmp + "/.cgate_check_" + stg(Time::now_ms());
         i64[] pid = arr(n);
         i64[] done = arr(n);
-        for i in 0..n { pid.push(0); done.push(0); }
+        for i = 0 < n; i++ { pid.push(0); done.push(0); }
         i64 next = 0;
         i64 running = 0;
         i64 finished = 0;
@@ -657,13 +657,13 @@ struct Cgate {
                 next += 1;
             }
             Sys::sleep_ms(20);
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 if pid[i] == 0 || done[i] == 1 { continue; }
                 i64 st = 0;
                 if Sys::try_wait(pid[i], @st) == pid[i] { done[i] = 1; running -= 1; finished += 1; }
             }
         }
-        for i in 0..n {
+        for i = 0 < n; i++ {
             String r = "0 -1";
             String f = base + "_" + stg(i);
             if Fs::exists(f) { switch Fs::read_text(f) { Result::Ok(t): { r = t.trim() + ""; } Result::Err(e): { } } Fs::remove(f); }

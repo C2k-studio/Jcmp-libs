@@ -13,7 +13,7 @@ i64 iabs2(i64 a) { if a < 0 { return 0 - a; } return a; }
 bool good_way(i64[] way, i64[] blocked, i64 w, i64 sx, i64 sy, i64 gx, i64 gy) {
     if way.len == 0 { return false; }
     if way[0] != sy * w + sx || way[way.len - 1] != gy * w + gx { return false; }
-    for i in 0..way.len {
+    for i = 0 < way.len; i++ {
         if blocked[way[i]] != 0 { return false; }
         if i > 0 {
             i64 dx = iabs2(way[i] % w - way[i - 1] % w);
@@ -28,7 +28,7 @@ bool good_way(i64[] way, i64[] blocked, i64 w, i64 sx, i64 sy, i64 gx, i64 gy) {
 i64 bfs(i64[] blocked, i64 w, i64 h, i64 sx, i64 sy, i64 gx, i64 gy) {
     i64 n = w * h;
     i64[] dist = arr(n);
-    for i in 0..n { dist.push(0 - 1); }
+    for i = 0 < n; i++ { dist.push(0 - 1); }
     i64[] queue = arr(n);
     queue.push(sy * w + sx);
     dist[sy * w + sx] = 0;
@@ -38,7 +38,7 @@ i64 bfs(i64[] blocked, i64 w, i64 h, i64 sx, i64 sy, i64 gx, i64 gy) {
         head += 1;
         i64 cx = cur % w;
         i64 cy = cur / w;
-        for d in 0..4 {
+        for d = 0 < 4; d++ {
             i64 nx = cx;
             i64 ny = cy;
             if d == 0 { nx += 1; } else if d == 1 { nx -= 1; } else if d == 2 { ny += 1; } else { ny -= 1; }
@@ -52,7 +52,7 @@ i64 bfs(i64[] blocked, i64 w, i64 h, i64 sx, i64 sy, i64 gx, i64 gy) {
     return dist[gy * w + gx];
 }
 
-i64[] grid(i64 w, i64 h) { i64[] g = arr(w * h); for i in 0..w * h { g.push(0); } return g; }
+i64[] grid(i64 w, i64 h) { i64[] g = arr(w * h); for i = 0 < w * h; i++ { g.push(0); } return g; }
 
 fnv main() {
     i64[] g = grid(5, 5);
@@ -65,7 +65,7 @@ fnv main() {
     check_int("goal outside: no way", Astar::path(g, 5, 5, 0, 0, 5, 4).len, 0);
     // a wall in column 2 from y = 0 to y = 3: the only door is at y = 4
     i64[] wall = grid(5, 5);
-    for y in 0..4 { wall[y * 5 + 2] = 1; }
+    for y = 0 < 4; y++ { wall[y * 5 + 2] = 1; }
     i64[] around = Astar::path(wall, 5, 5, 0, 0, 4, 0);
     check_int("around the wall: 13 tiles (12 steps: 4 down, 4 across, 4 up)", around.len, 13);
     check_true("around the wall: a good way", good_way(around, wall, 5, 0, 0, 4, 0));
@@ -85,9 +85,9 @@ fnv main() {
     i64 state = 12345;
     i64 same = 0;
     i64 withway = 0;
-    for t in 0..40 {
+    for t = 0 < 40; t++ {
         i64[] m = grid(8, 8);
-        for i in 0..64 {
+        for i = 0 < 64; i++ {
             state = (state * 1103515245 + 12345) & 2147483647;
             if (state >> 16) % 100 < 30 { m[i] = 1; }
         }

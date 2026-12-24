@@ -9,7 +9,7 @@ fnv main() {
     String z = zw_finish();
     jout << "the archive is " << z.len << " bytes\n";
     if zip_list(z) {
-        for i in 0..zn_name.len { jout << zn_name[i] << " (" << zn_usize[i] << " bytes)\n"; }
+        for i = 0 < zn_name.len; i++ { jout << zn_name[i] << " (" << zn_usize[i] << " bytes)\n"; }
         String d = zip_extract(z, 0, "");
         jout << "hello.txt: " << d << "\n";
     }

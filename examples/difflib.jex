@@ -6,7 +6,7 @@ fnv main() {
     String[] a = Difflib::lines("one\ntwo\nthree\nfive\n");
     String[] b = Difflib::lines("one\n2\nthree\nfour\nfive\nsix\n");
     Edits e = Difflib::edits(a, b);
-    for i in 0..e.kind.len {
+    for i = 0 < e.kind.len; i++ {
         String sign = " ";
         if e.kind[i] == 1 { sign = "-"; }
         if e.kind[i] == 2 { sign = "+"; }

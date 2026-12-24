@@ -61,7 +61,7 @@ struct BigInt {
         i64 carry = 0;
         i64 n = self.part.len;
         if o^.part.len > n { n = o^.part.len; }
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 s = carry;
             if i < self.part.len { s += self.part[i]; }
             if i < o^.part.len { s += o^.part[i]; }
@@ -75,7 +75,7 @@ struct BigInt {
         BigInt r = BigInt::zero();
         if self.compare(o) < 0 { return r; }
         i64 borrow = 0;
-        for i in 0..self.part.len {
+        for i = 0 < self.part.len; i++ {
             i64 s = self.part[i] - borrow;
             if i < o^.part.len { s -= o^.part[i]; }
             borrow = 0;
@@ -88,11 +88,11 @@ struct BigInt {
     BigInt mul(self, BigInt^ o) {
         BigInt r = BigInt::zero();
         if self.is_zero() || o^.is_zero() { return r; }
-        for i in 0..self.part.len + o^.part.len { r.part.push(0); }
-        for i in 0..self.part.len {
+        for i = 0 < self.part.len + o^.part.len; i++ { r.part.push(0); }
+        for i = 0 < self.part.len; i++ {
             i64 carry = 0;
             i64 a = self.part[i];
-            for j in 0..o^.part.len {
+            for j = 0 < o^.part.len; j++ {
                 i64 s = r.part[i + j] + a * o^.part[j] + carry;
                 r.part[i + j] = s % 1000000000;
                 carry = s / 1000000000;
@@ -112,7 +112,7 @@ struct BigInt {
         BigInt r = BigInt::zero();
         rest[0] = 0;
         if d < 1 || d > 1000000000 { return r; }
-        for i in 0..self.part.len { r.part.push(0); }
+        for i = 0 < self.part.len; i++ { r.part.push(0); }
         i64 i = self.part.len - 1;
         i64 rem = 0;
         while i >= 0 {

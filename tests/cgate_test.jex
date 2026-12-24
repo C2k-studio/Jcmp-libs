@@ -42,10 +42,10 @@ i64 main() {
     checks("fresh: the new text", Fs::read_text(dir + "/out.txt").or("?"), "changed\n");
     check("get: nothing works", Cgate::get("http://127.0.0.1:1/a|http://127.0.0.1:2/b", dir + "/x.txt", true), false);
     // several at once: three files, two at a time; one address that does not exist fails and the others still arrive
-    for i in 0..3 { Fs::write_text(dir + "/f" + stg(i) + ".txt", "file " + stg(i) + "\n"); }
+    for i = 0 < 3; i++ { Fs::write_text(dir + "/f" + stg(i) + ".txt", "file " + stg(i) + "\n"); }
     String[] specs = arr(4);
     String[] tos = arr(4);
-    for i in 0..3 { specs.push("http://127.0.0.1:18765/f" + stg(i) + ".txt"); tos.push(dir + "/g" + stg(i) + ".txt"); }
+    for i = 0 < 3; i++ { specs.push("http://127.0.0.1:18765/f" + stg(i) + ".txt"); tos.push(dir + "/g" + stg(i) + ".txt"); }
     check("get_many: three files, none failed", Cgate::get_many(specs, tos, 2, true) == 0, true);
     checks("get_many: the last file", Fs::read_text(dir + "/g2.txt").or("?"), "file 2\n");
     specs.push("http://127.0.0.1:18765/missing.txt");

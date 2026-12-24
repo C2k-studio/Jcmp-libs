@@ -58,7 +58,7 @@ struct Jextui {
         if !self.made { return; }
         self.made = false;
         self.scr.free();
-        for i in 0..self.kind.len { self.kind[i].free(); self.id[i].free(); self.txt[i].free(); }
+        for i = 0 < self.kind.len; i++ { self.kind[i].free(); self.id[i].free(); self.txt[i].free(); }
         self.kind.free(); self.id.free(); self.x.free(); self.y.free(); self.ww.free(); self.hh.free(); self.txt.free(); self.val.free(); self.top.free();
     }
     i64 add(self, String kind, String id, i64 x, i64 y, i64 w, i64 h, String text, i64 val) {
@@ -76,7 +76,7 @@ struct Jextui {
     void progress(self, String id, i64 x, i64 y, i64 w, i64 percent) { self.add("progress", id, x, y, w, 1, "", percent); }
 
     bool can_focus(self, i64 n) { String k = self.kind[n] + ""; return k == "button" || k == "check" || k == "input" || k == "list"; }
-    i64 find(self, String id) { for i in 0..self.id.len { if self.id[i] == id && self.id[i].len > 0 { return i; } } return 0 - 1; }
+    i64 find(self, String id) { for i = 0 < self.id.len; i++ { if self.id[i] == id && self.id[i].len > 0 { return i; } } return 0 - 1; }
     String text(self, String id) { i64 i = self.find(id); if i < 0 { return ""; } return self.txt[i] + ""; }
     bool checked(self, String id) { i64 i = self.find(id); if i < 0 { return false; } return self.val[i] == 1; }
     i64 selected(self, String id) { i64 i = self.find(id); if i < 0 { return 0 - 1; } return self.val[i]; }
@@ -89,7 +89,7 @@ struct Jextui {
         i64 n = self.kind.len;
         if n == 0 { return; }
         i64 at = self.focus;
-        for step in 0..n {
+        for step = 0 < n; step++ {
             at = (at + dir + n) % n;
             if self.can_focus(at) { self.focus = at; return; }
         }
@@ -190,7 +190,7 @@ struct Jextui {
         if k != 27 { return k; }
         String s = "";
         s.push((char)27);
-        for i in 0..5 {
+        for i = 0 < 5; i++ {
             i64 n = Term::key(30);
             if n < 0 { break; }
             s.push((char)n);
@@ -202,7 +202,7 @@ struct Jextui {
     // the screen as text: windows, then the widgets; the widget with the focus is reversed (ESC [ 7 m)
     String render(self) {
         self.scr.fill(0, 0, self.w, self.h, " ", "");
-        for i in 0..self.kind.len {
+        for i = 0 < self.kind.len; i++ {
             String k = self.kind[i] + "";
             String look = "";
             if i == self.focus { look = "7"; }
@@ -222,7 +222,7 @@ struct Jextui {
             }
             if k == "list" {
                 String[] items = self.txt[i].split("\n");
-                for r in 0..self.hh[i] {
+                for r = 0 < self.hh[i]; r++ {
                     i64 at = self.top[i] + r;
                     if at >= items.len { break; }
                     String mark = "  ";
@@ -236,7 +236,7 @@ struct Jextui {
                 if inner < 1 { inner = 1; }
                 i64 fillw = inner * self.val[i] / 100;
                 String bar = "[";
-                for q in 0..inner { if q < fillw { bar.append("#"); } else { bar.append("."); } }
+                for q = 0 < inner; q++ { if q < fillw { bar.append("#"); } else { bar.append("."); } }
                 bar.append("]");
                 self.scr.text(self.x[i], self.y[i], bar, "");
             }

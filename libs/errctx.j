@@ -43,7 +43,7 @@ struct Errctx {
     static i64 backoff_ms(i64 attempt, i64 base, i64 cap) {
         if attempt <= 0 { return 0; }
         i64 w = base;
-        for i in 1..attempt { w = w * 2; if w >= cap { return cap; } }
+        for i = 1 < attempt; i++ { w = w * 2; if w >= cap { return cap; } }
         if w > cap { return cap; }
         return w;
     }
@@ -54,7 +54,7 @@ struct Errors {
     ErrorKind first_kind;
     bool made;
     static Errors make() { Errors e; e.msgs = arr(4); e.first_kind = ErrorKind::Other; e.made = true; return e; }
-    void free(self) { if !self.made { return; } self.made = false; for i in 0..self.msgs.len { self.msgs[i].free(); } self.msgs.free(); }
+    void free(self) { if !self.made { return; } self.made = false; for i = 0 < self.msgs.len; i++ { self.msgs[i].free(); } self.msgs.free(); }
     void add(self, Error e) { if self.msgs.len == 0 { self.first_kind = e.kind; } self.msgs.push(e.message + ""); }
     i64 count(self) { return self.msgs.len; }
     bool any(self) { return self.msgs.len > 0; }
@@ -63,7 +63,7 @@ struct Errors {
         if self.msgs.len == 0 { return ""; }
         if self.msgs.len == 1 { return self.msgs[0] + ""; }
         String o = stg(self.msgs.len) + " errors: ";
-        for i in 0..self.msgs.len { if i > 0 { o.append("; "); } o.append(self.msgs[i]); }
+        for i = 0 < self.msgs.len; i++ { if i > 0 { o.append("; "); } o.append(self.msgs[i]); }
         return o;
     }
     // one Error for the whole batch (the kind of the first one), or an Ok(0) when there is none

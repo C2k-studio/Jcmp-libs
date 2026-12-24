@@ -6,6 +6,6 @@ fnv main() {
     Bpe t = Bpe::train("low lower lowest low low newer newest", 12);
     jout << "vocabulary " << t.vocab_size() << "\n";
     i64[] ids = t.encode("lowest");
-    for i in 0..ids.len { jout << ids[i] << " "; }
+    for i = 0 < ids.len; i++ { jout << ids[i] << " "; }
     jout << "\n" << t.decode(ids) << "\n";
 }

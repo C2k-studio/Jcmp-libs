@@ -20,7 +20,7 @@ struct Metrics {
         Metrics::same_length(truth.len, guess.len);
         if truth.len == 0 { Metrics::stop("Metrics: an empty list"); }
         i64 right = 0;
-        for i in 0..truth.len { if truth[i] == guess[i] { right += 1; } }
+        for i = 0 < truth.len; i++ { if truth[i] == guess[i] { right += 1; } }
         return (double)right / (double)truth.len;
     }
 
@@ -29,8 +29,8 @@ struct Metrics {
         Metrics::same_length(truth.len, guess.len);
         if classes < 1 { Metrics::stop("Metrics: classes must be 1 or more"); }
         i64[] cm = arr(classes * classes + 1);
-        for i in 0..classes * classes { cm.push(0); }
-        for i in 0..truth.len {
+        for i = 0 < classes * classes; i++ { cm.push(0); }
+        for i = 0 < truth.len; i++ {
             if truth[i] < 0 || truth[i] >= classes || guess[i] < 0 || guess[i] >= classes { Metrics::stop("Metrics: a class number outside 0 .. " + stg(classes - 1)); }
             cm[truth[i] * classes + guess[i]] += 1;
         }
@@ -40,7 +40,7 @@ struct Metrics {
     // of the ones guessed as class c, the share that is class c (0.0 when nothing was guessed as c)
     static double precision(i64[] cm, i64 classes, i64 c) {
         i64 col = 0;
-        for t in 0..classes { col += cm[t * classes + c]; }
+        for t = 0 < classes; t++ { col += cm[t * classes + c]; }
         if col == 0 { return 0.0; }
         return (double)cm[c * classes + c] / (double)col;
     }
@@ -48,7 +48,7 @@ struct Metrics {
     // of the ones that are class c, the share that was found (0.0 when there is none of class c)
     static double recall(i64[] cm, i64 classes, i64 c) {
         i64 row = 0;
-        for g in 0..classes { row += cm[c * classes + g]; }
+        for g = 0 < classes; g++ { row += cm[c * classes + g]; }
         if row == 0 { return 0.0; }
         return (double)cm[c * classes + c] / (double)row;
     }
@@ -63,7 +63,7 @@ struct Metrics {
     // the mean of the F1 of every class (the classes count equally)
     static double macro_f1(i64[] cm, i64 classes) {
         double s = 0.0;
-        for c in 0..classes { s += Metrics::f1(cm, classes, c); }
+        for c = 0 < classes; c++ { s += Metrics::f1(cm, classes, c); }
         return s / (double)classes;
     }
 
@@ -71,7 +71,7 @@ struct Metrics {
         Metrics::same_length(y.len, p.len);
         if y.len == 0 { Metrics::stop("Metrics: an empty list"); }
         double s = 0.0;
-        for i in 0..y.len { double d = y[i] - p[i]; s += d * d; }
+        for i = 0 < y.len; i++ { double d = y[i] - p[i]; s += d * d; }
         return s / (double)y.len;
     }
     static double rmse(double[] y, double[] p) { return Math::sqrt(Metrics::mse(y, p)); }
@@ -79,7 +79,7 @@ struct Metrics {
         Metrics::same_length(y.len, p.len);
         if y.len == 0 { Metrics::stop("Metrics: an empty list"); }
         double s = 0.0;
-        for i in 0..y.len { double d = y[i] - p[i]; if d < 0.0 { d = 0.0 - d; } s += d; }
+        for i = 0 < y.len; i++ { double d = y[i] - p[i]; if d < 0.0 { d = 0.0 - d; } s += d; }
         return s / (double)y.len;
     }
 
@@ -88,11 +88,11 @@ struct Metrics {
         Metrics::same_length(y.len, p.len);
         if y.len == 0 { Metrics::stop("Metrics: an empty list"); }
         double mean = 0.0;
-        for i in 0..y.len { mean += y[i]; }
+        for i = 0 < y.len; i++ { mean += y[i]; }
         mean = mean / (double)y.len;
         double res = 0.0;
         double tot = 0.0;
-        for i in 0..y.len { double d = y[i] - p[i]; res += d * d; double e = y[i] - mean; tot += e * e; }
+        for i = 0 < y.len; i++ { double d = y[i] - p[i]; res += d * d; double e = y[i] - mean; tot += e * e; }
         if tot == 0.0 {
             if res == 0.0 { return 1.0; }
             return 0.0;
@@ -105,7 +105,7 @@ struct Metrics {
         if truth.len == 0 { Metrics::stop("Metrics: an empty list"); }
         if probs.len != truth.len * classes { Metrics::stop("Metrics: probs must have rows * classes numbers"); }
         double s = 0.0;
-        for i in 0..truth.len {
+        for i = 0 < truth.len; i++ {
             if truth[i] < 0 || truth[i] >= classes { Metrics::stop("Metrics: a class number outside 0 .. " + stg(classes - 1)); }
             double p = probs[i * classes + truth[i]];
             if p < 0.000000000000001 { p = 0.000000000000001; }
@@ -119,9 +119,9 @@ struct Metrics {
     static i64[] argmax_rows(double[] scores, i64 rows, i64 cols) {
         if scores.len != rows * cols { Metrics::stop("Metrics: scores must have rows * cols numbers"); }
         i64[] out = arr(rows + 1);
-        for r in 0..rows {
+        for r = 0 < rows; r++ {
             i64 best = 0;
-            for c in 1..cols { if scores[r * cols + c] > scores[r * cols + best] { best = c; } }
+            for c = 1 < cols; c++ { if scores[r * cols + c] > scores[r * cols + best] { best = c; } }
             out.push(best);
         }
         return out;

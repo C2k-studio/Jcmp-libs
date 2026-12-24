@@ -32,11 +32,11 @@ struct Config {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.keys.len { self.keys[i].free(); self.vals[i].free(); self.srcs[i].free(); }
-        for i in 0..self.rest.len { self.rest[i].free(); }
+        for i = 0 < self.keys.len; i++ { self.keys[i].free(); self.vals[i].free(); self.srcs[i].free(); }
+        for i = 0 < self.rest.len; i++ { self.rest[i].free(); }
         self.keys.free(); self.vals.free(); self.srcs.free(); self.rest.free(); self.prefix.free();
     }
-    i64 find(self, String key) { for i in 0..self.keys.len { if self.keys[i] == key { return i; } } return 0 - 1; }
+    i64 find(self, String key) { for i = 0 < self.keys.len; i++ { if self.keys[i] == key { return i; } } return 0 - 1; }
     void put(self, String key, String value, String source) {
         i64 i = self.find(key);
         if i >= 0 { self.vals[i] = value + ""; self.srcs[i] = source + ""; return; }
@@ -56,7 +56,7 @@ struct Config {
         if v.len > 0 && (v[0] == '-' || v[0] == '+') { at = 1; }
         if at >= v.len || v.len > 18 { return fallback; }
         i64 n = 0;
-        for k in at..v.len { if v[k] < '0' || v[k] > '9' { return fallback; } n = n * 10 + (v[k] - '0'); }
+        for k = at < v.len; k++ { if v[k] < '0' || v[k] > '9' { return fallback; } n = n * 10 + (v[k] - '0'); }
         if v[0] == '-' { return 0 - n; }
         return n;
     }
@@ -70,7 +70,7 @@ struct Config {
         if v[0] == '-' || v[0] == '+' { at = 1; }
         if at >= v.len { return fallback; }
         bool digit = false;
-        for k in at..v.len {
+        for k = at < v.len; k++ {
             if v[k] == '.' { if dot { return fallback; } dot = true; }
             else if v[k] >= '0' && v[k] <= '9' { digit = true; }
             else { return fallback; }
@@ -94,7 +94,7 @@ struct Config {
     void load_ini(self, String text) {
         String section = "";
         String[] lines = text.split("\n");
-        for li in 0..lines.len {
+        for li = 0 < lines.len; li++ {
             String l = lines[li].trim();
             if l.len == 0 || l[0] == '#' || l[0] == ';' { continue; }
             if l[0] == '[' { i64 e = l.find("]"); if e > 0 { section = l.slice(1, e).trim(); } continue; }
@@ -110,7 +110,7 @@ struct Config {
     static String env_name(String prefix, String key) {
         String o = "";
         if prefix.len > 0 { o = prefix + "_"; }
-        for i in 0..key.len {
+        for i = 0 < key.len; i++ {
             char c = key[i];
             if c == '.' || c == '-' { o.push('_'); }
             else if c >= 'a' && c <= 'z' { o.push((char)(c - 32)); }
@@ -121,7 +121,7 @@ struct Config {
     // for every name that is known now: the environment variable PREFIX_NAME, when it is set (an empty value counts as set)
     void load_env(self) {
         i64 n = self.keys.len;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             String name = Config::env_name(self.prefix, self.keys[i]);
             Option<String> v = Env::get(name);
             switch v { Option::Some(s): { self.vals[i] = s + ""; self.srcs[i] = "env"; } Option::None: { } }
@@ -150,7 +150,7 @@ struct Config {
     }
     String dump(self) {
         String o = "";
-        for i in 0..self.keys.len { o = o + self.keys[i] + " = " + self.vals[i] + "  (" + self.srcs[i] + ")\n"; }
+        for i = 0 < self.keys.len; i++ { o = o + self.keys[i] + " = " + self.vals[i] + "  (" + self.srcs[i] + ")\n"; }
         return o;
     }
 }

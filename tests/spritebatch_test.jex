@@ -10,7 +10,7 @@ void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << 
 
 i64[] screen(i64 w, i64 h, i64 colour) {
     i64[] d = arr(w * h + 1);
-    for i in 0..(w * h) { d.push(colour); }
+    for i = 0 < (w * h); i++ { d.push(colour); }
     return d;
 }
 // a solid sprite of one colour 0xFFRRGGBB (alpha 255), w x h
@@ -19,7 +19,7 @@ Sprite solid(i64 w, i64 h, i64 rgb) {
     s.w = w;
     s.h = h;
     s.argb = arr(w * h + 1);
-    for i in 0..(w * h) { s.argb.push(4278190080 + rgb); }
+    for i = 0 < (w * h); i++ { s.argb.push(4278190080 + rgb); }
     return s;
 }
 
@@ -157,13 +157,13 @@ fnv main() {
     SpriteBatch pb = SpriteBatch::make(pa);
     bool prop_ok = true;
     i64 seed = 99;
-    for round in 0..40 {
+    for round = 0 < 40; round++ {
         i64[] ids = arr(32);
         i64[] xs = arr(32);
         i64[] ys = arr(32);
         i64[] ls = arr(32);
         i64[] fl = arr(32);
-        for k in 0..30 {
+        for k = 0 < 30; k++ {
             seed = (seed * 1103515245 + 12345) & 2147483647;
             i64 id = (seed >> 4) % 4;
             i64 x = (seed >> 8) % 18 - 4;
@@ -177,12 +177,12 @@ fnv main() {
         pb.flush_to(got, 12, 12);
         // the plain painter: for layer 0 to 5, for each item in the order of add
         i64[] want = screen(12, 12, 0);
-        for l in 0..6 {
-            for k in 0..30 {
+        for l = 0 < 6; l++ {
+            for k = 0 < 30; k++ {
                 if ls[k] == l { pa.sheet.blit_part(want, 12, 12, pa.rx[ids[k]], pa.ry[ids[k]], pa.rw[ids[k]], pa.rh[ids[k]], xs[k], ys[k], fl[k] == 1); }
             }
         }
-        for i in 0..144 { if got[i] != want[i] { prop_ok = false; } }
+        for i = 0 < 144; i++ { if got[i] != want[i] { prop_ok = false; } }
         if pb.drawn != 30 { prop_ok = false; }
     }
     check_true("property: 40 rounds of 30 sprites equal the plain painter (layer by layer, in add order)", prop_ok);

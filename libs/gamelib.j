@@ -44,7 +44,7 @@ void game_raw_on() {
     if game_raw || Sys::isatty(0) != 0 { return; }
     Sys::tty_get(0, @game_tio);
     char r[64];
-    for i in 0..64 { r[i] = game_tio[i]; }
+    for i = 0 < 64; i++ { r[i] = game_tio[i]; }
     r[12] = r[12] & 244;                                    // no signals, no line editing, no echo: a key arrives at once
     Sys::tty_set(0, @r);
     game_raw = true;
@@ -148,10 +148,10 @@ struct Game {
         if game_os { g.sbuf = (char^)Mem::alloc(g.w * g.h * 4 + 16); }
         g.px = arr(g.w * g.h + 1);
         g.prev = arr(g.w * g.h + 1);
-        for i in 0..g.w * g.h { g.px.push(0); g.prev.push(0 - 1); }
+        for i = 0 < g.w * g.h; i++ { g.px.push(0); g.prev.push(0 - 1); }
         g.key_at = arr(512);
         g.key_hit = arr(512);
-        for i in 0..512 { g.key_at.push(0 - 100000); g.key_hit.push(0); }
+        for i = 0 < 512; i++ { g.key_at.push(0 - 100000); g.key_hit.push(0); }
         g.alive = true;
         g.first = true;
         g.frame = 0;
@@ -179,11 +179,11 @@ struct Game {
                 g.h = g.rows * 2;
                 g.px = arr(g.w * g.h + 1);
                 g.prev = arr(g.w * g.h + 1);
-                for i in 0..g.w * g.h { g.px.push(0); g.prev.push(0 - 1); }
+                for i = 0 < g.w * g.h; i++ { g.px.push(0); g.prev.push(0 - 1); }
             }
             else {
                 g.sbuf = (char^)Mem::alloc(g.w * g.h * 4 + 16);
-                for i in 0..g.w * g.h * 4 { g.sbuf[i] = 0; }
+                for i = 0 < g.w * g.h * 4; i++ { g.sbuf[i] = 0; }
                 Sys::write(g.sfd, g.sbuf, g.w * g.h * 4);
                 jout << "\e]7777;gfx;open;" << g.w << ";" << g.h << ";" << g.spath << "\a";
             }
@@ -226,11 +226,11 @@ struct Game {
         self.dt = (double)(now - self.last_ms) / 1000.0;
         if self.dt > 0.1 { self.dt = 0.1; }                      // a long pause does not throw things through walls
         self.last_ms = now;
-        for i in 0..512 { self.key_hit[i] = 0; }
+        for i = 0 < 512; i++ { self.key_hit[i] = 0; }
         self.touch_hit = false;
         if game_os {
             i64 ev[8];
-            for q in 0..8 { ev[q] = 0; }
+            for q = 0 < 8; q++ { ev[q] = 0; }
             syscall(401, @ev);                                     // seq, x, y, state (1 down, 2 move, 3 up), id, scale, left, top
             if ev[0] != game_os_seq {
                 game_os_seq = ev[0];
@@ -288,7 +288,7 @@ struct Game {
     bool held(self, i64 k) { return k >= 0 && k < 512 && Time::now_ms() - self.key_at[k] < 180; }
 
     void clear(self, i64 c) {
-        for i in 0..self.w * self.h { self.px[i] = c; }
+        for i = 0 < self.w * self.h; i++ { self.px[i] = c; }
     }
 
     void pixel(self, i64 x, i64 y, i64 c) {
@@ -310,8 +310,8 @@ struct Game {
         if y0 < 0 { y0 = 0; }
         if x1 > self.w { x1 = self.w; }
         if y1 > self.h { y1 = self.h; }
-        for yy in y0..y1 {
-            for xx in x0..x1 { self.px[yy * self.w + xx] = c; }
+        for yy = y0 < y1; yy++ {
+            for xx = x0 < x1; xx++ { self.px[yy * self.w + xx] = c; }
         }
     }
 
@@ -342,8 +342,8 @@ struct Game {
     }
 
     void circle(self, i64 cx, i64 cy, i64 r, i64 c) {
-        for yy in 0 - r..r + 1 {
-            for xx in 0 - r..r + 1 {
+        for yy = 0 - r < r + 1; yy++ {
+            for xx = 0 - r < r + 1; xx++ {
                 if xx * xx + yy * yy <= r * r { self.pixel(cx + xx, cy + yy, c); }
             }
         }
@@ -355,14 +355,14 @@ struct Game {
     }
 
     i64 text_scaled(self, i64 x, i64 y, String s, i64 c, i64 scale) {
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             i64 ch = s[i] & 255;
             if ch >= 97 && ch <= 122 { ch = ch - 32; }
             if ch < 32 || ch > 95 { ch = 63; }
             i64 g = (ch - 32) * 5;
-            for ry in 0..5 {
+            for ry = 0 < 5; ry++ {
                 i64 bits = self.font[g + ry] - 48;
-                for rx in 0..3 {
+                for rx = 0 < 3; rx++ {
                     if ((bits >> (2 - rx)) & 1) != 0 { self.rect(x + rx * scale, y + ry * scale, scale, scale, c); }
                 }
             }
@@ -376,7 +376,7 @@ struct Game {
     void art(self, i64 x, i64 y, String rows, String legend) {
         i64 yy = 0;
         i64 xx = 0;
-        for i in 0..rows.len {
+        for i = 0 < rows.len; i++ {
             i64 ch = rows[i] & 255;
             if ch == 10 { yy += 1; xx = 0; continue; }
             if ch != 46 && ch != 32 {
@@ -384,7 +384,7 @@ struct Game {
                 while k + 8 <= legend.len {
                     if (legend[k] & 255) == ch {
                         i64 v = 0;
-                        for q in 0..6 {
+                        for q = 0 < 6; q++ {
                             i64 d = legend[k + 2 + q] & 255;
                             i64 dv = 0;
                             if d >= 48 && d <= 57 { dv = d - 48; } else if d >= 97 && d <= 102 { dv = d - 87; } else if d >= 65 && d <= 70 { dv = d - 55; }
@@ -440,7 +440,7 @@ struct Game {
     void present(self) {
         if game_os {
             i64 n = self.w * self.h;
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 i64 c = self.px[i];
                 self.sbuf[i * 4] = (char)(c & 255);
                 self.sbuf[i * 4 + 1] = (char)((c >> 8) & 255);
@@ -452,7 +452,7 @@ struct Game {
         }
         if self.surf {
             i64 n = self.w * self.h;
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 i64 c = self.px[i];
                 self.sbuf[i * 4] = (char)(c & 255);
                 self.sbuf[i * 4 + 1] = (char)((c >> 8) & 255);
@@ -469,8 +469,8 @@ struct Game {
         i64 lastrow = 0 - 5;
         i64 fgc = 0 - 1;
         i64 bgc = 0 - 1;
-        for r in 0..self.rows {
-            for x in 0..self.w {
+        for r = 0 < self.rows; r++ {
+            for x = 0 < self.w; x++ {
                 i64 top = self.px[(2 * r) * self.w + x];
                 i64 bot = self.px[(2 * r + 1) * self.w + x];
                 i64 ptop = self.prev[(2 * r) * self.w + x];

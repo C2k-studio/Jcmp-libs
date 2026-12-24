@@ -32,14 +32,14 @@ struct JexcliResult {
         if !self.made { return; }
         self.made = false;
         self.message.free(); self.group.free(); self.command.free();
-        for i in 0..self.args.len { self.args[i].free(); }
-        for i in 0..self.fkeys.len { self.fkeys[i].free(); self.fvals[i].free(); }
+        for i = 0 < self.args.len; i++ { self.args[i].free(); }
+        for i = 0 < self.fkeys.len; i++ { self.fkeys[i].free(); self.fvals[i].free(); }
         self.args.free(); self.fkeys.free(); self.fvals.free();
     }
     String arg(self, i64 i) { if i < 0 || i >= self.args.len { return ""; } return self.args[i] + ""; }
-    bool has(self, String name) { for i in 0..self.fkeys.len { if self.fkeys[i] == name { return true; } } return false; }
-    String flag(self, String name) { for i in 0..self.fkeys.len { if self.fkeys[i] == name { return self.fvals[i] + ""; } } return ""; }
-    String value(self, String name, String fallback) { for i in 0..self.fkeys.len { if self.fkeys[i] == name { return self.fvals[i] + ""; } } return fallback + ""; }
+    bool has(self, String name) { for i = 0 < self.fkeys.len; i++ { if self.fkeys[i] == name { return true; } } return false; }
+    String flag(self, String name) { for i = 0 < self.fkeys.len; i++ { if self.fkeys[i] == name { return self.fvals[i] + ""; } } return ""; }
+    String value(self, String name, String fallback) { for i = 0 < self.fkeys.len; i++ { if self.fkeys[i] == name { return self.fvals[i] + ""; } } return fallback + ""; }
 }
 
 struct Jexcli {
@@ -76,10 +76,10 @@ struct Jexcli {
         if !self.made { return; }
         self.made = false;
         self.tool.free(); self.version.free(); self.summary.free();
-        for i in 0..self.c_name.len { self.c_group[i].free(); self.c_name[i].free(); self.c_sum[i].free(); }
-        for i in 0..self.a_cmd.len { self.a_cmd[i].free(); self.a_name[i].free(); self.a_req[i].free(); }
-        for i in 0..self.f_cmd.len { self.f_cmd[i].free(); self.f_long[i].free(); self.f_short[i].free(); self.f_val[i].free(); self.f_sum[i].free(); self.f_choices[i].free(); }
-        for i in 0..self.e_cmd.len { self.e_cmd[i].free(); self.e_text[i].free(); }
+        for i = 0 < self.c_name.len; i++ { self.c_group[i].free(); self.c_name[i].free(); self.c_sum[i].free(); }
+        for i = 0 < self.a_cmd.len; i++ { self.a_cmd[i].free(); self.a_name[i].free(); self.a_req[i].free(); }
+        for i = 0 < self.f_cmd.len; i++ { self.f_cmd[i].free(); self.f_long[i].free(); self.f_short[i].free(); self.f_val[i].free(); self.f_sum[i].free(); self.f_choices[i].free(); }
+        for i = 0 < self.e_cmd.len; i++ { self.e_cmd[i].free(); self.e_text[i].free(); }
         self.c_group.free(); self.c_name.free(); self.c_sum.free(); self.a_cmd.free(); self.a_name.free(); self.a_req.free();
         self.f_cmd.free(); self.f_long.free(); self.f_short.free(); self.f_val.free(); self.f_sum.free(); self.f_choices.free(); self.e_cmd.free(); self.e_text.free();
     }
@@ -91,22 +91,22 @@ struct Jexcli {
         self.f_cmd.push(cmd + ""); self.f_long.push(long_name + ""); self.f_short.push(short_letter + ""); self.f_val.push(value_name + ""); self.f_sum.push(summary + ""); self.f_choices.push("");
     }
     void choices(self, String cmd, String long_name, String values) {
-        for i in 0..self.f_long.len { if self.f_cmd[i] == cmd && self.f_long[i] == long_name { self.f_choices[i] = values + ""; } }
+        for i = 0 < self.f_long.len; i++ { if self.f_cmd[i] == cmd && self.f_long[i] == long_name { self.f_choices[i] = values + ""; } }
     }
     void example(self, String cmd, String text) { self.e_cmd.push(cmd + ""); self.e_text.push(text + ""); }
 
     // ---- lookups
-    bool is_group(self, String w) { for i in 0..self.c_group.len { if self.c_group[i] == w { return true; } } return false; }
-    i64 find_command(self, String group, String name) { for i in 0..self.c_name.len { if self.c_group[i] == group && self.c_name[i] == name { return i; } } return 0 - 1; }
+    bool is_group(self, String w) { for i = 0 < self.c_group.len; i++ { if self.c_group[i] == w { return true; } } return false; }
+    i64 find_command(self, String group, String name) { for i = 0 < self.c_name.len; i++ { if self.c_group[i] == group && self.c_name[i] == name { return i; } } return 0 - 1; }
     // the names of the commands of a group ("" the top level: also the groups) as one text
     String names_in(self, String group) {
         String o = "";
-        for i in 0..self.c_name.len {
+        for i = 0 < self.c_name.len; i++ {
             if self.c_group[i] == group { if o.len > 0 { o.push(' '); } o.append(self.c_name[i]); }
         }
         if group == "" {
             String seen = " ";
-            for i in 0..self.c_group.len {
+            for i = 0 < self.c_group.len; i++ {
                 if self.c_group[i].len == 0 { continue; }
                 String probe = " " + self.c_group[i] + " ";
                 if seen.find(probe) < 0 { if o.len > 0 { o.push(' '); } o.append(self.c_group[i]); seen = seen + self.c_group[i] + " "; }
@@ -117,12 +117,12 @@ struct Jexcli {
     // the flags of a command path, the two that every command has last
     String flag_names(self, String path) {
         String o = "";
-        for i in 0..self.f_long.len { if self.f_cmd[i] == path { if o.len > 0 { o.push(' '); } o.append("--" + self.f_long[i]); } }
+        for i = 0 < self.f_long.len; i++ { if self.f_cmd[i] == path { if o.len > 0 { o.push(' '); } o.append("--" + self.f_long[i]); } }
         if o.len > 0 { o.push(' '); }
         return o + "--help --version";
     }
     i64 find_flag(self, String path, String word) {
-        for i in 0..self.f_long.len {
+        for i = 0 < self.f_long.len; i++ {
             if self.f_cmd[i] != path { continue; }
             if word.starts_with("--") {
                 String nm = word.slice(2, word.len);
@@ -136,13 +136,13 @@ struct Jexcli {
     }
     String args_text(self, String path) {
         String o = "";
-        for i in 0..self.a_cmd.len {
+        for i = 0 < self.a_cmd.len; i++ {
             if self.a_cmd[i] == path { if o.len > 0 { o.push(' '); } if self.a_req[i] == "1" { o.append(self.a_name[i]); } else { o.append("[" + self.a_name[i] + "]"); } }
         }
         return o;
     }
-    i64 required_args(self, String path) { i64 n = 0; for i in 0..self.a_cmd.len { if self.a_cmd[i] == path && self.a_req[i] == "1" { n += 1; } } return n; }
-    i64 max_args(self, String path) { i64 n = 0; for i in 0..self.a_cmd.len { if self.a_cmd[i] == path { n += 1; } } return n; }
+    i64 required_args(self, String path) { i64 n = 0; for i = 0 < self.a_cmd.len; i++ { if self.a_cmd[i] == path && self.a_req[i] == "1" { n += 1; } } return n; }
+    i64 max_args(self, String path) { i64 n = 0; for i = 0 < self.a_cmd.len; i++ { if self.a_cmd[i] == path { n += 1; } } return n; }
 
     // ---- pages
     String usage_line(self, String path) {
@@ -156,24 +156,24 @@ struct Jexcli {
     String marked(self, String line, String word) {
         i64 at = line.len - word.len;
         String m = "";
-        for i in 0..Cli::width(line.slice(0, at)) { m.push(' '); }
-        for i in 0..Cli::width(word) { m.push('^'); }
+        for i = 0 < Cli::width(line.slice(0, at)); i++ { m.push(' '); }
+        for i = 0 < Cli::width(word); i++ { m.push('^'); }
         return m;
     }
     String help_page(self, i64 width) {
         String o = self.tool + " " + self.version + ": " + self.summary + "\n\nUSAGE\n  " + self.tool + " [GROUP] COMMAND [ARGUMENTS] [FLAGS]\n";
         String groups = " ";
         o.append("\nCOMMANDS\n");
-        for i in 0..self.c_name.len {
+        for i = 0 < self.c_name.len; i++ {
             if self.c_group[i].len == 0 { o.append("  " + Cli::pad(self.c_name[i], 14) + " " + Cli::clip(self.c_sum[i], width - 18) + "\n"); }
         }
-        for i in 0..self.c_group.len {
+        for i = 0 < self.c_group.len; i++ {
             String g = self.c_group[i] + "";
             String gprobe = " " + g + " ";
             if g.len > 0 && groups.find(gprobe) < 0 {
                 groups = groups + g + " ";
                 o.append("\n" + g.upper() + " COMMANDS\n");
-                for k in 0..self.c_name.len { if self.c_group[k] == g { o.append("  " + Cli::pad(g + " " + self.c_name[k], 14) + " " + Cli::clip(self.c_sum[k], width - 18) + "\n"); } }
+                for k = 0 < self.c_name.len; k++ { if self.c_group[k] == g { o.append("  " + Cli::pad(g + " " + self.c_name[k], 14) + " " + Cli::clip(self.c_sum[k], width - 18) + "\n"); } }
             }
         }
         o.append("\nFLAGS\n  -h, --help      show help\n  -V, --version   show the version\n");
@@ -192,10 +192,10 @@ struct Jexcli {
         i64 na = self.max_args(path);
         if na > 0 {
             o.append("\nARGUMENTS\n");
-            for i in 0..self.a_cmd.len { if self.a_cmd[i] == path { String q = ""; if self.a_req[i] == "0" { q = "  (optional)"; } o.append("  " + self.a_name[i] + q + "\n"); } }
+            for i = 0 < self.a_cmd.len; i++ { if self.a_cmd[i] == path { String q = ""; if self.a_req[i] == "0" { q = "  (optional)"; } o.append("  " + self.a_name[i] + q + "\n"); } }
         }
         o.append("\nFLAGS\n");
-        for i in 0..self.f_long.len {
+        for i = 0 < self.f_long.len; i++ {
             if self.f_cmd[i] != path { continue; }
             String head = "";
             if self.f_short[i].len > 0 { head = "-" + self.f_short[i] + ", "; } else { head = "    "; }
@@ -207,7 +207,7 @@ struct Jexcli {
         }
         o.append("  -h, --help               show this page\n  -V, --version            show the version\n");
         bool any = false;
-        for i in 0..self.e_cmd.len { if self.e_cmd[i] == path { if !any { o.append("\nEXAMPLES\n"); any = true; } o.append("  " + self.e_text[i] + "\n"); } }
+        for i = 0 < self.e_cmd.len; i++ { if self.e_cmd[i] == path { if !any { o.append("\nEXAMPLES\n"); any = true; } o.append("  " + self.e_text[i] + "\n"); } }
         return o;
     }
 
@@ -248,7 +248,7 @@ struct Jexcli {
         String path = "";
         bool flags_done = false;
         i64 stage = 0;              // 0 expect a command or group, 1 expect a subcommand, 2 command known
-        for i in 1..words.len {
+        for i = 1 < words.len; i++ {
             String w = words[i] + "";
             if !flags_done && w == "--" { flags_done = true; continue; }
             bool is_flag = !flags_done && w.starts_with("-") && w.len > 1;
@@ -324,7 +324,7 @@ struct Jexcli {
         if r.args.len < need {
             String missing = "";
             i64 seen = 0;
-            for i in 0..self.a_cmd.len { if self.a_cmd[i] == path { if seen == r.args.len { missing = self.a_name[i] + ""; break; } seen += 1; } }
+            for i = 0 < self.a_cmd.len; i++ { if self.a_cmd[i] == path { if seen == r.args.len { missing = self.a_name[i] + ""; break; } seen += 1; } }
             String o = self.tool + ": " + path + " needs " + missing + "\n" + self.usage_line(path) + "\n";
             JexcliResult e = self.wrong(o);
             r.free();

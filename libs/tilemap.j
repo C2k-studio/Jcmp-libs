@@ -30,7 +30,7 @@ struct TileMap {
         i64 total = layers * m.cw * m.ch;
         m.chunk_of = arr(total + 1);
         m.dirty_flag = arr(total + 1);
-        for i in 0..total { m.chunk_of.push(0); m.dirty_flag.push(0); }
+        for i = 0 < total; i++ { m.chunk_of.push(0); m.dirty_flag.push(0); }
         m.data = arr(256);
         m.nchunks = 0;
         return m;
@@ -55,7 +55,7 @@ struct TileMap {
         i64 at = self.chunk_of[c];
         if at == 0 {
             if tile == 0 { return; }                                   // nothing to write in a chunk that is empty
-            for i in 0..256 { self.data.push(0); }
+            for i = 0 < 256; i++ { self.data.push(0); }
             self.nchunks += 1;
             at = self.nchunks;
             self.chunk_of[c] = at;
@@ -74,7 +74,7 @@ struct TileMap {
     }
 
     void clean(self) {
-        for i in 0..self.dirty_flag.len { self.dirty_flag[i] = 0; }
+        for i = 0 < self.dirty_flag.len; i++ { self.dirty_flag[i] = 0; }
     }
 
     // how many chunks hold something (the memory is this * 256 * 8 bytes)
@@ -82,18 +82,18 @@ struct TileMap {
 
     // a rectangle of one layer
     void fill(self, i64 layer, i64 x, i64 y, i64 rw, i64 rh, i64 tile) {
-        for j in 0..rh { for i in 0..rw { self.set(layer, x + i, y + j, tile); } }
+        for j = 0 < rh; j++ { for i = 0 < rw; i++ { self.set(layer, x + i, y + j, tile); } }
     }
 
     // the world as text: a header, then for each chunk that exists  layer chunk  and its 256 numbers (the file of a save; small, readable)
     void save(self, String path) {
         String s = "tilemap 1 " + stg(self.w) + " " + stg(self.h) + " " + stg(self.layers) + "\n";
         i64 total = self.layers * self.cw * self.ch;
-        for c in 0..total {
+        for c = 0 < total; c++ {
             i64 at = self.chunk_of[c];
             if at == 0 { continue; }
             s.append("c " + stg(c));
-            for k in 0..256 { s.append(" "); s.append(stg(self.data[(at - 1) * 256 + k])); }
+            for k = 0 < 256; k++ { s.append(" "); s.append(stg(self.data[(at - 1) * 256 + k])); }
             s.append("\n");
         }
         Fs::write_text(path, s);
@@ -110,7 +110,7 @@ struct TileMap {
         String[] head = lines[0].split(" ");
         if head.len < 5 || head[0] != "tilemap" { return m; }
         m = TileMap::make(head[2].to_int(), head[3].to_int(), head[4].to_int());
-        for li in 1..lines.len {
+        for li = 1 < lines.len; li++ {
             if lines[li].len < 3 { continue; }
             String[] f = lines[li].split(" ");
             if f.len < 258 || f[0] != "c" { continue; }
@@ -120,7 +120,7 @@ struct TileMap {
             i64 inlayer = c % per;
             i64 cy = inlayer / m.cw;
             i64 cx = inlayer % m.cw;
-            for k in 0..256 {
+            for k = 0 < 256; k++ {
                 i64 t = f[2 + k].to_int();
                 if t != 0 { m.set(layer, cx * 16 + (k % 16), cy * 16 + (k / 16), t); }
             }

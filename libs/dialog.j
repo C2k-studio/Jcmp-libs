@@ -11,8 +11,8 @@
 //   Dialog d = Dialog::parse(text);
 //   d.go("start");                       // false when there is no such place
 //   while !d.over() {
-//       for i in 0..d.lines.len { jout << d.lines[i] << "\n"; }
-//       for i in 0..d.choices.len { jout << i + 1 << ". " << d.choices[i] << "\n"; }
+//       for i = 0 < d.lines.len; i++ { jout << d.lines[i] << "\n"; }
+//       for i = 0 < d.choices.len; i++ { jout << i + 1 << ". " << d.choices[i] << "\n"; }
 //       if d.choices.len == 0 { break; }
 //       d.choose(Input::line().to_int() - 1);
 //   }
@@ -38,7 +38,7 @@ struct Dialog {
         d.targets = arr(4);
         d.ended = true;
         String[] src = text.split("\n");
-        for i in 0..src.len {
+        for i = 0 < src.len; i++ {
             String l = src[i].trim() + "";
             if l.len == 0 || l.starts_with("#") { continue; }
             if l.starts_with("==") {
@@ -51,7 +51,7 @@ struct Dialog {
         return d;
     }
     i64 find(self, String place) {
-        for i in 0..self.places.len { if self.places[i] == place { return i; } }
+        for i = 0 < self.places.len; i++ { if self.places[i] == place { return i; } }
         return 0 - 1;
     }
     bool go(self, String place) {
@@ -88,7 +88,7 @@ struct Dialog {
     }
     // the first choice that goes nowhere, "" when all is well
     String check(self) {
-        for i in 0..self.all.len {
+        for i = 0 < self.all.len; i++ {
             String l = self.all[i] + "";
             if !l.starts_with(">") { continue; }
             i64 a = l.find("->");

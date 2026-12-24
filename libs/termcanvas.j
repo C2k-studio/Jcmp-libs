@@ -44,7 +44,7 @@ struct TermCanvas impl Canvas2d {
     // the frame is ready: the dots go to the cell picture
     void end(self) {
         self.sc.end();
-        for y in 0..self.sc.h { for x in 0..self.sc.w { self.scr.set_packed(x, y, self.sc.px[y * self.sc.w + x] & 16777215); } }
+        for y = 0 < self.sc.h; y++ { for x = 0 < self.sc.w; x++ { self.scr.set_packed(x, y, self.sc.px[y * self.sc.w + x] & 16777215); } }
     }
     bool has_instancing(self) { return false; }
     bool has_shaders(self) { return false; }

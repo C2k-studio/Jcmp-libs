@@ -35,8 +35,8 @@ struct FdtDoc {
         if !self.made { return; }
         self.made = false;
         self.error.free(); self.blob.free();
-        for i in 0..self.nname.len { self.nname[i].free(); self.npath[i].free(); }
-        for i in 0..self.pname.len { self.pname[i].free(); self.pval[i].free(); }
+        for i = 0 < self.nname.len; i++ { self.nname[i].free(); self.npath[i].free(); }
+        for i = 0 < self.pname.len; i++ { self.pname[i].free(); self.pval[i].free(); }
         self.nparent.free(); self.nname.free(); self.npath.free(); self.nfirst.free(); self.ncount.free(); self.pnode.free(); self.pname.free(); self.pval.free(); self.rsv_addr.free(); self.rsv_size.free();
     }
     bool fail(self, String why) { if self.ok { self.ok = false; self.error = why + ""; } return false; }
@@ -49,17 +49,17 @@ struct FdtDoc {
     String node_name(self, i64 n) { return self.nname[n] + ""; }
     String path(self, i64 n) { return self.npath[n] + ""; }
     i64 parent(self, i64 n) { return self.nparent[n]; }
-    i64 child_count(self, i64 n) { i64 k = 0; for i in 0..self.nparent.len { if self.nparent[i] == n { k += 1; } } return k; }
-    i64 child(self, i64 n, i64 i) { i64 k = 0; for c in 0..self.nparent.len { if self.nparent[c] == n { if k == i { return c; } k += 1; } } return 0 - 1; }
+    i64 child_count(self, i64 n) { i64 k = 0; for i = 0 < self.nparent.len; i++ { if self.nparent[i] == n { k += 1; } } return k; }
+    i64 child(self, i64 n, i64 i) { i64 k = 0; for c = 0 < self.nparent.len; c++ { if self.nparent[c] == n { if k == i { return c; } k += 1; } } return 0 - 1; }
     // a node by path: every part matches the name of a child exactly, or the name without its @unit when the part has no @
     i64 find(self, String path) {
         if path == "/" { return 0; }
         if path.len == 0 || path[0] != '/' { return 0 - 1; }
         String[] parts = path.slice(1, path.len).split("/");
         i64 cur = 0;
-        for k in 0..parts.len {
+        for k = 0 < parts.len; k++ {
             i64 found = 0 - 1;
-            for c in 0..self.nparent.len {
+            for c = 0 < self.nparent.len; c++ {
                 if self.nparent[c] != cur { continue; }
                 String nm = self.nname[c] + "";
                 if nm == parts[k] { found = c; break; }
@@ -75,7 +75,7 @@ struct FdtDoc {
         parts.free();
         return cur;
     }
-    i64 prop_index(self, i64 n, String name) { for i in 0..self.ncount[n] { if self.pname[self.nfirst[n] + i] == name { return self.nfirst[n] + i; } } return 0 - 1; }
+    i64 prop_index(self, i64 n, String name) { for i = 0 < self.ncount[n]; i++ { if self.pname[self.nfirst[n] + i] == name { return self.nfirst[n] + i; } } return 0 - 1; }
     bool has(self, i64 n, String name) { return self.prop_index(n, name) >= 0; }
     String prop(self, i64 n, String name) { i64 p = self.prop_index(n, name); if p < 0 { return ""; } return self.pval[p] + ""; }
     i64 prop_count(self, i64 n) { return self.ncount[n]; }
@@ -92,21 +92,21 @@ struct FdtDoc {
     i64 u64(self, i64 n, String name, i64 i) { i64 hi = self.u32(n, name, i); i64 lo = self.u32(n, name, i + 1); if hi < 0 || lo < 0 { return 0 - 1; } return (hi << 32) | lo; }
     String text(self, i64 n, String name) {
         String v = self.prop(n, name);
-        for i in 0..v.len { if v[i] == '\x00' { return v.slice(0, i); } }
+        for i = 0 < v.len; i++ { if v[i] == '\x00' { return v.slice(0, i); } }
         return v;
     }
     // the strings of a property made of 0-ended strings (compatible, clock-names ...)
-    i64 string_count(self, i64 n, String name) { String v = self.prop(n, name); i64 c = 0; for i in 0..v.len { if v[i] == '\x00' { c += 1; } } return c; }
+    i64 string_count(self, i64 n, String name) { String v = self.prop(n, name); i64 c = 0; for i = 0 < v.len; i++ { if v[i] == '\x00' { c += 1; } } return c; }
     String string_at(self, i64 n, String name, i64 idx) {
         String v = self.prop(n, name);
         i64 k = 0;
         String cur = "";
-        for i in 0..v.len {
+        for i = 0 < v.len; i++ {
             if v[i] == '\x00' { if k == idx { return cur; } k += 1; cur = ""; } else { cur.push(v[i]); }
         }
         return "";
     }
-    bool compatible(self, i64 n, String want) { i64 c = self.string_count(n, "compatible"); for i in 0..c { if self.string_at(n, "compatible", i) == want { return true; } } return false; }
+    bool compatible(self, i64 n, String want) { i64 c = self.string_count(n, "compatible"); for i = 0 < c; i++ { if self.string_at(n, "compatible", i) == want { return true; } } return false; }
     i64 phandle(self, i64 n) { return self.u32(n, "phandle", 0); }
     // cells of a reg entry: i * (ac + sc) is its first cell
     i64 cell_value(self, i64 n, i64 first, i64 cells) {

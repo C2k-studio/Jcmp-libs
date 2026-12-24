@@ -12,7 +12,7 @@ void main() {
         switch bot.poll(next, 25) {
             Result::Ok(up): {
                 next = up.next;
-                for i in 0..up.count() {
+                for i = 0 < up.count(); i++ {
                     TgMessage m = up.get(i);
                     cout << m.from << ": " << m.text << "\n";
                     bot.send(m.chat, "you said: " + m.text);

@@ -11,9 +11,9 @@ void dfl_crc_init() {
     if dfl_crc_ready { return; }
     dfl_crc_ready = true;
     dfl_crc_tab = arr(256);
-    for n in 0..256 {
+    for n = 0 < 256; n++ {
         i64 c = n;
-        for k in 0..8 {
+        for k = 0 < 8; k++ {
             if (c & 1) != 0 { c = 3988292384 xor (c >> 1); } else { c = c >> 1; }
         }
         dfl_crc_tab.push(c);
@@ -25,7 +25,7 @@ i64 dfl_crc_add(i64 crc, i64 b) {
 i64 dfl_crc32_of(String data, i64 from, i64 to) {
     dfl_crc_init();
     i64 c = 4294967295;
-    for i in from..to { c = dfl_crc_add(c, data[i] & 255); }
+    for i = from < to; i++ { c = dfl_crc_add(c, data[i] & 255); }
     return c xor 4294967295;
 }
 
@@ -58,12 +58,12 @@ i64[] dfl_fix_dcount;
 i64[] dfl_fix_dsym;
 
 void dfl_huff_build(i64[] lengths, i64 n, i64[] count, i64[] sym) {
-    for i in 0..16 { count[i] = 0; }
-    for i in 0..n { count[lengths[i]] += 1; }
+    for i = 0 < 16; i++ { count[i] = 0; }
+    for i = 0 < n; i++ { count[lengths[i]] += 1; }
     i64[] offs = arr(16);
-    for i in 0..16 { offs.push(0); }
-    for i in 1..15 { offs[i + 1] = offs[i] + count[i]; }
-    for i in 0..n {
+    for i = 0 < 16; i++ { offs.push(0); }
+    for i = 1 < 15; i++ { offs[i + 1] = offs[i] + count[i]; }
+    for i = 0 < n; i++ {
         if lengths[i] != 0 { sym[offs[lengths[i]]] = i; offs[lengths[i]] += 1; }
     }
 }
@@ -72,7 +72,7 @@ i64 dfl_huff_decode(i64[] count, i64[] sym) {
     i64 code = 0;
     i64 first = 0;
     i64 index = 0;
-    for len in 1..16 {
+    for len = 1 < 16; len++ {
         code = code | dfl_inf_bits(1);
         if dfl_inf_bad { return 0 - 1; }
         i64 c = count[len];
@@ -98,34 +98,34 @@ void dfl_inf_tables() {
     i64[] lb = arr(29);
     String ls = "3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258";
     String[] lp = ls.split(" ");
-    for i in 0..29 { dfl_len_base.push(lp[i].to_int()); }
+    for i = 0 < 29; i++ { dfl_len_base.push(lp[i].to_int()); }
     String es = "0 0 0 0 0 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3 4 4 4 4 5 5 5 5 0";
     String[] ep = es.split(" ");
-    for i in 0..29 { dfl_len_extra.push(ep[i].to_int()); }
+    for i = 0 < 29; i++ { dfl_len_extra.push(ep[i].to_int()); }
     dfl_dist_base = arr(30);
     dfl_dist_extra = arr(30);
     String ds = "1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073 4097 6145 8193 12289 16385 24577";
     String[] dp = ds.split(" ");
-    for i in 0..30 { dfl_dist_base.push(dp[i].to_int()); }
+    for i = 0 < 30; i++ { dfl_dist_base.push(dp[i].to_int()); }
     String xs = "0 0 0 0 1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13";
     String[] xp = xs.split(" ");
-    for i in 0..30 { dfl_dist_extra.push(xp[i].to_int()); }
+    for i = 0 < 30; i++ { dfl_dist_extra.push(xp[i].to_int()); }
     // the fixed codes
     i64[] l = arr(288);
-    for i in 0..288 {
+    for i = 0 < 288; i++ {
         if i < 144 { l.push(8); } else if i < 256 { l.push(9); } else if i < 280 { l.push(7); } else { l.push(8); }
     }
     dfl_fix_lcount = arr(16);
-    for i in 0..16 { dfl_fix_lcount.push(0); }
+    for i = 0 < 16; i++ { dfl_fix_lcount.push(0); }
     dfl_fix_lsym = arr(288);
-    for i in 0..288 { dfl_fix_lsym.push(0); }
+    for i = 0 < 288; i++ { dfl_fix_lsym.push(0); }
     dfl_huff_build(l, 288, dfl_fix_lcount, dfl_fix_lsym);
     i64[] d = arr(30);
-    for i in 0..30 { d.push(5); }
+    for i = 0 < 30; i++ { d.push(5); }
     dfl_fix_dcount = arr(16);
-    for i in 0..16 { dfl_fix_dcount.push(0); }
+    for i = 0 < 16; i++ { dfl_fix_dcount.push(0); }
     dfl_fix_dsym = arr(30);
-    for i in 0..30 { dfl_fix_dsym.push(0); }
+    for i = 0 < 30; i++ { dfl_fix_dsym.push(0); }
     dfl_huff_build(d, 30, dfl_fix_dcount, dfl_fix_dsym);
 }
 
@@ -143,7 +143,7 @@ bool dfl_inf_codes(i64[] lc, i64[] ls, i64[] dc, i64[] ds) {
             if ds2 < 0 || ds2 >= 30 { return false; }
             i64 dist = dfl_dist_base[ds2] + dfl_inf_bits(dfl_dist_extra[ds2]);
             if dfl_inf_bad || dist > dfl_inf_out.len { return false; }
-            for k in 0..len { dfl_inf_out.push(dfl_inf_out[dfl_inf_out.len - dist]); }
+            for k = 0 < len; k++ { dfl_inf_out.push(dfl_inf_out[dfl_inf_out.len - dist]); }
         }
     }
     return true;
@@ -172,7 +172,7 @@ String dfl_inflate_raw(String src, i64 from, i64 to, bool^ ok) {
             i64 n = (dfl_inf_src[dfl_inf_pos] & 255) | ((dfl_inf_src[dfl_inf_pos + 1] & 255) << 8);
             dfl_inf_pos += 4;
             if dfl_inf_pos + n > dfl_inf_end { return ""; }
-            for i in 0..n { dfl_inf_out.push(dfl_inf_src[dfl_inf_pos + i]); }
+            for i = 0 < n; i++ { dfl_inf_out.push(dfl_inf_src[dfl_inf_pos + i]); }
             dfl_inf_pos += n;
         } else if type == 1 {
             if !dfl_inf_codes(dfl_fix_lcount, dfl_fix_lsym, dfl_fix_dcount, dfl_fix_dsym) { return ""; }
@@ -184,17 +184,17 @@ String dfl_inflate_raw(String src, i64 from, i64 to, bool^ ok) {
             i64[] order = arr(19);
             String os = "16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15";
             String[] op = os.split(" ");
-            for i in 0..19 { order.push(op[i].to_int()); }
+            for i = 0 < 19; i++ { order.push(op[i].to_int()); }
             i64[] lengths = arr(320);
-            for i in 0..320 { lengths.push(0); }
-            for i in 0..ncode { lengths[order[i]] = dfl_inf_bits(3); }
+            for i = 0 < 320; i++ { lengths.push(0); }
+            for i = 0 < ncode; i++ { lengths[order[i]] = dfl_inf_bits(3); }
             i64[] cc = arr(16);
-            for i in 0..16 { cc.push(0); }
+            for i = 0 < 16; i++ { cc.push(0); }
             i64[] cs = arr(19);
-            for i in 0..19 { cs.push(0); }
+            for i = 0 < 19; i++ { cs.push(0); }
             dfl_huff_build(lengths, 19, cc, cs);
             i64[] ll = arr(320);
-            for i in 0..320 { ll.push(0); }
+            for i = 0 < 320; i++ { ll.push(0); }
             i64 idx = 0;
             while idx < nlen + ndist {
                 i64 sym = dfl_huff_decode(cc, cs);
@@ -210,20 +210,20 @@ String dfl_inflate_raw(String src, i64 from, i64 to, bool^ ok) {
                     } else if sym == 17 { rep = 3 + dfl_inf_bits(3); }
                     else { rep = 11 + dfl_inf_bits(7); }
                     if idx + rep > nlen + ndist { return ""; }
-                    for i in 0..rep { ll[idx] = prev; idx += 1; }
+                    for i = 0 < rep; i++ { ll[idx] = prev; idx += 1; }
                 }
             }
             i64[] lc = arr(16);
-            for i in 0..16 { lc.push(0); }
+            for i = 0 < 16; i++ { lc.push(0); }
             i64[] lsym = arr(288);
-            for i in 0..288 { lsym.push(0); }
+            for i = 0 < 288; i++ { lsym.push(0); }
             dfl_huff_build(ll, nlen, lc, lsym);
             i64[] dl = arr(30);
-            for i in 0..30 { dl.push(ll[nlen + i]); }
+            for i = 0 < 30; i++ { dl.push(ll[nlen + i]); }
             i64[] dc = arr(16);
-            for i in 0..16 { dc.push(0); }
+            for i = 0 < 16; i++ { dc.push(0); }
             i64[] dsym = arr(30);
-            for i in 0..30 { dsym.push(0); }
+            for i = 0 < 30; i++ { dsym.push(0); }
             dfl_huff_build(dl, ndist, dc, dsym);
             if !dfl_inf_codes(lc, lsym, dc, dsym) { return ""; }
         } else { return ""; }
@@ -248,7 +248,7 @@ void dfl_def_put(i64 value, i64 nbits) {                  // bits go from the lo
 }
 i64 dfl_rev_bits(i64 code, i64 n) {
     i64 r = 0;
-    for i in 0..n { r = (r << 1) | ((code >> i) & 1); }
+    for i = 0 < n; i++ { r = (r << 1) | ((code >> i) & 1); }
     return r;
 }
 void dfl_def_lit(i64 sym) {                               // the fixed code of a literal or length symbol (0 .. 287): the code goes from its high bit
@@ -267,9 +267,9 @@ String dfl_deflate_raw(String data) {
     dfl_def_put(1, 1);                                    // the last block
     dfl_def_put(1, 2);                                    // fixed codes
     i64[] head = arr(65536);
-    for i in 0..65536 { head.push(0 - 1); }
+    for i = 0 < 65536; i++ { head.push(0 - 1); }
     i64[] prev = arr(32768);
-    for i in 0..32768 { prev.push(0 - 1); }
+    for i = 0 < 32768; i++ { prev.push(0 - 1); }
     i64 i = 0;
     while i < n {
         i64 best = 0;
@@ -297,7 +297,7 @@ String dfl_deflate_raw(String data) {
             while dfl_dist_base[ds] > bdist { ds -= 1; }
             dfl_def_put(dfl_rev_bits(ds, 5), 5);
             dfl_def_put(bdist - dfl_dist_base[ds], dfl_dist_extra[ds]);
-            for k in 1..best {                         // the places inside the match go into the chain too
+            for k = 1 < best; k++ {                         // the places inside the match go into the chain too
                 i64 p = i + k;
                 if p + 2 < n {
                     i64 h2 = (((data[p] & 255) << 8) xor ((data[p + 1] & 255) << 4) xor (data[p + 2] & 255)) & 65535;
@@ -330,12 +330,12 @@ struct Gzip {
     static String pack(String data) {
         String r = "";
         r.push((char)31); r.push((char)139); r.push((char)8); r.push((char)0);
-        for i in 0..4 { r.push((char)0); }
+        for i = 0 < 4; i++ { r.push((char)0); }
         r.push((char)0); r.push((char)255);
         r.append(dfl_deflate_raw(data));
         i64 c = dfl_crc32_of(data, 0, data.len);
-        for i in 0..4 { r.push((char)((c >> (8 * i)) & 255)); }
-        for i in 0..4 { r.push((char)((data.len >> (8 * i)) & 255)); }
+        for i = 0 < 4; i++ { r.push((char)((c >> (8 * i)) & 255)); }
+        for i = 0 < 4; i++ { r.push((char)((data.len >> (8 * i)) & 255)); }
         return r;
     }
     // ok = false when the header, the CRC or the length is wrong

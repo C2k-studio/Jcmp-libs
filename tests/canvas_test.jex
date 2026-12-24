@@ -13,11 +13,11 @@ void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << 
 // how many cells are not a space
 i64 inked(Canvas^ c) {
     i64 n = 0;
-    for y in 0..c^.h { for x in 0..c^.w { if c^.get(x, y) != ' ' { n += 1; } } }
+    for y = 0 < c^.h; y++ { for x = 0 < c^.w; x++ { if c^.get(x, y) != ' ' { n += 1; } } }
     return n;
 }
 i64 ramp_index(String ramp, char ch) {
-    for i in 0..ramp.len { if ramp[i] == ch { return i; } }
+    for i = 0 < ramp.len; i++ { if ramp[i] == ch { return i; } }
     return 0 - 1;
 }
 
@@ -102,7 +102,7 @@ fnv main() {
     vec3 lb = {2.0, 0.0, 0.0};
     l.line(la, lb, '-');
     bool row_ok = true;
-    for x in 1..10 { if l.get(x, 3) != '-' { row_ok = false; } }
+    for x = 1 < 10; x++ { if l.get(x, 3) != '-' { row_ok = false; } }
     check_true("line: cells 1 to 9 of row 3 are drawn", row_ok);
     check_true("line: cell 0 is not", l.get(0, 3) == ' ');
     check_int("line: only 9 cells", inked(@l), 9);
@@ -115,7 +115,7 @@ fnv main() {
     vec3 vb = {0.0, 2.0, 0.0};
     l3.line(va, vb, '|');
     bool col_ok = true;
-    for y in 1..6 { if l3.get(5, y) != '|' { col_ok = false; } }
+    for y = 1 < 6; y++ { if l3.get(5, y) != '|' { col_ok = false; } }
     check_true("line down: the column 5 from row 1 to 5 (y from -2 to 2 is 3 +- 2)", col_ok);
     check_int("line down: 5 cells", inked(@l3), 5);
 
@@ -143,7 +143,7 @@ fnv main() {
     check_true("ball: left of the ellipse (13,10) is empty (7 cells left of the middle)", ball.get(13, 10) == ' ');
     check_true("ball: above the ellipse (20,6) is empty", ball.get(20, 6) == ' ');
     bool in_ramp = true;
-    for y in 0..20 { for x in 0..40 { char ch = ball.get(x, y); if ch != ' ' && ramp_index(ramp, ch) < 0 { in_ramp = false; } } }
+    for y = 0 < 20; y++ { for x = 0 < 40; x++ { char ch = ball.get(x, y); if ch != ' ' && ramp_index(ramp, ch) < 0 { in_ramp = false; } } }
     check_true("ball: every cell drawn is a character of the ramp", in_ramp);
     // lit from the upper left: a cell at the upper left of the ball is a later (brighter) character than one at the lower right
     i64 ul = ramp_index(ramp, ball.get(18, 8));
@@ -161,7 +161,7 @@ fnv main() {
     Canvas one = Canvas::make(40, 20);
     one.ball(mid, 2.0, "#");
     bool all_hash = true;
-    for y in 0..20 { for x in 0..40 { char ch = one.get(x, y); if ch != ' ' && ch != '#' { all_hash = false; } } }
+    for y = 0 < 20; y++ { for x = 0 < 40; x++ { char ch = one.get(x, y); if ch != ' ' && ch != '#' { all_hash = false; } } }
     check_true("ball with a ramp of one character", all_hash);
     check_true("ball with a ramp of one character: the middle", one.get(20, 10) == '#');
     // a ball behind another is hidden by the depth: a near small ball in front of a bigger far one
@@ -172,7 +172,7 @@ fnv main() {
     two.ball(farp, 3.0, "F");
     check_true("two balls: the near one is in front in the middle", two.get(20, 10) == 'N');
     bool has_f = false;
-    for y in 0..20 { for x in 0..40 { if two.get(x, y) == 'F' { has_f = true; } } }
+    for y = 0 < 20; y++ { for x = 0 < 40; x++ { if two.get(x, y) == 'F' { has_f = true; } } }
     check_true("two balls: the far ball shows round the near one", has_f);
 
     // clear_screen and show write to the terminal: not called here (they print)

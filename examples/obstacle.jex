@@ -4,7 +4,7 @@
 
 fnv main() {
     Obstacle o = Obstacle::make(20, 50, 3, 5);
-    for i in 0..8 {
+    for i = 0 < 8; i++ {
         i64 cm = 100 - i * 13;
         o.feed(cm);
         jout << cm << " cm -> " << o.state() << "\n";

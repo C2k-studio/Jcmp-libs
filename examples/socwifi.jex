@@ -6,7 +6,7 @@ using Socwifi;
 fnv main() {
     Socwifi w = scan();
     if !w.ok() { jout << w.why() << "\n"; return; }
-    for i in 0..w.count() { jout << w.ssid(i) << "  " << w.dbm(i) << " dBm  ch " << w.channel(i) << "  " << w.security(i) << "\n"; }
+    for i = 0 < w.count(); i++ { jout << w.ssid(i) << "  " << w.dbm(i) << " dBm  ch " << w.channel(i) << "  " << w.security(i) << "\n"; }
     i64 s = w.strongest();
     if s >= 0 { jout << "the strongest: " << w.ssid(s) << "\n"; }
 }

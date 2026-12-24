@@ -54,7 +54,7 @@ fnv main() {
     check_true("a switch that went off but no time has passed: the knob has not moved, the picture is the same", !u.changed());
     screen(@u, @sc, "HOMF", 1.1, 0);
     check_true("a moment later the knob is on its way: a change", u.changed());
-    for i in 0..60 { screen(@u, @sc, "HOMF", 1.2 + (double)i * 0.05, 0); }
+    for i = 0 < 60; i++ { screen(@u, @sc, "HOMF", 1.2 + (double)i * 0.05, 0); }
     screen(@u, @sc, "HOMF", 4.0, 0);
     screen(@u, @sc, "HOMF", 4.0, 0);
     check_true("settled: no change", !u.changed());

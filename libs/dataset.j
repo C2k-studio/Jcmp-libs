@@ -29,13 +29,13 @@ struct Dataset {
         String[] lines = text.split("\n");
         i64 first = 0;
         if header { first = 1; }
-        for i in first..lines.len {
+        for i = first < lines.len; i++ {
             String line = lines[i].trim();
             if line.len == 0 { continue; }
             String[] f = line.split(",");
             if cols[0] == 0 { cols[0] = f.len; }
             if f.len != cols[0] { ok[0] = false; out.clear(); rows[0] = 0; cols[0] = 0; return out; }
-            for k in 0..f.len {
+            for k = 0 < f.len; k++ {
                 String cell = f[k].trim();
                 if !Dataset::is_number(cell) { ok[0] = false; out.clear(); rows[0] = 0; cols[0] = 0; return out; }
                 out.push(cell.to_double());
@@ -71,17 +71,17 @@ struct Dataset {
     static double[] zscore(double[] x, i64 rows, i64 cols) {
         Dataset::check_size(x, rows, cols);
         double[] out = arr(rows * cols + 1);
-        for i in 0..rows * cols { out.push(0.0); }
-        for c in 0..cols {
+        for i = 0 < rows * cols; i++ { out.push(0.0); }
+        for c = 0 < cols; c++ {
             double mean = 0.0;
-            for r in 0..rows { mean += x[r * cols + c]; }
+            for r = 0 < rows; r++ { mean += x[r * cols + c]; }
             if rows > 0 { mean = mean / (double)rows; }
             double var = 0.0;
-            for r in 0..rows { double d = x[r * cols + c] - mean; var += d * d; }
+            for r = 0 < rows; r++ { double d = x[r * cols + c] - mean; var += d * d; }
             if rows > 0 { var = var / (double)rows; }
             double sd = Math::sqrt(var);
             if sd < 0.0000000000000001 { sd = 1.0; }
-            for r in 0..rows { out[r * cols + c] = (x[r * cols + c] - mean) / sd; }
+            for r = 0 < rows; r++ { out[r * cols + c] = (x[r * cols + c] - mean) / sd; }
         }
         return out;
     }
@@ -90,18 +90,18 @@ struct Dataset {
     static double[] minmax(double[] x, i64 rows, i64 cols) {
         Dataset::check_size(x, rows, cols);
         double[] out = arr(rows * cols + 1);
-        for i in 0..rows * cols { out.push(0.0); }
-        for c in 0..cols {
+        for i = 0 < rows * cols; i++ { out.push(0.0); }
+        for c = 0 < cols; c++ {
             double lo = 0.0;
             double hi = 0.0;
-            for r in 0..rows {
+            for r = 0 < rows; r++ {
                 double v = x[r * cols + c];
                 if r == 0 || v < lo { lo = v; }
                 if r == 0 || v > hi { hi = v; }
             }
             double span = hi - lo;
             if span == 0.0 { span = 1.0; }
-            for r in 0..rows { out[r * cols + c] = (x[r * cols + c] - lo) / span; }
+            for r = 0 < rows; r++ { out[r * cols + c] = (x[r * cols + c] - lo) / span; }
         }
         return out;
     }
@@ -110,9 +110,9 @@ struct Dataset {
     static double[] one_hot(i64[] labels, i64 classes) {
         if classes < 1 { Dataset::stop("Dataset: classes must be 1 or more"); }
         double[] out = arr(labels.len * classes + 1);
-        for i in 0..labels.len {
+        for i = 0 < labels.len; i++ {
             if labels[i] < 0 || labels[i] >= classes { Dataset::stop("Dataset: a label outside 0 .. " + stg(classes - 1)); }
-            for c in 0..classes { if c == labels[i] { out.push(1.0); } else { out.push(0.0); } }
+            for c = 0 < classes; c++ { if c == labels[i] { out.push(1.0); } else { out.push(0.0); } }
         }
         return out;
     }
@@ -120,7 +120,7 @@ struct Dataset {
     // the numbers 0 .. n - 1 in a mixed order (Fisher-Yates with a simple generator): the same seed, the same order
     static i64[] shuffled(i64 n, i64 seed) {
         i64[] a = arr(n + 1);
-        for i in 0..n { a.push(i); }
+        for i = 0 < n; i++ { a.push(i); }
         i64 s = seed * 2654435761 + 12345;
         i64 i = n - 1;
         while i > 0 {
@@ -144,16 +144,16 @@ struct Dataset {
         Split s;
         s.test = arr(nt + 1);
         s.train = arr(rows - nt + 1);
-        for i in 0..rows { if i < nt { s.test.push(order[i]); } else { s.train.push(order[i]); } }
+        for i = 0 < rows; i++ { if i < nt { s.test.push(order[i]); } else { s.train.push(order[i]); } }
         return s;
     }
 
     // the rows idx[0], idx[1] ... as a new table
     static double[] take_rows(double[] x, i64 cols, i64[] idx) {
         double[] out = arr(idx.len * cols + 1);
-        for i in 0..idx.len {
+        for i = 0 < idx.len; i++ {
             if (idx[i] + 1) * cols > x.len || idx[i] < 0 { Dataset::stop("Dataset: a row number outside the table"); }
-            for c in 0..cols { out.push(x[idx[i] * cols + c]); }
+            for c = 0 < cols; c++ { out.push(x[idx[i] * cols + c]); }
         }
         return out;
     }
@@ -162,9 +162,9 @@ struct Dataset {
     static double[] batch(double[] x, i64 rows, i64 cols, i64 start, i64 size) {
         Dataset::check_size(x, rows, cols);
         double[] out = arr(16);
-        for r in start..start + size {
+        for r = start < start + size; r++ {
             if r < 0 || r >= rows { continue; }
-            for c in 0..cols { out.push(x[r * cols + c]); }
+            for c = 0 < cols; c++ { out.push(x[r * cols + c]); }
         }
         return out;
     }

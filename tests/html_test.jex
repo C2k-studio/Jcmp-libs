@@ -16,7 +16,7 @@ String show(Html^ d, i64 n) {
     out += d^.tag[n];
     out += "(";
     i64[] c = Html::children(d, n);
-    for i in 0..c.len {
+    for i = 0 < c.len; i++ {
         if i > 0 { out.push(' '); }
         String one = show(d, c[i]);
         out += one;
@@ -70,7 +70,7 @@ fnv main() {
     check("bad node", Html::text(@d, 999), "");
 
     String deep = "";
-    for i in 0..5000 { deep += "<div>"; }
+    for i = 0 < 5000; i++ { deep += "<div>"; }
     deep += "end";
     Html z = Html::parse(deep);
     check("depth limit told", stg(z.too_deep), "true");

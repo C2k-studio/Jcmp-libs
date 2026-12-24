@@ -21,7 +21,7 @@ struct Difflib {
     static String[] lines(String text) {
         String[] out = arr(8);
         String cur = "";
-        for i in 0..text.len {
+        for i = 0 < text.len; i++ {
             if text[i] == '\n' { out.push(cur + ""); cur.clear(); } else { cur.push(text[i]); }
         }
         if cur.len > 0 { out.push(cur + ""); }
@@ -35,7 +35,7 @@ struct Difflib {
         // len[i][j] = the length of the longest common subsequence of a[i..] and b[j..]
         i64 w = m + 1;
         i64[] len = arr((n + 1) * w + 1);
-        for i in 0..(n + 1) * w { len.push(0); }
+        for i = 0 < (n + 1) * w; i++ { len.push(0); }
         i64 i = n - 1;
         while i >= 0 {
             i64 j = m - 1;
@@ -65,7 +65,7 @@ struct Difflib {
     static i64 distance(String[] a, String[] b) {
         Edits e = Difflib::edits(a, b);
         i64 d = 0;
-        for i in 0..e.kind.len { if e.kind[i] != 0 { d += 1; } }
+        for i = 0 < e.kind.len; i++ { if e.kind[i] != 0 { d += 1; } }
         e.free();
         return d;
     }
@@ -84,14 +84,14 @@ struct Difflib {
         i64 total = e.kind.len;
         // the positions of the changes
         i64[] ch = arr(16);
-        for i in 0..total { if e.kind[i] != 0 { ch.push(i); } }
+        for i = 0 < total; i++ { if e.kind[i] != 0 { ch.push(i); } }
         if ch.len == 0 { e.free(); ch.free(); return ""; }
         // the line numbers of a and of b at each position of the script (1 based, of the next line)
         i64[] na = arr(total + 2);
         i64[] nb = arr(total + 2);
         i64 pa = 1;
         i64 pb = 1;
-        for i in 0..total {
+        for i = 0 < total; i++ {
             na.push(pa);
             nb.push(pb);
             if e.kind[i] != 2 { pa += 1; }
@@ -109,9 +109,9 @@ struct Difflib {
             if last > total - 1 { last = total - 1; }
             i64 ca = 0;
             i64 cb = 0;
-            for i in first..last + 1 { if e.kind[i] != 2 { ca += 1; } if e.kind[i] != 1 { cb += 1; } }
+            for i = first < last + 1; i++ { if e.kind[i] != 2 { ca += 1; } if e.kind[i] != 1 { cb += 1; } }
             out = out + "@@ -" + Difflib::range(na[first], ca) + " +" + Difflib::range(nb[first], cb) + " @@\n";
-            for i in first..last + 1 {
+            for i = first < last + 1; i++ {
                 String sign = " ";
                 if e.kind[i] == 1 { sign = "-"; }
                 if e.kind[i] == 2 { sign = "+"; }

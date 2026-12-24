@@ -10,5 +10,5 @@ fnv main() {
     jout << "output:  " << a.value("-o", "a.zip") << "\n";
     jout << "level:   " << a.number("-level", 6) << "\n";
     jout << "files:   " << a.words.len << "\n";
-    for i in 0..a.words.len { jout << "  " << a.words[i] << "\n"; }
+    for i = 0 < a.words.len; i++ { jout << "  " << a.words[i] << "\n"; }
 }

@@ -13,7 +13,7 @@ fnv main() {
     // a buffer of 32 bytes, aligned to 16 by the allocator: bytes 01 02 03 ... 20
     i64 base = (i64)Mem::alloc(64);
     char^ p = (char^)base;
-    for i in 0..32 { p[i] = (char)(i + 1); }
+    for i = 0 < 32; i++ { p[i] = (char)(i + 1); }
     check_int("rd8 of the first byte", native_rd8(base), 1);
     check_int("rd8 of the byte 9", native_rd8(base + 8), 9);
     check_int("rd16 little endian: bytes 01 02 -> 0x0201", native_rd16(base), 513);
@@ -26,7 +26,7 @@ fnv main() {
     p[17] = (char)255;
     check_int("rd8 of 0xFF is 255 (not negative)", native_rd8(base + 16), 255);
     check_int("rd16 of FF FF is 65535", native_rd16(base + 16), 65535);
-    for i in 0..8 { p[24 + i] = (char)255; }
+    for i = 0 < 8; i++ { p[24 + i] = (char)255; }
     check_int("rd32 of FF FF FF FF is 4294967295 (not -1)", native_rd32(base + 24), 4294967295);
     check_int("Native::peek8", Native::peek8(base + 1), 2);
     check_int("Native::peek32", Native::peek32(base), 67305985);

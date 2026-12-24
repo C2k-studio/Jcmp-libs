@@ -26,10 +26,10 @@ struct Slab {
         s.words = words;
         s.count = count;
         s.mem = arr(words * count + 1);
-        for i in 0..words * count { s.mem.push(0); }
+        for i = 0 < words * count; i++ { s.mem.push(0); }
         s.stack = arr(count + 1);
         s.used_flag = arr(count + 1);
-        for i in 0..count { s.stack.push(count - 1 - i); s.used_flag.push(0); }       // the top is block 0
+        for i = 0 < count; i++ { s.stack.push(count - 1 - i); s.used_flag.push(0); }       // the top is block 0
         s.top = count;
         return s;
     }
@@ -44,7 +44,7 @@ struct Slab {
         self.top -= 1;
         i64 id = self.stack[self.top];
         self.used_flag[id] = 1;
-        for i in 0..self.words { self.mem[id * self.words + i] = 0; }
+        for i = 0 < self.words; i++ { self.mem[id * self.words + i] = 0; }
         return id;
     }
 
@@ -72,7 +72,7 @@ struct Slab {
     // all the blocks are free again (the ones that were taken are not valid any more)
     void reset(self) {
         self.top = 0;
-        for i in 0..self.count { self.stack[i] = self.count - 1 - i; self.used_flag[i] = 0; }
+        for i = 0 < self.count; i++ { self.stack[i] = self.count - 1 - i; self.used_flag[i] = 0; }
         self.top = self.count;
     }
 }

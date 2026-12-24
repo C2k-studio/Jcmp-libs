@@ -53,10 +53,10 @@ struct SmtpClient {
         if n != 250 { return self.fail("EHLO was refused: " + self.reply); }
         self.caps = "";
         String[] ls = self.reply.split("\n");
-        for i in 1..ls.len { if ls[i].len > 4 { if self.caps.len > 0 { self.caps.push('\n'); } self.caps.append(ls[i].slice(4, ls[i].len).upper()); } }
+        for i = 1 < ls.len; i++ { if ls[i].len > 4 { if self.caps.len > 0 { self.caps.push('\n'); } self.caps.append(ls[i].slice(4, ls[i].len).upper()); } }
         self.size_limit = 0;
         String[] cs = self.caps.split("\n");
-        for i in 0..cs.len { if cs[i].starts_with("SIZE ") { self.size_limit = cs[i].slice(5, cs[i].len).to_int(); } }
+        for i = 0 < cs.len; i++ { if cs[i].starts_with("SIZE ") { self.size_limit = cs[i].slice(5, cs[i].len).to_int(); } }
         return true;
     }
     bool may_send_secret(self) { return self.secure || self.c.is_loopback(self.host); }
@@ -98,7 +98,7 @@ struct SmtpClient {
     static String data_form(String raw) {
         String o = "";
         String[] ls = raw.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String l = ls[i] + "";
             if i == ls.len - 1 && l.len == 0 { break; }
             if l.len > 0 && l[l.len - 1] == '\r' { l = l.slice(0, l.len - 1); }
@@ -120,7 +120,7 @@ struct SmtpClient {
         String[] addrs = arr(4);
         Mime::address_list(to_list, names, addrs);
         i64 good = 0;
-        for i in 0..addrs.len {
+        for i = 0 < addrs.len; i++ {
             n = self.cmd("RCPT TO:" + SmtpClient::angle(addrs[i]));
             if n == 250 || n == 251 { good += 1; } else { if self.rejected.len > 0 { self.rejected.append(", "); } self.rejected.append(addrs[i]); }
         }

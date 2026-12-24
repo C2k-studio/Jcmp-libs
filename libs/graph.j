@@ -24,7 +24,7 @@ struct UnionFind {
         if n < 0 { n = 0; }
         u.parent = arr(n + 1);
         u.size = arr(n + 1);
-        for i in 0..n { u.parent.push(i); u.size.push(1); }
+        for i = 0 < n; i++ { u.parent.push(i); u.size.push(1); }
         u.groups = n;
         return u;
     }
@@ -74,7 +74,7 @@ struct Graph {
         g.ew = arr(8);
         g.nxt = arr(16);
         g.head = arr(n + 1);
-        for i in 0..n { g.head.push(0 - 1); }
+        for i = 0 < n; i++ { g.head.push(0 - 1); }
         g.negative = false;
         return g;
     }
@@ -101,7 +101,7 @@ struct Graph {
 
     i64[] bfs(self, i64 src) {
         i64[] d = arr(self.n + 1);
-        for i in 0..self.n { d.push(0 - 1); }
+        for i = 0 < self.n; i++ { d.push(0 - 1); }
         if src < 0 || src >= self.n { d.free(); i64[] none = arr(1); return none; }
         i64[] q = arr(self.n + 1);
         q.push(src);
@@ -125,12 +125,12 @@ struct Graph {
     i64[] dijkstra_par(self, i64 src, i64[] par) {
         i64[] d = arr(self.n + 1);
         i64[] done = arr(self.n + 1);
-        for i in 0..self.n { d.push(0 - 1); done.push(0); par[i] = 0 - 1; }
+        for i = 0 < self.n; i++ { d.push(0 - 1); done.push(0); par[i] = 0 - 1; }
         if src < 0 || src >= self.n || self.negative { d.free(); done.free(); i64[] none = arr(1); return none; }
         d[src] = 0;
-        for round in 0..self.n {
+        for round = 0 < self.n; round++ {
             i64 u = 0 - 1;
-            for i in 0..self.n { if done[i] == 0 && d[i] >= 0 && (u < 0 || d[i] < d[u]) { u = i; } }
+            for i = 0 < self.n; i++ { if done[i] == 0 && d[i] >= 0 && (u < 0 || d[i] < d[u]) { u = i; } }
             if u < 0 { break; }
             done[u] = 1;
             i64 a = self.head[u];
@@ -146,7 +146,7 @@ struct Graph {
     }
     i64[] dijkstra(self, i64 src) {
         i64[] par = arr(self.n + 1);
-        for i in 0..self.n { par.push(0 - 1); }
+        for i = 0 < self.n; i++ { par.push(0 - 1); }
         i64[] d = self.dijkstra_par(src, par);
         par.free();
         return d;
@@ -155,14 +155,14 @@ struct Graph {
         i64[] out = arr(4);
         if dst < 0 || dst >= self.n { return out; }
         i64[] par = arr(self.n + 1);
-        for i in 0..self.n { par.push(0 - 1); }
+        for i = 0 < self.n; i++ { par.push(0 - 1); }
         i64[] d = self.dijkstra_par(src, par);
         if d.len > 0 && d[dst] >= 0 {
             i64 at = dst;
             i64[] rev = arr(8);
             rev.push(at);
             while at != src { at = par[at]; rev.push(at); }
-            for i in 0..rev.len { out.push(rev[rev.len - 1 - i]); }
+            for i = 0 < rev.len; i++ { out.push(rev[rev.len - 1 - i]); }
             rev.free();
         }
         d.free();
@@ -172,14 +172,14 @@ struct Graph {
 
     i64[] toposort(self) {
         i64[] indeg = arr(self.n + 1);
-        for i in 0..self.n { indeg.push(0); }
-        for e in 0..self.eu.len { indeg[self.ev[e]] += 1; if !self.directed { indeg[self.eu[e]] += 1; } }
+        for i = 0 < self.n; i++ { indeg.push(0); }
+        for e = 0 < self.eu.len; e++ { indeg[self.ev[e]] += 1; if !self.directed { indeg[self.eu[e]] += 1; } }
         i64[] out = arr(self.n + 1);
         i64[] used = arr(self.n + 1);
-        for i in 0..self.n { used.push(0); }
-        for round in 0..self.n {
+        for i = 0 < self.n; i++ { used.push(0); }
+        for round = 0 < self.n; round++ {
             i64 u = 0 - 1;
-            for i in 0..self.n { if used[i] == 0 && indeg[i] == 0 { u = i; break; } }
+            for i = 0 < self.n; i++ { if used[i] == 0 && indeg[i] == 0 { u = i; break; } }
             if u < 0 { break; }
             used[u] = 1;
             out.push(u);
@@ -193,11 +193,11 @@ struct Graph {
 
     i64[] components(self) {
         UnionFind u = UnionFind::make(self.n);
-        for e in 0..self.eu.len { u.union(self.eu[e], self.ev[e]); }
+        for e = 0 < self.eu.len; e++ { u.union(self.eu[e], self.ev[e]); }
         i64[] low = arr(self.n + 1);
-        for i in 0..self.n { low.push(0 - 1); }
+        for i = 0 < self.n; i++ { low.push(0 - 1); }
         i64[] out = arr(self.n + 1);
-        for i in 0..self.n {
+        for i = 0 < self.n; i++ {
             i64 r = u.find(i);
             if low[r] < 0 { low[r] = i; }
             out.push(low[r]);
@@ -210,8 +210,8 @@ struct Graph {
     i64 kruskal(self) {
         i64 m = self.eu.len;
         i64[] ord = arr(m + 1);
-        for e in 0..m { ord.push(e); }
-        for i in 1..m {          // insertion sort by weight (stable)
+        for e = 0 < m; e++ { ord.push(e); }
+        for i = 1 < m; i++ {          // insertion sort by weight (stable)
             i64 x = ord[i];
             i64 j = i - 1;
             while j >= 0 && self.ew[ord[j]] > self.ew[x] { ord[j + 1] = ord[j]; j -= 1; }
@@ -219,7 +219,7 @@ struct Graph {
         }
         UnionFind u = UnionFind::make(self.n);
         i64 total = 0;
-        for i in 0..m {
+        for i = 0 < m; i++ {
             i64 e = ord[i];
             if u.union(self.eu[e], self.ev[e]) { total += self.ew[e]; }
         }

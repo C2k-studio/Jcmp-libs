@@ -15,12 +15,12 @@ struct CookieList {
     String[] names;
     String[] values;
     bool made;
-    void free(self) { if !self.made { return; } self.made = false; for i in 0..self.names.len { self.names[i].free(); self.values[i].free(); } self.names.free(); self.values.free(); }
+    void free(self) { if !self.made { return; } self.made = false; for i = 0 < self.names.len; i++ { self.names[i].free(); self.values[i].free(); } self.names.free(); self.values.free(); }
     i64 count(self) { return self.names.len; }
     String name(self, i64 i) { return self.names[i] + ""; }
     String value(self, i64 i) { return self.values[i] + ""; }
-    String get(self, String name) { for i in 0..self.names.len { if self.names[i] == name { return self.values[i] + ""; } } return ""; }
-    bool has(self, String name) { for i in 0..self.names.len { if self.names[i] == name { return true; } } return false; }
+    String get(self, String name) { for i = 0 < self.names.len; i++ { if self.names[i] == name { return self.values[i] + ""; } } return ""; }
+    bool has(self, String name) { for i = 0 < self.names.len; i++ { if self.names[i] == name { return true; } } return false; }
 }
 
 struct SetCookie {
@@ -40,11 +40,11 @@ struct SetCookie {
 
 struct CookieText {
     static bool token_ok(String s) {
-        for i in 0..s.len { i64 c = s[i] & 255; if c <= 32 || c == 127 || c == 59 || c == 44 || c == 34 || c == 92 || c == 61 { return false; } }
+        for i = 0 < s.len; i++ { i64 c = s[i] & 255; if c <= 32 || c == 127 || c == 59 || c == 44 || c == 34 || c == 92 || c == 61 { return false; } }
         return true;
     }
     static bool value_ok(String s) {
-        for i in 0..s.len { i64 c = s[i] & 255; if c < 32 || c == 127 || c == 59 || c == 32 || c == 44 || c == 92 { return false; } }
+        for i = 0 < s.len; i++ { i64 c = s[i] & 255; if c < 32 || c == 127 || c == 59 || c == 32 || c == 44 || c == 92 { return false; } }
         return true;
     }
     static i64 month(String m) {
@@ -52,7 +52,7 @@ struct CookieText {
         String l = m.lower();
         if l.len < 3 { return 0 - 1; }
         String t = l.slice(0, 3);
-        for i in 0..12 { if names.slice(i * 3, i * 3 + 3) == t { return i + 1; } }
+        for i = 0 < 12; i++ { if names.slice(i * 3, i * 3 + 3) == t { return i + 1; } }
         return 0 - 1;
     }
     // days from 1970-01-01 of a civil date (Howard Hinnant's algorithm)
@@ -74,7 +74,7 @@ struct CookieRules {
         i64 day = 0 - 1; i64 mon = 0 - 1; i64 year = 0 - 1; i64 hh = 0 - 1; i64 mm = 0; i64 ss = 0;
         String tok = "";
         String all = s + " ";
-        for i in 0..all.len {
+        for i = 0 < all.len; i++ {
             char c = all[i];
             bool delim = c == ' ' || c == '\t' || c == ',' || c == ';' || c == '-' || c == '/';
             if !delim { tok.push(c); continue; }
@@ -112,7 +112,7 @@ struct CookieRules {
     static String default_path(String request_path) {
         if request_path.len == 0 || request_path[0] != '/' { return "/"; }
         i64 last = 0;
-        for i in 0..request_path.len { if request_path[i] == '/' { last = i; } }
+        for i = 0 < request_path.len; i++ { if request_path[i] == '/' { last = i; } }
         if last == 0 { return "/"; }
         return request_path.slice(0, last);
     }
@@ -128,7 +128,7 @@ struct CookieRules {
         String v = first.slice(eq + 1, first.len).trim();
         if v.len >= 2 && v[0] == '"' && v[v.len - 1] == '"' { v = v.slice(1, v.len - 1); }
         c.value = v + "";
-        for i in 1..parts.len {
+        for i = 1 < parts.len; i++ {
             String p = parts[i].trim();
             i64 e = p.find("=");
             String an = p.lower();
@@ -142,7 +142,7 @@ struct CookieRules {
                 bool digits = av.len > 0;
                 i64 st = 0;
                 if av.len > 0 && av[0] == '-' { st = 1; if av.len == 1 { digits = false; } }
-                for k in st..av.len { if av[k] < '0' || av[k] > '9' { digits = false; } }
+                for k = st < av.len; k++ { if av[k] < '0' || av[k] > '9' { digits = false; } }
                 if digits { c.max_age = av.to_int(); }
             }
             else if an == "expires" { i64 t = CookieRules::date_ms(av); if t >= 0 { c.expires_ms = t; } }
@@ -168,14 +168,14 @@ struct CookieJar {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.names.len { self.names[i].free(); self.values[i].free(); self.domains[i].free(); self.paths[i].free(); }
+        for i = 0 < self.names.len; i++ { self.names[i].free(); self.values[i].free(); self.domains[i].free(); self.paths[i].free(); }
         self.names.free(); self.values.free(); self.domains.free(); self.paths.free(); self.host_only.free(); self.expires.free(); self.secure.free(); self.created.free();
     }
     i64 count(self) { return self.names.len; }
     void remove_at(self, i64 i) {
         self.names[i].free(); self.values[i].free(); self.domains[i].free(); self.paths[i].free();
         i64 last = self.names.len - 1;
-        for k in i..last { self.names[k] = self.names[k + 1]; self.values[k] = self.values[k + 1]; self.domains[k] = self.domains[k + 1]; self.paths[k] = self.paths[k + 1]; self.host_only[k] = self.host_only[k + 1]; self.expires[k] = self.expires[k + 1]; self.secure[k] = self.secure[k + 1]; self.created[k] = self.created[k + 1]; }
+        for k = i < last; k++ { self.names[k] = self.names[k + 1]; self.values[k] = self.values[k + 1]; self.domains[k] = self.domains[k + 1]; self.paths[k] = self.paths[k + 1]; self.host_only[k] = self.host_only[k + 1]; self.expires[k] = self.expires[k + 1]; self.secure[k] = self.secure[k + 1]; self.created[k] = self.created[k + 1]; }
         self.names.pop(); self.values.pop(); self.domains.pop(); self.paths.pop(); self.host_only.pop(); self.expires.pop(); self.secure.pop(); self.created.pop();
     }
     // the Set-Cookie header of a response to a request for host + path (https: the request was); false when the cookie was refused
@@ -197,7 +197,7 @@ struct CookieJar {
         if c.max_age != 0 - 1 { exp = now_ms + c.max_age * 1000; if c.max_age <= 0 { exp = 0; } }
         else if c.expires_ms != 0 - 1 { exp = c.expires_ms; }
         i64 created = now_ms;
-        for i in 0..self.names.len {
+        for i = 0 < self.names.len; i++ {
             if self.names[i] == c.name && self.domains[i] == domain && self.paths[i] == cpath && self.host_only[i] == ho { created = self.created[i]; self.remove_at(i); break; }
         }
         if exp != 0 - 1 && exp <= now_ms { c.free(); return true; }
@@ -212,7 +212,7 @@ struct CookieJar {
     String header_for(self, String host, String path, bool https, i64 now_ms) {
         String h = host.lower();
         i64[] pick = arr(8);
-        for i in 0..self.names.len {
+        for i = 0 < self.names.len; i++ {
             if self.expires[i] != 0 - 1 && self.expires[i] <= now_ms { continue; }
             if self.secure[i] == 1 && !https { continue; }
             bool dom = false;
@@ -220,7 +220,7 @@ struct CookieJar {
             if !dom || !CookieRules::path_match(path, self.paths[i]) { continue; }
             pick.push(i);
         }
-        for a in 1..pick.len {
+        for a = 1 < pick.len; a++ {
             i64 j = a;
             while j > 0 {
                 i64 x = pick[j];
@@ -232,7 +232,7 @@ struct CookieJar {
             }
         }
         String o = "";
-        for k in 0..pick.len { if k > 0 { o.append("; "); } o.append(self.names[pick[k]]); o.append("="); o.append(self.values[pick[k]]); }
+        for k = 0 < pick.len; k++ { if k > 0 { o.append("; "); } o.append(self.names[pick[k]]); o.append("="); o.append(self.values[pick[k]]); }
         pick.free();
         return o;
     }
@@ -244,7 +244,7 @@ struct Cookie {
         CookieList l;
         l.names = arr(8); l.values = arr(8); l.made = true;
         String[] parts = header.split(";");
-        for i in 0..parts.len {
+        for i = 0 < parts.len; i++ {
             String p = parts[i].trim();
             i64 eq = p.find("=");
             if eq <= 0 { continue; }

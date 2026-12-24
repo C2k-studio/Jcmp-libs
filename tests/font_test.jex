@@ -12,11 +12,11 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
 // the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 // two byte strings are the same (length and every byte)
 bool same(String a, String b) {
     if a.len != b.len { return false; }
-    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    for i = 0 < a.len; i++ { if (a[i] & 255) != (b[i] & 255) { return false; } }
     return true;
 }
 #import <canvas2d>
@@ -53,8 +53,8 @@ struct Rec impl Canvas2d {
 }
 
 // the coverage of a glyph: the number of dots with 255, with 0, and the sum / 255
-i64 count_at(Glyph g, i64 v) { i64 n = 0; for i in 0..g.a.len { if (g.a[i] & 255) == v { n += 1; } } return n; }
-double area_of(Glyph g) { i64 s = 0; for i in 0..g.a.len { s += g.a[i] & 255; } return (double)s / 255.0; }
+i64 count_at(Glyph g, i64 v) { i64 n = 0; for i = 0 < g.a.len; i++ { if (g.a[i] & 255) == v { n += 1; } } return n; }
+double area_of(Glyph g) { i64 s = 0; for i = 0 < g.a.len; i++ { s += g.a[i] & 255; } return (double)s / 255.0; }
 
 fnv main() {
     String pa = tmp("a.ttf");
@@ -109,7 +109,7 @@ fnv main() {
     check_true("a text file is refused", !bad.open(tmp("junk.ttf")));
     String cut = "";
     String fa2 = font_a();
-    for i in 0..60 { cut.push(fa2[i]); }
+    for i = 0 < 60; i++ { cut.push(fa2[i]); }
     Fs::write_bytes(tmp("cut.ttf"), cut);
     check_true("the first 60 bytes of a font are refused (tables missing)", !bad.open(tmp("cut.ttf")));
 

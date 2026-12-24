@@ -6,7 +6,7 @@ void check(String name, String got, String want) { total += 1; if got != want { 
 void check_true(String name, bool ok) { total += 1; if !ok { jout << "FAIL " << name << "\n"; bad += 1; } }
 #import <digest>
 
-String rep(String s, i64 n) { String r = ""; for i in 0..n { r += s; } return r; }
+String rep(String s, i64 n) { String r = ""; for i = 0 < n; i++ { r += s; } return r; }
 
 fnv main() {
     check("md5 empty", Md5::hex(""), "d41d8cd98f00b204e9800998ecf8427e");
@@ -42,7 +42,7 @@ fnv main() {
     check("md5 120 x", Md5::hex(rep("x", 120)), "fb98667f98096de92620b64f46e1c5b5");
     check("sha1 120 x", Sha1::hex(rep("x", 120)), "ceb2821639c4b6dcb10bce0e522ca2e608ce056d");
     String bin = "";
-    for i in 0..256 { bin.push((char)i); }
+    for i = 0 < 256; i++ { bin.push((char)i); }
     check("md5 of the 256 byte values", Md5::hex(bin), "e2c865db4162bed963bfaa9ef6ac18f0");
     check("sha1 of the 256 byte values", Sha1::hex(bin), "4916d6bdb7f78e6803698cab32d1586ea457dfc8");
     check_true("md5 is 32 hex letters", Md5::hex("q").len == 32);

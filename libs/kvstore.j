@@ -27,9 +27,9 @@ bool kvstore_table_ready = false;
 // CRC-32 (the one of zip) of the bytes from .. to-1
 i64 kvstore_crc(String s, i64 from, i64 to) {
     if !kvstore_table_ready {
-        for n in 0..256 {
+        for n = 0 < 256; n++ {
             i64 c = n;
-            for k in 0..8 {
+            for k = 0 < 8; k++ {
                 if (c & 1) != 0 { c = 3988292384 xor (c >> 1); }
                 else { c = c >> 1; }
             }
@@ -38,23 +38,23 @@ i64 kvstore_crc(String s, i64 from, i64 to) {
         kvstore_table_ready = true;
     }
     i64 crc = 4294967295;
-    for i in from..to {
+    for i = from < to; i++ {
         i64 b = s[i] & 255;
         crc = kvstore_table[(crc xor b) & 255] xor (crc >> 8);
     }
     return crc xor 4294967295;
 }
 void kvstore_put32(String s, i64 v) {
-    for i in 0..4 { s.push((char)((v >> (i * 8)) & 255)); }
+    for i = 0 < 4; i++ { s.push((char)((v >> (i * 8)) & 255)); }
 }
 i64 kvstore_get32(String s, i64 at) {
     i64 v = 0;
-    for i in 0..4 { v = v | ((s[at + i] & 255) << (i * 8)); }
+    for i = 0 < 4; i++ { v = v | ((s[at + i] & 255) << (i * 8)); }
     return v;
 }
 bool kvstore_key_good(String key) {
     if key.len == 0 || key.len > KVSTORE_MAX_KEY { return false; }
-    for i in 0..key.len { if key[i] == 0 { return false; } }
+    for i = 0 < key.len; i++ { if key[i] == 0 { return false; } }
     return true;
 }
 String kvstore_magic() { return "JKVSTOR1"; }
@@ -94,7 +94,7 @@ struct Kv {
             Result::Err(e): { return false; }
         }
         // a file that is not ours is left as it is
-        for i in 0..magic.len {
+        for i = 0 < magic.len; i++ {
             if i < self.data.len && self.data[i] != magic[i] { return false; }
         }
         if self.data.len < magic.len {
@@ -110,7 +110,7 @@ struct Kv {
             i64 vlen = kvstore_get32(self.data, at + 4);
             if kvstore_crc(self.data, at, at + 8) != kvstore_get32(self.data, at + 8) {
                 // zeros to the end: a torn write. Anything else: refuse, and keep the file for a person to look at
-                for i in at..self.data.len { if self.data[i] != 0 { return false; } }
+                for i = at < self.data.len; i++ { if self.data[i] != 0 { return false; } }
                 break;
             }
             i64 body = klen;
@@ -159,20 +159,20 @@ struct Kv {
             if !self.rewrite() { return false; }
         }
         String body = "";
-        for i in 0..key.len { body.push(key[i]); }
-        for i in 0..vlen { body.push(value[i]); }
+        for i = 0 < key.len; i++ { body.push(key[i]); }
+        for i = 0 < vlen; i++ { body.push(value[i]); }
         String rec = "";
         kvstore_put32(rec, key.len);
         kvstore_put32(rec, vfield);
         kvstore_put32(rec, kvstore_crc(rec, 0, 8));
         kvstore_put32(rec, kvstore_crc(body, 0, body.len));
-        for i in 0..body.len { rec.push(body[i]); }
+        for i = 0 < body.len; i++ { rec.push(body[i]); }
         Result<i64, Error> w = Fs::append_text(self.path, rec);
         if w.is_err() {
             self.dirty = true;
             return false;
         }
-        for i in 0..rec.len { self.data.push(rec[i]); }
+        for i = 0 < rec.len; i++ { self.data.push(rec[i]); }
         return true;
     }
     bool put(self, String key, String value) {
@@ -213,11 +213,11 @@ struct Kv {
         String[] k = self.keys();
         String fresh = kvstore_magic();
         i64[] place = arr(k.len + 1);
-        for i in 0..k.len {
+        for i = 0 < k.len; i++ {
             i64 at = self.index.get(k[i]);
             i64 n = 16 + kvstore_get32(self.data, at) + kvstore_get32(self.data, at + 4);
             place.push(fresh.len);
-            for j in at..at + n { fresh.push(self.data[j]); }
+            for j = at < at + n; j++ { fresh.push(self.data[j]); }
         }
         String tmp = self.path + ".tmp";
         Result<i64, Error> w = Fs::write_bytes(tmp, fresh);
@@ -225,8 +225,8 @@ struct Kv {
         Result<i64, Error> r = Fs::rename(tmp, self.path);
         if r.is_err() { return false; }
         self.data.clear();
-        for i in 0..fresh.len { self.data.push(fresh[i]); }
-        for i in 0..k.len { self.index.put(k[i], place[i]); }
+        for i = 0 < fresh.len; i++ { self.data.push(fresh[i]); }
+        for i = 0 < k.len; i++ { self.index.put(k[i], place[i]); }
         self.dirty = false;
         return true;
     }

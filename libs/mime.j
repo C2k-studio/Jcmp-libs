@@ -2,7 +2,7 @@
 //   using Mime;   // the short form: then write the calls without Mime::   (the full form Mime::name(...) always works)
 //   MimeMsg m = Mime::parse(raw);                         // raw: the bytes of the message; it never fails: a broken message gives what could be read (m.problems says what was wrong)
 //   m.header("subject")   m.header("from")                // the value, unfolded and with the encoded words (=?utf-8?B?...?=) decoded; the name in any case; "" when missing
-//   for i in 0..m.parts() { m.ctype(i) ("text/plain")  m.filename(i)  m.charset(i)  m.is_attachment(i)  m.text(i) (the body as UTF-8)  m.bytes(i) (the body decoded, any bytes)  m.parent(i) }     // part 0 is the whole message; a multipart has children
+//   for i = 0 < m.parts(); i++ { m.ctype(i) ("text/plain")  m.filename(i)  m.charset(i)  m.is_attachment(i)  m.text(i) (the body as UTF-8)  m.bytes(i) (the body decoded, any bytes)  m.parent(i) }     // part 0 is the whole message; a multipart has children
 //   m.first_text("text/plain")  m.first_text("text/html")  // the text of the first part of that type, or ""
 //   MimeBuild b = MimeBuild::make();   b.header("From", "Ann <ann@example.org>");   b.header("To", "bob@example.org");   b.header("Subject", "สวัสดี");   b.text("hello");   b.attach("a.txt", "text/plain", bytes);
 //   String raw = b.render(1700000000000);                  // the message as bytes (CRLF lines, UTF-8 text sent as base64, a Date and a Message-ID when you gave none); the non-ASCII header values become encoded words
@@ -24,7 +24,7 @@ struct MimeText {
         String r = "";
         i64 acc = 0;
         i64 bits = 0;
-        for i in 0..b.len {
+        for i = 0 < b.len; i++ {
             char c = b[i];
             if c == '=' { break; }
             i64 v = 0 - 1;
@@ -88,7 +88,7 @@ struct MimeText {
         String hex = "0123456789ABCDEF";
         String o = "";
         i64 col = 0;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             i64 v = s[i] & 255;
             if v == 13 && i + 1 < s.len && s[i + 1] == '\n' { continue; }
             if v == 10 { o.append("\r\n"); col = 0; continue; }
@@ -116,7 +116,7 @@ struct MimeText {
         String cs = charset.lower();
         if cs == "iso-8859-1" || cs == "latin1" || cs == "windows-1252" || cs == "cp1252" {
             String o = "";
-            for i in 0..s.len {
+            for i = 0 < s.len; i++ {
                 i64 v = s[i] & 255;
                 if v < 128 { o.push((char)v); }
                 else if v >= 160 || cs == "iso-8859-1" || cs == "latin1" { o.append(Utf8::encode(v)); }
@@ -149,7 +149,7 @@ struct MimeText {
                     String text = s.slice(q2 + 1, te);
                     String raw = "";
                     if enc == 'B' || enc == 'b' { raw = MimeText::base64_decode(text); }
-                    else if enc == 'Q' || enc == 'q' { String t2 = ""; for k in 0..text.len { if text[k] == '_' { t2.push(' '); } else { t2.push(text[k]); } } raw = MimeText::qp_decode(t2); }
+                    else if enc == 'Q' || enc == 'q' { String t2 = ""; for k = 0 < text.len; k++ { if text[k] == '_' { t2.push(' '); } else { t2.push(text[k]); } } raw = MimeText::qp_decode(t2); }
                     else { ok = false; }
                     if ok {
                         if !last_word { o.append(pending_space); }
@@ -179,12 +179,12 @@ struct MimeText {
     // a header value with letters outside ASCII as encoded words of at most 75 characters: =?utf-8?B?...?= (a value that is ASCII is returned as it is)
     static String encode_word(String s) {
         bool ascii = true;
-        for i in 0..s.len { if (s[i] & 255) >= 128 || s[i] < 32 { ascii = false; } }
+        for i = 0 < s.len; i++ { if (s[i] & 255) >= 128 || s[i] < 32 { ascii = false; } }
         if ascii { return s + ""; }
         String o = "";
         i64 n = Utf8::count(s);
         String chunk = "";
-        for k in 0..n {
+        for k = 0 < n; k++ {
             String ch = Utf8::text_at(s, k);
             if chunk.len + ch.len > 30 {
                 if o.len > 0 { o.append("\r\n "); }
@@ -220,7 +220,7 @@ struct MimeText {
             i += 1;
         }
         if cur.trim().len > 0 { items.push(cur + ""); }
-        for k in 0..items.len {
+        for k = 0 < items.len; k++ {
             String it = items[k].trim();
             if it.len == 0 { continue; }
             i64 lt = 0 - 1;
@@ -301,8 +301,8 @@ struct MimeMsg {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.h_name.len { self.h_name[i].free(); self.h_val[i].free(); }
-        for i in 0..self.p_type.len { self.p_type[i].free(); self.p_charset[i].free(); self.p_file[i].free(); self.p_disp[i].free(); self.p_cid[i].free(); self.p_body[i].free(); }
+        for i = 0 < self.h_name.len; i++ { self.h_name[i].free(); self.h_val[i].free(); }
+        for i = 0 < self.p_type.len; i++ { self.p_type[i].free(); self.p_charset[i].free(); self.p_file[i].free(); self.p_disp[i].free(); self.p_cid[i].free(); self.p_body[i].free(); }
         self.h_name.free(); self.h_val.free(); self.p_parent.free(); self.p_type.free(); self.p_charset.free(); self.p_file.free(); self.p_disp.free(); self.p_cid.free(); self.p_body.free(); self.problems.free();
     }
     i64 parts(self) { return self.p_type.len; }
@@ -327,7 +327,7 @@ struct MimeMsg {
     }
     String header(self, String name) {
         String want = name.lower();
-        for i in 0..self.h_name.len {
+        for i = 0 < self.h_name.len; i++ {
             String n = self.h_name[i].lower();
             if n == want {
                 String v = self.h_val[i] + "";
@@ -339,11 +339,11 @@ struct MimeMsg {
     }
     String raw_header(self, String name) {
         String want = name.lower();
-        for i in 0..self.h_name.len { String n = self.h_name[i].lower(); if n == want { return self.h_val[i] + ""; } }
+        for i = 0 < self.h_name.len; i++ { String n = self.h_name[i].lower(); if n == want { return self.h_val[i] + ""; } }
         return "";
     }
     String first_text(self, String type) {
-        for i in 0..self.p_type.len { if self.p_type[i] == type && !self.is_attachment(i) { return self.text(i); } }
+        for i = 0 < self.p_type.len; i++ { if self.p_type[i] == type && !self.is_attachment(i) { return self.text(i); } }
         return "";
     }
 }
@@ -388,7 +388,7 @@ struct Mime {
         String name = "";
         String val = "";
         bool open = false;
-        for li in 0..lines.len {
+        for li = 0 < lines.len; li++ {
             String l = lines[li] + "";
             if l.len > 0 && l[l.len - 1] == '\r' { l = l.slice(0, l.len - 1); }
             if l.len > 0 && (l[0] == ' ' || l[0] == '\t') && open { val = val + l; continue; }
@@ -411,7 +411,7 @@ struct Mime {
             i += 1;
         }
         String result = "";
-        for k in 1..segs.len {
+        for k = 1 < segs.len; k++ {
             String seg = segs[k].trim();
             i64 eq = seg.find("=");
             if eq <= 0 { continue; }
@@ -497,14 +497,14 @@ struct Mime {
         String[] names = arr(8);
         String[] vals = arr(8);
         Mime::parse_headers(head, names, vals);
-        if top { for i in 0..names.len { m^.h_name.push(names[i] + ""); m^.h_val.push(vals[i] + ""); } }
+        if top { for i = 0 < names.len; i++ { m^.h_name.push(names[i] + ""); m^.h_val.push(vals[i] + ""); } }
         String ctype = "text/plain";
         String cvalue = "";
         String cte = "";
         String disp = "";
         String dvalue = "";
         String cid = "";
-        for i in 0..names.len {
+        for i = 0 < names.len; i++ {
             String n = names[i].lower();
             if n == "content-type" && cvalue.len == 0 { cvalue = vals[i] + ""; }
             if n == "content-transfer-encoding" { cte = vals[i].trim().lower(); }
@@ -533,7 +533,7 @@ struct Mime {
             else if depth >= 16 { m^.problems = m^.problems + "multipart nested deeper than 16: not read; "; }
             else {
                 String[] kids = Mime::split_multipart(body, bnd);
-                for k in 0..kids.len { Mime::add_part(m, kids[k] + "", me, depth + 1, false); }
+                for k = 0 < kids.len; k++ { Mime::add_part(m, kids[k] + "", me, depth + 1, false); }
                 kids.free();
             }
         } else {
@@ -542,7 +542,7 @@ struct Mime {
                 m^.problems = m^.problems + "charset " + charset + " is not converted; ";
             }
         }
-        for i in 0..names.len { names[i].free(); vals[i].free(); }
+        for i = 0 < names.len; i++ { names[i].free(); vals[i].free(); }
         names.free();
         vals.free();
     }
@@ -572,14 +572,14 @@ struct MimeBuild {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.hk.len { self.hk[i].free(); self.hv[i].free(); }
-        for i in 0..self.a_name.len { self.a_name[i].free(); self.a_type[i].free(); self.a_data[i].free(); }
+        for i = 0 < self.hk.len; i++ { self.hk[i].free(); self.hv[i].free(); }
+        for i = 0 < self.a_name.len; i++ { self.a_name[i].free(); self.a_type[i].free(); self.a_data[i].free(); }
         self.hk.free(); self.hv.free(); self.body.free(); self.a_name.free(); self.a_type.free(); self.a_data.free();
     }
     void header(self, String name, String value) { self.hk.push(name + ""); self.hv.push(value + ""); }
     void text(self, String body) { self.body = body + ""; }
     void attach(self, String filename, String type, String data) { self.a_name.push(filename + ""); self.a_type.push(type + ""); self.a_data.push(data + ""); }
-    bool has(self, String name) { String w = name.lower(); for i in 0..self.hk.len { String k = self.hk[i].lower(); if k == w { return true; } } return false; }
+    bool has(self, String name) { String w = name.lower(); for i = 0 < self.hk.len; i++ { String k = self.hk[i].lower(); if k == w { return true; } } return false; }
     static String hex(i64 v) {
         String h = "0123456789abcdef";
         String o = "";
@@ -592,16 +592,16 @@ struct MimeBuild {
     // the message as bytes (CRLF): the headers you gave (letters outside ASCII become encoded words), MIME-Version, a Date and a Message-ID from `now_ms` when you gave none, the text (UTF-8 as base64 when it is not ASCII), the attachments as base64
     String render(self, i64 now_ms) {
         String o = "";
-        for i in 0..self.hk.len { o.append(self.hk[i] + ": " + Mime::encode_word(self.hv[i] + "") + "\r\n"); }
+        for i = 0 < self.hk.len; i++ { o.append(self.hk[i] + ": " + Mime::encode_word(self.hv[i] + "") + "\r\n"); }
         if !self.has("date") { o.append("Date: " + Mime::date(now_ms) + "\r\n"); }
         if !self.has("message-id") { o.append("Message-ID: <" + MimeBuild::hex(now_ms) + "." + MimeBuild::hex(self.body.len * 31 + self.a_name.len) + "@jex.invalid>\r\n"); }
         o.append("MIME-Version: 1.0\r\n");
         bool ascii = true;
-        for i in 0..self.body.len { if (self.body[i] & 255) >= 128 { ascii = false; } }
+        for i = 0 < self.body.len; i++ { if (self.body[i] & 255) >= 128 { ascii = false; } }
         String bodytext = self.body + "";
         String[] ls = bodytext.split("\n");
         String norm = "";
-        for i in 0..ls.len { String l = ls[i] + ""; if l.len > 0 && l[l.len - 1] == '\r' { l = l.slice(0, l.len - 1); } if i > 0 { norm.append("\r\n"); } norm.append(l); }
+        for i = 0 < ls.len; i++ { String l = ls[i] + ""; if l.len > 0 && l[l.len - 1] == '\r' { l = l.slice(0, l.len - 1); } if i > 0 { norm.append("\r\n"); } norm.append(l); }
         ls.free();
         String text_headers = "Content-Type: text/plain; charset=utf-8\r\n";
         String text_body = norm;
@@ -611,16 +611,16 @@ struct MimeBuild {
         String bnd = "=_jex_" + MimeBuild::hex(now_ms) + "_" + MimeBuild::hex(self.body.len);
         o.append("Content-Type: multipart/mixed; boundary=\"" + bnd + "\"\r\n\r\n");
         o.append("This is a MIME message.\r\n--" + bnd + "\r\n" + text_headers + "\r\n" + text_body + "\r\n");
-        for i in 0..self.a_name.len {
+        for i = 0 < self.a_name.len; i++ {
             String nm = self.a_name[i] + "";
             String quoted = "";
             bool ascii_name = true;
-            for k in 0..nm.len { if (nm[k] & 255) >= 128 || nm[k] == '"' || nm[k] == '\\' { ascii_name = false; } }
+            for k = 0 < nm.len; k++ { if (nm[k] & 255) >= 128 || nm[k] == '"' || nm[k] == '\\' { ascii_name = false; } }
             if ascii_name { quoted = "filename=\"" + nm + "\""; }
             else {
                 String pct = "";
                 String hx = "0123456789ABCDEF";
-                for k in 0..nm.len { i64 v = nm[k] & 255; if (v >= 48 && v <= 57) || (v >= 65 && v <= 90) || (v >= 97 && v <= 122) || v == 46 || v == 45 || v == 95 { pct.push((char)v); } else { pct.push('%'); pct.push(hx[v >> 4]); pct.push(hx[v & 15]); } }
+                for k = 0 < nm.len; k++ { i64 v = nm[k] & 255; if (v >= 48 && v <= 57) || (v >= 65 && v <= 90) || (v >= 97 && v <= 122) || v == 46 || v == 45 || v == 95 { pct.push((char)v); } else { pct.push('%'); pct.push(hx[v >> 4]); pct.push(hx[v & 15]); } }
                 quoted = "filename*=utf-8''" + pct;
             }
             o.append("--" + bnd + "\r\nContent-Type: " + self.a_type[i] + "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; " + quoted + "\r\n\r\n" + Mime::base64_encode(self.a_data[i] + "", true) + "\r\n");

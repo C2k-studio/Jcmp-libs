@@ -24,7 +24,7 @@ struct Ini {
         Ini c = Ini::make();
         String section = "";
         String[] lines = text.split("\n");
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             String l = lines[i].trim() + "";
             if l.len == 0 || l[0] == '#' || l[0] == ';' { continue; }
             if l[0] == '[' && l[l.len - 1] == ']' { section = l.slice(1, l.len - 1).trim() + ""; continue; }
@@ -37,7 +37,7 @@ struct Ini {
         return c;
     }
     i64 find(self, String section, String name) {
-        for i in 0..self.key.len { if self.sec[i] == section && self.key[i] == name { return i; } }
+        for i = 0 < self.key.len; i++ { if self.sec[i] == section && self.key[i] == name { return i; } }
         return 0 - 1;
     }
     bool has(self, String section, String name) { return self.find(section, name) >= 0; }
@@ -81,13 +81,13 @@ struct Ini {
         String out = "";
         Set<String> done;
         // names without a section first
-        for i in 0..self.key.len { if self.sec[i].len == 0 { out += self.key[i] + " = " + self.val[i] + "\n"; } }
-        for i in 0..self.key.len {
+        for i = 0 < self.key.len; i++ { if self.sec[i].len == 0 { out += self.key[i] + " = " + self.val[i] + "\n"; } }
+        for i = 0 < self.key.len; i++ {
             String s = self.sec[i] + "";
             if s.len == 0 { continue; }
             if !done.add(s + "") { continue; }
             out += "[" + s + "]\n";
-            for j in i..self.key.len { if self.sec[j] == s { out += self.key[j] + " = " + self.val[j] + "\n"; } }
+            for j = i < self.key.len; j++ { if self.sec[j] == s { out += self.key[j] + " = " + self.val[j] + "\n"; } }
         }
         return out;
     }

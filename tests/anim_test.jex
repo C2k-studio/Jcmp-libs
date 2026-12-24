@@ -8,7 +8,7 @@ i64 total = 0;
 i64 seen_letters(String line) {
     i64 n = 0;
     bool code = false;
-    for i in 0..line.len {
+    for i = 0 < line.len; i++ {
         i64 b = line[i] & 255;
         if code { if b == 109 { code = false; } continue; }
         if b == 27 { code = true; continue; }
@@ -36,7 +36,7 @@ i64 main() {
     check("ease is fast at the start", Anim::ease(200) > 400, true);
     bool up = true;
     i64 last = 0 - 1;
-    for p in 0..1001 { i64 e = Anim::ease(p); if e < last { up = false; } last = e; }
+    for p = 0 < 1001; p++ { i64 e = Anim::ease(p); if e < last { up = false; } last = e; }
     check("ease never goes back", up, true);
     checki("progress before the delay", Anim::progress(100, 500, 1000), 0);
     checki("progress after the travel", Anim::progress(2000, 500, 1000), 1000);
@@ -46,10 +46,10 @@ i64 main() {
     checks("the same time and seed: the same sign", Anim::glyph("M", 300, 500, 5), Anim::glyph("M", 300, 510, 5));
     check("a sign of the set", Anim::signs().contains(Anim::glyph("M", 300, 500, 5)), true);
     bool inRange = true;
-    for i in 0..400 { i64 d = Anim::delay(i, 400, 2800, 5); if d < 0 || d > 2800 { inRange = false; } }
+    for i = 0 < 400; i++ { i64 d = Anim::delay(i, 400, 2800, 5); if d < 0 || d > 2800 { inRange = false; } }
     check("every delay is inside the time", inRange, true);
     bool far = true;
-    for i in 0..400 { for ax in 0..2 { i64 o = Anim::start_offset(i, ax, 5); if o > 0 - 350 && o < 350 { far = false; } } }
+    for i = 0 < 400; i++ { for ax = 0 < 2; ax++ { i64 o = Anim::start_offset(i, ax, 5); if o > 0 - 350 && o < 350 { far = false; } } }
     check("every letter starts far from its place", far, true);
     checks("typewriter at 0", Anim::typewriter("hello", 0, 100), "");
     checks("typewriter at 250 ms (100 ms a letter)", Anim::typewriter("hello", 250, 100), "he");
@@ -88,7 +88,7 @@ i64 main() {
         String[] vl = vr.take().split("\n");
         i64 bad = 0;
         i64 seen = 0;
-        for k in 0..vl.len {
+        for k = 0 < vl.len; k++ {
             String line = vl[k] + "";
             if line.len == 0 || line.starts_with("#") { continue; }
             String[] w = line.split(" ");
@@ -140,29 +140,29 @@ i64 main() {
     String fitted = Anim::scanup_fit(0, 23, 11, "", "looking at a very long name of a tool that is much too long", 12, 77, "found  a very long line of the log that is also too long for a small screen\nx", 40);
     String[] fl = fitted.split("\n");
     bool narrow_ok = true;
-    for i in 12..fl.len - 1 { if Anim::letters(fl[i] + "") > 39 { narrow_ok = false; } }
+    for i = 12 < fl.len - 1; i++ { if Anim::letters(fl[i] + "") > 39 { narrow_ok = false; } }
     // the status is not cut at half of the screen (owner: "cnf upgrade" showed "urg", "turn slowly: dots go to the signal" showed "turn slow")
     String[] one = Anim::scanup_fit(0, 23, 11, "", "turn slowly: dots go to the signal", 0, 0, "", 60).split("\n");
     check("scanup_fit: a status of 34 letters on a screen of 60 is whole", one[11].contains("turn slowly: dots go to the signal"), true);
     String[] two = Anim::scanup_fit(0, 23, 11, "", "turn slowly: dots go to the signal", 0, 0, "", 44).split("\n");
     check("scanup_fit: on a screen of 44 the status gets more than half (22) of it", two[11].contains("turn slowly: dots"), true);
     // zoomed in a long way (10 to 14 columns): no line of the whole page, the radar too, is wider than the screen, and the page keeps its number of lines
-    for cw in 10..30 {
+    for cw = 10 < 30; cw++ {
         String[] pg = Anim::scanup_fit(0, 23, 11, "5 -2 w 3", "upgrade", 3, 9, "", cw).split("\n");
         bool pg_ok = true;
-        for i in 0..pg.len { if seen_letters(pg[i] + "") > cw - 1 { pg_ok = false; } }
+        for i = 0 < pg.len; i++ { if seen_letters(pg[i] + "") > cw - 1 { pg_ok = false; } }
         check("scanup_fit: on a screen of " + stg(cw) + " no line of the page is wider than the screen", pg_ok, true);
         check("scanup_fit: on a screen of " + stg(cw) + " the page keeps its 12 lines", pg.len == 13, true);
     }
     // every scene of the library: no line is wider than the width that was asked (a wider line wraps on the screen and the frames pile up)
     String[] sc = Anim::scenes().split(" ");
-    for si in 0..sc.len {
+    for si = 0 < sc.len; si++ {
         i64 worst = 0;
         i64 worst_w = 0;
-        for sw in 12..41 {
-            for st in 0..6 {
+        for sw = 12 < 41; sw++ {
+            for st = 0 < 6; st++ {
                 String[] sl = Anim::scene(sc[si] + "", st * 700, sw, 9, st * 20, 100).split("\n");
-                for li in 0..sl.len { i64 sn = seen_letters(sl[li] + ""); if sn > sw && sn - sw > worst { worst = sn - sw; worst_w = sw; } }
+                for li = 0 < sl.len; li++ { i64 sn = seen_letters(sl[li] + ""); if sn > sw && sn - sw > worst { worst = sn - sw; worst_w = sw; } }
             }
         }
         check("scene " + sc[si] + ": no line wider than the width asked (worst " + stg(worst) + " too wide at " + stg(worst_w) + ")", worst == 0, true);
@@ -177,7 +177,7 @@ i64 main() {
     check("satellite: it moves", Anim::satellite(0, 30, 7, 64, 2) != Anim::satellite(900, 30, 7, 64, 2), true);
     String[] satl = sat.split("\n");
     bool same_width = true;
-    for i in 0..satl.len { if Anim::letters(satl[i] + "") != 30 && i != 6 { same_width = false; } }
+    for i = 0 < satl.len; i++ { if Anim::letters(satl[i] + "") != 30 && i != 6 { same_width = false; } }
     check("satellite: the sky and the beam lines are 30 letters wide", same_width, true);
     String stm = Anim::stream(300, 50, 40, 1);
     check("stream: the server, the pipe, the tank", stm.starts_with("server ") && stm.contains("▶") && stm.contains("40%"), true);
@@ -185,7 +185,7 @@ i64 main() {
     check("stream: not wider than the screen (50)", Anim::letters(stm) <= 50, true);
     String[] scn = Anim::scenes().split(" ");
     check("scenes: seventeen names", scn.len == 17, true);
-    for i in 0..scn.len {
+    for i = 0 < scn.len; i++ {
         String sn = scn[i] + "";
         if sn == "radar" || sn == "battery" || sn == "signal" || sn == "hourglass" { continue; }
         String p1 = Anim::scene(sn, 1700, 36, 7, 55, 2);
@@ -197,7 +197,7 @@ i64 main() {
         check("scene " + sn + ": it moves", p1 != p3, true);
         bool fit = true;
         String[] pl = p1.split("\n");
-        for k in 0..pl.len { if Anim::letters(pl[k] + "") > 36 { fit = false; } }
+        for k = 0 < pl.len; k++ { if Anim::letters(pl[k] + "") > 36 { fit = false; } }
         check("scene " + sn + ": no line wider than 36", fit, true);
     }
     check("battery shows the percent", Anim::battery(55) == "[█████░░░░░]▮ 55%", true);

@@ -111,7 +111,7 @@ fnv main() {
     i64 seed = 7;
     double[] xs = arr(81);
     double[] ys = arr(41);
-    for i in 0..40 {
+    for i = 0 < 40; i++ {
         seed = (seed * 1103515245 + 12345) & 2147483647;
         double u = (double)((seed >> 8) % 2001) / 1000.0 - 1.0;
         seed = (seed * 1103515245 + 12345) & 2147483647;
@@ -140,7 +140,7 @@ fnv main() {
     // classes: two clusters (around (-1,-1) = class 0 and (1,1) = class 1), 30 rows
     double[] cxs = arr(61);
     i64[] cls = arr(30);
-    for i in 0..30 {
+    for i = 0 < 30; i++ {
         seed = (seed * 1103515245 + 12345) & 2147483647;
         double j1 = (double)((seed >> 8) % 401) / 1000.0 - 0.2;
         seed = (seed * 1103515245 + 12345) & 2147483647;

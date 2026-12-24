@@ -7,17 +7,17 @@ int n_bad = 0;
 int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
-i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
-double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
+double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
 
 void class_case(String name, i64[] t, i64[] g, i64 k, double acc, i64[] cm, double[] pr, double[] rc, double[] f1, double macro) {
     check_dbl(name + ": accuracy", Metrics::accuracy(t, g), acc);
     i64[] got = Metrics::confusion(t, g, k);
     i64 bad = 0;
     check_int(name + ": the confusion matrix has k * k numbers", got.len, k * k);
-    for i in 0..cm.len { if got[i] != cm[i] { bad += 1; } }
+    for i = 0 < cm.len; i++ { if got[i] != cm[i] { bad += 1; } }
     check_int(name + ": numbers of the confusion matrix that differ", bad, 0);
-    for c in 0..k {
+    for c = 0 < k; c++ {
         check_dbl(name + ": precision of " + stg(c), Metrics::precision(got, k, c), pr[c]);
         check_dbl(name + ": recall of " + stg(c), Metrics::recall(got, k, c), rc[c]);
         check_dbl(name + ": f1 of " + stg(c), Metrics::f1(got, k, c), f1[c]);
@@ -35,7 +35,7 @@ void argmax_case(double[] s, i64 rows, i64 cols, i64[] want) {
     i64[] got = Metrics::argmax_rows(s, rows, cols);
     i64 bad = 0;
     check_int("argmax_rows: the number of rows", got.len, rows);
-    for i in 0..rows { if got[i] != want[i] { bad += 1; } }
+    for i = 0 < rows; i++ { if got[i] != want[i] { bad += 1; } }
     check_int("argmax_rows: rows that differ from numpy argmax", bad, 0);
 }
 

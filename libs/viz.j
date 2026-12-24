@@ -29,7 +29,7 @@ struct Viz {
     static i64 peak(String series) {
         i64 n = Viz::count(series);
         i64 m = 0;
-        for i in 0..n { i64 v = Viz::at(series, i); if v > m { m = v; } }
+        for i = 0 < n; i++ { i64 v = Viz::at(series, i); if v > m { m = v; } }
         return m;
     }
 
@@ -43,7 +43,7 @@ struct Viz {
         i64 n = Viz::count(series);
         if n == 0 { return 0; }
         i64 s = 0;
-        for i in 0..n { s += Viz::at(series, i); }
+        for i = 0 < n; i++ { s += Viz::at(series, i); }
         return s / n;
     }
 
@@ -54,10 +54,10 @@ struct Viz {
         i64 from = 0;
         if n > width { from = n - width; }
         i64 top = 0;
-        for i in from..n { i64 v = Viz::at(series, i); if v > top { top = v; } }
+        for i = from < n; i++ { i64 v = Viz::at(series, i); if v > top { top = v; } }
         String[] h = "▁ ▂ ▃ ▄ ▅ ▆ ▇ █".split(" ");
         String out = "";
-        for i in from..n {
+        for i = from < n; i++ {
             i64 v = Viz::at(series, i);
             i64 k = 0;
             if top > 0 && v > 0 { k = (v * 7 + top / 2) / top; }
@@ -75,7 +75,7 @@ struct Viz {
         if n > width { from = n - width; }
         String[] h = "▁ ▂ ▃ ▄ ▅ ▆ ▇ █".split(" ");
         String out = "";
-        for i in from..n {
+        for i = from < n; i++ {
             i64 v = Viz::at(series, i);
             i64 k = 0;
             if top > 0 && v > 0 { k = (v * 7 + top / 2) / top; }
@@ -95,7 +95,7 @@ struct Viz {
         i64 part = e % 8;
         String[] eighth = "▏ ▎ ▍ ▌ ▋ ▊ ▉".split(" ");
         String out = "";
-        for i in 0..full { out = out + "█"; }
+        for i = 0 < full; i++ { out = out + "█"; }
         i64 used = full;
         if part > 0 { out = out + eighth[part - 1]; used += 1; }
         while used < width { out = out + " "; used += 1; }
@@ -127,10 +127,10 @@ struct Viz {
         if top <= 0 { top = 1; }
         String[] eighth = "▁ ▂ ▃ ▄ ▅ ▆ ▇ █".split(" ");
         String out = "";
-        for row in 0..h {
+        for row = 0 < h; row++ {
             i64 line = h - 1 - row;
             String s = "";
-            for i in from..n {
+            for i = from < n; i++ {
                 i64 v = Viz::at(series, i);
                 i64 units = v * h * 8 / top;
                 i64 base = line * 8;

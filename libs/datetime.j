@@ -21,7 +21,7 @@ struct DateTime {
     static i64 digits(String s, i64 at, i64 count) {
         if at < 0 || at + count > s.len { return 0 - 1; }
         i64 n = 0;
-        for i in at..at + count {
+        for i = at < at + count; i++ {
             if s[i] < '0' || s[i] > '9' { return 0 - 1; }
             n = n * 10 + s[i] - '0';
         }

@@ -8,7 +8,7 @@ i64[] shared;
 Barrier bar;
 
 void worker(void^ arg) {
-    for i in 0..1000 {
+    for i = 0 < 1000; i++ {
         Syncx::lock(@shared[0]);
         shared[1] += 1;
         Syncx::unlock(@shared[0]);
@@ -22,8 +22,8 @@ fnv main() {
     shared.push(0);
     bar = Barrier::make(4);
     Thread ts[4];
-    for k in 0..4 { ts[k] = Thread::create(worker, (void^)k); }
-    for k in 0..4 { ts[k].join(); }
+    for k = 0 < 4; k++ { ts[k] = Thread::create(worker, (void^)k); }
+    for k = 0 < 4; k++ { ts[k].join(); }
     bar.free();
     shared.free();
 }

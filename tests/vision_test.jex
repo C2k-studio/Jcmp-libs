@@ -10,8 +10,8 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
-i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
 String grey_px() { return unhex("1be55d996f245c6cda922e55086d62ef64af42981b14db6a191af9420afb28bb59b4b3333401a7c4845dd04bf806b963fbf6b06ab8e9bf7a1c5db270d28c17e74873383da8ce228cdf18a1b1998e4147412c4dac04aed2face909c0e4b0d3683e622eeb6cc8bcec4e9c3a286e907f89b37531a5d006315ea30b3b51b737e868f35c1d3a0a137a96ba45ed4cc"); }
 i64[] grey_want() { return il("153,65,156,78,140,45,51,155,153,35,118,99,240,214,83,148,95,175,99,137,54,127,164,36,116,166,203,102,68,61,140,124,153,100,128"); }
 i64[] pic() { return il("142,185,67,145,177,228,244,101,83,135,33,214,159,93,215,1,130,228,226,194,167,86,205,181,124,176,230,53,43,174,55,95,161,203,141,15,137,69,115,225,81,22,54,48,35,250,226,25,236,111,67,120,88,175,229,233,210,183,19,199,135,67,218"); }
@@ -39,17 +39,17 @@ i64[] img_D() { return il("80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80
 String cascade_text() { return unhex("2320612077696e646f77206f662038207820383a2061206461726b206c6566742068616c6620616e642061206272696768742072696768742068616c662c20776974682074686520746f7020616e642074686520626f74746f6d20616c696b650a63617363616465203820380a737461676520302e3520310a7765616b20302e352030203120320a30203020342038202d310a3420302034203820310a737461676520302e3520320a7765616b20302e332031203020320a3020302038203420310a30203420382034202d310a7765616b20302e3020302e3220302e3220310a3020302038203820310a"); }
 
 // a picture from a list of numbers
-Gray make(i64[] v, i64 w, i64 h) { Gray g = Gray::make(w, h); for i in 0..w * h { g.d[i] = v[i]; } return g; }
+Gray make(i64[] v, i64 w, i64 h) { Gray g = Gray::make(w, h); for i = 0 < w * h; i++ { g.d[i] = v[i]; } return g; }
 // how many numbers of the picture differ from the list by more than tol
 i64 diff(Gray g, i64[] want, i64 tol) {
     i64 bad = 0;
     if g.w * g.h != want.len { return 1000000; }
-    for i in 0..want.len { i64 d = g.d[i] - want[i]; if d < 0 { d = 0 - d; } if d > tol { bad += 1; } }
+    for i = 0 < want.len; i++ { i64 d = g.d[i] - want[i]; if d < 0 { d = 0 - d; } if d > tol { bad += 1; } }
     return bad;
 }
 String boxes_text(Rects r) {
     String s = "";
-    for i in 0..r.n { if i > 0 { s.push(';'); } s.append(stg(r.x[i]) + "," + stg(r.y[i]) + "," + stg(r.w[i]) + "," + stg(r.h[i])); }
+    for i = 0 < r.n; i++ { if i > 0 { s.push(';'); } s.append(stg(r.x[i]) + "," + stg(r.y[i]) + "," + stg(r.w[i]) + "," + stg(r.h[i])); }
     return s;
 }
 Cascade casc;
@@ -86,10 +86,10 @@ fnv main() {
     Gray tiny = G.resize(0, 0 - 4);
     check_int("a size under 1 gives 1 x 1", tiny.w * 10 + tiny.h, 11);
     Gray flat = Gray::make(4, 4);
-    for i in 0..16 { flat.d[i] = 77; }
+    for i = 0 < 16; i++ { flat.d[i] = 77; }
     Gray flat2 = flat.resize(9, 3);
     i64 flatbad = 0;
-    for i in 0..27 { if flat2.d[i] != 77 { flatbad += 1; } }
+    for i = 0 < 27; i++ { if flat2.d[i] != 77 { flatbad += 1; } }
     check_int("resize of a flat picture stays flat", flatbad, 0);
 
     // ---- blur
@@ -110,13 +110,13 @@ fnv main() {
     check_int("edges of a flat picture are 0", flat.edges().d[5], 0);
     Gray th = G.threshold(100);
     i64 thbad = 0;
-    for i in 0..63 { i64 want = 0; if G.d[i] > 100 { want = 255; } if th.d[i] != want { thbad += 1; } }
+    for i = 0 < 63; i++ { i64 want = 0; if G.d[i] > 100 { want = 255; } if th.d[i] != want { thbad += 1; } }
     check_int("threshold 100: 255 where above, 0 else", thbad, 0);
     check_int("a value equal to the threshold is not above", make(il("100,101"), 2, 1).threshold(100).d[0], 0);
     i64[] h = G.histogram();
     i64[] hw = hist_want();
     i64 hbad = 0;
-    for i in 0..256 { if h[i] != hw[i] { hbad += 1; } }
+    for i = 0 < 256; i++ { if h[i] != hw[i] { hbad += 1; } }
     check_int("histogram: 256 counts as numpy bincount", hbad, 0);
     check_int("histogram: the counts add up to the dots", h.len, 256);
     check_int("otsu of the random picture (by the definition, numpy)", G.otsu(), otsu_pic());
@@ -131,11 +131,11 @@ fnv main() {
     Integral ii = G.integral();
     i64[] iw = integral_want();
     i64 ibad = 0;
-    for i in 0..iw.len { if ii.s[i] != iw[i] { ibad += 1; } }
+    for i = 0 < iw.len; i++ { if ii.s[i] != iw[i] { ibad += 1; } }
     check_int("integral: all 80 numbers as numpy cumsum", ibad, 0);
     i64[] bx = boxes();
     i64 sbad = 0;
-    for k in 0..30 { if ii.sum(bx[k * 5], bx[k * 5 + 1], bx[k * 5 + 2], bx[k * 5 + 3]) != bx[k * 5 + 4] { sbad += 1; jout << "  box " << k << "\n"; } }
+    for k = 0 < 30; k++ { if ii.sum(bx[k * 5], bx[k * 5 + 1], bx[k * 5 + 2], bx[k * 5 + 3]) != bx[k * 5 + 4] { sbad += 1; jout << "  box " << k << "\n"; } }
     check_int("sum of 30 boxes (also outside the picture, empty, partly inside): the number that differ", sbad, 0);
     check_int("the whole picture", ii.sum(0, 0, 9, 7), ii.s[80 - 1 + 0]);
     Integral sqi = flat.integral_sq();
@@ -156,7 +156,7 @@ fnv main() {
     Gray bx2 = Gray::make(6, 5);
     bx2.draw_box(1, 1, 4, 3, 9);
     i64 on = 0;
-    for i in 0..30 { if bx2.d[i] == 9 { on += 1; } }
+    for i = 0 < 30; i++ { if bx2.d[i] == 9 { on += 1; } }
     check_int("draw_box 4 x 3: the border has 2 * 4 + 2 * 3 - 4 = 10 dots", on, 10);
     check_int("draw_box: the inside stays 0", bx2.d[2 * 6 + 2], 0);
     check_int("draw_box: the corner", bx2.d[1 * 6 + 1], 9);

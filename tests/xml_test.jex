@@ -36,7 +36,7 @@ fnv main() {
     check_text("text after the root", e.error, "something follows the root element (line 1)");
     e.free();
     String deep = "";
-    for i in 0..300 { deep.append("<a>"); }
+    for i = 0 < 300; i++ { deep.append("<a>"); }
     e = Xml::parse(deep);
     check_text("depth", e.error, "nesting deeper than 256 (line 1)");
     e.free();

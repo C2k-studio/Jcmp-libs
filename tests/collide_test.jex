@@ -8,7 +8,7 @@ int n_bad = 0;
 int n_run = 0;
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
-double[] nums(String[] f, i64 from, i64 to) { double[] r = arr(10); for i in from..to { r.push(f[i].to_double()); } return r; }
+double[] nums(String[] f, i64 from, i64 to) { double[] r = arr(10); for i = from < to; i++ { r.push(f[i].to_double()); } return r; }
 
 // one line of the fixture: kind function args = expected
 bool run_line(String line, i64 no) {
@@ -16,7 +16,7 @@ bool run_line(String line, i64 no) {
     String kind = f[0];
     String fn = f[1];
     i64 eq = 0;
-    for i in 0..f.len { if f[i] == "=" { eq = i; } }
+    for i = 0 < f.len; i++ { if f[i] == "=" { eq = i; } }
     double[] a = nums(f, 2, eq);
     bool got = false;
     double tgot = 0.0;
@@ -47,7 +47,7 @@ fnv main() {
     if r.is_err() { jout << "FAIL fixture tests/fixtures/collide_cases.txt not found (make it with: python3 -I tests/lb6_collide_gen.py > tests/fixtures/collide_cases.txt)\n"; return; }
     String[] lines = r.take().split("\n");
     i64 done = 0;
-    for i in 0..lines.len { if lines[i].len > 0 { if run_line(lines[i], i + 1) { done += 1; } } }
+    for i = 0 < lines.len; i++ { if lines[i].len > 0 { if run_line(lines[i], i + 1) { done += 1; } } }
     check_true("the fixture has 1840 cases", done + n_bad >= 1840);
 
     // by hand

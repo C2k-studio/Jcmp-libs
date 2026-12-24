@@ -36,7 +36,7 @@ struct Mlp {
         n.g = Graph::make();
         n.layers = arr(8);
         n.sizes = arr(sizes.len + 1);
-        for i in 0..sizes.len { n.sizes.push(sizes[i]); }
+        for i = 0 < sizes.len; i++ { n.sizes.push(sizes[i]); }
         n.act = act;
         n.seed = seed;
         n.batch = 32;
@@ -45,7 +45,7 @@ struct Mlp {
         n.every = 0;
         n.cosine = 0;
         n.history = arr(64);
-        for i in 0..sizes.len - 1 { n.layers.push(n.g.linear(sizes[i], sizes[i + 1], seed + i * 7)); }
+        for i = 0 < sizes.len - 1; i++ { n.layers.push(n.g.linear(sizes[i], sizes[i + 1], seed + i * 7)); }
         n.g.mark();
         return n;
     }
@@ -54,7 +54,7 @@ struct Mlp {
     i64 forward(self, i64 x) {
         i64 h = x;
         i64 last = self.layers.len - 1;
-        for i in 0..self.layers.len {
+        for i = 0 < self.layers.len; i++ {
             h = self.g.apply(self.layers[i], h);
             if i < last {
                 if self.act == 0 { h = self.g.relu(h); }
@@ -89,7 +89,7 @@ struct Mlp {
         Tensor32 r = x.gather(one);
         Tensor32 p = self.predict(r);
         i64 best = 0;
-        for c in 1..p.cols() { if p.d[c] > p.d[best] { best = c; } }
+        for c = 1 < p.cols(); c++ { if p.d[c] > p.d[best] { best = c; } }
         return best;
     }
 
@@ -98,9 +98,9 @@ struct Mlp {
         i64 right = 0;
         i64 rows = p.rows();
         i64 cols = p.cols();
-        for r in 0..rows {
+        for r = 0 < rows; r++ {
             i64 best = 0;
-            for c in 1..cols { if p.d[r * cols + c] > p.d[r * cols + best] { best = c; } }
+            for c = 1 < cols; c++ { if p.d[r * cols + c] > p.d[r * cols + best] { best = c; } }
             if best == labels[r] { right += 1; }
         }
         return (double)right / (double)rows;
@@ -121,7 +121,7 @@ struct Mlp {
         i64 rows = x.rows();
         double last = 0.0;
         self.history.clear();
-        for e in 0..epochs {
+        for e = 0 < epochs; e++ {
             i64[] order = shuffled(rows, self.seed + e);
             double sum = 0.0;
             i64 steps = 0;
@@ -130,7 +130,7 @@ struct Mlp {
                 i64 n = self.batch;
                 if at + n > rows { n = rows - at; }
                 i64[] idx = arr(n);
-                for k in 0..n { idx.push(order[at + k]); }
+                for k = 0 < n; k++ { idx.push(order[at + k]); }
                 Tensor32 xb = x.gather(idx);
                 i64 xi = self.g.input(xb);
                 i64 o = self.forward(xi);
@@ -139,7 +139,7 @@ struct Mlp {
                     l = self.g.mse(o, y.gather(idx));
                 } else {
                     i64[] lb = arr(n);
-                    for k in 0..n { lb.push(labels[idx[k]]); }
+                    for k = 0 < n; k++ { lb.push(labels[idx[k]]); }
                     l = self.g.softmax_ce(o, lb);
                 }
                 sum += (double)self.g.value(l).d[0];
@@ -159,7 +159,7 @@ struct Mlp {
 
     bool save(self, String path) {
         String cfg = stg(self.act) + " " + stg(self.sizes.len);
-        for i in 0..self.sizes.len { cfg = cfg + " " + stg(self.sizes[i]); }
+        for i = 0 < self.sizes.len; i++ { cfg = cfg + " " + stg(self.sizes[i]); }
         cfg = cfg + "\n";
         if !self.g.save(path) { return false; }
         switch Fs::write_text(path + ".cfg", cfg) {
@@ -177,7 +177,7 @@ struct Mlp {
                 String[] w = text.trim().split(" ");
                 act = w[0].to_int();
                 i64 n = w[1].to_int();
-                for i in 0..n { sizes.push(w[2 + i].to_int()); }
+                for i = 0 < n; i++ { sizes.push(w[2 + i].to_int()); }
             }
             Result::Err(e): { }
         }

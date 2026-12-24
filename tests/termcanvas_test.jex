@@ -10,7 +10,7 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 
 fnv main() {
-    for k in 0..Golden::scenes() {
+    for k = 0 < Golden::scenes(); k++ {
         String name = Golden::scene_name(k);
         TermCanvas t;
         t.make(64, 24);
@@ -28,7 +28,7 @@ fnv main() {
         check_int(name + ": dots that differ from SoftCanvas", Golden::diff(t.dots(), sc.px, 0), 0);
         i64 off = 0;
         i64[] dd = t.dots();
-        for y in 0..48 { for x in 0..64 { if t.scr.get(x, y) != (dd[y * 64 + x] & 16777215) { off += 1; } } }
+        for y = 0 < 48; y++ { for x = 0 < 64; x++ { if t.scr.get(x, y) != (dd[y * 64 + x] & 16777215) { off += 1; } } }
         check_int(name + ": cells of the screen that differ from the dots", off, 0);
         String f = t.frame();
         check_true(name + ": the frame starts with ESC [ H", f.len > 3 && f[0] == (char)27 && f[1] == '[' && f[2] == 'H');

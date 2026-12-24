@@ -62,8 +62,8 @@ void mm_rows(void^ arg) {
     float^ c = mm_c;
     i64 kp = mm_kp;
     i64 n = mm_n;
-    for i in mm_range[2 * id]..mm_range[2 * id + 1] {
-        for jj in 0..n {
+    for i = mm_range[2 * id] < mm_range[2 * id + 1]; i++ {
+        for jj = 0 < n; jj++ {
             f32x4 s0 = {0.0, 0.0, 0.0, 0.0};
             f32x4 s1 = {0.0, 0.0, 0.0, 0.0};
             i64 k = 0;
@@ -103,7 +103,7 @@ void nt_kern48(float^ ap, float^ bp, float^ c, i64 k, i64 ldc) {
     f32x4 c30 = {0.0, 0.0, 0.0, 0.0}; f32x4 c31 = {0.0, 0.0, 0.0, 0.0};
     i64 ai = 0;
     i64 bi = 0;
-    for kk in 0..k {
+    for kk = 0 < k; kk++ {
         f32x4 b0 = f32x4::load(bp, bi);
         f32x4 b1 = f32x4::load(bp, bi + 4);
         float a0 = ap[ai];
@@ -131,17 +131,17 @@ void nt_gemm_rows(void^ arg) {
     i64 k = gm_k;
     float tmp[32];
     i64 np = (n + 7) / 8;
-    for jp in 0..np {
+    for jp = 0 < np; jp++ {
         i64 nr = n - jp * 8;
         if nr > 8 { nr = 8; }
-        for ip in gm_range[2 * id]..gm_range[2 * id + 1] {
+        for ip = gm_range[2 * id] < gm_range[2 * id + 1]; ip++ {
             i64 mr = m - ip * 4;
             if mr > 4 { mr = 4; }
             if mr == 4 && nr == 8 {
                 nt_kern48(@gm_a[ip * k * 4], @gm_b[jp * k * 8], @gm_c[ip * 4 * n + jp * 8], k, n);
             } else {
                 nt_kern48(@gm_a[ip * k * 4], @gm_b[jp * k * 8], @tmp[0], k, 8);
-                for r in 0..mr { for j in 0..nr { gm_c[(ip * 4 + r) * n + jp * 8 + j] = tmp[r * 8 + j]; } }
+                for r = 0 < mr; r++ { for j = 0 < nr; j++ { gm_c[(ip * 4 + r) * n + jp * 8 + j] = tmp[r * 8 + j]; } }
             }
         }
     }
@@ -156,17 +156,17 @@ void nt_gemm(float^ a, float^ b, float^ c, i64 m, i64 k, i64 n, i64 threads) {
     i64 sb = np * k * 32 + 64;
     float^ pa = (float^)Sys::mmap(sa);                    // zeroed pages from the system: the padding of the strips and panels is already 0
     float^ pb = (float^)Sys::mmap(sb);
-    for ip in 0..ns {
-        for kk in 0..k {
-            for r in 0..4 {
+    for ip = 0 < ns; ip++ {
+        for kk = 0 < k; kk++ {
+            for r = 0 < 4; r++ {
                 i64 row = ip * 4 + r;
                 if row < m { pa[(ip * k + kk) * 4 + r] = a[row * k + kk]; }
             }
         }
     }
-    for jp in 0..np {
-        for kk in 0..k {
-            for cc in 0..8 {
+    for jp = 0 < np; jp++ {
+        for kk = 0 < k; kk++ {
+            for cc = 0 < 8; cc++ {
                 i64 col = jp * 8 + cc;
                 if col < n { pb[(jp * k + kk) * 8 + cc] = b[kk * n + col]; }
             }
@@ -178,12 +178,12 @@ void nt_gemm(float^ a, float^ b, float^ c, i64 m, i64 k, i64 n, i64 threads) {
     gm_a = pa; gm_b = pb; gm_c = c; gm_m = m; gm_n = n; gm_k = k;
     i64^ rng = (i64^)Sys::mmap(4096);
     gm_range = rng;
-    for t in 0..threads { rng[2 * t] = ns * t / threads; rng[2 * t + 1] = ns * (t + 1) / threads; }
+    for t = 0 < threads; t++ { rng[2 * t] = ns * t / threads; rng[2 * t + 1] = ns * (t + 1) / threads; }
     if threads == 1 { nt_gemm_rows((void^)0); }
     else {
         Thread[] ts = arr(8);
-        for t in 0..threads { ts.push(create(nt_gemm_rows, (void^)t)); }
-        for t in 0..threads { ts[t].join(); }
+        for t = 0 < threads; t++ { ts.push(create(nt_gemm_rows, (void^)t)); }
+        for t = 0 < threads; t++ { ts[t].join(); }
     }
     Sys::munmap((void^)rng, 4096);
     Sys::munmap((void^)pa, sa);
@@ -200,7 +200,7 @@ struct Tensor {
         t.rows = rows;
         t.cols = cols;
         t.d = arr(rows * cols + 1);
-        for i in 0..rows * cols { t.d.push(0.0); }
+        for i = 0 < rows * cols; i++ { t.d.push(0.0); }
         return t;
     }
     double get(self, i64 r, i64 c) { return self.d[r * self.cols + c]; }
@@ -208,10 +208,10 @@ struct Tensor {
 
     Tensor matmul(self, Tensor o) {
         Tensor r = Tensor::zeros(self.rows, o.cols);
-        for i in 0..self.rows {
-            for k in 0..self.cols {
+        for i = 0 < self.rows; i++ {
+            for k = 0 < self.cols; k++ {
                 double a = self.d[i * self.cols + k];
-                for j in 0..o.cols { r.d[i * o.cols + j] += a * o.d[k * o.cols + j]; }
+                for j = 0 < o.cols; j++ { r.d[i * o.cols + j] += a * o.d[k * o.cols + j]; }
             }
         }
         return r;
@@ -228,13 +228,13 @@ struct Tensor {
         float^ pa = (float^)Sys::mmap(sa);
         float^ pb = (float^)Sys::mmap(sb);
         float^ pc = (float^)Sys::mmap(sc);
-        for i in 0..m * k { pa[i] = (float)self.d[i]; }
-        for i in 0..k * n { pb[i] = (float)o.d[i]; }
+        for i = 0 < m * k; i++ { pa[i] = (float)self.d[i]; }
+        for i = 0 < k * n; i++ { pb[i] = (float)o.d[i]; }
         i64 threads = 4;
         if m < 16 { threads = 1; }
         nt_gemm(pa, pb, pc, m, k, n, threads);
         Tensor r = Tensor::zeros(m, n);
-        for i in 0..m * n { r.d[i] = (double)pc[i]; }
+        for i = 0 < m * n; i++ { r.d[i] = (double)pc[i]; }
         Sys::munmap((void^)pa, sa);
         Sys::munmap((void^)pb, sb);
         Sys::munmap((void^)pc, sc);
@@ -242,8 +242,8 @@ struct Tensor {
     }
     Tensor add(self, Tensor o) {                     // o may be one row: it is added to every row (the bias)
         Tensor r = Tensor::zeros(self.rows, self.cols);
-        for i in 0..self.rows {
-            for j in 0..self.cols {
+        for i = 0 < self.rows; i++ {
+            for j = 0 < self.cols; j++ {
                 double b = o.d[j];
                 if o.rows == self.rows { b = o.d[i * self.cols + j]; }
                 r.d[i * self.cols + j] = self.d[i * self.cols + j] + b;
@@ -253,26 +253,26 @@ struct Tensor {
     }
     Tensor transpose(self) {
         Tensor r = Tensor::zeros(self.cols, self.rows);
-        for i in 0..self.rows { for j in 0..self.cols { r.d[j * self.rows + i] = self.d[i * self.cols + j]; } }
+        for i = 0 < self.rows; i++ { for j = 0 < self.cols; j++ { r.d[j * self.rows + i] = self.d[i * self.cols + j]; } }
         return r;
     }
     Tensor relu(self) {
         Tensor r = Tensor::zeros(self.rows, self.cols);
-        for i in 0..self.rows * self.cols { if self.d[i] > 0.0 { r.d[i] = self.d[i]; } }
+        for i = 0 < self.rows * self.cols; i++ { if self.d[i] > 0.0 { r.d[i] = self.d[i]; } }
         return r;
     }
     Tensor softmax(self) {                           // every row becomes numbers that sum to 1
         Tensor r = Tensor::zeros(self.rows, self.cols);
-        for i in 0..self.rows {
+        for i = 0 < self.rows; i++ {
             double m = self.d[i * self.cols];
-            for j in 0..self.cols { if self.d[i * self.cols + j] > m { m = self.d[i * self.cols + j]; } }
+            for j = 0 < self.cols; j++ { if self.d[i * self.cols + j] > m { m = self.d[i * self.cols + j]; } }
             double s = 0.0;
-            for j in 0..self.cols {
+            for j = 0 < self.cols; j++ {
                 double e = nt_exp(self.d[i * self.cols + j] - m);
                 r.d[i * self.cols + j] = e;
                 s += e;
             }
-            for j in 0..self.cols { r.d[i * self.cols + j] = r.d[i * self.cols + j] / s; }
+            for j = 0 < self.cols; j++ { r.d[i * self.cols + j] = r.d[i * self.cols + j] / s; }
         }
         return r;
     }
@@ -289,7 +289,7 @@ struct Dense {
         l.w = Tensor::zeros(inputs, outputs);
         l.b = Tensor::zeros(1, outputs);
         i64 s = seed * 2654435761 + 12345;
-        for i in 0..inputs * outputs {
+        for i = 0 < inputs * outputs; i++ {
             s = (s * 1103515245 + 12345) & 2147483647;
             l.w.d[i] = ((double)(s % 2000) / 1000.0 - 1.0) * Math::sqrt(2.0 / (double)inputs);
         }
@@ -303,10 +303,10 @@ struct Dense {
     Tensor backward(self, Tensor dy, double rate) {
         Tensor dx = dy.matmul_fast(self.w.transpose());
         Tensor dw = self.x.transpose().matmul_fast(dy);
-        for i in 0..self.w.rows * self.w.cols { self.w.d[i] = self.w.d[i] - rate * dw.d[i]; }
-        for j in 0..self.b.cols {
+        for i = 0 < self.w.rows * self.w.cols; i++ { self.w.d[i] = self.w.d[i] - rate * dw.d[i]; }
+        for j = 0 < self.b.cols; j++ {
             double g = 0.0;
-            for i in 0..dy.rows { g += dy.d[i * dy.cols + j]; }
+            for i = 0 < dy.rows; i++ { g += dy.d[i * dy.cols + j]; }
             self.b.d[j] = self.b.d[j] - rate * g;
         }
         return dx;
@@ -333,7 +333,7 @@ struct Network {
     }
     Tensor predict(self, Tensor x) {
         Tensor h = x;
-        for k in 0..self.count {
+        for k = 0 < self.count; k++ {
             h = self.layers[k].forward(h);
             if k < self.count - 1 { h = h.relu(); }
         }
@@ -343,7 +343,7 @@ struct Network {
     double step(self, Tensor x, Tensor y, double rate) {
         Tensor[] outs = arr(self.count + 1);
         Tensor h = x;
-        for k in 0..self.count {
+        for k = 0 < self.count; k++ {
             h = self.layers[k].forward(h);
             outs.push(h);
             if k < self.count - 1 { h = h.relu(); }
@@ -352,7 +352,7 @@ struct Network {
         Tensor g = Tensor::zeros(o.rows, o.cols);
         double loss = 0.0;
         i64 cells = o.rows * o.cols;
-        for i in 0..cells {
+        for i = 0 < cells; i++ {
             double d = o.d[i] - y.d[i];
             loss += d * d;
             g.d[i] = 2.0 * d / (double)cells;
@@ -362,7 +362,7 @@ struct Network {
             Tensor gin = self.layers[k2].backward(g, rate);
             if k2 > 0 {
                 Tensor pre = outs[k2 - 1];
-                for i in 0..pre.rows * pre.cols { if pre.d[i] <= 0.0 { gin.d[i] = 0.0; } }
+                for i = 0 < pre.rows * pre.cols; i++ { if pre.d[i] <= 0.0 { gin.d[i] = 0.0; } }
             }
             g = gin;
             k2 -= 1;
@@ -371,18 +371,18 @@ struct Network {
     }
     double fit(self, Tensor x, Tensor y, i64 rounds, double rate) {
         double loss = 0.0;
-        for e in 0..rounds { loss = self.step(x, y, rate); }
+        for e = 0 < rounds; e++ { loss = self.step(x, y, rate); }
         return loss;
     }
     // the weights as text:  xtorch-jw 1 / layers N / for each layer: inputs outputs and the numbers
     String text(self) {
         String t = "xtorch-jw 1\nlayers " + stg(self.count) + "\n";
-        for k in 0..self.count {
+        for k = 0 < self.count; k++ {
             Dense l = self.layers[k];
             t = t + stg(l.w.rows) + " " + stg(l.w.cols) + "\n";
-            for i in 0..l.w.rows * l.w.cols { t = t + stg(l.w.d[i]) + " "; }
+            for i = 0 < l.w.rows * l.w.cols; i++ { t = t + stg(l.w.d[i]) + " "; }
             t = t + "\n";
-            for i in 0..l.b.cols { t = t + stg(l.b.d[i]) + " "; }
+            for i = 0 < l.b.cols; i++ { t = t + stg(l.b.d[i]) + " "; }
             t = t + "\n";
         }
         return t;
@@ -399,13 +399,13 @@ struct Network {
         if ls.len < 2 || (ls[0] != "xtorch-jw 1" && ls[0] != "neuron-jw 1") { return n; }
         i64 count = ls[1].slice(7, ls[1].len).to_int();
         i64 at = 2;
-        for k in 0..count {
+        for k = 0 < count; k++ {
             String[] dim = ls[at].split(" ");
             Dense l = Dense::make(dim[0].to_int(), dim[1].to_int(), 1);
             String[] wv = ls[at + 1].split(" ");
-            for i in 0..l.w.rows * l.w.cols { l.w.d[i] = wv[i].to_double(); }
+            for i = 0 < l.w.rows * l.w.cols; i++ { l.w.d[i] = wv[i].to_double(); }
             String[] bv = ls[at + 2].split(" ");
-            for i in 0..l.b.cols { l.b.d[i] = bv[i].to_double(); }
+            for i = 0 < l.b.cols; i++ { l.b.d[i] = bv[i].to_double(); }
             n.layers.push(l);
             n.count += 1;
             at += 3;
@@ -419,7 +419,7 @@ struct Network {
 //   Graph g = Graph::make();
 //   int w = g.param(Tensor32::random(2, 8, 1, 0.5));   int b = g.param(Tensor32::zeros(1, 8));      // parameters live as long as the graph
 //   g.mark();                                                                                      // everything made after mark() is one step
-//   for step in 0..1000 {
+//   for step = 0 < 1000; step++ {
 //       int x = g.input(xs);   int h = g.relu(g.add(g.matmul(x, w), b));   int loss = g.mse(h, ys);
 //       g.backward(loss);   g.sgd(0.1);   g.clear();                                                // clear() throws the step away, keeps the parameters
 //   }
@@ -435,7 +435,7 @@ void nt_mm_small(float^ ap, float^ bp, float^ cp, i64 m, i64 k, i64 n) {
         while j < n {
             f32x4 c0 = {0.0, 0.0, 0.0, 0.0};
             f32x4 c1 = {0.0, 0.0, 0.0, 0.0};
-            for kk in 0..k {
+            for kk = 0 < k; kk++ {
                 f32x4 bv = f32x4::load(bp, kk * n + j);
                 float a0 = ap[i * k + kk];
                 float a1 = ap[(i + 1) * k + kk];
@@ -454,7 +454,7 @@ void nt_mm_small(float^ ap, float^ bp, float^ cp, i64 m, i64 k, i64 n) {
         i64 j = 0;
         while j < n {
             f32x4 c0 = {0.0, 0.0, 0.0, 0.0};
-            for kk in 0..k {
+            for kk = 0 < k; kk++ {
                 float a0 = ap[i * k + kk];
                 f32x4 av0 = {a0, a0, a0, a0};
                 c0 = c0 + av0 * f32x4::load(bp, kk * n + j);
@@ -474,7 +474,7 @@ struct Tensor32 {
         Tensor32 t;
         t.shape = arr(shape.len + 1);                  // a copy: assigning the array would move it out of the caller's tensor
         i64 n = 1;
-        for i in 0..shape.len { t.shape.push(shape[i]); n = n * shape[i]; }
+        for i = 0 < shape.len; i++ { t.shape.push(shape[i]); n = n * shape[i]; }
         t.d = arr(n + 1);
         t.d.resize(n);                                  // n zeros in one block (a push for each one took twice as long)
         return t;
@@ -489,7 +489,7 @@ struct Tensor32 {
     static Tensor32 random(i64 rows, i64 cols, i64 seed, double scale) {
         Tensor32 t = Tensor32::zeros(rows, cols);
         i64 s = seed * 2654435761 + 12345;
-        for i in 0..rows * cols {
+        for i = 0 < rows * cols; i++ {
             s = (s * 1103515245 + 12345) & 2147483647;
             t.d[i] = (float)(((double)(s % 2000) / 1000.0 - 1.0) * scale);
         }
@@ -498,7 +498,7 @@ struct Tensor32 {
     // from a flat list of numbers, row by row
     static Tensor32 from_list(i64 rows, i64 cols, double[] v) {
         Tensor32 t = Tensor32::zeros(rows, cols);
-        for i in 0..rows * cols { t.d[i] = (float)v[i]; }
+        for i = 0 < rows * cols; i++ { t.d[i] = (float)v[i]; }
         return t;
     }
     i64 size(self) { return self.d.len; }
@@ -510,18 +510,18 @@ struct Tensor32 {
     Tensor32 gather(self, i64[] idx) {
         i64 c = self.cols();
         Tensor32 r = Tensor32::zeros(idx.len, c);
-        for i in 0..idx.len { for j in 0..c { r.d[i * c + j] = self.d[idx[i] * c + j]; } }
+        for i = 0 < idx.len; i++ { for j = 0 < c; j++ { r.d[i * c + j] = self.d[idx[i] * c + j]; } }
         return r;
     }
     Tensor32 copy(self) {
         Tensor32 t = Tensor32::make(self.shape);
-        for i in 0..self.d.len { t.d[i] = self.d[i]; }
+        for i = 0 < self.d.len; i++ { t.d[i] = self.d[i]; }
         return t;
     }
     // the same numbers with another shape (the product must stay the same; a copy)
     Tensor32 reshape(self, i64[] shape) {
         Tensor32 t = Tensor32::make(shape);
-        for i in 0..self.d.len { t.d[i] = self.d[i]; }
+        for i = 0 < self.d.len; i++ { t.d[i] = self.d[i]; }
         return t;
     }
 
@@ -530,53 +530,53 @@ struct Tensor32 {
         Tensor32 r = Tensor32::make(self.shape);
         i64 c = self.cols();
         i64 n = self.d.len;
-        if o.d.len == n { for i in 0..n { r.d[i] = self.d[i] + o.d[i]; } }
-        else { for i in 0..n { r.d[i] = self.d[i] + o.d[i % c]; } }
+        if o.d.len == n { for i = 0 < n; i++ { r.d[i] = self.d[i] + o.d[i]; } }
+        else { for i = 0 < n; i++ { r.d[i] = self.d[i] + o.d[i % c]; } }
         return r;
     }
     Tensor32 mul(self, Tensor32 o) {
         Tensor32 r = Tensor32::make(self.shape);
-        for i in 0..self.d.len { r.d[i] = self.d[i] * o.d[i]; }
+        for i = 0 < self.d.len; i++ { r.d[i] = self.d[i] * o.d[i]; }
         return r;
     }
     Tensor32 scale(self, double k) {
         Tensor32 r = Tensor32::make(self.shape);
         float kf = (float)k;
-        for i in 0..self.d.len { r.d[i] = self.d[i] * kf; }
+        for i = 0 < self.d.len; i++ { r.d[i] = self.d[i] * kf; }
         return r;
     }
     Tensor32 transpose(self) {
         i64 m = self.rows();
         i64 n = self.cols();
         Tensor32 r = Tensor32::zeros(n, m);
-        for i in 0..m { for j in 0..n { r.d[j * m + i] = self.d[i * n + j]; } }
+        for i = 0 < m; i++ { for j = 0 < n; j++ { r.d[j * m + i] = self.d[i * n + j]; } }
         return r;
     }
     Tensor32 relu(self) {
         Tensor32 r = Tensor32::make(self.shape);
-        for i in 0..self.d.len { if self.d[i] > 0.0 { r.d[i] = self.d[i]; } }
+        for i = 0 < self.d.len; i++ { if self.d[i] > 0.0 { r.d[i] = self.d[i]; } }
         return r;
     }
     Tensor32 softmax(self) {                           // every row becomes numbers that sum to 1
         Tensor32 r = Tensor32::make(self.shape);
         i64 c = self.cols();
         i64 m = self.rows();
-        for i in 0..m {
+        for i = 0 < m; i++ {
             double mx = (double)self.d[i * c];
-            for j in 0..c { if (double)self.d[i * c + j] > mx { mx = (double)self.d[i * c + j]; } }
+            for j = 0 < c; j++ { if (double)self.d[i * c + j] > mx { mx = (double)self.d[i * c + j]; } }
             double s = 0.0;
-            for j in 0..c {
+            for j = 0 < c; j++ {
                 double e = nt_exp((double)self.d[i * c + j] - mx);
                 r.d[i * c + j] = (float)e;
                 s += e;
             }
-            for j in 0..c { r.d[i * c + j] = (float)((double)r.d[i * c + j] / s); }
+            for j = 0 < c; j++ { r.d[i * c + j] = (float)((double)r.d[i * c + j] / s); }
         }
         return r;
     }
     double sum(self) {
         double s = 0.0;
-        for i in 0..self.d.len { s += (double)self.d[i]; }
+        for i = 0 < self.d.len; i++ { s += (double)self.d[i]; }
         return s;
     }
     double mean(self) { return self.sum() / (double)self.d.len; }
@@ -595,10 +595,10 @@ struct Tensor32 {
                 nt_mm_small(@self.d[0], @o.d[0], @r.d[0], m, k, n);
                 return r;
             }
-            for i in 0..m {
-                for kk in 0..k {
+            for i = 0 < m; i++ {
+                for kk = 0 < k; kk++ {
                     float a = self.d[i * k + kk];
-                    for j in 0..n { r.d[i * n + j] += a * o.d[kk * n + j]; }
+                    for j = 0 < n; j++ { r.d[i * n + j] += a * o.d[kk * n + j]; }
                 }
             }
             return r;
@@ -614,9 +614,9 @@ struct Tensor32 {
 // pr[(h * t + i) * t + j] = (q_i . k_j) * sc for j <= i, in every head
 void nt_att_scores(float^ q, float^ k, float^ pr, i64 t, i64 w, i64 heads, float sc) {
     i64 dh = w / heads;
-    for h in 0..heads {
-        for i in 0..t {
-            for j in 0..i + 1 {
+    for h = 0 < heads; h++ {
+        for i = 0 < t; i++ {
+            for j = 0 < i + 1; j++ {
                 f32x4 acc = {0.0, 0.0, 0.0, 0.0};
                 i64 d = 0;
                 while d < dh {
@@ -631,9 +631,9 @@ void nt_att_scores(float^ q, float^ k, float^ pr, i64 t, i64 w, i64 heads, float
 // out_i += p_ij * v_j (the probabilities pr are ready)
 void nt_att_out(float^ pr, float^ v, float^ out, i64 t, i64 w, i64 heads) {
     i64 dh = w / heads;
-    for h in 0..heads {
-        for i in 0..t {
-            for j in 0..i + 1 {
+    for h = 0 < heads; h++ {
+        for i = 0 < t; i++ {
+            for j = 0 < i + 1; j++ {
                 float p = pr[(h * t + i) * t + j];
                 f32x4 pv = {p, p, p, p};
                 i64 d = 0;
@@ -669,7 +669,8 @@ void nt_att_back(i64 t, i64 w, i64 heads, float sc) {
     float^ dv = nt_ab_dv;
     float^ dpb = nt_ab_dpb;
     i64 dh = w / heads;
-    for h in 0..heads {
+    for h = 0 < heads; h++ {
+        // these two loops stay in the range form: with a counter of the other kind the float sums of this backward pass round differently and test t559_gpt (a trained model) says other words; to be looked at in the compiler
         for i in 0..t {
             float dot = 0.0;
             for j in 0..i + 1 {
@@ -683,7 +684,7 @@ void nt_att_back(i64 t, i64 w, i64 heads, float sc) {
                 dpb[j] = dp;
                 dot += pr[(h * t + i) * t + j] * dp;
             }
-            for j in 0..i + 1 {
+            for j = 0 < i + 1; j++ {
                 float p = pr[(h * t + i) * t + j];
                 float ds = p * (dpb[j] - dot) * sc;
                 f32x4 pv = {p, p, p, p};
@@ -821,12 +822,12 @@ struct Graph {
     i64 relu(self, i64 a) { return self.node(OP_RELU(), a, -1, self.val[a].relu()); }
     i64 tanh(self, i64 a) {
         Tensor32 r = Tensor32::make(self.val[a].shape);
-        for i in 0..r.d.len { r.d[i] = (float)nt_tanh((double)self.val[a].d[i]); }
+        for i = 0 < r.d.len; i++ { r.d[i] = (float)nt_tanh((double)self.val[a].d[i]); }
         return self.node(OP_TANH(), a, -1, r);
     }
     i64 sigmoid(self, i64 a) {
         Tensor32 r = Tensor32::make(self.val[a].shape);
-        for i in 0..r.d.len { r.d[i] = (float)(1.0 / (1.0 + nt_exp(0.0 - (double)self.val[a].d[i]))); }
+        for i = 0 < r.d.len; i++ { r.d[i] = (float)(1.0 / (1.0 + nt_exp(0.0 - (double)self.val[a].d[i]))); }
         return self.node(OP_SIGMOID(), a, -1, r);
     }
 
@@ -834,16 +835,16 @@ struct Graph {
     i64 embed(self, i64 table, i64[] ids) {
         i64 w = self.val[table].cols();
         Tensor32 r = Tensor32::zeros(ids.len, w);
-        for i in 0..ids.len { for j in 0..w { r.d[i * w + j] = self.val[table].d[ids[i] * w + j]; } }
+        for i = 0 < ids.len; i++ { for j = 0 < w; j++ { r.d[i * w + j] = self.val[table].d[ids[i] * w + j]; } }
         i64 n = self.node(OP_EMBED(), table, -1, r);
-        for i in 0..ids.len { self.aux.push(ids[i]); }
+        for i = 0 < ids.len; i++ { self.aux.push(ids[i]); }
         self.iarg[n] = ids.len;
         return n;
     }
     // GELU (the tanh form) and SiLU (x times sigmoid x)
     i64 gelu(self, i64 a) {
         Tensor32 r = Tensor32::make(self.val[a].shape);
-        for i in 0..r.d.len {
+        for i = 0 < r.d.len; i++ {
             double x = (double)self.val[a].d[i];
             r.d[i] = (float)(0.5 * x * (1.0 + nt_tanh(0.7978845608 * (x + 0.044715 * x * x * x))));
         }
@@ -851,7 +852,7 @@ struct Graph {
     }
     i64 silu(self, i64 a) {
         Tensor32 r = Tensor32::make(self.val[a].shape);
-        for i in 0..r.d.len {
+        for i = 0 < r.d.len; i++ {
             double x = (double)self.val[a].d[i];
             r.d[i] = (float)(x / (1.0 + nt_exp(0.0 - x)));
         }
@@ -864,16 +865,16 @@ struct Graph {
         Tensor32 y = Tensor32::make(self.val[a].shape);
         Tensor32 xh = Tensor32::make(self.val[a].shape);
         Tensor32 inv = Tensor32::zeros(m, 1);
-        for i in 0..m {
+        for i = 0 < m; i++ {
             double mu = 0.0;
-            for j in 0..c { mu += (double)self.val[a].d[i * c + j]; }
+            for j = 0 < c; j++ { mu += (double)self.val[a].d[i * c + j]; }
             mu = mu / (double)c;
             double var = 0.0;
-            for j in 0..c { double e = (double)self.val[a].d[i * c + j] - mu; var += e * e; }
+            for j = 0 < c; j++ { double e = (double)self.val[a].d[i * c + j] - mu; var += e * e; }
             var = var / (double)c;
             double iv = 1.0 / Math::sqrt(var + 0.00001);
             inv.d[i] = (float)iv;
-            for j in 0..c {
+            for j = 0 < c; j++ {
                 double h = ((double)self.val[a].d[i * c + j] - mu) * iv;
                 xh.d[i * c + j] = (float)h;
                 y.d[i * c + j] = (float)(h * (double)self.val[gain].d[j] + (double)self.val[bias].d[j]);
@@ -892,13 +893,13 @@ struct Graph {
         Tensor32 y = Tensor32::make(self.val[a].shape);
         Tensor32 xh = Tensor32::make(self.val[a].shape);
         Tensor32 inv = Tensor32::zeros(m, 1);
-        for i in 0..m {
+        for i = 0 < m; i++ {
             double ms = 0.0;
-            for j in 0..c { double e = (double)self.val[a].d[i * c + j]; ms += e * e; }
+            for j = 0 < c; j++ { double e = (double)self.val[a].d[i * c + j]; ms += e * e; }
             ms = ms / (double)c;
             double iv = 1.0 / Math::sqrt(ms + 0.00001);
             inv.d[i] = (float)iv;
-            for j in 0..c {
+            for j = 0 < c; j++ {
                 double h = (double)self.val[a].d[i * c + j] * iv;
                 xh.d[i * c + j] = (float)h;
                 y.d[i * c + j] = (float)(h * (double)self.val[gain].d[j]);
@@ -920,18 +921,18 @@ struct Graph {
         Tensor32 pr = Tensor32::zeros(heads * t, t);
         if dh % 4 == 0 {
             nt_att_scores(@self.val[q].d[0], @self.val[k].d[0], @pr.d[0], t, w, heads, (float)sc);
-            for hi in 0..heads * t {                                     // the softmax of every row, over the places 0 .. i
+            for hi = 0 < heads * t; hi++ {                                     // the softmax of every row, over the places 0 .. i
                 i64 row = hi % t;
                 float mx = pr.d[hi * t];
-                for j in 1..row + 1 { if pr.d[hi * t + j] > mx { mx = pr.d[hi * t + j]; } }
+                for j = 1 < row + 1; j++ { if pr.d[hi * t + j] > mx { mx = pr.d[hi * t + j]; } }
                 double z = 0.0;
-                for j in 0..row + 1 {
+                for j = 0 < row + 1; j++ {
                     double e = nt_exp((double)pr.d[hi * t + j] - (double)mx);
                     pr.d[hi * t + j] = (float)e;
                     z += e;
                 }
                 float iz = (float)(1.0 / z);
-                for j in 0..row + 1 { pr.d[hi * t + j] = pr.d[hi * t + j] * iz; }
+                for j = 0 < row + 1; j++ { pr.d[hi * t + j] = pr.d[hi * t + j] * iz; }
             }
             nt_att_out(@pr.d[0], @self.val[v].d[0], @out.d[0], t, w, heads);
             i64 fast = self.node(OP_ATTENTION(), q, k, out);
@@ -940,26 +941,26 @@ struct Graph {
             self.target[fast] = pr;
             return fast;
         }
-        for h in 0..heads {
-            for i in 0..t {
+        for h = 0 < heads; h++ {
+            for i = 0 < t; i++ {
                 double mx = -1.0e30;
-                for j in 0..i + 1 {
+                for j = 0 < i + 1; j++ {
                     double s = 0.0;
-                    for d in 0..dh { s += (double)self.val[q].d[i * w + h * dh + d] * (double)self.val[k].d[j * w + h * dh + d]; }
+                    for d = 0 < dh; d++ { s += (double)self.val[q].d[i * w + h * dh + d] * (double)self.val[k].d[j * w + h * dh + d]; }
                     s = s * sc;
                     pr.d[(h * t + i) * t + j] = (float)s;
                     if s > mx { mx = s; }
                 }
                 double z = 0.0;
-                for j in 0..i + 1 {
+                for j = 0 < i + 1; j++ {
                     double e = nt_exp((double)pr.d[(h * t + i) * t + j] - mx);
                     pr.d[(h * t + i) * t + j] = (float)e;
                     z += e;
                 }
-                for j in 0..i + 1 {
+                for j = 0 < i + 1; j++ {
                     double p = (double)pr.d[(h * t + i) * t + j] / z;
                     pr.d[(h * t + i) * t + j] = (float)p;
-                    for d in 0..dh { out.d[i * w + h * dh + d] += (float)(p * (double)self.val[v].d[j * w + h * dh + d]); }
+                    for d = 0 < dh; d++ { out.d[i * w + h * dh + d] += (float)(p * (double)self.val[v].d[j * w + h * dh + d]); }
                 }
             }
         }
@@ -980,16 +981,16 @@ struct Graph {
         Tensor32 r = Tensor32::zeros(nimg, c_out * ho * wo);
         i64 inw = c_in * h * wd;
         i64 outw = c_out * ho * wo;
-        for n in 0..nimg {
-            for co in 0..c_out {
-                for oy in 0..ho {
-                    for ox in 0..wo {
+        for n = 0 < nimg; n++ {
+            for co = 0 < c_out; co++ {
+                for oy = 0 < ho; oy++ {
+                    for ox = 0 < wo; ox++ {
                         double s = (double)self.val[b].d[co];
-                        for ci in 0..c_in {
-                            for ky in 0..k {
+                        for ci = 0 < c_in; ci++ {
+                            for ky = 0 < k; ky++ {
                                 i64 iy = oy * stride - pad + ky;
                                 if iy < 0 || iy >= h { continue; }
-                                for kx in 0..k {
+                                for kx = 0 < k; kx++ {
                                     i64 ix = ox * stride - pad + kx;
                                     if ix < 0 || ix >= wd { continue; }
                                     s += (double)self.val[x].d[n * inw + (ci * h + iy) * wd + ix] * (double)self.val[w].d[co * c_in * k * k + (ci * k + ky) * k + kx];
@@ -1016,13 +1017,13 @@ struct Graph {
         Tensor32 r = Tensor32::zeros(nimg, outw);
         i64 node = self.node(OP_MAXPOOL(), x, -1, r);
         self.aux.push(c); self.aux.push(h); self.aux.push(wd); self.aux.push(k);
-        for n in 0..nimg {
-            for ch in 0..c {
-                for oy in 0..ho {
-                    for ox in 0..wo {
+        for n = 0 < nimg; n++ {
+            for ch = 0 < c; ch++ {
+                for oy = 0 < ho; oy++ {
+                    for ox = 0 < wo; ox++ {
                         i64 best = n * inw + (ch * h + oy * k) * wd + ox * k;
-                        for ky in 0..k {
-                            for kx in 0..k {
+                        for ky = 0 < k; ky++ {
+                            for kx = 0 < k; kx++ {
                                 i64 at = n * inw + (ch * h + oy * k + ky) * wd + ox * k + kx;
                                 if self.val[x].d[at] > self.val[x].d[best] { best = at; }
                             }
@@ -1039,7 +1040,7 @@ struct Graph {
     // the mean of the squares of (a - target): one number
     i64 mse(self, i64 a, Tensor32 target) {
         double s = 0.0;
-        for i in 0..target.d.len {
+        for i = 0 < target.d.len; i++ {
             double e = (double)self.val[a].d[i] - (double)target.d[i];
             s += e * e;
         }
@@ -1054,11 +1055,11 @@ struct Graph {
         Tensor32 p = self.val[a].softmax();
         i64 c = p.cols();
         double s = 0.0;
-        for i in 0..classes.len { s = s - Math::log((double)p.d[i * c + classes[i]] + 0.0000000001); }
+        for i = 0 < classes.len; i++ { s = s - Math::log((double)p.d[i * c + classes[i]] + 0.0000000001); }
         Tensor32 r = Tensor32::zeros(1, 1);
         r.d[0] = (float)(s / (double)classes.len);
         i64 n = self.node(OP_SOFTMAX_CE(), a, -1, r);
-        for i in 0..classes.len { self.aux.push(classes[i]); }
+        for i = 0 < classes.len; i++ { self.aux.push(classes[i]); }
         self.iarg[n] = classes.len;
         self.target[n] = p;
         return n;
@@ -1067,11 +1068,11 @@ struct Graph {
     // adds g to the gradient of node n
     void give(self, i64 n, Tensor32 g) {
         if self.grad[n].d.len != g.d.len { self.grad[n] = g.copy(); return; }
-        for i in 0..g.d.len { self.grad[n].d[i] += g.d[i]; }
+        for i = 0 < g.d.len; i++ { self.grad[n].d[i] += g.d[i]; }
     }
     // the gradients of everything the node `loss` depends on (loss: a node with one number); the gradients of an earlier step are forgotten
     void backward(self, i64 loss) {
-        for i in 0..self.count { self.grad[i] = Tensor32::zeros(1, 1); }
+        for i = 0 < self.count; i++ { self.grad[i] = Tensor32::zeros(1, 1); }
         Tensor32 one = Tensor32::zeros(1, 1);
         one.d[0] = 1.0;
         self.grad[loss] = one;
@@ -1091,7 +1092,7 @@ struct Graph {
                     else {                                                 // the bias: the sum of the rows
                         i64 c = dy.cols();
                         Tensor32 gb = Tensor32::zeros(1, c);
-                        for r in 0..dy.rows() { for j in 0..c { gb.d[j] += dy.d[r * c + j]; } }
+                        for r = 0 < dy.rows(); r++ { for j = 0 < c; j++ { gb.d[j] += dy.d[r * c + j]; } }
                         self.give(b, gb);
                     }
                 } else if o == OP_MUL() {
@@ -1099,32 +1100,32 @@ struct Graph {
                     self.give(b, dy.mul(self.val[a]));
                 } else if o == OP_RELU() {
                     Tensor32 g = Tensor32::make(dy.shape);
-                    for k in 0..g.d.len { if self.val[a].d[k] > 0.0 { g.d[k] = dy.d[k]; } }
+                    for k = 0 < g.d.len; k++ { if self.val[a].d[k] > 0.0 { g.d[k] = dy.d[k]; } }
                     self.give(a, g);
                 } else if o == OP_TANH() {
                     Tensor32 g = Tensor32::make(dy.shape);
-                    for k in 0..g.d.len { g.d[k] = dy.d[k] * (1.0 - self.val[i].d[k] * self.val[i].d[k]); }
+                    for k = 0 < g.d.len; k++ { g.d[k] = dy.d[k] * (1.0 - self.val[i].d[k] * self.val[i].d[k]); }
                     self.give(a, g);
                 } else if o == OP_SIGMOID() {
                     Tensor32 g = Tensor32::make(dy.shape);
-                    for k in 0..g.d.len { g.d[k] = dy.d[k] * self.val[i].d[k] * (1.0 - self.val[i].d[k]); }
+                    for k = 0 < g.d.len; k++ { g.d[k] = dy.d[k] * self.val[i].d[k] * (1.0 - self.val[i].d[k]); }
                     self.give(a, g);
                 } else if o == OP_MSE() {
                     Tensor32 g = Tensor32::make(self.val[a].shape);
                     float k2 = (float)(2.0 * (double)dy.d[0] / (double)g.d.len);
-                    for k in 0..g.d.len { g.d[k] = (self.val[a].d[k] - self.target[i].d[k]) * k2; }
+                    for k = 0 < g.d.len; k++ { g.d[k] = (self.val[a].d[k] - self.target[i].d[k]) * k2; }
                     self.give(a, g);
                 } else if o == OP_EMBED() {
                     i64 w = self.val[a].cols();
                     Tensor32 g = Tensor32::zeros(self.val[a].rows(), w);
-                    for r in 0..self.iarg[i] {
+                    for r = 0 < self.iarg[i]; r++ {
                         i64 id = self.aux[self.aux_off[i] + r];
-                        for j in 0..w { g.d[id * w + j] += dy.d[r * w + j]; }
+                        for j = 0 < w; j++ { g.d[id * w + j] += dy.d[r * w + j]; }
                     }
                     self.give(a, g);
                 } else if o == OP_GELU() {
                     Tensor32 g = Tensor32::make(dy.shape);
-                    for k in 0..g.d.len {
+                    for k = 0 < g.d.len; k++ {
                         double x = (double)self.val[a].d[k];
                         double u = 0.7978845608 * (x + 0.044715 * x * x * x);
                         double th = nt_tanh(u);
@@ -1134,7 +1135,7 @@ struct Graph {
                     self.give(a, g);
                 } else if o == OP_SILU() {
                     Tensor32 g = Tensor32::make(dy.shape);
-                    for k in 0..g.d.len {
+                    for k = 0 < g.d.len; k++ {
                         double x = (double)self.val[a].d[k];
                         double sg = 1.0 / (1.0 + nt_exp(0.0 - x));
                         g.d[k] = (float)((double)dy.d[k] * sg * (1.0 + x * (1.0 - sg)));
@@ -1146,10 +1147,10 @@ struct Graph {
                     Tensor32 dx = Tensor32::make(dy.shape);
                     Tensor32 dg = Tensor32::zeros(1, c);
                     Tensor32 db = Tensor32::zeros(1, c);
-                    for r in 0..m {
+                    for r = 0 < m; r++ {
                         double s1 = 0.0;
                         double s2 = 0.0;
-                        for j in 0..c {
+                        for j = 0 < c; j++ {
                             double dyj = (double)dy.d[r * c + j];
                             double xh = (double)self.target[i].d[r * c + j];
                             double dxh = dyj * (double)self.val[b].d[j];
@@ -1159,7 +1160,7 @@ struct Graph {
                             db.d[j] += (float)dyj;
                         }
                         double iv = (double)self.extra[i].d[r];
-                        for j in 0..c {
+                        for j = 0 < c; j++ {
                             double xh = (double)self.target[i].d[r * c + j];
                             double dxh = (double)dy.d[r * c + j] * (double)self.val[b].d[j];
                             if o == OP_LAYER_NORM() { dx.d[r * c + j] = (float)(iv * (dxh - s1 / (double)c - xh * s2 / (double)c)); }
@@ -1185,20 +1186,20 @@ struct Graph {
                         nt_ab_dy = @dy.d[0]; nt_ab_dq = @dq.d[0]; nt_ab_dk = @dk.d[0]; nt_ab_dv = @dv.d[0]; nt_ab_dpb = @dpb.d[0];
                         nt_att_back(t, w, heads, (float)sc);
                     } else {
-                    for h in 0..heads {
-                        for r in 0..t {
+                    for h = 0 < heads; h++ {
+                        for r = 0 < t; r++ {
                             double dot = 0.0;                                   // sum over j of P_rj * dP_rj
-                            for j in 0..r + 1 {
+                            for j = 0 < r + 1; j++ {
                                 double dp = 0.0;
-                                for d in 0..dh { dp += (double)dy.d[r * w + h * dh + d] * (double)self.val[vv].d[j * w + h * dh + d]; }
+                                for d = 0 < dh; d++ { dp += (double)dy.d[r * w + h * dh + d] * (double)self.val[vv].d[j * w + h * dh + d]; }
                                 dot += (double)self.target[i].d[(h * t + r) * t + j] * dp;
                             }
-                            for j in 0..r + 1 {
+                            for j = 0 < r + 1; j++ {
                                 double p = (double)self.target[i].d[(h * t + r) * t + j];
                                 double dp = 0.0;
-                                for d in 0..dh { dp += (double)dy.d[r * w + h * dh + d] * (double)self.val[vv].d[j * w + h * dh + d]; }
+                                for d = 0 < dh; d++ { dp += (double)dy.d[r * w + h * dh + d] * (double)self.val[vv].d[j * w + h * dh + d]; }
                                 double ds = p * (dp - dot) * sc;
-                                for d in 0..dh {
+                                for d = 0 < dh; d++ {
                                     dv.d[j * w + h * dh + d] += (float)(p * (double)dy.d[r * w + h * dh + d]);
                                     dq.d[r * w + h * dh + d] += (float)(ds * (double)self.val[b].d[j * w + h * dh + d]);
                                     dk.d[j * w + h * dh + d] += (float)(ds * (double)self.val[a].d[r * w + h * dh + d]);
@@ -1223,17 +1224,17 @@ struct Graph {
                     Tensor32 dx = Tensor32::zeros(nimg, inw);
                     Tensor32 dw = Tensor32::zeros(c_out, c_in * k * k);
                     Tensor32 db = Tensor32::zeros(1, c_out);
-                    for n in 0..nimg {
-                        for co in 0..c_out {
-                            for oy in 0..ho {
-                                for ox in 0..wo {
+                    for n = 0 < nimg; n++ {
+                        for co = 0 < c_out; co++ {
+                            for oy = 0 < ho; oy++ {
+                                for ox = 0 < wo; ox++ {
                                     float g = dy.d[n * outw + (co * ho + oy) * wo + ox];
                                     db.d[co] += g;
-                                    for ci in 0..c_in {
-                                        for ky in 0..k {
+                                    for ci = 0 < c_in; ci++ {
+                                        for ky = 0 < k; ky++ {
                                             i64 iy = oy * stride - pad + ky;
                                             if iy < 0 || iy >= h { continue; }
-                                            for kx in 0..k {
+                                            for kx = 0 < k; kx++ {
                                                 i64 ix = ox * stride - pad + kx;
                                                 if ix < 0 || ix >= wd { continue; }
                                                 i64 xi = n * inw + (ci * h + iy) * wd + ix;
@@ -1254,15 +1255,15 @@ struct Graph {
                     i64 ax = self.aux_off[i];
                     i64 c = self.aux[ax]; i64 h = self.aux[ax + 1]; i64 wd = self.aux[ax + 2];
                     Tensor32 dx = Tensor32::zeros(self.val[a].rows(), c * h * wd);
-                    for q in 0..dy.d.len { dx.d[self.aux[ax + 4 + q]] += dy.d[q]; }
+                    for q = 0 < dy.d.len; q++ { dx.d[self.aux[ax + 4 + q]] += dy.d[q]; }
                     self.give(a, dx);
                 } else if o == OP_SOFTMAX_CE() {
                     Tensor32 g = self.target[i].copy();                    // the probabilities
                     i64 c = g.cols();
                     i64 rows = self.iarg[i];
-                    for r in 0..rows { g.d[r * c + self.aux[self.aux_off[i] + r]] -= 1.0; }
+                    for r = 0 < rows; r++ { g.d[r * c + self.aux[self.aux_off[i] + r]] -= 1.0; }
                     float k3 = (float)((double)dy.d[0] / (double)rows);
-                    for k in 0..g.d.len { g.d[k] = g.d[k] * k3; }
+                    for k = 0 < g.d.len; k++ { g.d[k] = g.d[k] * k3; }
                     self.give(a, g);
                 }
             }
@@ -1282,17 +1283,17 @@ struct Graph {
     // the size of the gradient of all parameters (the square root of the sum of squares); when it is above max_norm all gradients are made smaller so that it is max_norm
     double clip(self, double max_norm) {
         double sq = 0.0;
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() && self.grad[n].d.len == self.val[n].d.len {
-                for k in 0..self.grad[n].d.len { sq += (double)self.grad[n].d[k] * (double)self.grad[n].d[k]; }
+                for k = 0 < self.grad[n].d.len; k++ { sq += (double)self.grad[n].d[k] * (double)self.grad[n].d[k]; }
             }
         }
         double norm = Math::sqrt(sq);
         if norm > max_norm && norm > 0.0 {
             float f = (float)(max_norm / norm);
-            for n in 0..self.keep {
+            for n = 0 < self.keep; n++ {
                 if self.op[n] == OP_PARAM() && self.grad[n].d.len == self.val[n].d.len {
-                    for k in 0..self.grad[n].d.len { self.grad[n].d[k] = self.grad[n].d[k] * f; }
+                    for k = 0 < self.grad[n].d.len; k++ { self.grad[n].d[k] = self.grad[n].d[k] * f; }
                 }
             }
         }
@@ -1310,10 +1311,10 @@ struct Graph {
         self.b2t = self.b2t * beta2;
         double c1 = 1.0 - self.b1t;
         double c2 = 1.0 - self.b2t;
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() && self.grad[n].d.len == self.val[n].d.len {
                 if self.m[n].d.len != self.val[n].d.len { self.m[n] = Tensor32::make(self.val[n].shape); self.v[n] = Tensor32::make(self.val[n].shape); }
-                for k in 0..self.val[n].d.len {
+                for k = 0 < self.val[n].d.len; k++ {
                     double gk = (double)self.grad[n].d[k];
                     double mk = beta1 * (double)self.m[n].d[k] + (1.0 - beta1) * gk;
                     double vk = beta2 * (double)self.v[n].d[k] + (1.0 - beta2) * gk * gk;
@@ -1331,15 +1332,15 @@ struct Graph {
     bool save(self, String path) {
         String t = "xtorch-graph 1\n";
         i64 np = 0;
-        for n in 0..self.keep { if self.op[n] == OP_PARAM() { np += 1; } }
+        for n = 0 < self.keep; n++ { if self.op[n] == OP_PARAM() { np += 1; } }
         t.append("params " + stg(np) + "\n");
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() {
                 String line = "";
-                for k in 0..self.val[n].shape.len { line.append(stg(self.val[n].shape[k]) + " "); }
+                for k = 0 < self.val[n].shape.len; k++ { line.append(stg(self.val[n].shape[k]) + " "); }
                 t.append(line + "\n");
                 String nums = "";
-                for k in 0..self.val[n].d.len {
+                for k = 0 < self.val[n].d.len; k++ {
                     if k > 0 { nums.push(' '); }
                     nums.append(Json::num_text((double)self.val[n].d[k]));
                 }
@@ -1355,17 +1356,17 @@ struct Graph {
         String[] ls = r.take().split("\n");
         if ls.len < 2 || (ls[0] != "xtorch-graph 1" && ls[0] != "neuron-graph 1") { return false; }
         i64 np = 0;
-        for n in 0..self.keep { if self.op[n] == OP_PARAM() { np += 1; } }
+        for n = 0 < self.keep; n++ { if self.op[n] == OP_PARAM() { np += 1; } }
         if ls[1] != "params " + stg(np) { return false; }
         i64 at = 2;
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() {
                 String want = "";
-                for k in 0..self.val[n].shape.len { want.append(stg(self.val[n].shape[k]) + " "); }
+                for k = 0 < self.val[n].shape.len; k++ { want.append(stg(self.val[n].shape[k]) + " "); }
                 if at + 1 >= ls.len || ls[at] != want { return false; }
                 String[] nums = ls[at + 1].split(" ");
                 if nums.len != self.val[n].d.len { return false; }
-                for k in 0..nums.len { self.val[n].d[k] = (float)nums[k].to_double(); }
+                for k = 0 < nums.len; k++ { self.val[n].d[k] = (float)nums[k].to_double(); }
                 at += 2;
             }
         }
@@ -1376,19 +1377,19 @@ struct Graph {
     // puts the mean into the gradients, and clip / adamw / sgd work as usual
     void acc_add(self) {
         while self.acc.len < self.keep { self.acc.push(Tensor32::zeros(1, 1)); }
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() && self.grad[n].d.len == self.val[n].d.len {
                 if self.acc[n].d.len != self.val[n].d.len { self.acc[n] = Tensor32::make(self.val[n].shape); }
-                for k in 0..self.val[n].d.len { self.acc[n].d[k] += self.grad[n].d[k]; }
+                for k = 0 < self.val[n].d.len; k++ { self.acc[n].d[k] += self.grad[n].d[k]; }
             }
         }
     }
     void acc_apply(self, double scale) {
         float f = (float)scale;
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() && n < self.acc.len && self.acc[n].d.len == self.val[n].d.len {
                 if self.grad[n].d.len != self.val[n].d.len { self.grad[n] = Tensor32::make(self.val[n].shape); }
-                for k in 0..self.val[n].d.len {
+                for k = 0 < self.val[n].d.len; k++ {
                     self.grad[n].d[k] = self.acc[n].d[k] * f;
                     self.acc[n].d[k] = 0.0;
                 }
@@ -1399,9 +1400,9 @@ struct Graph {
     // plain gradient descent on the parameters (the first `keep` nodes that are parameters)
     void sgd(self, double rate) {
         float r = (float)rate;
-        for n in 0..self.keep {
+        for n = 0 < self.keep; n++ {
             if self.op[n] == OP_PARAM() && self.grad[n].d.len == self.val[n].d.len {
-                for k in 0..self.val[n].d.len { self.val[n].d[k] -= r * self.grad[n].d[k]; }
+                for k = 0 < self.val[n].d.len; k++ { self.val[n].d[k] -= r * self.grad[n].d[k]; }
             }
         }
     }
@@ -1410,7 +1411,7 @@ struct Graph {
 // the numbers 0 .. n-1 in a mixed order (the same seed gives the same order): for mini-batches
 i64[] shuffled(i64 n, i64 seed) {
     i64[] a = arr(n + 1);
-    for i in 0..n { a.push(i); }
+    for i = 0 < n; i++ { a.push(i); }
     i64 s = seed * 2654435761 + 12345;
     i64 i = n - 1;
     while i > 0 {
@@ -1477,12 +1478,12 @@ struct Gpt {
         m.emb = m.g.param(Tensor32::random(vocab, d, seed, 0.1));
         m.pos = m.g.param(Tensor32::random(ctx, d, seed + 1, 0.1));
         Tensor32 ones = Tensor32::zeros(1, d);
-        for k in 0..d { ones.d[k] = 1.0; }
+        for k = 0 < d; k++ { ones.d[k] = 1.0; }
         m.gfin = m.g.param(ones.copy());
         m.wq = arr(layers + 1); m.wk = arr(layers + 1); m.wv = arr(layers + 1); m.wo = arr(layers + 1);
         m.up = arr(layers + 1); m.down = arr(layers + 1);
         m.gain1 = arr(layers + 1); m.gain2 = arr(layers + 1);
-        for l in 0..layers {
+        for l = 0 < layers; l++ {
             m.gain1.push(m.g.param(ones.copy()));
             m.gain2.push(m.g.param(ones.copy()));
             m.wq.push(m.g.linear(d, d, seed + 10 + l * 8));
@@ -1502,13 +1503,13 @@ struct Gpt {
     // a text as byte numbers
     static i64[] bytes(String text) {
         i64[] r = arr(text.len + 1);
-        for i in 0..text.len { r.push(text[i] & 255); }
+        for i = 0 < text.len; i++ { r.push(text[i] & 255); }
         return r;
     }
     // byte numbers as a text
     static String text_of(i64[] ids) {
         String s = "";
-        for i in 0..ids.len { s.push((char)ids[i]); }
+        for i = 0 < ids.len; i++ { s.push((char)ids[i]); }
         return s;
     }
 
@@ -1516,9 +1517,9 @@ struct Gpt {
     i64 forward(self, i64[] ids) {
         i64 t = ids.len;
         i64[] pids = arr(t + 1);
-        for i in 0..t { pids.push(i); }
+        for i = 0 < t; i++ { pids.push(i); }
         i64 x = self.g.add(self.g.embed(self.emb, ids), self.g.embed(self.pos, pids));
-        for l in 0..self.layers {
+        for l = 0 < self.layers; l++ {
             i64 n1 = self.g.rms_norm(x, self.gain1[l]);
             i64 att = self.g.attention(self.g.apply(self.wq[l], n1), self.g.apply(self.wk[l], n1), self.g.apply(self.wv[l], n1), self.heads);
             x = self.g.add(x, self.g.apply(self.wo[l], att));
@@ -1533,11 +1534,11 @@ struct Gpt {
     // Returns the mean loss of the batch.
     double step(self, i64[] data, i64[] starts, double lr, double decay, double clip) {
         double total = 0.0;
-        for q in 0..starts.len {
+        for q = 0 < starts.len; q++ {
             i64 s = starts[q];
             i64[] inp = arr(self.ctx + 1);
             i64[] want = arr(self.ctx + 1);
-            for i in 0..self.ctx { inp.push(data[s + i]); want.push(data[s + i + 1]); }
+            for i = 0 < self.ctx; i++ { inp.push(data[s + i]); want.push(data[s + i + 1]); }
             i64 loss = self.g.softmax_ce(self.forward(inp), want);
             total += (double)self.g.value(loss).d[0];
             self.g.backward(loss);
@@ -1553,11 +1554,11 @@ struct Gpt {
     // the mean loss on sequences (no learning): for a check on text the model has not seen
     double loss_on(self, i64[] data, i64[] starts) {
         double total = 0.0;
-        for q in 0..starts.len {
+        for q = 0 < starts.len; q++ {
             i64 s = starts[q];
             i64[] inp = arr(self.ctx + 1);
             i64[] want = arr(self.ctx + 1);
-            for i in 0..self.ctx { inp.push(data[s + i]); want.push(data[s + i + 1]); }
+            for i = 0 < self.ctx; i++ { inp.push(data[s + i]); want.push(data[s + i + 1]); }
             i64 loss = self.g.softmax_ce(self.forward(inp), want);
             total += (double)self.g.value(loss).d[0];
             self.g.clear();
@@ -1579,19 +1580,19 @@ struct Gpt {
         i64[] inp = arr(self.ctx + 1);
         i64 from = ids.len - self.ctx;
         if from < 0 { from = 0; }
-        for i in from..ids.len { inp.push(ids[i]); }
+        for i = from < ids.len; i++ { inp.push(ids[i]); }
         Tensor32 sc = self.g.value(self.forward(inp));
         i64 row = (inp.len - 1) * self.vocab;
         self.g.clear();
         i64 best = 0;
-        for c in 1..self.vocab { if sc.d[row + c] > sc.d[row + best] { best = c; } }
+        for c = 1 < self.vocab; c++ { if sc.d[row + c] > sc.d[row + best] { best = c; } }
         if temp <= 0.0 { return best; }
         // the candidates: the top_k best (or all), a softmax with the temperature, one drawn by chance
         i64 m = self.vocab;
         if top_k > 0 && top_k < m { m = top_k; }
         i64[] cand = arr(m + 1);
         float[] val = arr(m + 1);
-        for i in 0..self.vocab {
+        for i = 0 < self.vocab; i++ {
             float v = sc.d[row + i];
             if cand.len < m {
                 cand.push(i); val.push(v);
@@ -1606,10 +1607,10 @@ struct Gpt {
         double mx = (double)val[0];
         double z = 0.0;
         double[] pr = arr(m + 1);
-        for i in 0..m { double e = Math::exp(((double)val[i] - mx) / temp); pr.push(e); z += e; }
+        for i = 0 < m; i++ { double e = Math::exp(((double)val[i] - mx) / temp); pr.push(e); z += e; }
         double r = (double)(self.next_rand() % 1000000) / 1000000.0 * z;
         double acc = 0.0;
-        for i in 0..m { acc += pr[i]; if r < acc { return cand[i]; } }
+        for i = 0 < m; i++ { acc += pr[i]; if r < acc { return cand[i]; } }
         return cand[m - 1];
     }
 
@@ -1618,9 +1619,9 @@ struct Gpt {
         self.rng = seed * 2654435761 + 88172645463325252;
         if self.rng == 0 { self.rng = 1; }
         i64[] ids = arr(prompt.len + count + 1);
-        for i in 0..prompt.len { ids.push(prompt[i]); }
+        for i = 0 < prompt.len; i++ { ids.push(prompt[i]); }
         i64[] fresh = arr(count + 1);
-        for k in 0..count {
+        for k = 0 < count; k++ {
             i64 t = self.next_token(ids, temp, top_k);
             ids.push(t);
             fresh.push(t);

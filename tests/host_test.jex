@@ -43,7 +43,7 @@ fnv main() {
     check_int("it was cut to the new size", Host::size(g), 10);
     check_int("copy of a missing file is -1 (an Error)", copied(Host::copy(Path::join(d, "nope"), g)), 0 - 1);
     String big = "";
-    for i in 0..200000 { big.push((char)(1 + i % 255)); }
+    for i = 0 < 200000; i++ { big.push((char)(1 + i % 255)); }
     String bf = Path::join(d, "big.bin");
     put(bf, big);
     check_int("a file of 200000 bytes is copied whole (3 buffers)", copied(Host::copy(bf, Path::join(d, "big2.bin"))), 200000);
@@ -65,7 +65,7 @@ fnv main() {
     Host::symlink(".", Path::join(d, "sub/loop"));
     String[] w = Host::walk(d);
     String all = "";
-    for i in 0..w.len { all = all + w[i] + ";"; }
+    for i = 0 < w.len; i++ { all = all + w[i] + ";"; }
     check_text("walk: every file, the link not followed (a loop would never end)", all, "a.txt;b.txt;big.bin;big2.bin;link;sub/c.txt;sub/deep/e.txt;sub/loop;");
     check_int("walk of a missing folder is empty", Host::walk(Path::join(d, "nope")).len, 0);
     // remove_all

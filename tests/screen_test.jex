@@ -123,7 +123,7 @@ fnv main() {
     Screen cc = Screen::make(21, 22);
     i64 want[6];
     want[0] = 1; want[1] = 5; want[2] = 13; want[3] = 29; want[4] = 49; want[5] = 81;
-    for r in 0..6 {
+    for r = 0 < 6; r++ {
         cc.clear(0, 0, 0);
         cc.fill_circle(10, 10, r, 255, 255, 255);
         check_int("fill_circle radius " + stg(r) + ": the number of whole-number points", cc.lit(), want[r]);
@@ -134,14 +134,14 @@ fnv main() {
     check_int("a circle in the corner: only the quarter inside, 11 points", cc.lit(), 11);
 
     // ---- circle border: every dot is near the radius, and the picture has the 8-fold symmetry
-    for rad in 1..9 {
+    for rad = 1 < 9; rad++ {
         cc.clear(0, 0, 0);
         cc.circle(10, 10, rad, 255, 255, 255);
         i64 off = 0;
         i64 asym = 0;
         i64 count = 0;
-        for y in 0..cc.h {
-            for x in 0..cc.w {
+        for y = 0 < cc.h; y++ {
+            for x = 0 < cc.w; x++ {
                 if cc.get(x, y) != 0 {
                     count += 1;
                     i64 dx = x - 10;

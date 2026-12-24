@@ -10,11 +10,11 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
 // the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 // two byte strings are the same (length and every byte)
 bool same(String a, String b) {
     if a.len != b.len { return false; }
-    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    for i = 0 < a.len; i++ { if (a[i] & 255) != (b[i] & 255) { return false; } }
     return true;
 }
 #import <deflate>
@@ -55,7 +55,7 @@ void case_inflate(String name, String plain, String z) {
 String make_bytes(i64 n, i64 alpha, i64 seed) {
     String o = "";
     i64 x = seed;
-    for i in 0..n { x = (x * 1664525 + 1013904223) & 4294967295; o.push((char)((x >> 16) % alpha)); }
+    for i = 0 < n; i++ { x = (x * 1664525 + 1013904223) & 4294967295; o.push((char)((x >> 16) % alpha)); }
     return o;
 }
 
@@ -151,7 +151,7 @@ fnv main() {
     check_int("crc32 of 123456789 (zlib)", Crc32::of("123456789"), crc_want_2());
     check_int("crc32 of hello x4", Crc32::of(dz_hello_plain()), crc_want_3());
     String r256 = "";
-    for i in 0..256 { r256.push((char)i); }
+    for i = 0 < 256; i++ { r256.push((char)i); }
     check_int("crc32 of the bytes 0..255", Crc32::of(r256), crc_want_4());
     check_int("crc32 of a * 1000", Crc32::of(dz_a1000_plain()), crc_want_5());
     check_int("crc32 is 0 for the empty one (zlib)", crc_want_0(), 0);

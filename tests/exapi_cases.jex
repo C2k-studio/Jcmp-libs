@@ -27,7 +27,7 @@ String last_request() {
 }
 i64 requests() {
     switch Fs::read_text(sock + ".log") {
-        Result::Ok(t): { i64 n = 0; for i in 0..t.len { if t[i] == '\n' { n += 1; } } return n; }
+        Result::Ok(t): { i64 n = 0; for i = 0 < t.len; i++ { if t[i] == '\n' { n += 1; } } return n; }
         Result::Err(e): { return 0; }
     }
     return 0;

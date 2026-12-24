@@ -63,7 +63,7 @@ struct Oauth {
     static String base64url(String raw) {
         String b = Mime::base64_encode(raw, false);
         String o = "";
-        for i in 0..b.len { char c = b[i]; if c == '=' { continue; } if c == '+' { o.push('-'); } else if c == '/' { o.push('_'); } else { o.push(c); } }
+        for i = 0 < b.len; i++ { char c = b[i]; if c == '=' { continue; } if c == '+' { o.push('-'); } else if c == '/' { o.push('_'); } else { o.push(c); } }
         return o;
     }
     // 64 random letters and digits (43 to 128 are allowed)
@@ -72,7 +72,7 @@ struct Oauth {
         Sys::random((void^)@rnd, 64);
         String abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
         String o = "";
-        for i in 0..64 { o.push(abc[(rnd[i] & 255) % 66]); }
+        for i = 0 < 64; i++ { o.push(abc[(rnd[i] & 255) % 66]); }
         return o;
     }
     // S256: base64url of the SHA-256 of the verifier
@@ -80,7 +80,7 @@ struct Oauth {
         char out[32];
         Crypto::sha256(verifier.c(), verifier.len, (char^)@out);
         String raw = "";
-        for i in 0..32 { raw.push(out[i]); }
+        for i = 0 < 32; i++ { raw.push(out[i]); }
         return Oauth::base64url(raw);
     }
     static String enc(String s) { return Web::url_encode(s); }

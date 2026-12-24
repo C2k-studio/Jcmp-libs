@@ -3,7 +3,7 @@
 //   switch Gg::open("model.gguf") {
 //       Result::Ok(f): {
 //           jout << f.meta("general.architecture") << " " << f.meta_int("llama.block_count", 0) << "\n";
-//           for i in 0..f.tensor_count() { jout << f.name(i) << " " << f.shape_text(i) << " type " << f.type_name(i) << "\n"; }
+//           for i = 0 < f.tensor_count(); i++ { jout << f.name(i) << " " << f.shape_text(i) << " type " << f.type_name(i) << "\n"; }
 //           Tensor32 w = f.load("token_embd.weight");          // dequantised to float32; shape = [ne1, ne0] (rows, row width)
 //       }
 //       Result::Err(e): { jout << e.message << "\n"; }
@@ -27,12 +27,12 @@ struct GgReader {
     }
     i64 u32(self) {
         i64 v = 0;
-        for k in 0..4 { v = v | (self.u8() << (8 * k)); }
+        for k = 0 < 4; k++ { v = v | (self.u8() << (8 * k)); }
         return v;
     }
     i64 u64(self) {
         i64 v = 0;
-        for k in 0..8 { v = v | (self.u8() << (8 * k)); }
+        for k = 0 < 8; k++ { v = v | (self.u8() << (8 * k)); }
         return v;
     }
     String str(self) {
@@ -85,7 +85,7 @@ struct GgufFile {
     i64[] t_nd;
 
     String meta(self, String key) {
-        for i in 0..self.keys.len { if self.keys[i] == key { return self.vals[i] + ""; } }
+        for i = 0 < self.keys.len; i++ { if self.keys[i] == key { return self.vals[i] + ""; } }
         return "";
     }
     i64 meta_int(self, String key, i64 fallback) {
@@ -101,7 +101,7 @@ struct GgufFile {
     i64 tensor_count(self) { return self.t_names.len; }
     String name(self, i64 i) { return self.t_names[i] + ""; }
     i64 find(self, String name) {
-        for i in 0..self.t_names.len { if self.t_names[i] == name { return i; } }
+        for i = 0 < self.t_names.len; i++ { if self.t_names[i] == name { return i; } }
         return -1;
     }
     String type_name(self, i64 i) {
@@ -119,7 +119,7 @@ struct GgufFile {
     // the dimensions as text, the widest-varying first as GGUF writes them: "4096 32000"
     String shape_text(self, i64 i) {
         String s = "";
-        for k in 0..self.t_nd[i] {
+        for k = 0 < self.t_nd[i]; k++ {
             if k > 0 { s.push(' '); }
             s.append(stg(self.t_dims[i * 4 + k]));
         }
@@ -127,7 +127,7 @@ struct GgufFile {
     }
     i64 elements(self, i64 i) {
         i64 n = 1;
-        for k in 0..self.t_nd[i] { n = n * self.t_dims[i * 4 + k]; }
+        for k = 0 < self.t_nd[i]; k++ { n = n * self.t_dims[i * 4 + k]; }
         return n;
     }
     bool supported(self, i64 i) {
@@ -163,35 +163,35 @@ struct GgufFile {
             if want > 65536 { want = 65536; }
             i64 got = Sys::read(fd, @buf, want);
             if got <= 0 { break; }
-            for q in 0..got { raw.push(buf[q]); }
+            for q = 0 < got; q++ { raw.push(buf[q]); }
             left -= got;
         }
         Sys::close(fd);
         if raw.len < bytes { ok[0] = false; return r; }
         if t == 0 {
-            for q in 0..n {
+            for q = 0 < n; q++ {
                 i64 bits = (raw[q * 4] & 255) | ((raw[q * 4 + 1] & 255) << 8) | ((raw[q * 4 + 2] & 255) << 16) | ((raw[q * 4 + 3] & 255) << 24);
                 r.d[q] = gg_f32(bits);
             }
         } else if t == 1 {
-            for q in 0..n { r.d[q] = (float)gg_half((raw[q * 2] & 255) | ((raw[q * 2 + 1] & 255) << 8)); }
+            for q = 0 < n; q++ { r.d[q] = (float)gg_half((raw[q * 2] & 255) | ((raw[q * 2 + 1] & 255) << 8)); }
         } else if t == 30 {                                         // bfloat16: the high half of a float32
-            for q in 0..n { r.d[q] = gg_f32(((raw[q * 2] & 255) << 16) | ((raw[q * 2 + 1] & 255) << 24)); }
+            for q = 0 < n; q++ { r.d[q] = gg_f32(((raw[q * 2] & 255) << 16) | ((raw[q * 2 + 1] & 255) << 24)); }
         } else if t == 8 {
-            for blk in 0..n / 32 {
+            for blk = 0 < n / 32; blk++ {
                 i64 o = blk * 34;
                 double d = gg_half((raw[o] & 255) | ((raw[o + 1] & 255) << 8));
-                for j in 0..32 {
+                for j = 0 < 32; j++ {
                     i64 v = raw[o + 2 + j] & 255;
                     if v >= 128 { v = v - 256; }
                     r.d[blk * 32 + j] = (float)((double)v * d);
                 }
             }
         } else {
-            for blk in 0..n / 32 {
+            for blk = 0 < n / 32; blk++ {
                 i64 o = blk * 18;
                 double d = gg_half((raw[o] & 255) | ((raw[o + 1] & 255) << 8));
-                for j in 0..16 {
+                for j = 0 < 16; j++ {
                     i64 v = raw[o + 2 + j] & 255;
                     r.d[blk * 32 + j] = (float)((double)((v & 15) - 8) * d);
                     r.d[blk * 32 + j + 16] = (float)((double)((v >> 4) - 8) * d);
@@ -243,18 +243,18 @@ struct GgufFile {
                 got += r;
             }
             if got < want { Sys::close(fd); ok[0] = false; return m; }
-            for blk in 0..cnt {
+            for blk = 0 < cnt; blk++ {
                 i64 o = blk * bsz;
                 ws[done + blk] = (float)gg_half((buf[o] & 255) | ((buf[o + 1] & 255) << 8));
                 i64 base = (done + blk) * 32;
                 if t == 8 {
-                    for j in 0..32 {
+                    for j = 0 < 32; j++ {
                         i64 v = buf[o + 2 + j] & 255;
                         if v >= 128 { v = v - 256; }
                         wq[base + j] = (i8)v;
                     }
                 } else {
-                    for j in 0..16 {
+                    for j = 0 < 16; j++ {
                         i64 v = buf[o + 2 + j] & 255;
                         wq[base + j] = (i8)((v & 15) - 8);
                         wq[base + j + 16] = (i8)((v >> 4) - 8);
@@ -317,7 +317,7 @@ struct Gg {
             if w > 65536 { w = 65536; }
             i64 got = Sys::read(fd, @buf, w);
             if got <= 0 { break; }
-            for q in 0..got { rd.b.push(buf[q]); }
+            for q = 0 < got; q++ { rd.b.push(buf[q]); }
             left -= got;
         }
         Sys::close(fd);
@@ -336,7 +336,7 @@ struct Gg {
         f.tokens = arr(1);
         f.merges = arr(1);
         f.scores = arr(1);
-        for i in 0..nkv {
+        for i = 0 < nkv; i++ {
             String key = rd.str();
             i64 ty = rd.u32();
             String val = "";
@@ -346,7 +346,7 @@ struct Gg {
                 bool keep_tok = key == "tokenizer.ggml.tokens";
                 bool keep_mer = key == "tokenizer.ggml.merges";
                 bool keep_sc = key == "tokenizer.ggml.scores";
-                for j in 0..cnt {
+                for j = 0 < cnt; j++ {
                     if et == 8 {
                         String s = rd.str();
                         if keep_tok { f.tokens.push(s); }
@@ -383,11 +383,11 @@ struct Gg {
         f.t_off = arr(ntensors + 1);
         f.t_dims = arr(ntensors * 4 + 1);
         f.t_nd = arr(ntensors + 1);
-        for i in 0..ntensors {
+        for i = 0 < ntensors; i++ {
             String nm = rd.str();
             i64 nd = rd.u32();
             if nd < 1 || nd > 4 { return Gg::bad("the tensor " + nm + " has " + stg(nd) + " dimensions"); }
-            for k in 0..4 {
+            for k = 0 < 4; k++ {
                 i64 dv = 1;
                 if k < nd { dv = rd.u64(); }
                 f.t_dims.push(dv);

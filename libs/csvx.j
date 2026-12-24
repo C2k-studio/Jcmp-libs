@@ -52,22 +52,22 @@ String[] csv_parse_line(String line) {
     String[][] rows = csv_parse(line);
     String[] out = arr(4);
     if rows.len == 0 { out.push(""); return out; }
-    for i in 0..rows[0].len { out.push(rows[0][i] + ""); }
+    for i = 0 < rows[0].len; i++ { out.push(rows[0][i] + ""); }
     return out;
 }
 String csv_write_line(String[] fields) {
     if fields.len == 1 && fields[0].len == 0 { return "\"\""; }   // a lone empty field is quoted: an empty line would be read as no row (csv of Python does the same)
     String out = "";
-    for i in 0..fields.len {
+    for i = 0 < fields.len; i++ {
         if i > 0 { out.push(','); }
         String f = fields[i] + "";
         bool need = false;
-        for j in 0..f.len {
+        for j = 0 < f.len; j++ {
             if f[j] == ',' || f[j] == '"' || f[j] == '\n' || f[j] == '\r' { need = true; }
         }
         if need {
             out.push('"');
-            for j in 0..f.len {
+            for j = 0 < f.len; j++ {
                 if f[j] == '"' { out.push('"'); }
                 out.push(f[j]);
             }

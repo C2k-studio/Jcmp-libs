@@ -38,7 +38,7 @@ struct Rec impl Canvas2d {
     void image(self, i64 pic, double x, double y, double w, double h, i64 tint) { }
     // is there a box at (x, y) (in dots, whole)
     bool has(self, i64 x, i64 y) {
-        for i in 0..self.rx.len { if self.rx[i] == x * 10 && self.ry[i] == y * 10 { return true; } }
+        for i = 0 < self.rx.len; i++ { if self.rx[i] == x * 10 && self.ry[i] == y * 10 { return true; } }
         return false;
     }
 }

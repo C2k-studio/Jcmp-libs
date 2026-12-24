@@ -2,7 +2,7 @@
 //   using Socwifi;   // the short form: then write the calls without Socwifi::   (the full form Socwifi::name(...) always works)
 //   Socwifi w = Socwifi::scan();
 //   if !w.ok() { jout << w.why() << "\n"; }
-//   for i in 0..w.count() { jout << w.ssid(i) << "  " << w.dbm(i) << " dBm  ch " << w.channel(i) << "  " << w.security(i) << "\n"; }
+//   for i = 0 < w.count(); i++ { jout << w.ssid(i) << "  " << w.dbm(i) << " dBm  ch " << w.channel(i) << "  " << w.security(i) << "\n"; }
 //   w.strongest()                           // the number of the strongest network, -1 when there is none
 // It works inside the app cmf (the app has the permission of the phone: Android lets only an app scan) and on Linux where nmcli is (NetworkManager). Each way is tried in that
 // order; when none works, ok() is false and why() says in words what is needed. The reading of the answers is its own function (parse_app, parse_nmcli) so that it is tested
@@ -48,7 +48,7 @@ struct Socwifi {
     static Socwifi parse_app(String text) {
         Socwifi w = Socwifi::empty();
         String[] ls = text.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String[] f = ls[i].split("|");
             if f.len < 5 { continue; }
             w.add(f[0] + "", f[1] + "", Socwifi::num(f[2] + "", 0), Socwifi::num(f[3] + "", 0), f[4] + "");
@@ -60,7 +60,7 @@ struct Socwifi {
     static Socwifi parse_nmcli(String text) {
         Socwifi w = Socwifi::empty();
         String[] ls = text.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String l = ls[i].replace("\\:", "~") + "";
             String[] f = l.split(":");
             if f.len < 5 { continue; }
@@ -138,7 +138,7 @@ struct Socwifi {
     // the number of the strongest network (the largest dBm); -1 when there is none
     i64 strongest(self) {
         i64 best = 0 - 1;
-        for i in 0..self.dbm_.len { if best < 0 || self.dbm_[i] > self.dbm_[best] { best = i; } }
+        for i = 0 < self.dbm_.len; i++ { if best < 0 || self.dbm_[i] > self.dbm_[best] { best = i; } }
         return best;
     }
 }

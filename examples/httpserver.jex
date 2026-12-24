@@ -6,7 +6,7 @@
 fnv main() {
     Result<HttpListener, Error> lr = Httpserver::listen(0);
     HttpListener s = lr.take();
-    for k in 0..3 {
+    for k = 0 < 3; k++ {
         Result<i64, Error> cr = Net::tcp_connect("127.0.0.1", s.port());
         i64 c = cr.take();
         Net::send(c, "GET /hello?name=World" + stg(k) + " HTTP/1.1\r\nHost: x\r\n\r\n");

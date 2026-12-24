@@ -58,7 +58,7 @@ fnv main() {
     Logger r = Logger::make("rot");
     String rf = Path::join(d, "rot.log");
     r.to_file(rf, 200, 2);
-    for i in 0..30 { r.info("a line of some length number " + stg(i)); }
+    for i = 0 < 30; i++ { r.info("a line of some length number " + stg(i)); }
     check_true("the file is there", Host::is_file(rf));
     check_true("and the first old file", Host::is_file(rf + ".1"));
     check_true("and the second", Host::is_file(rf + ".2"));
@@ -74,7 +74,7 @@ fnv main() {
     Logger z = Logger::make("z");
     String zf = Path::join(d, "z.log");
     z.to_file(zf, 100, 0);
-    for i in 0..10 { z.info("a line of some length number " + stg(i)); }
+    for i = 0 < 10; i++ { z.info("a line of some length number " + stg(i)); }
     check_true("keep 0: no old files", !Host::is_file(zf + ".1"));
     check_true("and the file is smaller than all 10 lines (about 700 bytes)", Host::size(zf) < 400);
     z.free();

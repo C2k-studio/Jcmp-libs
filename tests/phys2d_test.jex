@@ -24,7 +24,7 @@ fnv main() {
 
     // ---- a body in an empty world: free fall, then the floor of the world (tile row 10 is solid)
     new_world();
-    for x in 0..20 { w.set(0, x, 10, 1); }
+    for x = 0 < 20; x++ { w.set(0, x, 10, 1); }
     Body b = Body::make(50.0, 0.0, 8.0, 16.0);
     check_dbl("make: x", b.x, 50.0);
     check_dbl("make: w", b.w, 8.0);
@@ -64,7 +64,7 @@ fnv main() {
 
     // ---- sideways: a wall of tile column 5 (x = 80 .. 96), rows 0..9; the body goes right
     new_world();
-    for y in 0..10 { w.set(0, 5, y, 1); }
+    for y = 0 < 10; y++ { w.set(0, 5, y, 1); }
     Body r = Body::make(60.0, 0.0, 8.0, 16.0);
     r.vx = 40.0;
     r.step(@w, 0, 16, 99, 0.5, 0.0);
@@ -73,7 +73,7 @@ fnv main() {
     check_dbl("vx is 0 after the wall", r.vx, 0.0);
     // left: the wall of column 3 (x = 48 .. 64)
     new_world();
-    for y in 0..10 { w.set(0, 3, y, 1); }
+    for y = 0 < 10; y++ { w.set(0, 3, y, 1); }
     Body l = Body::make(70.0, 0.0, 8.0, 16.0);
     l.vx = 0.0 - 40.0;
     l.step(@w, 0, 16, 99, 0.5, 0.0);
@@ -113,7 +113,7 @@ fnv main() {
 
     // ---- a ceiling: tile row 3 (y = 48 .. 64) is solid; the body goes up from y = 70 by 10 (under one tile)
     new_world();
-    for x in 0..20 { w.set(0, x, 3, 1); }
+    for x = 0 < 20; x++ { w.set(0, x, 3, 1); }
     Body c = Body::make(50.0, 70.0, 8.0, 16.0);
     c.vy = 0.0 - 20.0;
     c.step(@w, 0, 16, 99, 0.5, 0.0);
@@ -135,12 +135,12 @@ fnv main() {
 
     // ---- a property: 200 random falls and walks in a closed room never end inside a solid tile
     new_world();
-    for x in 0..20 { w.set(0, x, 19, 1); w.set(0, x, 0, 1); }
-    for y in 0..20 { w.set(0, 0, y, 1); w.set(0, 19, y, 1); }
-    for k in 0..30 { w.set(0, 3 + (k * 7) % 14, 3 + (k * 5) % 14, 1); }
+    for x = 0 < 20; x++ { w.set(0, x, 19, 1); w.set(0, x, 0, 1); }
+    for y = 0 < 20; y++ { w.set(0, 0, y, 1); w.set(0, 19, y, 1); }
+    for k = 0 < 30; k++ { w.set(0, 3 + (k * 7) % 14, 3 + (k * 5) % 14, 1); }
     i64 inside = 0;
     i64 seed = 11;
-    for t in 0..200 {
+    for t = 0 < 200; t++ {
         seed = (seed * 1103515245 + 12345) & 2147483647;
         double px = 20.0 + (double)((seed >> 8) % 250);
         seed = (seed * 1103515245 + 12345) & 2147483647;
@@ -149,7 +149,7 @@ fnv main() {
         if Body::blocked(@w, 0, 16, 99, q.x, q.y, q.w, q.h) { continue; }
         seed = (seed * 1103515245 + 12345) & 2147483647;
         q.vx = (double)((seed >> 8) % 400) - 200.0;
-        for st in 0..40 {
+        for st = 0 < 40; st++ {
             q.step(@w, 0, 16, 99, 1.0 / 60.0, 900.0);
             if Body::blocked(@w, 0, 16, 99, q.x, q.y, q.w, q.h) { inside += 1; }
         }

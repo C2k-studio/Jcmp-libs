@@ -11,7 +11,7 @@ void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << 
 SoftCanvas make(i64 w, i64 h) { SoftCanvas sc; sc.make(w, h); return sc; }
 
 fnv main() {
-    for k in 0..Golden::scenes() {
+    for k = 0 < Golden::scenes(); k++ {
         String name = Golden::scene_name(k);
         SoftCanvas sc;
         sc.make(64, 48);

@@ -8,7 +8,7 @@ void check_text(String name, String got, String want) { n_run += 1; if got != wa
 
 String be(i64 v, i64 n) {
     String o = "";
-    for i in 0..n { o.push((char)((v >> (8 * (n - 1 - i))) & 255)); }
+    for i = 0 < n; i++ { o.push((char)((v >> (8 * (n - 1 - i))) & 255)); }
     return o;
 }
 

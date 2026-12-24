@@ -67,7 +67,7 @@ struct Glob {
         while pi < p.len {
             if p[pi] == "**" {
                 if pi == p.len - 1 { return si < s.len; }
-                for k in si..s.len + 1 { if Glob::seg(p, pi + 1, s, k) { return true; } }
+                for k = si < s.len + 1; k++ { if Glob::seg(p, pi + 1, s, k) { return true; } }
                 return false;
             }
             if si >= s.len { return false; }
@@ -80,7 +80,7 @@ struct Glob {
     // the names of a list that fit the pattern (a * may cross a /: the rule of matches), in their order
     static String[] filter(String pat, String[] names) {
         String[] out = arr(names.len + 1);
-        for i in 0..names.len { if Glob::matches(pat, names[i]) { out.push(names[i] + ""); } }
+        for i = 0 < names.len; i++ { if Glob::matches(pat, names[i]) { out.push(names[i] + ""); } }
         return out;
     }
     // the shell braces: a{b,c}d is abd and acd; they nest ({a,b{1,2}}); a { with no matching } or no comma stays as it is
@@ -89,7 +89,7 @@ struct Glob {
         i64 open = 0 - 1;
         i64 depth = 0;
         i64 close = 0 - 1;
-        for i in 0..pat.len {
+        for i = 0 < pat.len; i++ {
             if pat[i] == '{' { if depth == 0 && open < 0 { open = i; } depth += 1; }
             else if pat[i] == '}' && depth > 0 { depth -= 1; if depth == 0 && open >= 0 && close < 0 { close = i; } }
             if close >= 0 { break; }
@@ -99,7 +99,7 @@ struct Glob {
         String[] parts = arr(4);
         i64 d = 0;
         i64 from = 0;
-        for i in 0..inner.len {
+        for i = 0 < inner.len; i++ {
             if inner[i] == '{' { d += 1; }
             else if inner[i] == '}' { d -= 1; }
             else if inner[i] == ',' && d == 0 { parts.push(inner.slice(from, i)); from = i + 1; }
@@ -107,14 +107,14 @@ struct Glob {
         parts.push(inner.slice(from, inner.len));
         if parts.len < 2 {
             String[] rest = Glob::expand(pat.slice(close + 1, pat.len));
-            for r in 0..rest.len { out.push(pat.slice(0, close + 1) + rest[r]); }
+            for r = 0 < rest.len; r++ { out.push(pat.slice(0, close + 1) + rest[r]); }
             return out;
         }
         String head = pat.slice(0, open);
         String[] tails = Glob::expand(pat.slice(close + 1, pat.len));
-        for a in 0..parts.len {
+        for a = 0 < parts.len; a++ {
             String[] mids = Glob::expand(parts[a]);
-            for m in 0..mids.len { for t in 0..tails.len { out.push(head + mids[m] + tails[t]); } }
+            for m = 0 < mids.len; m++ { for t = 0 < tails.len; t++ { out.push(head + mids[m] + tails[t]); } }
         }
         return out;
     }

@@ -20,7 +20,7 @@ i64 native_rd32(i64 a) { return native_rd16(a) | (native_rd16(a + 2) << 16); }
 i64 native_rd64(i64 a) { return native_rd32(a) | (native_rd32(a + 4) << 32); }
 
 bool native_name_is(i64 a, String s) {
-    for i in 0..s.len { if native_rd8(a + i) != (s[i] & 255) { return false; } }
+    for i = 0 < s.len; i++ { if native_rd8(a + i) != (s[i] & 255) { return false; } }
     return native_rd8(a + s.len) == 0;
 }
 
@@ -31,16 +31,16 @@ i64 native_base_of(String lib) {
     String t = "";
     char buf[4096];
     i64 n = Sys::read(fd, @buf, 4096);
-    while n > 0 { for i in 0..n { t.push(buf[i]); } n = Sys::read(fd, @buf, 4096); }
+    while n > 0 { for i = 0 < n; i++ { t.push(buf[i]); } n = Sys::read(fd, @buf, 4096); }
     Sys::close(fd);
     String[] lines = t.split("\n");
-    for i in 0..lines.len {
+    for i = 0 < lines.len; i++ {
         String l = lines[i];
         if l.ends_with(lib) {
             i64 dash = l.find("-");
             String hex = l.slice(0, dash);
             i64 v = 0;
-            for k in 0..hex.len {
+            for k = 0 < hex.len; k++ {
                 i64 c = hex[k] & 255;
                 i64 d = 0;
                 if c >= 48 && c <= 57 { d = c - 48; } else { d = c - 87; }
@@ -58,7 +58,7 @@ i64 native_sym_in(i64 base, String name) {
     i64 phnum = native_rd16(base + 56);
     i64 phsz = native_rd16(base + 54);
     i64 dyn = 0;
-    for i in 0..phnum {
+    for i = 0 < phnum; i++ {
         i64 ph = base + phoff + i * phsz;
         if native_rd32(ph) == 2 { dyn = base + native_rd64(ph + 16); }
     }
@@ -77,7 +77,7 @@ i64 native_sym_in(i64 base, String name) {
     if strtab == 0 || symtab == 0 { return 0; }
     i64 nsyms = (strtab - symtab) / 24;
     if nsyms <= 0 || nsyms > 100000 { nsyms = 4000; }
-    for i in 0..nsyms {
+    for i = 0 < nsyms; i++ {
         i64 s = symtab + i * 24;
         i64 nm = native_rd32(s);
         if native_rd64(s + 8) != 0 && native_name_is(strtab + nm, name) { return base + native_rd64(s + 8); }

@@ -11,7 +11,7 @@ fnv main() {
     jout << "cost 0 -> 2: " << d[2] << ", node 3: " << d[3] << " (-1: no way)\n";
     i64[] way = g.path(0, 2);
     jout << "way:";
-    for i in 0..way.len { jout << " " << way[i]; }
+    for i = 0 < way.len; i++ { jout << " " << way[i]; }
     jout << "\ncheapest tree: " << g.kruskal() << "\n";
     Graph t = Graph::make(4, true);
     t.add_edge(2, 0, 1);
@@ -19,7 +19,7 @@ fnv main() {
     t.add_edge(1, 0, 1);
     i64[] order = t.toposort();
     jout << "order:";
-    for i in 0..order.len { jout << " " << order[i]; }
+    for i = 0 < order.len; i++ { jout << " " << order[i]; }
     jout << "\n";
     d.free();
     way.free();

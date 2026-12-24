@@ -70,7 +70,7 @@ struct Jexui {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.kind.len { self.kind[i].free(); self.id[i].free(); self.txt[i].free(); }
+        for i = 0 < self.kind.len; i++ { self.kind[i].free(); self.id[i].free(); self.txt[i].free(); }
         self.kind.free(); self.id.free(); self.txt.free(); self.parent.free(); self.fw.free(); self.fh.free(); self.weight.free(); self.pad.free(); self.gap.free(); self.val.free(); self.hid.free(); self.top.free(); self.px.free(); self.py.free(); self.pw.free(); self.ph.free();
     }
     i64 add(self, String kind, i64 parent, String id, String text, i64 val) {
@@ -90,7 +90,7 @@ struct Jexui {
     i64 spacer(self, i64 parent, i64 weight) { i64 n = self.add("spacer", parent, "", "", 0); self.weight[n] = weight; return n; }
     void set_weight(self, i64 n, i64 weight) { if n >= 0 && n < self.kind.len { self.weight[n] = weight; } }
     void set_size(self, i64 n, i64 w, i64 h) { if n >= 0 && n < self.kind.len { self.fw[n] = w; self.fh[n] = h; } }
-    i64 find(self, String id) { if id.len == 0 { return 0 - 1; } for i in 0..self.id.len { if self.id[i] == id { return i; } } return 0 - 1; }
+    i64 find(self, String id) { if id.len == 0 { return 0 - 1; } for i = 0 < self.id.len; i++ { if self.id[i] == id { return i; } } return 0 - 1; }
     bool can_focus(self, i64 n) { String k = self.kind[n] + ""; if self.hid[n] == 1 { return false; } return k == "button" || k == "check" || k == "textbox" || k == "textview" || k == "list" || k == "table" || k == "tabs"; }
     bool kid(self, i64 c, i64 n) { return self.parent[c] == n && self.hid[c] == 0; }
     void set_hidden(self, String id, bool hidden) { i64 n = self.find(id); if n >= 0 { self.hid[n] = 0; if hidden { self.hid[n] = 1; } if hidden && self.focus == n { self.move_focus(1); } } }
@@ -102,9 +102,9 @@ struct Jexui {
     i64[] col_widths(self, i64 n) {
         String[] ls = self.txt[n].split("\n");
         i64[] ws = arr(8);
-        for r in 0..ls.len {
+        for r = 0 < ls.len; r++ {
             String[] cs = ls[r].split("|");
-            for c in 0..cs.len {
+            for c = 0 < cs.len; c++ {
                 i64 w = self.text_w(cs[c]) + 16;
                 if c >= ws.len { ws.push(w); } else if w > ws[c] { ws[c] = w; }
             }
@@ -147,7 +147,7 @@ struct Jexui {
         i64 main = 0;
         i64 cross = 0;
         i64 count = 0;
-        for c in 0..self.kind.len {
+        for c = 0 < self.kind.len; c++ {
             if !self.kid(c, n) { continue; }
             i64 cw0 = self.natural(c, 0);
             i64 ch0 = self.natural(c, 1);
@@ -178,7 +178,7 @@ struct Jexui {
         i64 count = 0;
         i64 used = 0;
         i64 wsum = 0;
-        for c in 0..self.kind.len {
+        for c = 0 < self.kind.len; c++ {
             if !self.kid(c, n) { continue; }
             count += 1;
             if self.weight[c] > 0 { wsum += self.weight[c]; }
@@ -190,7 +190,7 @@ struct Jexui {
         i64 pos = 0;
         i64 shared = 0;
         i64 seen_weight = 0;
-        for c in 0..self.kind.len {
+        for c = 0 < self.kind.len; c++ {
             if !self.kid(c, n) { continue; }
             i64 size = 0;
             if self.weight[c] > 0 {
@@ -213,7 +213,7 @@ struct Jexui {
     // the deepest widget under a point, -1 for none (boxes are not hit, only widgets)
     i64 hit(self, i64 mx, i64 my) {
         i64 best = 0 - 1;
-        for i in 0..self.kind.len {
+        for i = 0 < self.kind.len; i++ {
             if self.is_box(i) || self.kind[i] == "spacer" || self.hid[i] == 1 { continue; }
             if mx >= self.px[i] && mx < self.px[i] + self.pw[i] && my >= self.py[i] && my < self.py[i] + self.ph[i] { best = i; }
         }
@@ -243,7 +243,7 @@ struct Jexui {
     i64 tab_at(self, i64 n, i64 mx) {
         String[] names = self.txt[n].split("|");
         i64 x = self.px[n];
-        for i in 0..names.len { i64 w = self.text_w(names[i]) + 16; if mx >= x && mx < x + w { return i; } x += w; }
+        for i = 0 < names.len; i++ { i64 w = self.text_w(names[i]) + 16; if mx >= x && mx < x + w { return i; } x += w; }
         return 0 - 1;
     }
     // the place of the cursor in a text box for a click at mx
@@ -258,7 +258,7 @@ struct Jexui {
         i64 n = self.kind.len;
         i64 at = self.focus;
         if at < 0 { at = 0; }
-        for step in 0..n {
+        for step = 0 < n; step++ {
             at = (at + dir + n) % n;
             if self.can_focus(at) { self.focus = at; return; }
         }
@@ -321,7 +321,7 @@ struct Jexui {
     void draw(self, Canvas2d^ c) {
         c^.begin();
         c^.clear(self.c_bg);
-        for i in 0..self.kind.len {
+        for i = 0 < self.kind.len; i++ {
             String k = self.kind[i] + "";
             double x = (double)self.px[i];
             double y = (double)self.py[i];
@@ -350,7 +350,7 @@ struct Jexui {
                 c^.rect(x, y, w, h, self.c_panel);
                 String[] ls = self.txt[i].split("\n");
                 i64 shown = self.rows_shown(i);
-                for r in 0..shown {
+                for r = 0 < shown; r++ {
                     i64 li = self.top[i] + r;
                     if li >= ls.len { break; }
                     double ry = y + 2.0 + (double)(r * self.ch);
@@ -363,7 +363,7 @@ struct Jexui {
                 String[] tl = self.txt[i].split("\n");
                 i64[] cw = self.col_widths(i);
                 i64 shown = self.rows_shown(i);
-                for r in 0..shown + 1 {
+                for r = 0 < shown + 1; r++ {
                     i64 li = r;
                     if r > 0 { li = self.top[i] + r; }
                     if li >= tl.len { break; }
@@ -372,14 +372,14 @@ struct Jexui {
                     else if li - 1 == self.val[i] { c^.rect(x, ry, w, (double)self.ch, self.c_accent); }
                     String[] cs = tl[li].split("|");
                     double cx = x + 4.0;
-                    for q in 0..cs.len { canvas_text(c, cx, ry, cs[q], 2.0, self.c_text); cx += (double)cw[q]; }
+                    for q = 0 < cs.len; q++ { canvas_text(c, cx, ry, cs[q], 2.0, self.c_text); cx += (double)cw[q]; }
                 }
                 cw.free();
             }
             if k == "tabs" {
                 String[] names = self.txt[i].split("|");
                 double tx = x;
-                for t in 0..names.len {
+                for t = 0 < names.len; t++ {
                     double tw = (double)(self.text_w(names[t]) + 16);
                     i64 fill = self.c_panel;
                     if t == self.val[i] { fill = self.c_accent; }

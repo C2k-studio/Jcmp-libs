@@ -24,7 +24,7 @@ struct Url {
     // the port number, or -1 when the text is not digits only or is above 65535
     static i64 port_number(String s) {
         i64 n = 0;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             if s[i] < '0' || s[i] > '9' { return 0 - 1; }
             n = n * 10 + (s[i] - '0');
             if n > 65535 { return 0 - 1; }
@@ -71,7 +71,7 @@ struct Url {
 
     String param(self, String name) {
         String[] parts = self.query.split("&");
-        for i in 0..parts.len {
+        for i = 0 < parts.len; i++ {
             String p = parts[i] + "";
             i64 eq = p.find("=");
             String k = p + "";
@@ -85,7 +85,7 @@ struct Url {
     static String encode(String s) {
         String hex = "0123456789ABCDEF";
         String out = "";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             char c = s[i];
             bool plain = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' || c == '~';
             if plain { out.push(c); }
@@ -121,7 +121,7 @@ struct Url {
         String[] parts = path.split("/");
         String[] keep = arr(parts.len + 1);
         bool dir_end = false;
-        for i in 0..parts.len {
+        for i = 0 < parts.len; i++ {
             String p = parts[i];
             dir_end = false;
             if p == "." { dir_end = true; continue; }
@@ -131,7 +131,7 @@ struct Url {
         }
         String out = "";
         if path.len > 0 && path[0] == '/' { out = "/"; }
-        for i in 0..keep.len { if i > 0 { out.push('/'); } out.append(keep[i]); }
+        for i = 0 < keep.len; i++ { if i > 0 { out.push('/'); } out.append(keep[i]); }
         if dir_end && keep.len > 0 { out.push('/'); }
         if dir_end && keep.len == 0 && out.len == 0 { out = ""; }
         return out;
@@ -144,7 +144,7 @@ struct Url {
         i64 colon = rest.find(":");
         if colon > 0 {
             bool ok = (rest[0] >= 'A' && rest[0] <= 'Z') || (rest[0] >= 'a' && rest[0] <= 'z');
-            for k in 1..colon {
+            for k = 1 < colon; k++ {
                 char c = rest[k];
                 if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.') { ok = false; }
             }
@@ -197,7 +197,7 @@ struct Url {
                     if b[1] == "1" && b[3].len == 0 { merged = "/" + r[3]; }
                     else {
                         i64 last = 0 - 1;
-                        for k in 0..b[3].len { if b[3][k] == '/' { last = k; } }
+                        for k = 0 < b[3].len; k++ { if b[3][k] == '/' { last = k; } }
                         if last >= 0 { merged = b[3].slice(0, last + 1) + r[3]; } else { merged = r[3]; }
                     }
                     path = Url::remove_dots(merged);

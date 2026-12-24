@@ -46,7 +46,7 @@ struct Astar {
         i64[] cost = arr(n);                // the steps from the start (-1: not reached yet)
         i64[] from = arr(n);
         i64[] state = arr(n);               // 2: done
-        for i in 0..n { cost.push(0 - 1); from.push(0 - 1); state.push(0); }
+        for i = 0 < n; i++ { cost.push(0 - 1); from.push(0 - 1); state.push(0); }
         // the places that wait are in a binary heap: key = (cost + guess) * n + place, so the smallest key is the best place; a place may be
         // in the heap more than once (an old, worse entry is passed over when it comes out)
         i64[] heap = arr(64);
@@ -62,7 +62,7 @@ struct Astar {
             if cur == goal { found = true; break; }
             i64 cx = cur % w;
             i64 cy = cur / w;
-            for d in 0..4 {
+            for d = 0 < 4; d++ {
                 i64 nx = cx;
                 i64 ny = cy;
                 if d == 0 { nx += 1; }

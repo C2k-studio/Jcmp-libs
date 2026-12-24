@@ -67,7 +67,7 @@ fnv main() {
     l1.free();
     // 1001 parts
     String many = "Content-Type: multipart/mixed; boundary=B\r\n\r\n";
-    for i in 0..1100 { many.append("--B\r\nContent-Type: text/plain\r\n\r\np\r\n"); }
+    for i = 0 < 1100; i++ { many.append("--B\r\nContent-Type: text/plain\r\n\r\np\r\n"); }
     many.append("--B--\r\n");
     MimeMsg big = Mime::parse(many);
     check_int("at most 1000 parts are read", big.parts(), 1000);
@@ -75,9 +75,9 @@ fnv main() {
     big.free();
     // 20 levels deep
     String deep = "";
-    for i in 0..20 { deep.append("Content-Type: multipart/mixed; boundary=L" + stg(i) + "\r\n\r\n--L" + stg(i) + "\r\n"); }
+    for i = 0 < 20; i++ { deep.append("Content-Type: multipart/mixed; boundary=L" + stg(i) + "\r\n\r\n--L" + stg(i) + "\r\n"); }
     deep.append("Content-Type: text/plain\r\n\r\nbottom\r\n");
-    for i in 0..20 { deep.append("--L" + stg(19 - i) + "--\r\n"); }
+    for i = 0 < 20; i++ { deep.append("--L" + stg(19 - i) + "--\r\n"); }
     MimeMsg dp = Mime::parse(deep);
     check_true("a message nested deeper than 16 is cut and told", dp.problems.find("deeper than 16") >= 0);
     check_true("and still gives parts", dp.parts() >= 16);

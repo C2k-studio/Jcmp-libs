@@ -47,8 +47,8 @@ struct Body {
         i64 y0 = p2d_floor(by / (double)ts);
         i64 x1 = p2d_floor((bx + bw - 0.001) / (double)ts);
         i64 y1 = p2d_floor((by + bh - 0.001) / (double)ts);
-        for ty in y0..(y1 + 1) {
-            for tx in x0..(x1 + 1) {
+        for ty = y0 < (y1 + 1); ty++ {
+            for tx = x0 < (x1 + 1); tx++ {
                 i64 t = m^.get(layer, tx, ty);
                 if t >= 1 && t <= solid_max { return true; }
                 if tx < 0 || tx >= m^.w { return true; }                  // the edges of the world are walls and the floor

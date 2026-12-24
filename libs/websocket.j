@@ -65,12 +65,12 @@ struct WebSocket {
         else if n < 65536 { f.push((char)(128 + 126)); f.push((char)((n >> 8) & 255)); f.push((char)(n & 255)); }
         else {
             f.push((char)(128 + 127));
-            for k in 0..8 { f.push((char)((n >> (8 * (7 - k))) & 255)); }
+            for k = 0 < 8; k++ { f.push((char)((n >> (8 * (7 - k))) & 255)); }
         }
         char mk[4];
         Sys::random(@mk, 4);
-        for k in 0..4 { f.push(mk[k]); }
-        for i in 0..n { f.push((char)((data[i] xor mk[i % 4]) & 255)); }
+        for k = 0 < 4; k++ { f.push(mk[k]); }
+        for i = 0 < n; i++ { f.push((char)((data[i] xor mk[i % 4]) & 255)); }
         switch Net::http_chan_send(self.secure, self.h, f) {
             Result::Ok(x): { return true; }
             Result::Err(e): { self.open = false; self.why = "send failed"; return false; }
@@ -109,7 +109,7 @@ struct WebSocket {
             } else if len == 127 {
                 if !self.need(10) { return WebSocket::msg(8, self.why + ""); }
                 len = 0;
-                for k in 2..10 { len = (len << 8) | (self.buf[k] & 255); }
+                for k = 2 < 10; k++ { len = (len << 8) | (self.buf[k] & 255); }
                 p = 10;
             }
             if !self.need(p + len) { return WebSocket::msg(8, self.why + ""); }
@@ -142,8 +142,8 @@ struct WebSocket {
         if self.open && self.buf.len < 2 {
             char pfd[8];
             char ts[16];
-            for i in 0..8 { pfd[i] = 0; }
-            for i in 0..16 { ts[i] = 0; }
+            for i = 0 < 8; i++ { pfd[i] = 0; }
+            for i = 0 < 16; i++ { ts[i] = 0; }
             i64 f = self.fd();
             pfd[0] = (char)(f & 255);
             pfd[1] = (char)((f >> 8) & 255);
@@ -152,8 +152,8 @@ struct WebSocket {
             pfd[4] = 1;                                     // POLLIN
             i64 sec = ms / 1000;
             i64 nsec = (ms % 1000) * 1000000;
-            for k in 0..8 { ts[k] = (char)((sec >> (8 * k)) & 255); }
-            for k in 0..8 { ts[8 + k] = (char)((nsec >> (8 * k)) & 255); }
+            for k = 0 < 8; k++ { ts[k] = (char)((sec >> (8 * k)) & 255); }
+            for k = 0 < 8; k++ { ts[8 + k] = (char)((nsec >> (8 * k)) & 255); }
             i64 rc = Sys::ppoll(@pfd, 1, @ts);
             if rc <= 0 { return WebSocket::msg(0, ""); }
         }
@@ -211,7 +211,7 @@ struct Ws {
             host = hostport.slice(0, colon);
             String ps = hostport.slice(colon + 1, hostport.len);
             port = 0;
-            for i in 0..ps.len {
+            for i = 0 < ps.len; i++ {
                 if ps[i] < '0' || ps[i] > '9' { return Ws::bad(ErrorKind::Invalid, "bad port in " + url); }
                 port = port * 10 + (ps[i] - '0');
             }
@@ -225,7 +225,7 @@ struct Ws {
         char kb[16];
         Sys::random(@kb, 16);
         String raw = "";
-        for i in 0..16 { raw.push(kb[i]); }
+        for i = 0 < 16; i++ { raw.push(kb[i]); }
         String req = "GET " + path + " HTTP/1.1\r\nHost: " + hostport + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + Base64::encode(raw) + "\r\nSec-WebSocket-Version: 13\r\nUser-Agent: j2k-websocket\r\n";
         if headers.len > 0 { req = req + headers + "\r\n"; }
         req = req + "\r\n";

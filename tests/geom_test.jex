@@ -137,7 +137,7 @@ fnv main() {
     bool all_ok = true;
     bool all_sym = true;
     i64 cases = 0;
-    for k in 0..1296 {
+    for k = 0 < 1296; k++ {
         double ax = (double)(k % 6);
         double ay = (double)((k / 6) % 6);
         double aw = (double)(1 + (k / 36) % 3);
@@ -147,8 +147,8 @@ fnv main() {
         double bw = (double)(1 + (k / 3) % 3);
         double bh = (double)(1 + (k / 9) % 3);
         bool brute = false;
-        for gi in 0..21 {
-            for gj in 0..21 {
+        for gi = 0 < 21; gi++ {
+            for gj = 0 < 21; gj++ {
                 double qx = (double)gi * 0.5;
                 double qy = (double)gj * 0.5;
                 if Geom::point_in_rect(qx, qy, ax, ay, aw, ah) && Geom::point_in_rect(qx, qy, bxx, byy, bw, bh) { brute = true; }
@@ -164,8 +164,8 @@ fnv main() {
 
     // property: a point of the half-step grid is in the 4x4 square by point_in_polygon when it is strictly inside (the edge is not asked: the rule at the edge is not fixed)
     bool poly_ok = true;
-    for gi in 0..21 {
-        for gj in 0..21 {
+    for gi = 0 < 21; gi++ {
+        for gj = 0 < 21; gj++ {
             double qx = (double)gi * 0.5 - 2.5;
             double qy = (double)gj * 0.5 - 2.5;
             bool want = qx > 0.0 && qx < 4.0 && qy > 0.0 && qy < 4.0;

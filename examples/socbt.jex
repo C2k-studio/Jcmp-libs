@@ -6,5 +6,5 @@ using Socbt;
 fnv main() {
     Socbt b = scan();
     if !b.ok() { jout << b.why() << "\n"; return; }
-    for i in 0..b.count() { jout << b.name(i) << "  " << b.address(i) << "  " << b.dbm(i) << " dBm  " << b.state(i) << "\n"; }
+    for i = 0 < b.count(); i++ { jout << b.name(i) << "  " << b.address(i) << "  " << b.dbm(i) << " dBm  " << b.state(i) << "\n"; }
 }

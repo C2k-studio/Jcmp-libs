@@ -1,13 +1,13 @@
 #import <stdlib>
 #import <anim>
 i64 main() {
-    for i in 0..24 {
+    for i = 0 < 24; i++ {
         i64 t = i * 137;
         jout << "glyph M " << (i * 37 % 880) << " " << t << " " << (i % 9) << " " << Anim::glyph("M", i * 37 % 880, t, i % 9) << "\n";
     }
-    for i in 0..24 { jout << "delay " << (i * 17) << " 400 2800 5 " << Anim::delay(i * 17, 400, 2800, 5) << "\n"; }
-    for i in 0..16 { jout << "offset " << (i * 23) << " " << (i % 2) << " 5 " << Anim::start_offset(i * 23, i % 2, 5) << "\n"; }
-    for i in 0..11 { jout << "ease " << (i * 100) << " " << Anim::ease(i * 100) << "\n"; }
-    for i in 0..11 { jout << "progress " << (i * 300) << " 500 1500 " << Anim::progress(i * 300, 500, 1500) << "\n"; }
+    for i = 0 < 24; i++ { jout << "delay " << (i * 17) << " 400 2800 5 " << Anim::delay(i * 17, 400, 2800, 5) << "\n"; }
+    for i = 0 < 16; i++ { jout << "offset " << (i * 23) << " " << (i % 2) << " 5 " << Anim::start_offset(i * 23, i % 2, 5) << "\n"; }
+    for i = 0 < 11; i++ { jout << "ease " << (i * 100) << " " << Anim::ease(i * 100) << "\n"; }
+    for i = 0 < 11; i++ { jout << "progress " << (i * 300) << " 500 1500 " << Anim::progress(i * 300, 500, 1500) << "\n"; }
     return 0;
 }

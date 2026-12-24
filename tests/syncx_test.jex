@@ -17,11 +17,11 @@ Condvar gcv;
 Barrier gbar;
 Once gonce;
 
-void w_lock(void^ arg) { for i in 0..2000 { Syncx::lock(@g[0]); i64 v = g[1]; Thread::yield(); g[1] = v + 1; Syncx::unlock(@g[0]); } }
-void w_writer(void^ arg) { for i in 0..300 { grw.write_lock(); g[2] += 1; Thread::yield(); g[3] += 1; grw.write_unlock(); } }
-void w_reader(void^ arg) { for i in 0..600 { grw.read_lock(); i64 a = g[2]; Thread::yield(); i64 b = g[3]; if a != b { Atomic::add(@g[4], 1); } grw.read_unlock(); } }
+void w_lock(void^ arg) { for i = 0 < 2000; i++ { Syncx::lock(@g[0]); i64 v = g[1]; Thread::yield(); g[1] = v + 1; Syncx::unlock(@g[0]); } }
+void w_writer(void^ arg) { for i = 0 < 300; i++ { grw.write_lock(); g[2] += 1; Thread::yield(); g[3] += 1; grw.write_unlock(); } }
+void w_reader(void^ arg) { for i = 0 < 600; i++ { grw.read_lock(); i64 a = g[2]; Thread::yield(); i64 b = g[3]; if a != b { Atomic::add(@g[4], 1); } grw.read_unlock(); } }
 void w_sem(void^ arg) {
-    for i in 0..200 {
+    for i = 0 < 200; i++ {
         gsem.acquire();
         i64 now = Atomic::add(@g[5], 1) + 1;
         Atomicx::max(@g[6], now);
@@ -44,7 +44,7 @@ void w_wait_one(void^ arg) {
     Atomic::add(@g[8], 1);
 }
 void w_bar(void^ arg) {
-    for round in 0..5 {
+    for round = 0 < 5; round++ {
         Atomic::add(@g[11], 1);
         if gbar.wait() { Atomic::add(@g[9], 1); }
         if Atomic::add(@g[11], 0) < 4 * (round + 1) { Atomic::add(@g[10], 1); }
@@ -55,11 +55,11 @@ void w_once(void^ arg) { if gonce.first() { Atomic::add(@g[12], 1); } }
 
 fnv main() {
     g = arr(16);
-    for i in 0..16 { g.push(0); }
+    for i = 0 < 16; i++ { g.push(0); }
     Thread ts[8];
     // the lock
-    for k in 0..4 { ts[k] = Thread::create(w_lock, (void^)k); }
-    for k in 0..4 { ts[k].join(); }
+    for k = 0 < 4; k++ { ts[k] = Thread::create(w_lock, (void^)k); }
+    for k = 0 < 4; k++ { ts[k].join(); }
     check_int("4 threads x 2000 steps of read, yield, write under a lock: 8000", g[1], 8000);
     check_true("try_lock of a free lock", Syncx::try_lock(@g[0]));
     check_true("try_lock of a lock that is held", !Syncx::try_lock(@g[0]));
@@ -68,9 +68,9 @@ fnv main() {
     Syncx::unlock(@g[0]);
     // RwLock
     grw = RwLock::make();
-    for k in 0..2 { ts[k] = Thread::create(w_writer, (void^)k); }
-    for k in 2..6 { ts[k] = Thread::create(w_reader, (void^)k); }
-    for k in 0..6 { ts[k].join(); }
+    for k = 0 < 2; k++ { ts[k] = Thread::create(w_writer, (void^)k); }
+    for k = 2 < 6; k++ { ts[k] = Thread::create(w_reader, (void^)k); }
+    for k = 0 < 6; k++ { ts[k].join(); }
     check_int("2 writers x 300: a is 600", g[2], 600);
     check_int("and b is 600", g[3], 600);
     check_int("readers never saw a and b apart", g[4], 0);
@@ -89,8 +89,8 @@ fnv main() {
     gsem.release();
     gsem.release();
     check_int("2 again", gsem.value(), 2);
-    for k in 0..5 { ts[k] = Thread::create(w_sem, (void^)k); }
-    for k in 0..5 { ts[k].join(); }
+    for k = 0 < 5; k++ { ts[k] = Thread::create(w_sem, (void^)k); }
+    for k = 0 < 5; k++ { ts[k].join(); }
     check_true("never more than 2 inside", g[6] <= 2);
     check_true("and at least 1", g[6] >= 1);
     check_int("all places given back", gsem.value(), 2);
@@ -99,28 +99,28 @@ fnv main() {
     gcv = Condvar::make();
     g[7] = 0;
     g[8] = 0;
-    for k in 0..3 { ts[k] = Thread::create(w_wait, (void^)k); }
+    for k = 0 < 3; k++ { ts[k] = Thread::create(w_wait, (void^)k); }
     Thread::sleep(30);
     check_int("nobody passes before the change", g[8], 0);
     Syncx::lock(@g[0]);
     g[7] = 1;
     Syncx::unlock(@g[0]);
     gcv.notify_all();
-    for k in 0..3 { ts[k].join(); }
+    for k = 0 < 3; k++ { ts[k].join(); }
     check_int("notify_all woke all 3", g[8], 3);
     // Condvar: notify_one three times for 3 waiters
     g[7] = 0;
     g[8] = 0;
-    for k in 0..3 { ts[k] = Thread::create(w_wait_one, (void^)k); }
+    for k = 0 < 3; k++ { ts[k] = Thread::create(w_wait_one, (void^)k); }
     Thread::sleep(30);
-    for k in 0..3 {
+    for k = 0 < 3; k++ {
         Syncx::lock(@g[0]);
         g[7] += 1;
         Syncx::unlock(@g[0]);
         gcv.notify_one();
         Thread::sleep(10);
     }
-    for k in 0..3 { ts[k].join(); }
+    for k = 0 < 3; k++ { ts[k].join(); }
     check_int("3 notify_one woke the 3 waiters, one each", g[8], 3);
     check_int("and every token was taken", g[7], 0);
     // Barrier
@@ -128,8 +128,8 @@ fnv main() {
     g[9] = 0;
     g[10] = 0;
     g[11] = 0;
-    for k in 0..4 { ts[k] = Thread::create(w_bar, (void^)k); }
-    for k in 0..4 { ts[k].join(); }
+    for k = 0 < 4; k++ { ts[k] = Thread::create(w_bar, (void^)k); }
+    for k = 0 < 4; k++ { ts[k].join(); }
     check_int("no thread passed a round before all had come", g[10], 0);
     check_int("one thread was last in each of the 5 rounds (first wait of a round)", g[9], 5);
     check_int("every thread ran 5 rounds", g[11], 20);
@@ -137,8 +137,8 @@ fnv main() {
     check_true("a barrier of one: you are the last", one.wait());
     // Once
     gonce = Once::make();
-    for k in 0..8 { ts[k] = Thread::create(w_once, (void^)k); }
-    for k in 0..8 { ts[k].join(); }
+    for k = 0 < 8; k++ { ts[k] = Thread::create(w_once, (void^)k); }
+    for k = 0 < 8; k++ { ts[k].join(); }
     check_int("one winner among 8 threads", g[12], 1);
     check_true("and the next ask is false", !gonce.first());
     grw.free(); gsem.free(); gcv.free(); gbar.free(); gonce.free(); one.free(); g.free();

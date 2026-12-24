@@ -74,10 +74,10 @@ fnv main() {
     i64 off = 0;
     i64 rim_bad = 0;
     i64 centre_bad = 0;
-    for t in 0..24 {
+    for t = 0 < 24; t++ {
         if g.cmd[t * 8] != 2 { rim_bad += 1; }
         if g.cmd[t * 8 + 1] != 100 || g.cmd[t * 8 + 2] != 100 { centre_bad += 1; }
-        for k in 0..2 {
+        for k = 0 < 2; k++ {
             i64 dx = g.cmd[t * 8 + 3 + k * 2] - 100;
             i64 dy = g.cmd[t * 8 + 4 + k * 2] - 100;
             double dist = Math::sqrt((double)(dx * dx + dy * dy));

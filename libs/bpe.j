@@ -25,7 +25,7 @@ struct Bpe {
     // the numbers of a text before any merge: its bytes
     static i64[] bytes_of(String text) {
         i64[] s = arr(text.len + 1);
-        for i in 0..text.len { s.push(text[i] & 255); }
+        for i = 0 < text.len; i++ { s.push(text[i] & 255); }
         return s;
     }
 
@@ -38,13 +38,13 @@ struct Bpe {
             Map<i64, i64> at;                        // pair -> its place in pk / pc
             i64[] pk = arr(64);
             i64[] pc = arr(64);
-            for i in 0..seq.len - 1 {
+            for i = 0 < seq.len - 1; i++ {
                 i64 key = seq[i] * 1048576 + seq[i + 1];
                 if at.has(key) { pc[at.get(key)] += 1; }
                 else { at.put(key, pk.len); pk.push(key); pc.push(1); }
             }
             i64 best = 0 - 1;
-            for q in 0..pk.len {
+            for q = 0 < pk.len; q++ {
                 if best < 0 || pc[q] > pc[best] || (pc[q] == pc[best] && pk[q] < pk[best]) { best = q; }
             }
             if best < 0 || pc[best] < 2 { pk.free(); pc.free(); at.free(); break; }
@@ -79,7 +79,7 @@ struct Bpe {
 
     i64[] encode(self, String text) {
         i64[] seq = Bpe::bytes_of(text);
-        for m in 0..self.left.len {
+        for m = 0 < self.left.len; m++ {
             i64[] next = Bpe::merge_pair(seq, self.left[m], self.right[m], 256 + m);
             seq.free();
             seq = next;
@@ -96,14 +96,14 @@ struct Bpe {
 
     String decode(self, i64[] ids) {
         String out = "";
-        for i in 0..ids.len { out = out + self.piece(ids[i]); }
+        for i = 0 < ids.len; i++ { out = out + self.piece(ids[i]); }
         return out;
     }
 
     // the merges as text: one "left right" line each
     String save(self) {
         String s = "";
-        for m in 0..self.left.len { s = s + stg(self.left[m]) + " " + stg(self.right[m]) + "\n"; }
+        for m = 0 < self.left.len; m++ { s = s + stg(self.left[m]) + " " + stg(self.right[m]) + "\n"; }
         return s;
     }
 
@@ -112,7 +112,7 @@ struct Bpe {
         Bpe t = Bpe::empty();
         ok[0] = true;
         String[] lines = text.split("\n");
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             String line = lines[i].trim();
             if line.len == 0 { continue; }
             String[] f = line.split(" ");
@@ -130,7 +130,7 @@ struct Bpe {
 
     static bool digits(String s) {
         if s.len == 0 { return false; }
-        for i in 0..s.len { if s[i] < '0' || s[i] > '9' { return false; } }
+        for i = 0 < s.len; i++ { if s[i] < '0' || s[i] > '9' { return false; } }
         return true;
     }
 }

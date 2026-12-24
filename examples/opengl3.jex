@@ -21,7 +21,7 @@ i64 main() {
     // a compute shader: v[i] = v[i] * 2 + 1
     String cs = "#version 310 es\nlayout(local_size_x = 8) in;\nlayout(std430, binding = 0) buffer Data { float v[]; };\nvoid main() { uint i = gl_GlobalInvocationID.x; v[i] = v[i] * 2.0 + 1.0; }\n";
     Floats data = Floats::make(16);
-    for i in 0..16 { data.set(i, (float)i); }
+    for i = 0 < 16; i++ { data.set(i, (float)i); }
     Floats res = gl.compute(cs, data, 2, 1, 1);
     if gl.log.len > 0 { cout << "log: " << gl.log << "\n"; }
     cout << "compute: " << res.get(0) << " " << res.get(1) << " " << res.get(5) << " " << res.get(15) << "\n";

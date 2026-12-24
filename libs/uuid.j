@@ -14,7 +14,7 @@ struct Uuid {
         String r = "";
         b[6] = (char)(((b[6] & 255) & 15) | 64);
         b[8] = (char)(((b[8] & 255) & 63) | 128);
-        for i in 0..16 {
+        for i = 0 < 16; i++ {
             if i == 4 || i == 6 || i == 8 || i == 10 { r.push('-'); }
             i64 v = b[i] & 255;
             r.push(hex[v >> 4]);
@@ -33,7 +33,7 @@ struct Uuid {
     static String from_seed(i64 seed) {
         char b[16];
         i64 s = seed;
-        for i in 0..16 {
+        for i = 0 < 16; i++ {
             s = (s * 1103515245 + 12345) & 2147483647;
             b[i] = (char)((s >> 16) & 255);
         }
@@ -41,7 +41,7 @@ struct Uuid {
     }
     static bool valid(String s) {
         if s.len != 36 { return false; }
-        for i in 0..36 {
+        for i = 0 < 36; i++ {
             char c = s[i];
             if i == 8 || i == 13 || i == 18 || i == 23 { if c != '-' { return false; } continue; }
             if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) { return false; }
@@ -74,7 +74,7 @@ struct Uuid {
         b[8] = (char)(((b[8] & 255) & 63) | 128);
         String hex = "0123456789abcdef";
         String r = "";
-        for i in 0..16 {
+        for i = 0 < 16; i++ {
             if i == 4 || i == 6 || i == 8 || i == 10 { r.push('-'); }
             i64 v = b[i] & 255;
             r.push(hex[v >> 4]);
@@ -94,7 +94,7 @@ struct Uuid {
         String h = "";
         if sha1 { h = Sha1::hex(msg); } else { h = Md5::hex(msg); }
         char b[16];
-        for i in 0..16 { b[i] = (char)(Uuid::hexval(h[2 * i]) * 16 + Uuid::hexval(h[2 * i + 1])); }
+        for i = 0 < 16; i++ { b[i] = (char)(Uuid::hexval(h[2 * i]) * 16 + Uuid::hexval(h[2 * i + 1])); }
         if sha1 { return Uuid::with_version(@b, 5); }
         return Uuid::with_version(@b, 3);
     }
@@ -103,9 +103,9 @@ struct Uuid {
     // version 7: the time in milliseconds in the first 48 bits, then random bits: ids made later sort later as text. `seed` makes the random part the same each time (for tests).
     static String v7_at(i64 ms, i64 seed) {
         char b[16];
-        for i in 0..6 { b[i] = (char)((ms >> (8 * (5 - i))) & 255); }
+        for i = 0 < 6; i++ { b[i] = (char)((ms >> (8 * (5 - i))) & 255); }
         i64 s = seed;
-        for i in 6..16 {
+        for i = 6 < 16; i++ {
             s = (s * 1103515245 + 12345) & 2147483647;
             b[i] = (char)((s >> 16) & 255);
         }
@@ -119,8 +119,8 @@ struct Uuid {
         if got != 10 { throw "uuid: no random bytes"; }
         char b[16];
         i64 ms = Time::now_ms();
-        for i in 0..6 { b[i] = (char)((ms >> (8 * (5 - i))) & 255); }
-        for i in 0..10 { b[6 + i] = r[i]; }
+        for i = 0 < 6; i++ { b[i] = (char)((ms >> (8 * (5 - i))) & 255); }
+        for i = 0 < 10; i++ { b[6 + i] = r[i]; }
         return Uuid::with_version(@b, 7);
     }
     // the version number of an id (the first digit of the third group), or -1 when it is not an id
@@ -130,7 +130,7 @@ struct Uuid {
         if Uuid::version(id) != 7 { return 0 - 1; }
         String b = Uuid::bytes_of(id);
         i64 ms = 0;
-        for i in 0..6 { ms = ms * 256 + (b[i] & 255); }
+        for i = 0 < 6; i++ { ms = ms * 256 + (b[i] & 255); }
         return ms;
     }
 }

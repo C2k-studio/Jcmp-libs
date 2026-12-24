@@ -10,7 +10,7 @@ fnv main() {
     t.check("remember", 2, 3, "remember me", false);
     t.button("ok", 2, 5, "OK");
     String typed = "Ann";
-    for i in 0..typed.len { t.key(typed[i]); }
+    for i = 0 < typed.len; i++ { t.key(typed[i]); }
     t.key(Jextui::TAB());
     jout << t.key(32) << "\n";
     t.key(Jextui::TAB());

@@ -22,7 +22,7 @@ fnv main() {
     if r.is_err() { jout << "FAIL fixture tests/fixtures/mathx_cases.txt not found\n"; return; }
     String[] ls = r.take().split("\n");
     i64 cases = 0;
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] f = ls[li].split(" ");
         if f.len < 4 { continue; }
         String name = f[1];
@@ -52,7 +52,7 @@ fnv main() {
         } else if f[0] == "f" {
             i64[] pf = Mathx::prime_factors(f[2].to_int());
             String s = "";
-            for k in 0..pf.len { if k > 0 { s.push(','); } s = s + stg(pf[k]); }
+            for k = 0 < pf.len; k++ { if k > 0 { s.push(','); } s = s + stg(pf[k]); }
             check_true("prime_factors " + f[2] + ": " + s + " want " + f[3], s == f[3]);
         } else {
             double want = f[f.len - 1].to_double();

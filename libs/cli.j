@@ -44,7 +44,7 @@ struct Cli {
     static String wrap(String text, i64 width) {
         String out = "";
         String[] lines = text.split("\n");
-        for li in 0..lines.len {
+        for li = 0 < lines.len; li++ {
             String line = lines[li] + "";
             i64 ind = 0;
             while ind < line.len && line[ind] == ' ' { ind += 1; }
@@ -57,7 +57,7 @@ struct Cli {
             String[] words = line.slice(ind, line.len).split(" ");
             String cur = pad + "";
             bool fresh = true;
-            for wi in 0..words.len {
+            for wi = 0 < words.len; wi++ {
                 String w = words[wi] + "";
                 if w.len == 0 { continue; }
                 if fresh { cur = cur + w; fresh = false; }
@@ -165,7 +165,7 @@ struct Cli {
         String o = "";
         i64 used = 0;
         i64 n = Utf8::count(s);
-        for k in 0..n {
+        for k = 0 < n; k++ {
             String ch = Utf8::text_at(s, k);
             i64 w = Utf8::text_width(ch);
             if used + w > cols - 1 { break; }
@@ -179,7 +179,7 @@ struct Cli {
         String t = Cli::clip(s, cols);
         i64 w = Utf8::text_width(t);
         String o = t + "";
-        for i in w..cols { o.push(' '); }
+        for i = w < cols; i++ { o.push(' '); }
         return o;
     }
     static String centre(String s, i64 cols) {
@@ -187,9 +187,9 @@ struct Cli {
         i64 w = Utf8::text_width(t);
         i64 left = (cols - w) / 2;
         String o = "";
-        for i in 0..left { o.push(' '); }
+        for i = 0 < left; i++ { o.push(' '); }
         o.append(t);
-        for i in left + w..cols { o.push(' '); }
+        for i = left + w < cols; i++ { o.push(' '); }
         return o;
     }
     // a window: `width` columns wide (6 or more: a smaller number is 6), the title in the top line, the body cut into lines that fit (a new line in the body is kept), a bottom line. Every line has the same width.
@@ -206,13 +206,13 @@ struct Cli {
         o.append(c[4]);
         if title.len > 0 { o.append(t); }
         i64 used = 1 + Utf8::text_width(t);
-        for i in used..inner { o.append(c[4]); }
+        for i = used < inner; i++ { o.append(c[4]); }
         o.append(c[1]);
         o.append("\n");
         String[] paras = body.split("\n");
-        for p in 0..paras.len {
+        for p = 0 < paras.len; p++ {
             String[] ls = Cli::wrap(paras[p], inner - 2).split("\n");
-            for l in 0..ls.len {
+            for l = 0 < ls.len; l++ {
                 o.append(c[5]);
                 o.append(" ");
                 o.append(Cli::pad(ls[l], inner - 2));
@@ -222,7 +222,7 @@ struct Cli {
             }
         }
         o.append(c[2]);
-        for i in 0..inner { o.append(c[4]); }
+        for i = 0 < inner; i++ { o.append(c[4]); }
         o.append(c[3]);
         return o;
     }
@@ -231,20 +231,20 @@ struct Cli {
         String[] la = a.split("\n");
         String[] lb = b.split("\n");
         i64 wa = 0;
-        for i in 0..la.len { i64 w = Utf8::text_width(la[i]); if w > wa { wa = w; } }
+        for i = 0 < la.len; i++ { i64 w = Utf8::text_width(la[i]); if w > wa { wa = w; } }
         i64 wb = 0;
-        for i in 0..lb.len { i64 w = Utf8::text_width(lb[i]); if w > wb { wb = w; } }
+        for i = 0 < lb.len; i++ { i64 w = Utf8::text_width(lb[i]); if w > wb { wb = w; } }
         i64 n = la.len;
         if lb.len > n { n = lb.len; }
         String o = "";
-        for i in 0..n {
+        for i = 0 < n; i++ {
             String x = "";
             String y = "";
             if i < la.len { x = la[i] + ""; }
             if i < lb.len { y = lb[i] + ""; }
             if i > 0 { o.push('\n'); }
             o.append(Cli::pad(x, wa));
-            for g in 0..gap { o.push(' '); }
+            for g = 0 < gap; g++ { o.push(' '); }
             o.append(Cli::pad(y, wb));
         }
         return o;
@@ -274,7 +274,7 @@ struct CliScreen {
         s.h = h;
         s.ch = arr(w * h + 1);
         s.sgr = arr(w * h + 1);
-        for i in 0..w * h { s.ch.push(" "); s.sgr.push(""); }
+        for i = 0 < w * h; i++ { s.ch.push(" "); s.sgr.push(""); }
         s.look_style = "single";
         s.look_colour = "";
         s.made = true;
@@ -286,7 +286,7 @@ struct CliScreen {
         if !self.made { return; }
         self.made = false;
         self.look_style.free(); self.look_colour.free();
-        for i in 0..self.ch.len { self.ch[i].free(); self.sgr[i].free(); }
+        for i = 0 < self.ch.len; i++ { self.ch[i].free(); self.sgr[i].free(); }
         self.ch.free();
         self.sgr.free();
     }
@@ -304,7 +304,7 @@ struct CliScreen {
         i64 n = Utf8::count(s);
         i64 cx = x;
         i64 last = 0 - 1;
-        for k in 0..n {
+        for k = 0 < n; k++ {
             String c = Utf8::text_at(s, k);
             i64 cw = Utf8::text_width(c);
             if cw == 0 {
@@ -323,7 +323,7 @@ struct CliScreen {
         return cx;
     }
     void fill(self, i64 x, i64 y, i64 bw, i64 bh, String letter, String colour) {
-        for yy in y..y + bh { for xx in x..x + bw { self.put(xx, yy, letter, colour); } }
+        for yy = y < y + bh; yy++ { for xx = x < x + bw; xx++ { self.put(xx, yy, letter, colour); } }
     }
     // a window of exactly bw x bh cells at (x, y) (bw 6 or more, bh 3 or more), drawn over what is there
     void window(self, i64 x, i64 y, i64 bw, i64 bh, String title, String body) {
@@ -337,17 +337,17 @@ struct CliScreen {
         self.put(x + bw - 1, y, c[1], colour);
         self.put(x, y + bh - 1, c[2], colour);
         self.put(x + bw - 1, y + bh - 1, c[3], colour);
-        for i in 1..bw - 1 { self.put(x + i, y, c[4], colour); self.put(x + i, y + bh - 1, c[4], colour); }
-        for j in 1..bh - 1 { self.put(x, y + j, c[5], colour); self.put(x + bw - 1, y + j, c[5], colour); }
+        for i = 1 < bw - 1; i++ { self.put(x + i, y, c[4], colour); self.put(x + i, y + bh - 1, c[4], colour); }
+        for j = 1 < bh - 1; j++ { self.put(x, y + j, c[5], colour); self.put(x + bw - 1, y + j, c[5], colour); }
         if title.len > 0 { self.text(x + 2, y, " " + Cli::clip(title, bw - 7) + " ", colour); }
         String[] lines = arr(8);
         String[] paras = body.split("\n");
-        for p in 0..paras.len {
+        for p = 0 < paras.len; p++ {
             String[] ls = Cli::wrap(paras[p], bw - 4).split("\n");
-            for l in 0..ls.len { lines.push(ls[l] + ""); }
+            for l = 0 < ls.len; l++ { lines.push(ls[l] + ""); }
         }
         i64 room = bh - 2;
-        for j in 0..room {
+        for j = 0 < room; j++ {
             if j >= lines.len { break; }
             String t = lines[j] + "";
             if j == room - 1 && lines.len > room { t = lines[j] + " …"; }
@@ -359,9 +359,9 @@ struct CliScreen {
         String o = "";
         String esc = "";
         esc.push((char)27);
-        for y in 0..self.h {
+        for y = 0 < self.h; y++ {
             String cur = "";
-            for x in 0..self.w {
+            for x = 0 < self.w; x++ {
                 i64 at = y * self.w + x;
                 if self.sgr[at] != cur {
                     if self.sgr[at].len == 0 { o.append(esc + "[0m"); } else { o.append(esc + "[0;" + self.sgr[at] + "m"); }

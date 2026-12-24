@@ -11,7 +11,7 @@ void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << 
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 void check_dbl(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 
 // one query: n hits, the passage numbers (the passage of a hit is found by its text), the scores
 Retrieve r;      // global: a struct passed to a function is moved
@@ -22,7 +22,7 @@ void case_search(String qhex, i64 k, i64 n, String idx, String scores) {
     if n == 0 { return; }
     String[] ix = idx.split(",");
     String[] sc = scores.split(",");
-    for i in 0..n {
+    for i = 0 < n; i++ {
         if i < h.n {
             i64 p = ix[i].to_int();
             check_text("search <" + q + "> hit " + stg(i) + ": the passage", h.texts[i], r.ptext[p]);

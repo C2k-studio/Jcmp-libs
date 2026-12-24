@@ -50,7 +50,7 @@ struct Profile {
     i64 ns_of(self, i64 ticks) { return (i64)((double)ticks * 1000000000.0 / (double)self.freq + 0.5); }
 
     i64 index(self, String name) {
-        for i in 0..self.names.len {
+        for i = 0 < self.names.len; i++ {
             if self.names[i] == name { return i; }
         }
         return -1;
@@ -115,16 +115,16 @@ struct Profile {
     }
 
     void reset(self) {
-        for i in 0..self.names.len { self.calls_of[i] = 0; self.total_ns[i] = 0; }
+        for i = 0 < self.names.len; i++ { self.calls_of[i] = 0; self.total_ns[i] = 0; }
         self.frames = 0;
     }
 
     // one line a timer, in the order they were first used
     String report(self) {
         i64 all = 0;
-        for i in 0..self.names.len { all += self.total_ns[i]; }
+        for i = 0 < self.names.len; i++ { all += self.total_ns[i]; }
         String r = "timer            calls   total ms   avg us   share\n";
-        for i in 0..self.names.len {
+        for i = 0 < self.names.len; i++ {
             i64 share = 0;
             if all > 0 { share = self.total_ns[i] * 100 / all; }
             r = r + self.names[i] + "  " + stg(self.calls_of[i]) + "  " + stg(self.ns_of(self.total_ns[i]) / 1000000) + "  " + stg(self.average_us(self.names[i])) + "  " + stg(share) + "%\n";

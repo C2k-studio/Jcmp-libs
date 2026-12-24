@@ -9,7 +9,7 @@
 
 String shader_dir(String path) {
     i64 cut = -1;
-    for i in 0..path.len { if path[i] == '/' { cut = i; } }
+    for i = 0 < path.len; i++ { if path[i] == '/' { cut = i; } }
     if cut < 0 { return ""; }
     return path.slice(0, cut + 1);
 }
@@ -30,13 +30,13 @@ String shader_expand(String path, i64 depth, String[] names, String[] err) {
     String dir = shader_dir(path);
     String out = "";
     String[] lines = src.split("\n");
-    for i in 0..lines.len {
+    for i = 0 < lines.len; i++ {
         String line = lines[i];
         String t = line.trim();
         if t.starts_with("#include") {
             i64 a = -1;
             i64 b = -1;
-            for k in 0..t.len {
+            for k = 0 < t.len; k++ {
                 if t[k] == '"' { if a < 0 { a = k; } else { b = k; } }
             }
             if a < 0 || b < 0 {
@@ -79,7 +79,7 @@ struct ShaderFile {
         self.src = shader_expand(self.path, 0, names, err) + "";
         self.names = names;
         self.contents = arr(4);
-        for i in 0..self.names.len {
+        for i = 0 < self.names.len; i++ {
             Result<String, Error> r = Fs::read_text(self.names[i]);
             if r.is_ok() { self.contents.push(r.take() + ""); } else { self.contents.push(""); }
         }
@@ -89,7 +89,7 @@ struct ShaderFile {
 
     // true when a file of this shader holds other text than at the last reload
     bool changed(self) {
-        for i in 0..self.names.len {
+        for i = 0 < self.names.len; i++ {
             Result<String, Error> r = Fs::read_text(self.names[i]);
             if r.is_err() { return true; }
             if r.take() != self.contents[i] { return true; }
@@ -98,7 +98,7 @@ struct ShaderFile {
     }
 
     void define(self, String name, String value) {
-        for i in 0..self.def_names.len {
+        for i = 0 < self.def_names.len; i++ {
             if self.def_names[i] == name { self.def_values[i] = value + ""; return; }
         }
         self.def_names.push(name + "");
@@ -108,12 +108,12 @@ struct ShaderFile {
     // the GLSL text with the #define lines after the #version line
     String text(self) {
         String defs = "";
-        for i in 0..self.def_names.len { defs = defs + "#define " + self.def_names[i] + " " + self.def_values[i] + "\n"; }
+        for i = 0 < self.def_names.len; i++ { defs = defs + "#define " + self.def_names[i] + " " + self.def_values[i] + "\n"; }
         if defs.len == 0 { return self.src + ""; }
         String[] lines = self.src.split("\n");
         String out = "";
         bool done = false;
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             if i == lines.len - 1 && lines[i].len == 0 { break; }
             out = out + lines[i] + "\n";
             String lt = lines[i].trim();

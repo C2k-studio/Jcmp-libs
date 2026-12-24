@@ -7,7 +7,7 @@ int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
-String cols_text(SqliteDb^ d, String sql, i64^ alias, i64^ wr) { String[] c = d^.columns_of(sql, alias, wr); String o = ""; for i in 0..c.len { if i > 0 { o.push(','); } o = o + c[i]; } c.free(); return o; }
+String cols_text(SqliteDb^ d, String sql, i64^ alias, i64^ wr) { String[] c = d^.columns_of(sql, alias, wr); String o = ""; for i = 0 < c.len; i++ { if i > 0 { o.push(','); } o = o + c[i]; } c.free(); return o; }
 
 fnv main() {
     SqliteDb d = Sqlite::blank();
@@ -27,12 +27,12 @@ fnv main() {
     d.data = b3;
     check_int("varint 0xff 0x7f is 16383", d.varint(0, @len), 16383);
     String b9 = "";
-    for i in 0..9 { b9.push((char)0xff); }
+    for i = 0 < 9; i++ { b9.push((char)0xff); }
     d.data = b9;
     check_int("nine bytes of 0xff are -1 (the last byte gives all 8 bits)", d.varint(0, @len), 0 - 1);
     check_int("nine bytes", len, 9);
     String b9b = "";
-    for i in 0..8 { b9b.push((char)0x80); }
+    for i = 0 < 8; i++ { b9b.push((char)0x80); }
     b9b.push((char)0x01);
     d.data = b9b;
     check_int("0x80 x 8 then 1 is 1", d.varint(0, @len), 1);

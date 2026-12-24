@@ -27,7 +27,7 @@ i64 once_each(i64 count, i64 threads, bool all) {
     total[1] = 0;
     if all { Jobs::run_all(count, job); } else { Jobs::run(count, threads, job); }
     i64 ok = 1;
-    for i in 0..count { if slots[i] != 1 { ok = 0; } }
+    for i = 0 < count; i++ { if slots[i] != 1 { ok = 0; } }
     if total[0] != count * (count - 1) / 2 { ok = 0; }
     if total[1] != count { ok = 0; }
     return ok;
@@ -72,7 +72,7 @@ fnv main() {
 
     // repeating a run gives the same answer each time (a race would show as a different number now and then)
     i64 same = 1;
-    for r in 0..20 { if once_each(200, 4, false) != 1 { same = 0; } }
+    for r = 0 < 20; r++ { if once_each(200, 4, false) != 1 { same = 0; } }
     check_int("20 repeated runs of 200 jobs on 4 threads are always right", same, 1);
 
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }

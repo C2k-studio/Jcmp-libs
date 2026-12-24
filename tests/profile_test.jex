@@ -85,7 +85,7 @@ fnv main() {
     check_int("timer() gives the number 1 (the second timer)", id, 1);
     check_int("timer() of an existing name gives the same number", q.timer("fast"), 1);
     check_int("timer() made no new timer", q.names.len, 2);
-    for i in 0..5 { q.stop_id(id, q.start()); }
+    for i = 0 < 5; i++ { q.stop_id(id, q.start()); }
     check_int("stop_id counts: 5 calls", q.calls("fast"), 5);
     check_true("the total of a timer is not negative", q.total_us("fast") >= 0);
     check_true("average_us is not negative", q.average_us("fast") >= 0);

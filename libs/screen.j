@@ -32,7 +32,7 @@ struct Screen {
     }
     void clear(self, i64 r, i64 g, i64 b) {
         i64 c = Screen::rgb(r, g, b);
-        for i in 0..self.w * self.h { self.pix[i] = c; }
+        for i = 0 < self.w * self.h; i++ { self.pix[i] = c; }
     }
     void set(self, i64 x, i64 y, i64 r, i64 g, i64 b) {
         if x < 0 || x >= self.w || y < 0 || y >= self.h { return; }
@@ -97,8 +97,8 @@ struct Screen {
     }
     void fill_rect(self, i64 x, i64 y, i64 w, i64 h, i64 r, i64 g, i64 b) {
         i64 c = Screen::rgb(r, g, b);
-        for j in 0..h {
-            for i in 0..w { self.set_packed(x + i, y + j, c); }
+        for j = 0 < h; j++ {
+            for i = 0 < w; i++ { self.set_packed(x + i, y + j, c); }
         }
     }
     // the border of a circle with the middle (cx, cy) (the midpoint method)
@@ -127,18 +127,18 @@ struct Screen {
     }
     void fill_circle(self, i64 cx, i64 cy, i64 rad, i64 r, i64 g, i64 b) {
         i64 c = Screen::rgb(r, g, b);
-        for j in 0 - rad..rad + 1 {
-            for i in 0 - rad..rad + 1 {
+        for j = 0 - rad < rad + 1; j++ {
+            for i = 0 - rad < rad + 1; i++ {
                 if i * i + j * j <= rad * rad { self.set_packed(cx + i, cy + j, c); }
             }
         }
     }
     // the whole picture goes from one colour at the top to another at the bottom
     void gradient_v(self, i64 r0, i64 g0, i64 b0, i64 r1, i64 g1, i64 b1) {
-        for y in 0..self.h {
+        for y = 0 < self.h; y++ {
             double t = (double)y / (double)(self.h - 1);
             i64 c = Screen::rgb((i64)((double)r0 + (double)(r1 - r0) * t), (i64)((double)g0 + (double)(g1 - g0) * t), (i64)((double)b0 + (double)(b1 - b0) * t));
-            for x in 0..self.w { self.pix[y * self.w + x] = c; }
+            for x = 0 < self.w; x++ { self.pix[y * self.w + x] = c; }
         }
     }
     // effects on the whole picture
@@ -147,8 +147,8 @@ struct Screen {
         double cx = (double)self.w / 2.0;
         double cy = (double)self.h / 2.0;
         double rmax = cx * cx + cy * cy;
-        for y in 0..self.h {
-            for x in 0..self.w {
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ {
                 double dx = (double)x + 0.5 - cx;
                 double dy = (double)y + 0.5 - cy;
                 double f = 1.0 - strength * (dx * dx + dy * dy) / rmax;
@@ -160,9 +160,9 @@ struct Screen {
     // every second row is darker (like an old screen): strength 0 to 1
     void scanlines(self, double strength) {
         double f = 1.0 - strength;
-        for y in 0..self.h {
+        for y = 0 < self.h; y++ {
             if y % 2 == 1 {
-                for x in 0..self.w {
+                for x = 0 < self.w; x++ {
                     i64 c = self.pix[y * self.w + x];
                     self.pix[y * self.w + x] = Screen::rgb((i64)((double)((c >> 16) & 255) * f), (i64)((double)((c >> 8) & 255) * f), (i64)((double)(c & 255) * f));
                 }
@@ -171,21 +171,21 @@ struct Screen {
     }
     // all the dots lighter (f > 1) or darker (f < 1)
     void brightness(self, double f) {
-        for i in 0..self.w * self.h {
+        for i = 0 < self.w * self.h; i++ {
             i64 c = self.pix[i];
             self.pix[i] = Screen::rgb((i64)((double)((c >> 16) & 255) * f), (i64)((double)((c >> 8) & 255) * f), (i64)((double)(c & 255) * f));
         }
     }
     // the opposite colours
     void invert(self) {
-        for i in 0..self.w * self.h {
+        for i = 0 < self.w * self.h; i++ {
             self.pix[i] = 16777215 - self.pix[i];
         }
     }
     // how many dots are not black (to count what was drawn)
     i64 lit(self) {
         i64 n = 0;
-        for i in 0..self.w * self.h { if self.pix[i] != 0 { n += 1; } }
+        for i = 0 < self.w * self.h; i++ { if self.pix[i] != 0 { n += 1; } }
         return n;
     }
 
@@ -197,14 +197,14 @@ struct Screen {
         i64[] out = arr(n);
         out.resize(n);
         // blur along x then along y: a box of 2 * 3 + 1 dots, three times for a smooth falloff
-        for pass in 0..2 {
-            for y in 0..self.h {
-                for x in 0..self.w {
+        for pass = 0 < 2; pass++ {
+            for y = 0 < self.h; y++ {
+                for x = 0 < self.w; x++ {
                     i64 sr = 0;
                     i64 sg = 0;
                     i64 sb = 0;
                     i64 cnt = 0;
-                    for k in -3..4 {
+                    for k = -3 < 4; k++ {
                         i64 xx = x + k;
                         if xx >= 0 && xx < self.w {
                             i64 c = self.pix[y * self.w + xx];
@@ -218,13 +218,13 @@ struct Screen {
                     tmp[y * self.w + x] = Screen::rgb(sr / cnt, sg / cnt, sb / cnt);
                 }
             }
-            for y in 0..self.h {
-                for x in 0..self.w {
+            for y = 0 < self.h; y++ {
+                for x = 0 < self.w; x++ {
                     i64 sr = 0;
                     i64 sg = 0;
                     i64 sb = 0;
                     i64 cnt = 0;
-                    for k in -3..4 {
+                    for k = -3 < 4; k++ {
                         i64 yy = y + k;
                         if yy >= 0 && yy < self.h {
                             i64 c = tmp[yy * self.w + x];
@@ -237,13 +237,13 @@ struct Screen {
                     out[y * self.w + x] = Screen::rgb(sr / cnt, sg / cnt, sb / cnt);
                 }
             }
-            for i in 0..n { tmp[i] = out[i]; }
+            for i = 0 < n; i++ { tmp[i] = out[i]; }
             if pass == 0 {
                 // the second round blurs the blurred picture
-                for i in 0..n { out[i] = tmp[i]; }
+                for i = 0 < n; i++ { out[i] = tmp[i]; }
             }
         }
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 c = self.pix[i];
             i64 g = out[i];
             i64 r = ((c >> 16) & 255) + (i64)(strength * (double)((g >> 16) & 255) * 2.0);
@@ -261,8 +261,8 @@ struct Screen {
         o.append("[H");
         i64 last_top = -1;
         i64 last_bot = -1;
-        for row in 0..self.h / 2 {
-            for x in 0..self.w {
+        for row = 0 < self.h / 2; row++ {
+            for x = 0 < self.w; x++ {
                 i64 top = self.pix[(row * 2) * self.w + x];
                 i64 bot = self.pix[(row * 2 + 1) * self.w + x];
                 if top != last_top {

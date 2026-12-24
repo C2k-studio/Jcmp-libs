@@ -15,7 +15,7 @@ i64 draw_mix(i64 a, i64 b, double t) {
     if t < 0.0 { t = 0.0; }
     if t > 1.0 { t = 1.0; }
     i64 out = 0;
-    for sh in 0..4 {
+    for sh = 0 < 4; sh++ {
         i64 s = sh * 8;
         double ca = (double)((a >> s) & 255);
         double cb = (double)((b >> s) & 255);
@@ -40,7 +40,7 @@ void draw_fan(Canvas2d^ c, double cx, double cy, double rx, double ry, double a0
     double eps = 0.0;
     if ((argb >> 24) & 255) == 255 { eps = 1.2 / (r + 1.0); }
     double step = (a1 - a0) / (double)n;
-    for i in 0..n {
+    for i = 0 < n; i++ {
         double s = a0 + step * (double)i;
         double e = s + step + eps;
         c^.tri(cx, cy, cx + rx * Math::cos(s), cy + ry * Math::sin(s), cx + rx * Math::cos(e), cy + ry * Math::sin(e), argb);
@@ -75,7 +75,7 @@ void draw_ring(Canvas2d^ c, double cx, double cy, double r_in, double r_out, i64
     double step = 2.0 * draw_pi() / (double)n;
     double eps = 0.0;
     if ((argb >> 24) & 255) == 255 { eps = 1.2 / (r_out + 1.0); }
-    for i in 0..n {
+    for i = 0 < n; i++ {
         double s = step * (double)i;
         double e = s + step + eps;
         double x0 = cx + r_in * Math::cos(s);
@@ -102,7 +102,7 @@ void draw_arc(Canvas2d^ c, double cx, double cy, double r, double a0, double a1,
     double step = (a1 - a0) / (double)n;
     double px = cx + r * Math::cos(a0);
     double py = cy + r * Math::sin(a0);
-    for i in 1..n + 1 {
+    for i = 1 < n + 1; i++ {
         double a = a0 + step * (double)i;
         double qx = cx + r * Math::cos(a);
         double qy = cy + r * Math::sin(a);
@@ -118,7 +118,7 @@ void draw_bezier(Canvas2d^ c, double x0, double y0, double x1, double y1, double
     i64 n = 32;
     double px = x0;
     double py = y0;
-    for i in 1..n + 1 {
+    for i = 1 < n + 1; i++ {
         double t = (double)i / (double)n;
         double u = 1.0 - t;
         double a = u * u * u;
@@ -137,13 +137,13 @@ void draw_bezier(Canvas2d^ c, double x0, double y0, double x1, double y1, double
 // a filled convex polygon: the points (xs[i], ys[i]) go round the shape. A fan of triangles from the first point. An opaque colour: the smooth edge of two triangles
 // that meet on a diagonal would leave a faint seam, so each diagonal is covered by a thin line of the same colour (shortened at both ends so that it stays inside the shape)
 void draw_polygon(Canvas2d^ c, double^ xs, double^ ys, i64 n, i64 argb) {
-    for i in 1..n - 1 {
+    for i = 1 < n - 1; i++ {
         c^.tri(xs[0], ys[0], xs[i], ys[i], xs[i + 1], ys[i + 1], argb);
     }
     if ((argb >> 24) & 255) != 255 { return; }
     double hw = 0.8;
     double cut = hw + 0.5;                                      // the smooth edge of a line reaches half a dot beyond its round end
-    for i in 2..n - 1 {
+    for i = 2 < n - 1; i++ {
         double dx = xs[i] - xs[0];
         double dy = ys[i] - ys[0];
         double len = Math::sqrt(dx * dx + dy * dy);
@@ -161,7 +161,7 @@ void draw_gradient_h(Canvas2d^ c, double x, double y, double w, double h, i64 fr
     if n > 256 { n = 256; }
     if n < 1 { n = 1; }
     double sw = w / (double)n;
-    for i in 0..n {
+    for i = 0 < n; i++ {
         double t = ((double)i + 0.5) / (double)n;
         double wd = sw + 0.5;
         if i == n - 1 { wd = sw; }                              // the last strip stops at the box (no overlap to hide)
@@ -175,7 +175,7 @@ void draw_gradient_v(Canvas2d^ c, double x, double y, double w, double h, i64 fr
     if n > 256 { n = 256; }
     if n < 1 { n = 1; }
     double sh = h / (double)n;
-    for i in 0..n {
+    for i = 0 < n; i++ {
         double t = ((double)i + 0.5) / (double)n;
         double ht = sh + 0.5;
         if i == n - 1 { ht = sh; }
@@ -188,7 +188,7 @@ void draw_gradient_radial(Canvas2d^ c, double cx, double cy, double r, i64 centr
     i64 n = (i64)r;
     if n > 128 { n = 128; }
     if n < 2 { n = 2; }
-    for i in 0..n {
+    for i = 0 < n; i++ {
         double t = (double)i / (double)(n - 1);
         draw_ellipse(c, cx, cy, r * (1.0 - t) + 0.5, r * (1.0 - t) + 0.5, draw_mix(edge, centre, t));
     }

@@ -59,7 +59,7 @@ struct Host {
         char buf[4096];
         i64 n = Sys::readlink(path.c(), @buf, 4096);
         String s = "";
-        if n > 0 { for i in 0..n { s.push(buf[i]); } }
+        if n > 0 { for i = 0 < n; i++ { s.push(buf[i]); } }
         return s;
     }
     static bool is_link(String path) { return Host::read_link(path).len > 0; }
@@ -98,7 +98,7 @@ struct Host {
         Result<String[], Error> r = Dir::list(here);
         switch r {
             Result::Ok(names): {
-                for i in 0..names.len {
+                for i = 0 < names.len; i++ {
                     String sub = names[i];
                     if rel.len > 0 { sub = rel + "/" + names[i]; }
                     String full = Path::join(root, sub);
@@ -122,7 +122,7 @@ struct Host {
         if Host::is_dir(path) {
             Result<String[], Error> r = Dir::list(path);
             switch r {
-                Result::Ok(names): { for i in 0..names.len { Host::remove_all(Path::join(path, names[i])); } }
+                Result::Ok(names): { for i = 0 < names.len; i++ { Host::remove_all(Path::join(path, names[i])); } }
                 Result::Err(e): { }
             }
             return Sys::rmdir(path.c()) == 0;
@@ -145,7 +145,7 @@ struct Host {
         String base = Host::env_or("TMPDIR", "/tmp");
         i64 ts[2];
         Sys::clock_gettime(1, @ts);
-        for attempt in 0..20 {
+        for attempt = 0 < 20; attempt++ {
             String p = Path::join(base, prefix + "-" + stg(Host::pid()) + "-" + stg((ts[1] / 1000 + attempt * 7919) % 1000000));
             Result<i64, Error> r = Dir::make(p);
             if r.is_ok() { return p; }
@@ -161,11 +161,11 @@ struct Host {
     // the number after a name such as "MemTotal:" in a text of lines "Name:   123 kB", or -1
     static i64 field(String text, String name) {
         String[] ls = text.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             if ls[i].starts_with(name) {
                 String rest = ls[i].slice(name.len, ls[i].len).trim();
                 String num = "";
-                for k in 0..rest.len { if rest[k] >= '0' && rest[k] <= '9' { num.push(rest[k]); } else { break; } }
+                for k = 0 < rest.len; k++ { if rest[k] >= '0' && rest[k] <= '9' { num.push(rest[k]); } else { break; } }
                 if num.len > 0 { return num.to_int(); }
             }
         }
@@ -177,7 +177,7 @@ struct Host {
     static i64 uptime_s() {
         String t = Host::proc_text("/proc/uptime");
         String num = "";
-        for k in 0..t.len { if t[k] >= '0' && t[k] <= '9' { num.push(t[k]); } else { break; } }
+        for k = 0 < t.len; k++ { if t[k] >= '0' && t[k] <= '9' { num.push(t[k]); } else { break; } }
         if num.len == 0 { return 0 - 1; }
         return num.to_int();
     }
@@ -200,13 +200,13 @@ struct Host {
             String c = Host::proc_text("/proc/cpuinfo");
             String[] ls = c.split("\n");
             i64 n = 0;
-            for i in 0..ls.len { if ls[i].starts_with("processor") { n += 1; } }
+            for i = 0 < ls.len; i++ { if ls[i].starts_with("processor") { n += 1; } }
             if n == 0 { return 0 - 1; }
             return n;
         }
         i64 total = 0;
         String[] parts = t.split(",");
-        for i in 0..parts.len {
+        for i = 0 < parts.len; i++ {
             String[] ab = parts[i].split("-");
             if ab.len == 2 { total += ab[1].to_int() - ab[0].to_int() + 1; } else { total += 1; }
         }

@@ -14,7 +14,7 @@ fnv check(String name, bool good) {
 }
 bool same(String got, String want) {
     if got.len != want.len { return false; }
-    for i in 0..got.len { if got[i] != want[i] { return false; } }
+    for i = 0 < got.len; i++ { if got[i] != want[i] { return false; } }
     return true;
 }
 // switch, not .or(): in a -d build .or() on an Option<String> reports a leaked block
@@ -39,12 +39,12 @@ fnv damage(String src, String dst, i64 n, i64 flip, i64 zeros) {
         Result::Err(e): { return; }
     }
     String out = "";
-    for i in 0..n {
+    for i = 0 < n; i++ {
         char c = all[i];
         if i == flip { c = (char)((c xor 1) & 255); }
         out.push(c);
     }
-    for i in 0..zeros { out.push((char)0); }
+    for i = 0 < zeros; i++ { out.push((char)0); }
     Fs::write_bytes(dst, out);
 }
 i64 filesize(String path) {
@@ -70,12 +70,12 @@ fnv basics(String path) {
     String[] k = kv.keys();
     check("keys sorted", both(k.len == 4, both(k[0] == "a", both(k[1] == "bin", both(k[2] == "e", k[3] == "ชื่อ")))));
     String long = "";
-    for i in 0..1025 { long.push('k'); }
+    for i = 0 < 1025; i++ { long.push('k'); }
     String zk = "a";
     zk.push((char)0);
     check("bad keys refused", both(!kv.put("", "x"), both(!kv.put(long, "x"), !kv.put(zk, "x"))));
     String big = "";
-    for i in 0..1048576 { big.push('v'); }
+    for i = 0 < 1048576; i++ { big.push('v'); }
     check("1 MiB value", both(kv.put("big", big), is(@kv, "big", big)));
     big.push('v');
     check("over 1 MiB refused", both(!kv.put("big2", big), missing(@kv, "big2")));
@@ -151,7 +151,7 @@ fnv many(String path) {
     i64 t0 = Time::mono_ns();
     Kv kv = Kv::open(path);
     bool good = true;
-    for i in 0..10000 {
+    for i = 0 < 10000; i++ {
         String key = "key" + stg(i);
         String value = "value " + stg(i);
         if !kv.put(key, value) { good = false; }
@@ -163,7 +163,7 @@ fnv many(String path) {
     i64 t2 = Time::mono_ns();
     check("10000 reopen", both(r.ok, r.count() == 10000));
     good = true;
-    for i in 0..10000 {
+    for i = 0 < 10000; i++ {
         String key = "key" + stg(i);
         String value = "value " + stg(i);
         if !is(@r, key, value) { good = false; }

@@ -12,7 +12,7 @@ fnv main() {
     String raw = b.render(1700000000000);
     MimeMsg m = Mime::parse(raw);
     jout << "subject: " << m.header("subject") << "\n";
-    for i in 0..m.parts() {
+    for i = 0 < m.parts(); i++ {
         jout << "part " << i << ": " << m.ctype(i);
         if m.filename(i).len > 0 { jout << " file " << m.filename(i); }
         jout << "\n";

@@ -1,29 +1,29 @@
 // prints what <sqlite> reads from each database file in the arguments: the pages and the schema, then every row of every table, in the line format of tests/sqlite_test.py
 #import <stdlib>
 #import <sqlite>
-String tohex(String f) { if f.len == 0 { return "."; } String hex = "0123456789abcdef"; String o = ""; for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
+String tohex(String f) { if f.len == 0 { return "."; } String hex = "0123456789abcdef"; String o = ""; for i = 0 < f.len; i++ { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
 String bits(i64 v) { String hex = "0123456789abcdef"; String o = ""; i64 k = 15; while k >= 0 { o.push(hex[(v >> (4 * k)) & 15]); k -= 1; } return o; }
 fnv main() {
     String[] a = Env::args();
-    for f in 1..a.len {
+    for f = 1 < a.len; f++ {
         Result<String, Error> r = Fs::read_bytes(a[f]);
         String data = "";
         switch r { Result::Ok(v): { data = v; } Result::Err(e): { } }
         SqliteDb db = Sqlite::open(data);
         jout << "DB " << (f - 1) << " ok=" << db.ok << " page=" << db.page_size << " pages=" << db.pages << " enc=" << db.encoding << " uv=" << db.user_version << " free=" << db.free_pages << "\n";
         if !db.ok { jout << "ERR " << db.error << "\n"; db.free(); continue; }
-        for i in 0..db.tbl_name.len { jout << "S " << db.tbl_type[i] << " " << tohex(db.tbl_name[i]) << " " << tohex(db.tbl_sql[i]) << "\n"; }
-        for i in 0..db.tbl_name.len {
+        for i = 0 < db.tbl_name.len; i++ { jout << "S " << db.tbl_type[i] << " " << tohex(db.tbl_name[i]) << " " << tohex(db.tbl_sql[i]) << "\n"; }
+        for i = 0 < db.tbl_name.len; i++ {
             if db.tbl_type[i] != "table" { continue; }
             if db.tbl_name[i].starts_with("sqlite_") { continue; }
             String[] cols = db.columns(db.tbl_name[i]);
             String cn = "";
-            for c in 0..cols.len { if c > 0 { cn.push(','); } cn = cn + tohex(cols[c]); }
+            for c = 0 < cols.len; c++ { if c > 0 { cn.push(','); } cn = cn + tohex(cols[c]); }
             SqliteRows rows = db.rows(db.tbl_name[i]);
             jout << "T " << tohex(db.tbl_name[i]) << " cols=" << cn << " rows=" << rows.count() << " err=" << rows.error << "\n";
-            for ri in 0..rows.count() {
+            for ri = 0 < rows.count(); ri++ {
                 String line = "R " + stg(rows.rowid[ri]);
-                for c in 0..rows.ncols {
+                for c = 0 < rows.ncols; c++ {
                     i64 kd = rows.kind(ri, c);
                     if kd == 0 { line = line + " n"; }
                     if kd == 1 { line = line + " i" + stg(rows.int(ri, c)); }

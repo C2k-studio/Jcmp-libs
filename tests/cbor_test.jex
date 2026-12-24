@@ -144,7 +144,7 @@ fnv main() {
     check_err("18", "ends inside a head"); check_err("1a0000", "ends inside a head"); check_err("62c3", "ends inside"); check_err("8301020300", "bytes are left");
     check_err("8301", "longer than the data"); check_err("a101", "ended"); check_err("8201", "longer than the data"); check_err("5f", "ends inside"); check_err("9f01", "ends inside"); check_err("5f6161ff", "wrong chunk"); check_err("5f5f4101ffff", "wrong chunk"); check_err("62c328", "not valid UTF-8"); check_err("63eda080", "not valid UTF-8"); check_err("62c080", "not valid UTF-8"); check_err("64f4908080", "not valid UTF-8"); check_err("61ff", "not valid UTF-8"); check_err("1c", "reserved");  check_err("9b00ffffffffffffff", "longer than the data"); check_err("", "ended");
     String deep = "";
-    for i in 0..70 { deep.append("81"); }
+    for i = 0 < 70; i++ { deep.append("81"); }
     deep.append("00");
     check_true("nesting 70 deep is refused", Cbor::diag(unhex(deep)).find("deeper than 64") >= 0);
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }

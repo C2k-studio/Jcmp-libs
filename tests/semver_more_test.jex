@@ -12,7 +12,7 @@ fnv main() {
     Result<String, Error> r = Fs::read_text("tests/fixtures/semver_cases.txt");
     if r.is_err() { jout << "FAIL fixture tests/fixtures/semver_cases.txt not found\n"; return; }
     String[] ls = r.take().split("\n");
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] f = ls[li].split(";");
         if f.len < 4 { continue; }
         if f[0] == "sat" {

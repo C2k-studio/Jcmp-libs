@@ -22,12 +22,12 @@ struct KeyMap {
     }
     // a key has one action: binding it again moves it
     void bind(self, String action, i64 key) {
-        for i in 0..self.keys.len { if self.keys[i] == key { self.names[i] = action + ""; return; } }
+        for i = 0 < self.keys.len; i++ { if self.keys[i] == key { self.names[i] = action + ""; return; } }
         self.names.push(action + "");
         self.keys.push(key);
     }
     String action(self, i64 key) {
-        for i in 0..self.keys.len { if self.keys[i] == key { return self.names[i] + ""; } }
+        for i = 0 < self.keys.len; i++ { if self.keys[i] == key { return self.names[i] + ""; } }
         return "";
     }
     bool is(self, String action, i64 key) { return self.action(key) == action; }
@@ -66,14 +66,14 @@ struct KeyMap {
     i64 load(self, String text) {
         i64 bad = 0;
         String[] lines = text.split("\n");
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             String line = lines[i] + "";
             i64 eq = line.find("=");
             if eq < 0 { continue; }
             String act = line.slice(0, eq).trim() + "";
             String rest = line.slice(eq + 1, line.len) + "";
             String[] parts = rest.split(",");
-            for j in 0..parts.len {
+            for j = 0 < parts.len; j++ {
                 String w = parts[j].trim() + "";
                 if w.len == 0 { continue; }
                 i64 c = KeyMap::code(w);
@@ -85,11 +85,11 @@ struct KeyMap {
     String text(self) {
         String out = "";
         bool[] done = arr(self.keys.len + 1);
-        for i in 0..self.keys.len { done.push(false); }
-        for i in 0..self.keys.len {
+        for i = 0 < self.keys.len; i++ { done.push(false); }
+        for i = 0 < self.keys.len; i++ {
             if done[i] { continue; }
             String line = self.names[i] + " = " + KeyMap::name_of(self.keys[i]);
-            for j in i + 1..self.keys.len {
+            for j = i + 1 < self.keys.len; j++ {
                 if self.names[j] == self.names[i] { line = line + ", " + KeyMap::name_of(self.keys[j]); done[j] = true; }
             }
             out = out + line + "\n";

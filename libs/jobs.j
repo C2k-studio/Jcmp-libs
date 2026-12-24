@@ -35,9 +35,9 @@ struct Jobs {
         Thread ts[64];
         i64 extra = threads - 1;
         if extra > 63 { extra = 63; }
-        for k in 0..extra { ts[k] = Thread::create(jobs_worker, (void^)@b[0]); }
+        for k = 0 < extra; k++ { ts[k] = Thread::create(jobs_worker, (void^)@b[0]); }
         jobs_worker((void^)@b[0]);
-        for k in 0..extra { ts[k].join(); }
+        for k = 0 < extra; k++ { ts[k].join(); }
     }
 
     static void run_all(i64 count, void(void^)^ f) {

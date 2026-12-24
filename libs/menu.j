@@ -32,7 +32,7 @@ struct Menu {
         i64 at = 0;
         i64 total = 1;
         i64 prev = 0 - 2;
-        for i in 0..q.len {
+        for i = 0 < q.len; i++ {
             bool found = false;
             while at < s.len {
                 if s[at] == q[i] {
@@ -58,10 +58,10 @@ struct Menu {
         i64 n = ls.len;
         i64[] sc = arr(n + 1);
         i64[] used = arr(n + 1);
-        for i in 0..n { sc.push(Menu::score(query, Menu::label_of(ls[i] + "") + " " + Menu::quiet_of(ls[i] + ""))); used.push(0); }
-        for round in 0..n {
+        for i = 0 < n; i++ { sc.push(Menu::score(query, Menu::label_of(ls[i] + "") + " " + Menu::quiet_of(ls[i] + ""))); used.push(0); }
+        for round = 0 < n; round++ {
             i64 best = 0 - 1;
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 if used[i] == 0 && sc[i] > 0 {
                     if best < 0 || sc[i] > sc[best] { best = i; }
                 }
@@ -89,7 +89,7 @@ struct Menu {
         i64 count = 0;
         if shown.trim().len > 0 { count = ix.len; }
         String out = "";
-        for r in 0..h {
+        for r = 0 < h; r++ {
             i64 p = top + r;
             if p >= count { break; }
             i64 n = Menu::num(ix[p] + "");
@@ -108,7 +108,7 @@ struct Menu {
     // the first `cols` letters of a text (a letter may be more than one byte: it is never cut in the middle)
     static String cut(String s, i64 cols) {
         i64 seen = 0;
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             i64 b = s[i] & 255;
             if (b & 192) != 128 {
                 if seen == cols { return s.slice(0, i) + ""; }
@@ -193,7 +193,7 @@ struct Menu {
             if kind == 1 { jout << Menu::cut("> " + query, cols - 1) << "\n"; lines += 1; }
             String body = "";
             if kind == 2 {
-                for r in 0..h {
+                for r = 0 < h; r++ {
                     i64 p = top + r;
                     if p >= count { break; }
                     i64 n = Menu::num(ix[p] + "");
@@ -248,7 +248,7 @@ struct Menu {
         i64 n = items.split("\n").len;
         i64[] m = arr(n + 1);
         String[] w = marks.trim().split(" ");
-        for i in 0..n {
+        for i = 0 < n; i++ {
             String one = "0";
             if i < w.len { one = w[i] + ""; }
             if one == "1" { m.push(1); } else { m.push(0); }
@@ -256,7 +256,7 @@ struct Menu {
         i64 r = Menu::run(title, items, 2, m);
         if r < 0 { return ""; }
         String out = "";
-        for i in 0..n { if i > 0 { out = out + " "; } out = out + stg(m[i]); }
+        for i = 0 < n; i++ { if i > 0 { out = out + " "; } out = out + stg(m[i]); }
         return out;
     }
 }

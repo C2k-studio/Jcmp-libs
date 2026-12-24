@@ -29,9 +29,9 @@ JexcliResult go(Jexcli^ c, String line) {
     String[] w = arr(8);
     w.push("simucli");
     String[] p = line.split(" ");
-    for i in 0..p.len { if p[i].len > 0 { w.push(p[i] + ""); } }
+    for i = 0 < p.len; i++ { if p[i].len > 0 { w.push(p[i] + ""); } }
     JexcliResult r = c^.parse(w);
-    for i in 0..w.len { w[i].free(); }
+    for i = 0 < w.len; i++ { w[i].free(); }
     w.free();
     return r;
 }

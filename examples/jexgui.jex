@@ -17,7 +17,7 @@ fnv main() {
     g.app.set_dir("/tmp/jexgui-demo");
     jout << "first frame changed: " << g.frame(@sc, 1000, screen, @g) << "\n";
     jout << "idle frame changed: " << g.frame(@sc, 1000, screen, @g) << "\n";
-    for k in 0..30 {
+    for k = 0 < 30; k++ {
         if plays > 0 { break; }
         g.touch(1, 100, k * 5);
         g.frame(@sc, 2000 + k * 100, screen, @g);

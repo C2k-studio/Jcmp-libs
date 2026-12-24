@@ -12,7 +12,7 @@ fnv main() {
     u.check(bar, "dark", "dark", false);
     u.textbox(0, "name", "Ann");
     u.layout(320, 100);
-    for i in 0..u.kind.len { jout << u.kind[i] << " " << u.x(i) << "," << u.y(i) << " " << u.w(i) << "x" << u.h(i) << "\n"; }
+    for i = 0 < u.kind.len; i++ { jout << u.kind[i] << " " << u.x(i) << "," << u.y(i) << " " << u.w(i) << "x" << u.h(i) << "\n"; }
     jout << u.mouse(1, 10, 10) << u.mouse(3, 10, 10) << "\n";
     SoftCanvas sc;
     sc.make(320, 100);

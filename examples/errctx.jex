@@ -8,5 +8,5 @@ fnv main() {
     Error b = Errctx::wrap(@a, "starting");
     jout << b.message << "\n";
     jout << "depth " << Errctx::depth(@b) << ", root: " << Errctx::root(@b) << ", kind " << Errctx::kind_name(b.kind) << "\n";
-    for t in 0..5 { jout << "try " << t << " waits " << Errctx::backoff_ms(t, 100, 500) << " ms\n"; }
+    for t = 0 < 5; t++ { jout << "try " << t << " waits " << Errctx::backoff_ms(t, 100, 500) << " ms\n"; }
 }

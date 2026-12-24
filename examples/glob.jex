@@ -5,9 +5,9 @@
 fnv main() {
     String[] names = "main.jex notes.txt a1.png a2.png b1.png".split(" ");
     String[] patterns = "*.jex a?.png [!a]*.png".split(" ");
-    for p in 0..patterns.len {
+    for p = 0 < patterns.len; p++ {
         jout << patterns[p] << ":";
-        for i in 0..names.len { if Glob::matches(patterns[p], names[i]) { jout << " " << names[i]; } }
+        for i = 0 < names.len; i++ { if Glob::matches(patterns[p], names[i]) { jout << " " << names[i]; } }
         jout << "\n";
     }
 }

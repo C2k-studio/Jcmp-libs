@@ -2,9 +2,9 @@
 //   using Elf;   // the short form: then write the calls without Elf::   (the full form Elf::name(...) always works)
 //   Elf e = Elf::parse(Fs::read_bytes("kernel.elf").take());          // e.ok false: the text e.error says why (not ELF, cut short, a table outside the file)
 //   e.bits (32 or 64)  e.little (true: little endian)  e.etype (2 executable, 3 shared / pie, 1 object)  e.machine (183 AArch64, 62 x86-64, 40 ARM, 243 RISC-V)  e.entry
-//   for i in 0..e.ph_type.len { ... e.ph_type[i] (1 = load)  e.ph_flags[i] (bit 0 execute, 1 write, 2 read)  e.ph_offset[i]  e.ph_vaddr[i]  e.ph_paddr[i]  e.ph_filesz[i]  e.ph_memsz[i]  e.ph_align[i] }
-//   for i in 0..e.sh_name.len { e.sh_name[i] (a text)  e.sh_type[i]  e.sh_flags[i]  e.sh_addr[i]  e.sh_offset[i]  e.sh_size[i] }     // a file with no section headers (a stripped or minimal one) has none
-//   for i in 0..e.sym_name.len { e.sym_name[i]  e.sym_value[i]  e.sym_size[i]  e.sym_info[i] (type = info & 15: 1 object, 2 function; binding = info >> 4)  e.sym_shndx[i] }       // the symbols of the table .symtab (or .dynsym when there is no .symtab)
+//   for i = 0 < e.ph_type.len; i++ { ... e.ph_type[i] (1 = load)  e.ph_flags[i] (bit 0 execute, 1 write, 2 read)  e.ph_offset[i]  e.ph_vaddr[i]  e.ph_paddr[i]  e.ph_filesz[i]  e.ph_memsz[i]  e.ph_align[i] }
+//   for i = 0 < e.sh_name.len; i++ { e.sh_name[i] (a text)  e.sh_type[i]  e.sh_flags[i]  e.sh_addr[i]  e.sh_offset[i]  e.sh_size[i] }     // a file with no section headers (a stripped or minimal one) has none
+//   for i = 0 < e.sym_name.len; i++ { e.sym_name[i]  e.sym_value[i]  e.sym_size[i]  e.sym_info[i] (type = info & 15: 1 object, 2 function; binding = info >> 4)  e.sym_shndx[i] }       // the symbols of the table .symtab (or .dynsym when there is no .symtab)
 //   Elf::hex(v)  // an address as 0x... (a 64-bit address above 2^63 is a negative i64: this writes it as unsigned)    Elf::machine_name(183) "AArch64"    Elf::load_end(e)  // the highest address that a load segment takes (memsz)
 // Everything is read from the bytes you give: nothing is mapped or run. A number that does not fit in i64 (an unsigned 64-bit above 2^63) is the same bits as a negative i64. Every table is checked against the size of the file; a bad one gives ok false.
 #import <stdlib>
@@ -44,9 +44,9 @@ struct Elf {
         self.made = false;
         self.error.free();
         self.ph_type.free(); self.ph_flags.free(); self.ph_offset.free(); self.ph_vaddr.free(); self.ph_paddr.free(); self.ph_filesz.free(); self.ph_memsz.free(); self.ph_align.free();
-        for i in 0..self.sh_name.len { self.sh_name[i].free(); }
+        for i = 0 < self.sh_name.len; i++ { self.sh_name[i].free(); }
         self.sh_name.free(); self.sh_type.free(); self.sh_flags.free(); self.sh_addr.free(); self.sh_offset.free(); self.sh_size.free(); self.sh_link.free();
-        for i in 0..self.sym_name.len { self.sym_name[i].free(); }
+        for i = 0 < self.sym_name.len; i++ { self.sym_name[i].free(); }
         self.sym_name.free(); self.sym_value.free(); self.sym_size.free(); self.sym_info.free(); self.sym_shndx.free();
     }
     static Elf blank() {
@@ -65,7 +65,7 @@ struct Elf {
     // `n` bytes at `at` as a number (little or big endian); the top bit of 8 bytes goes into the sign
     static i64 num(String d, i64 at, i64 n, bool little) {
         i64 v = 0;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 b = 0;
             if little { b = d[at + n - 1 - i] & 255; } else { b = d[at + i] & 255; }
             v = (v << 8) | b;
@@ -112,7 +112,7 @@ struct Elf {
         if phnum > 0 {
             if phentsize < phmin { return Elf::fail(e, "the size of a program header is too small"); }
             if phoff < 0 || phoff + phnum * phentsize > d.len { return Elf::fail(e, "the program headers are outside the file"); }
-            for i in 0..phnum {
+            for i = 0 < phnum; i++ {
                 i64 p = phoff + i * phentsize;
                 e.ph_type.push(Elf::num(d, p, 4, le));
                 if cl == 2 {
@@ -130,7 +130,7 @@ struct Elf {
         if shoff > 0 && shnum > 0 {
             if shentsize < shmin { return Elf::fail(e, "the size of a section header is too small"); }
             if shoff + shnum * shentsize > d.len { return Elf::fail(e, "the section headers are outside the file"); }
-            for i in 0..shnum {
+            for i = 0 < shnum; i++ {
                 i64 p = shoff + i * shentsize;
                 names_at.push(Elf::num(d, p, 4, le));
                 e.sh_type.push(Elf::num(d, p + 4, 4, le));
@@ -143,15 +143,15 @@ struct Elf {
             i64 stro = 0;
             i64 strs = 0;
             if shstrndx < shnum && e.sh_type[shstrndx] != 8 { stro = e.sh_offset[shstrndx]; strs = e.sh_size[shstrndx]; }
-            for i in 0..shnum {
+            for i = 0 < shnum; i++ {
                 String nm = "";
                 if strs > 0 && stro + strs <= d.len { nm = Elf::cstr(d, stro + names_at[i], stro + strs); }
                 e.sh_name.push(nm);
             }
             // the symbols: .symtab (type 2), else .dynsym (type 11); their names are in the section named by sh_link
             i64 st = 0 - 1;
-            for i in 0..shnum { if e.sh_type[i] == 2 { st = i; break; } }
-            if st < 0 { for i in 0..shnum { if e.sh_type[i] == 11 { st = i; break; } } }
+            for i = 0 < shnum; i++ { if e.sh_type[i] == 2 { st = i; break; } }
+            if st < 0 { for i = 0 < shnum; i++ { if e.sh_type[i] == 11 { st = i; break; } } }
             if st >= 0 {
                 i64 esz = 16;
                 if cl == 2 { esz = 24; }
@@ -162,7 +162,7 @@ struct Elf {
                 i64 ns = 0;
                 if link >= 0 && link < shnum { no = e.sh_offset[link]; ns = e.sh_size[link]; }
                 if so < 0 || so + sn * esz > d.len || no < 0 || no + ns > d.len { return Elf::fail(e, "the symbol table is outside the file"); }
-                for i in 0..sn {
+                for i = 0 < sn; i++ {
                     i64 p = so + i * esz;
                     i64 nameoff = Elf::num(d, p, 4, le);
                     if cl == 2 {
@@ -205,7 +205,7 @@ struct Elf {
     // the first address after the highest load segment (virtual address + memory size), or 0 when there is none
     static i64 load_end(Elf^ e) {
         i64 top = 0;
-        for i in 0..e^.ph_type.len { if e^.ph_type[i] == 1 { i64 t = e^.ph_vaddr[i] + e^.ph_memsz[i]; if Elf::ugt(t, top) { top = t; } } }
+        for i = 0 < e^.ph_type.len; i++ { if e^.ph_type[i] == 1 { i64 t = e^.ph_vaddr[i] + e^.ph_memsz[i]; if Elf::ugt(t, top) { top = t; } } }
         return top;
     }
 }

@@ -27,7 +27,7 @@ fnv main() {
     check_text("cat gives the input back", c.out, "hello input");
     check_int("cat exits 0", c.status, 0);
     String big = "";
-    for i in 0..300000 { big.push((char)(1 + i % 255)); }
+    for i = 0 < 300000; i++ { big.push((char)(1 + i % 255)); }
     Output d = must(Process::run("cat", none(), none(), "", big, 20));
     check_int("300000 bytes through cat: the size", d.out.len, 300000);
     check_true("and the same bytes", d.out == big);

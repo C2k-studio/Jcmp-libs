@@ -20,7 +20,7 @@ void check_rel(String name, double got, double want, double tol) { double w = wa
 Tensor32 lcg(i64 rows, i64 cols, i64 seed, double scale) {
     Tensor32 t = Tensor32::zeros(rows, cols);
     i64 s = seed;
-    for i in 0..rows * cols {
+    for i = 0 < rows * cols; i++ {
         s = (s * 1103515245 + 12345) & 2147483647;
         t.d[i] = (float)(((double)((s >> 8) % 2001) / 1000.0 - 1.0) * scale);
     }
@@ -29,10 +29,10 @@ Tensor32 lcg(i64 rows, i64 cols, i64 seed, double scale) {
 
 Graph G;
 // lists written as text: "1,2,3"
-i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { r.push(p[i].to_int()); } return r; }
-double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { r.push(p[i].trim().to_double()); } return r; }
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { r.push(p[i].to_int()); } return r; }
+double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { r.push(p[i].trim().to_double()); } return r; }
 // the inputs of a case: a, b, c as parameters of the graph; ints are the settings of the operation
-i64[] ids_of(i64[] ints) { i64[] r = arr(8); for i in 0..ints.len { r.push(ints[i]); } return r; }
+i64[] ids_of(i64[] ints) { i64[] r = arr(8); for i = 0 < ints.len; i++ { r.push(ints[i]); } return r; }
 Tensor32 input_a(i64 op, i64[] sh, i64[] sd, i64[] ints) {
     double sc = 1.0;
     if op >= 4 && op <= 9 { sc = (double)ints[0] / 1000.0; }
@@ -40,7 +40,7 @@ Tensor32 input_a(i64 op, i64[] sh, i64[] sd, i64[] ints) {
 }
 Tensor32 input_b(i64 op, i64[] sh, i64[] sd, i64[] ints) {
     Tensor32 t = lcg(sh[2], sh[3], sd[1], 1.0);
-    if op == 8 || op == 9 { for i in 0..t.d.len { t.d[i] = t.d[i] + (float)((double)ints[1] / 1000.0); } }
+    if op == 8 || op == 9 { for i = 0 < t.d.len; i++ { t.d[i] = t.d[i] + (float)((double)ints[1] / 1000.0); } }
     return t;
 }
 Tensor32 input_c(i64 op, i64[] sh, i64[] sd, i64[] ints) { return lcg(sh[4], sh[5], sd[2], 1.0); }
@@ -91,7 +91,7 @@ void forward_case(String name, i64 op, String sh_s, String sd_s, String ints_s, 
     check_int(name + ": number of values", v.d.len, want.len);
     i64 bad = 0;
     double worst = 0.0;
-    for i in 0..want.len {
+    for i = 0 < want.len; i++ {
         if i < v.d.len {
             double d = (double)v.d[i] - want[i];
             if d < 0.0 { d = 0.0 - d; }
@@ -112,12 +112,12 @@ double loss_of(i64 op, Tensor32 a, Tensor32 b, Tensor32 c, i64[] ints, double[] 
     pn.push(0); pn.push(0); pn.push(0);
     i64 y = build(op, a, b, c, ints, pn);
     Tensor32 t = Tensor32::zeros(1, G.value(y).d.len);
-    for i in 0..t.d.len { t.d[i] = (float)tgt[i]; }
+    for i = 0 < t.d.len; i++ { t.d[i] = (float)tgt[i]; }
     i64 l = G.mse(y, t);
     double v = (double)G.value(l).d[0];
     if with_grad {
         G.backward(l);
-        for k in 0..3 { grads.push(G.gradient(pn[k]).copy()); }
+        for k = 0 < 3; k++ { grads.push(G.gradient(pn[k]).copy()); }
     }
     return v;
 }
@@ -137,14 +137,14 @@ void grad_case(String name, i64 op, String sh_s, String sd_s, String ints_s) {
     i64 y0 = build(op, a, b, c, ints, pn0);
     i64 n = G.value(y0).d.len;
     double[] tgt = arr(n + 1);
-    for i in 0..n { tgt.push((double)G.value(y0).d[i] + 0.3 * (double)((i * 7) % 5 - 2)); }
+    for i = 0 < n; i++ { tgt.push((double)G.value(y0).d[i] + 0.3 * (double)((i * 7) % 5 - 2)); }
     Tensor32[] gr = arr(4);
     double base = loss_of(op, a, b, c, ints, tgt, true, gr);
     check_true(name + ": the loss is not 0 (" + stg(base) + ")", base > 0.0001);
     double h = 0.005;
     i64 bad = 0;
     i64 tested = 0;
-    for p in 0..3 {
+    for p = 0 < 3; p++ {
         if !used(op, p) { continue; }
         Tensor32 src = a;
         if p == 1 { src = b; }
@@ -152,7 +152,7 @@ void grad_case(String name, i64 op, String sh_s, String sd_s, String ints_s) {
         i64 len = src.d.len;
         i64 want = 10;
         if len < want { want = len; }
-        for k in 0..want {
+        for k = 0 < want; k++ {
             i64 idx = (k * 7 + p) % len;
             double lp = 0.0;
             double lm = 0.0;
@@ -182,7 +182,7 @@ void product_case(i64 m, i64 k, i64 n, double sum, double sumsq, double c00, dou
     Tensor32 c = a.matmul(b);
     double s = 0.0;
     double sq = 0.0;
-    for i in 0..c.d.len { s += (double)c.d[i]; sq += (double)c.d[i] * (double)c.d[i]; }
+    for i = 0 < c.d.len; i++ { s += (double)c.d[i]; sq += (double)c.d[i] * (double)c.d[i]; }
     check_int(label + ": Tensor32 rows", c.rows(), m);
     check_int(label + ": Tensor32 cols", c.cols(), n);
     check_rel(label + ": Tensor32 sum", s, sum, 0.0001 * (1.0 + (double)(k)));
@@ -192,15 +192,15 @@ void product_case(i64 m, i64 k, i64 n, double sum, double sumsq, double c00, dou
     // the double tables
     Tensor ad = Tensor::zeros(m, k);
     Tensor bd = Tensor::zeros(k, n);
-    for i in 0..m * k { ad.d[i] = (double)a.d[i]; }
-    for i in 0..k * n { bd.d[i] = (double)b.d[i]; }
+    for i = 0 < m * k; i++ { ad.d[i] = (double)a.d[i]; }
+    for i = 0 < k * n; i++ { bd.d[i] = (double)b.d[i]; }
     Tensor cd = ad.matmul(bd);
     double sd2 = 0.0;
-    for i in 0..cd.d.len { sd2 += cd.d[i]; }
+    for i = 0 < cd.d.len; i++ { sd2 += cd.d[i]; }
     check_rel(label + ": Tensor (double) sum", sd2, sum, 0.0001 * (1.0 + (double)k));
     Tensor cf = ad.matmul_fast(bd);
     double sf = 0.0;
-    for i in 0..cf.d.len { sf += cf.d[i]; }
+    for i = 0 < cf.d.len; i++ { sf += cf.d[i]; }
     check_rel(label + ": matmul_fast sum", sf, sd2, 0.0001 * (1.0 + (double)k));
     check_int(label + ": matmul_fast shape", cf.rows * 1000 + cf.cols, m * 1000 + n);
 }
@@ -329,7 +329,7 @@ fnv main() {
     Tensor32 rnd2 = Tensor32::random(3, 4, 5, 1.0);
     check_int("random with the same seed gives the same numbers", (i64)(rnd1.sum() * 1000000.0), (i64)(rnd2.sum() * 1000000.0));
     bool inrange = true;
-    for i in 0..rnd1.d.len { if rnd1.d[i] < -1.0 || rnd1.d[i] > 1.0 { inrange = false; } }
+    for i = 0 < rnd1.d.len; i++ { if rnd1.d[i] < -1.0 || rnd1.d[i] > 1.0 { inrange = false; } }
     check_true("random numbers are inside -scale..scale", inrange);
     Tensor32 rnd3 = Tensor32::random(3, 4, 6, 1.0);
     check_true("another seed gives other numbers", (i64)(rnd1.sum() * 1000000.0) != (i64)(rnd3.sum() * 1000000.0));
@@ -337,11 +337,11 @@ fnv main() {
     Tensor32 sm = z.softmax();
     double[] smw = [0.003565891605837827, 0.5426226389303608, 0.19160081561879663, 0.2586340485017785, 0.0035766053432261208, 0.06487454418291881, 0.055171985498920044, 0.040627911890230704, 0.8333513278534546, 0.0059742305744759855, 0.3822872038125361, 0.42207041848201904, 0.015850042291542115, 0.03075867808413502, 0.1490336573297677, 0.058374302296436045, 0.9113032919133797, 0.011043872660701854, 0.0051545290934616045, 0.014124004036020871];
     i64 smbad = 0;
-    for i in 0..20 { double d = (double)sm.d[i] - smw[i]; if d < 0.0 { d = 0.0 - d; } if d > 0.0003 { smbad += 1; } }
+    for i = 0 < 20; i++ { double d = (double)sm.d[i] - smw[i]; if d < 0.0 { d = 0.0 - d; } if d > 0.0003 { smbad += 1; } }
     check_int("softmax (numpy): values that differ by more than 3e-4", smbad, 0);
-    for r in 0..4 {
+    for r = 0 < 4; r++ {
         double rs2 = 0.0;
-        for j in 0..5 { rs2 += (double)sm.d[r * 5 + j]; }
+        for j = 0 < 5; j++ { rs2 += (double)sm.d[r * 5 + j]; }
         check_dbl("softmax row " + stg(r) + " sums to 1", rs2, 1.0, 0.00001);
     }
     Tensor32 big = Tensor32::from_list(1, 3, dl("1000.0, 1001.0, 1002.0"));
@@ -377,9 +377,9 @@ fnv main() {
     G.backward(ce);
     Tensor32 gce = G.gradient(zin);
     // the gradient of the mean cross entropy is (softmax - one hot) / rows: each row sums to 0
-    for r in 0..4 {
+    for r = 0 < 4; r++ {
         double rs3 = 0.0;
-        for j in 0..5 { rs3 += (double)gce.d[r * 5 + j]; }
+        for j = 0 < 5; j++ { rs3 += (double)gce.d[r * 5 + j]; }
         check_dbl("softmax_ce gradient: row " + stg(r) + " sums to 0", rs3, 0.0, 0.00001);
     }
     check_true("softmax_ce gradient at the right class of row 0 is (p - 1) / 4: negative", gce.d[2] < 0.0);
@@ -440,7 +440,7 @@ fnv main() {
     G.mark();
     Tensor32 xs = Tensor32::from_list(5, 1, dl("-1.0, -0.5, 0.0, 0.5, 1.0"));
     Tensor32 ys = Tensor32::from_list(5, 1, dl("-2.0, -0.5, 1.0, 2.5, 4.0"));
-    for step in 0..300 {
+    for step = 0 < 300; step++ {
         i64 xi = G.input(xs);
         i64 pr = G.add(G.matmul(xi, lw), lb);
         i64 ls = G.mse(pr, ys);
@@ -466,14 +466,14 @@ fnv main() {
     i64[] sh2 = shuffled(50, 3);
     i64[] sh3 = shuffled(50, 4);
     i64 seen[50];
-    for i in 0..50 { seen[i] = 0; }
-    for i in 0..50 { seen[sh1[i]] += 1; }
+    for i = 0 < 50; i++ { seen[i] = 0; }
+    for i = 0 < 50; i++ { seen[sh1[i]] += 1; }
     i64 notone = 0;
-    for i in 0..50 { if seen[i] != 1 { notone += 1; } }
+    for i = 0 < 50; i++ { if seen[i] != 1 { notone += 1; } }
     check_int("shuffled(50): every number exactly once", notone, 0);
     i64 same12 = 0;
     i64 same13 = 0;
-    for i in 0..50 { if sh1[i] == sh2[i] { same12 += 1; } if sh1[i] == sh3[i] { same13 += 1; } }
+    for i = 0 < 50; i++ { if sh1[i] == sh2[i] { same12 += 1; } if sh1[i] == sh3[i] { same13 += 1; } }
     check_int("the same seed gives the same order", same12, 50);
     check_true("another seed gives another order", same13 < 50);
     i64[] one_item = shuffled(1, 9);

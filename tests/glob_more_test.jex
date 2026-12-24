@@ -7,7 +7,7 @@ int n_run = 0;
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
-String join(String[] v) { if v.len == 0 { return "-"; } String s = ""; for i in 0..v.len { if i > 0 { s.push(' '); } s = s + v[i]; } return s; }
+String join(String[] v) { if v.len == 0 { return "-"; } String s = ""; for i = 0 < v.len; i++ { if i > 0 { s.push(' '); } s = s + v[i]; } return s; }
 
 fnv main() {
     Result<String, Error> r = Fs::read_text("tests/fixtures/glob_paths.txt");
@@ -15,14 +15,14 @@ fnv main() {
     String[] ls = r.take().split("\n");
     String[] paths = ls[0].slice(6, ls[0].len).split(" ");
     i64 pats = 0;
-    for li in 1..ls.len {
+    for li = 1 < ls.len; li++ {
         if !ls[li].starts_with("pat ") { continue; }
         String[] f = ls[li].split(" ");
         String pat = f[1];
         String want = "-";
-        if f.len > 2 { want = ""; for k in 2..f.len { if k > 2 { want.push(' '); } want = want + f[k]; } }
+        if f.len > 2 { want = ""; for k = 2 < f.len; k++ { if k > 2 { want.push(' '); } want = want + f[k]; } }
         String got = "";
-        for i in 0..paths.len { if Glob::path_matches(pat, paths[i]) { if got.len > 0 { got.push(' '); } got = got + paths[i]; } }
+        for i = 0 < paths.len; i++ { if Glob::path_matches(pat, paths[i]) { if got.len > 0 { got.push(' '); } got = got + paths[i]; } }
         if got.len == 0 { got = "-"; }
         check_text("pattern " + pat + " against " + stg(paths.len) + " paths", got, want);
         pats += 1;
@@ -31,18 +31,18 @@ fnv main() {
     Result<String, Error> rb = Fs::read_text("tests/fixtures/glob_braces.txt");
     String[] bl = rb.take().split("\n");
     i64 nb = 0;
-    for li in 0..bl.len {
+    for li = 0 < bl.len; li++ {
         if !bl[li].starts_with("brace ") { continue; }
         String[] f = bl[li].split(" ");
         String want = "";
-        for k in 2..f.len { if k > 2 { want.push(' '); } want = want + f[k]; }
+        for k = 2 < f.len; k++ { if k > 2 { want.push(' '); } want = want + f[k]; }
         String pat = "";
-        for c in 0..f[1].len { if f[1][c] == '_' { pat.push(' '); } else { pat.push(f[1][c]); } }
+        for c = 0 < f[1].len; c++ { if f[1][c] == '_' { pat.push(' '); } else { pat.push(f[1][c]); } }
         String got = "";
         String[] ex = Glob::expand(pat);
-        for k in 0..ex.len { if k > 0 { got.push(' '); } got = got + ex[k]; }
+        for k = 0 < ex.len; k++ { if k > 0 { got.push(' '); } got = got + ex[k]; }
         String w2 = "";
-        for c in 0..want.len { if want[c] == '_' { w2.push(' '); } else { w2.push(want[c]); } }
+        for c = 0 < want.len; c++ { if want[c] == '_' { w2.push(' '); } else { w2.push(want[c]); } }
         check_text("expand <" + pat + ">", got, w2);
         nb += 1;
     }

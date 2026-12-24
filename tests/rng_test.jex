@@ -21,7 +21,7 @@ fnv main() {
     Rng a = Rng::make(7);
     Rng b = Rng::make(7);
     bool same = true;
-    for i in 0..100 { if a.bits() != b.bits() { same = false; } }
+    for i = 0 < 100; i++ { if a.bits() != b.bits() { same = false; } }
     check_true("the same seed gives the same series", same);
     Rng c = Rng::make(8);
     Rng d = Rng::make(7);
@@ -29,49 +29,49 @@ fnv main() {
     Rng g = Rng::make(99);
     bool inside = true;
     i64[] seen = arr(8);
-    for i in 0..6 { seen.push(0); }
-    for i in 0..6000 {
+    for i = 0 < 6; i++ { seen.push(0); }
+    for i = 0 < 6000; i++ {
         i64 v = g.range(1, 7);
         if v < 1 || v > 6 { inside = false; } else { seen[v - 1] = seen[v - 1] + 1; }
     }
     check_true("range 1..7 gives 1 to 6", inside);
     bool all = true;
-    for i in 0..6 { if seen[i] < 800 || seen[i] > 1200 { all = false; } }
+    for i = 0 < 6; i++ { if seen[i] < 800 || seen[i] > 1200 { all = false; } }
     check_true("every face of the die comes about a sixth of the time (800 to 1200 of 6000)", all);
     check_int("range with hi <= lo gives lo", g.range(5, 5), 5);
     check_int("range with hi < lo gives lo", g.range(5, 2), 5);
     bool pk = true;
-    for i in 0..200 { i64 k = g.pick(10); if k < 0 || k > 9 { pk = false; } }
+    for i = 0 < 200; i++ { i64 k = g.pick(10); if k < 0 || k > 9 { pk = false; } }
     check_true("pick(10) is an index 0..9", pk);
     double sum = 0.0;
     bool unit_ok = true;
-    for i in 0..10000 { double u = g.unit(); if u < 0.0 || u >= 1.0 { unit_ok = false; } sum += u; }
+    for i = 0 < 10000; i++ { double u = g.unit(); if u < 0.0 || u >= 1.0 { unit_ok = false; } sum += u; }
     check_true("unit is in [0, 1)", unit_ok);
     check_true("the mean of 10000 units is about 0.5", sum / 10000.0 > 0.48 && sum / 10000.0 < 0.52);
     bool bt = true;
-    for i in 0..100 { double v = g.between(2.0, 3.0); if v < 2.0 || v >= 3.0 { bt = false; } }
+    for i = 0 < 100; i++ { double v = g.between(2.0, 3.0); if v < 2.0 || v >= 3.0 { bt = false; } }
     check_true("between(2, 3) is in [2, 3)", bt);
     bool never = true;
     bool always = true;
-    for i in 0..200 { if g.chance(0.0) { never = false; } if !g.chance(1.0) { always = false; } }
+    for i = 0 < 200; i++ { if g.chance(0.0) { never = false; } if !g.chance(1.0) { always = false; } }
     check_true("chance(0) is never true", never);
     check_true("chance(1) is always true", always);
     double s1 = 0.0;
     double s2 = 0.0;
-    for i in 0..20000 { double v = g.normal(10.0, 2.0); s1 += v; s2 += (v - 10.0) * (v - 10.0); }
+    for i = 0 < 20000; i++ { double v = g.normal(10.0, 2.0); s1 += v; s2 += (v - 10.0) * (v - 10.0); }
     double mean = s1 / 20000.0;
     double sd = Math::sqrt(s2 / 20000.0);
     check_true("normal(10, 2): the mean is about 10", mean > 9.9 && mean < 10.1);
     check_true("normal(10, 2): the spread is about 2", sd > 1.9 && sd < 2.1);
     i64 raw[10];
-    for i in 0..10 { raw[i] = i + 1; }
+    for i = 0 < 10; i++ { raw[i] = i + 1; }
     Rng h = Rng::make(5);
     h.shuffle(@raw, 10);
     i64 total_sum = 0;
-    for i in 0..10 { total_sum += raw[i]; }
+    for i = 0 < 10; i++ { total_sum += raw[i]; }
     check_int("a shuffle keeps the sum", total_sum, 55);
     bool moved = false;
-    for i in 0..10 { if raw[i] != i + 1 { moved = true; } }
+    for i = 0 < 10; i++ { if raw[i] != i + 1 { moved = true; } }
     check_true("a shuffle of 10 changes the order (seed 5)", moved);
     if bad == 0 { jout << "PASS " << total << "/" << total << "\n"; } else { jout << "FAILED " << bad << " of " << total << "\n"; }
 }

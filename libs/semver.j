@@ -13,17 +13,17 @@
 // all digits, and not empty
 bool semver_digits(String s) {
     if s.len == 0 { return false; }
-    for i in 0..s.len { if s[i] < '0' || s[i] > '9' { return false; } }
+    for i = 0 < s.len; i++ { if s[i] < '0' || s[i] > '9' { return false; } }
     return true;
 }
 // the dot-separated identifiers of a pre-release or of build metadata
 bool semver_idents(String s, bool no_leading_zero) {
     String[] p = s.split(".");
     if s.len == 0 { return false; }
-    for i in 0..p.len {
+    for i = 0 < p.len; i++ {
         String w = p[i] + "";
         if w.len == 0 { return false; }
-        for j in 0..w.len {
+        for j = 0 < w.len; j++ {
             char c = w[j];
             bool good = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '-';
             if !good { return false; }
@@ -37,7 +37,7 @@ i64 semver_number(String s) {
     if !semver_digits(s) || s.len > 18 { return 0 - 1; }
     if s.len > 1 && s[0] == '0' { return 0 - 1; }
     i64 n = 0;
-    for i in 0..s.len { n = n * 10 + (s[i] - '0'); }
+    for i = 0 < s.len; i++ { n = n * 10 + (s[i] - '0'); }
     return n;
 }
 i64 semver_order(i64 a, i64 b) {
@@ -72,13 +72,13 @@ struct Semver {
         i64 from = 0;
         if text.len > 0 && text[0] == 'v' { from = 1; }
         i64 plus = text.len;
-        for i in from..text.len { if text[i] == '+' && plus == text.len { plus = i; } }
+        for i = from < text.len; i++ { if text[i] == '+' && plus == text.len { plus = i; } }
         if plus < text.len {
             String build = text.slice(plus + 1, text.len) + "";
             if !semver_idents(build, false) { return v; }
         }
         i64 dash = plus;
-        for i in from..plus { if text[i] == '-' && dash == plus { dash = i; } }
+        for i = from < plus; i++ { if text[i] == '-' && dash == plus { dash = i; } }
         String core = text.slice(from, dash) + "";
         String[] n = core.split(".");
         if n.len != 3 { return v; }
@@ -179,7 +179,7 @@ struct Semver {
         String[] dots = t.split(".");
         bool partial = false;
         if dots.len < 3 && dots.len >= 1 { partial = true; }
-        for k in 0..dots.len { if dots[k] == "x" || dots[k] == "X" || dots[k] == "*" { partial = true; } }
+        for k = 0 < dots.len; k++ { if dots[k] == "x" || dots[k] == "X" || dots[k] == "*" { partial = true; } }
         if partial {
             String a = dots[0];
             if !semver_digits(a) { ok[0] = false; return false; }
@@ -225,13 +225,13 @@ struct Semver {
     static bool satisfies(Semver v, String range) {
         if !v.ok { return false; }
         String[] sets = range.split("||");
-        for si in 0..sets.len {
+        for si = 0 < sets.len; si++ {
             String[] raw = sets[si].trim().split(" ");
             String[] pieces = arr(raw.len + 1);
-            for k in 0..raw.len {
+            for k = 0 < raw.len; k++ {
                 if raw[k].len == 0 { continue; }
                 bool only_op = true;
-                for q in 0..raw[k].len { char ch = raw[k][q]; if !(ch == '<' || ch == '>' || ch == '=' || ch == '^' || ch == '~') { only_op = false; } }
+                for q = 0 < raw[k].len; q++ { char ch = raw[k][q]; if !(ch == '<' || ch == '>' || ch == '=' || ch == '^' || ch == '~') { only_op = false; } }
                 if only_op && k + 1 < raw.len { raw[k + 1] = raw[k] + raw[k + 1]; continue; }
                 pieces.push(raw[k]);
             }
@@ -239,7 +239,7 @@ struct Semver {
             bool all = true;
             bool ok = true;
             bool pre_ok = false;
-            for k in 0..pieces.len { if !Semver::comparator(v, pieces[k], @ok, @pre_ok) { all = false; } }
+            for k = 0 < pieces.len; k++ { if !Semver::comparator(v, pieces[k], @ok, @pre_ok) { all = false; } }
             if ok && all && (v.pre.len == 0 || pre_ok) { return true; }
         }
         return false;

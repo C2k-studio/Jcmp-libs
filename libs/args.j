@@ -20,7 +20,7 @@ struct Args {
         a.all = arr(8);
         a.words = arr(8);
         a.used = arr(8);
-        for i in 1..argv.len { a.all.push(argv[i] + ""); a.used.push(false); }
+        for i = 1 < argv.len; i++ { a.all.push(argv[i] + ""); a.used.push(false); }
         a.refresh();
         return a;
     }
@@ -29,21 +29,21 @@ struct Args {
 
     void refresh(self) {
         self.words.clear();
-        for i in 0..self.all.len {
+        for i = 0 < self.all.len; i++ {
             String w = self.all[i] + "";
             if !self.used[i] && !(w.starts_with("-") && w.len > 1) { self.words.push(w); }
         }
     }
 
     bool flag(self, String name) {
-        for i in 0..self.all.len {
+        for i = 0 < self.all.len; i++ {
             if self.all[i] == name { self.used[i] = true; self.refresh(); return true; }
         }
         return false;
     }
 
     String value(self, String name, String fallback) {
-        for i in 0..self.all.len {
+        for i = 0 < self.all.len; i++ {
             String w = self.all[i] + "";
             if w == name && i + 1 < self.all.len { self.used[i] = true; self.used[i + 1] = true; self.refresh(); return self.all[i + 1] + ""; }
             if w.starts_with(name + "=") { self.used[i] = true; self.refresh(); return w.slice(name.len + 1, w.len) + ""; }

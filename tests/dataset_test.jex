@@ -8,14 +8,14 @@ int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
-i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
-double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
+double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
 // how many numbers differ by more than tol (relative to 1 + |want|), and the length
 i64 differ(double[] got, double[] want, double tol) {
     if got.len != want.len { return 1000000; }
     i64 bad = 0;
-    for i in 0..want.len { double d = got[i] - want[i]; if d < 0.0 { d = 0.0 - d; } double w = want[i]; if w < 0.0 { w = 0.0 - w; } if d > tol * (1.0 + w) { bad += 1; } }
+    for i = 0 < want.len; i++ { double d = got[i] - want[i]; if d < 0.0 { d = 0.0 - d; } double w = want[i]; if w < 0.0 { w = 0.0 - w; } if d > tol * (1.0 + w) { bad += 1; } }
     return bad;
 }
 void scale_case(String name, double[] x, i64 rows, i64 cols, double[] z, double[] m) {
@@ -30,11 +30,11 @@ void split_case(i64 rows, double share, i64 nt, i64 ntrain) {
     check_int("split " + stg(rows) + " rows at " + stg((i64)(share * 100.0)) + " %: test", s.test.len, nt);
     check_int("split " + stg(rows) + " rows at " + stg((i64)(share * 100.0)) + " %: train", s.train.len, ntrain);
     i64[] seen = arr(rows + 1);
-    for i in 0..rows { seen.push(0); }
-    for i in 0..s.test.len { seen[s.test[i]] += 1; }
-    for i in 0..s.train.len { seen[s.train[i]] += 1; }
+    for i = 0 < rows; i++ { seen.push(0); }
+    for i = 0 < s.test.len; i++ { seen[s.test[i]] += 1; }
+    for i = 0 < s.train.len; i++ { seen[s.train[i]] += 1; }
     i64 notone = 0;
-    for i in 0..rows { if seen[i] != 1 { notone += 1; } }
+    for i = 0 < rows; i++ { if seen[i] != 1 { notone += 1; } }
     check_int("split " + stg(rows) + " rows: every row is in test or train, once", notone, 0);
 }
 void csv_case(String texthex, bool header, i64 expect_ok, i64 rows, i64 cols, double[] want) {
@@ -102,13 +102,13 @@ fnv main() {
     i64[] b = Dataset::shuffled(50, 3);
     i64[] c = Dataset::shuffled(50, 4);
     i64[] seen = arr(51);
-    for i in 0..50 { seen.push(0); }
-    for i in 0..50 { seen[a[i]] += 1; }
+    for i = 0 < 50; i++ { seen.push(0); }
+    for i = 0 < 50; i++ { seen[a[i]] += 1; }
     i64 notone = 0;
     i64 same = 0;
     i64 same_other = 0;
     i64 moved = 0;
-    for i in 0..50 { if seen[i] != 1 { notone += 1; } if a[i] == b[i] { same += 1; } if a[i] == c[i] { same_other += 1; } if a[i] != i { moved += 1; } }
+    for i = 0 < 50; i++ { if seen[i] != 1 { notone += 1; } if a[i] == b[i] { same += 1; } if a[i] == c[i] { same_other += 1; } if a[i] != i { moved += 1; } }
     check_int("shuffled(50): every number once", notone, 0);
     check_int("the same seed gives the same order", same, 50);
     check_true("another seed gives another order", same_other < 50);
@@ -118,10 +118,10 @@ fnv main() {
     check_int("shuffled(0) is empty", Dataset::shuffled(0, 9).len, 0);
     // the mix is fair: over 2000 mixes of 4 numbers each of the 4 places gets each number about 500 times (5 sigma = 5 * sqrt(2000 * 0.25 * 0.75) = 96)
     i64[] cnt = arr(17);
-    for i in 0..16 { cnt.push(0); }
-    for s in 0..2000 { i64[] p = Dataset::shuffled(4, s); for k in 0..4 { cnt[k * 4 + p[k]] += 1; } }
+    for i = 0 < 16; i++ { cnt.push(0); }
+    for s = 0 < 2000; s++ { i64[] p = Dataset::shuffled(4, s); for k = 0 < 4; k++ { cnt[k * 4 + p[k]] += 1; } }
     i64 skew = 0;
-    for i in 0..16 { i64 d = cnt[i] - 500; if d < 0 { d = 0 - d; } if d > 96 { skew += 1; } }
+    for i = 0 < 16; i++ { i64 d = cnt[i] - 500; if d < 0 { d = 0 - d; } if d > 96 { skew += 1; } }
     check_int("fairness: places that are more than 5 sigma from 500 out of 2000", skew, 0);
     // a split is the same for the same seed and different for another one
     Split s1 = Dataset::split(30, 0.2, 7);
@@ -129,7 +129,7 @@ fnv main() {
     Split s3 = Dataset::split(30, 0.2, 8);
     i64 eq = 0;
     i64 eq3 = 0;
-    for i in 0..s1.test.len { if s1.test[i] == s2.test[i] { eq += 1; } if s1.test[i] == s3.test[i] { eq3 += 1; } }
+    for i = 0 < s1.test.len; i++ { if s1.test[i] == s2.test[i] { eq += 1; } if s1.test[i] == s3.test[i] { eq3 += 1; } }
     check_int("the same seed gives the same test rows", eq, s1.test.len);
     check_true("another seed gives other test rows", eq3 < s1.test.len);
     // is_number

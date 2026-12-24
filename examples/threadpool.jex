@@ -12,7 +12,7 @@ fnv main() {
     sum = @cell;
     sum[0] = 0;
     Threadpool p = Threadpool::make(4, 64);
-    for i in 1..101 { p.submit(add_job, (void^)i); }
+    for i = 1 < 101; i++ { p.submit(add_job, (void^)i); }
     p.wait();
     jout << "the sum of 1 .. 100 is " << sum[0] << ", pending " << p.pending() << "\n";
     p.close();

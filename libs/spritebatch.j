@@ -29,7 +29,7 @@ struct Atlas {
         a.sheet.w = w;
         a.sheet.h = h;
         a.sheet.argb = arr(w * h + 1);
-        for i in 0..(w * h) { a.sheet.argb.push(0); }
+        for i = 0 < (w * h); i++ { a.sheet.argb.push(0); }
         a.rx = arr(8);
         a.ry = arr(8);
         a.rw = arr(8);
@@ -60,8 +60,8 @@ struct Atlas {
         self.pen_x = px;
         self.pen_y = py;
         self.row_h = rh;
-        for y in 0..s.h {
-            for x in 0..s.w {
+        for y = 0 < s.h; y++ {
+            for x = 0 < s.w; x++ {
                 self.sheet.argb[(self.pen_y + y) * self.w + self.pen_x + x] = s.argb[y * s.w + x];
             }
         }
@@ -133,12 +133,12 @@ struct SpriteBatch {
     // the order of drawing: layer by layer, inside a layer as added (a counting sort)
     i64[] order(self) {
         i64[] start = arr(17);
-        for l in 0..17 { start.push(0); }
-        for i in 0..self.count { start[self.items[i * 5] + 1] += 1; }
-        for l in 1..17 { start[l] += start[l - 1]; }
+        for l = 0 < 17; l++ { start.push(0); }
+        for i = 0 < self.count; i++ { start[self.items[i * 5] + 1] += 1; }
+        for l = 1 < 17; l++ { start[l] += start[l - 1]; }
         i64[] o = arr(self.count + 1);
-        for i in 0..self.count { o.push(0); }
-        for i in 0..self.count {
+        for i = 0 < self.count; i++ { o.push(0); }
+        for i = 0 < self.count; i++ {
             i64 l = self.items[i * 5];
             o[start[l]] = i;
             start[l] += 1;
@@ -148,7 +148,7 @@ struct SpriteBatch {
 
     void flush_to(self, i64[] dst, i64 dw, i64 dh) {
         i64[] o = self.order();
-        for k in 0..self.count {
+        for k = 0 < self.count; k++ {
             i64 i = o[k] * 5;
             i64 id = self.items[i + 1];
             self.atlas.sheet.blit_part(dst, dw, dh, self.atlas.rx[id], self.atlas.ry[id], self.atlas.rw[id], self.atlas.rh[id], self.items[i + 2], self.items[i + 3], self.items[i + 4] == 1);

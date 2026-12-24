@@ -9,17 +9,17 @@
 #import <digest>
 #import <mime>
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
-String tohex(String f) { if f.len == 0 { return "."; } String hex = "0123456789abcdef"; String o = ""; for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String tohex(String f) { if f.len == 0 { return "."; } String hex = "0123456789abcdef"; String o = ""; for i = 0 < f.len; i++ { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
 String lines_of(String path) { Result<String, Error> r = Fs::read_bytes(path); String t = ""; switch r { Result::Ok(v): { t = v; } Result::Err(e): { } } return t; }
 fnv main() {
     String[] a = Env::args();
     String mode = a[1];
     if mode == "parse" {
-        for k in 2..a.len {
+        for k = 2 < a.len; k++ {
             MimeMsg m = Mime::parse(lines_of(a[k]));
             jout << "MSG " << (k - 2) << " subject " << tohex(m.header("subject")) << " id " << tohex(m.raw_header("message-id")) << "\n";
-            for i in 0..m.parts() {
+            for i = 0 < m.parts(); i++ {
                 String body = "";
                 if m.ctype(i).starts_with("multipart/") { body = "-"; }
                 else if m.ctype(i).starts_with("text/") { body = Md5::hex(m.text(i)); }
@@ -31,7 +31,7 @@ fnv main() {
         return;
     }
     String[] ls = lines_of(a[2]).split("\n");
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String l = ls[li] + "";
         if l.len == 0 { continue; }
         if mode == "words" { jout << tohex(Mime::decode_words(unhex(l))) << "\n"; }
@@ -42,7 +42,7 @@ fnv main() {
             String[] addrs = arr(4);
             Mime::address_list(unhex(l), names, addrs);
             String o = stg(names.len);
-            for i in 0..names.len { o = o + " " + tohex(names[i]) + " " + tohex(addrs[i]); }
+            for i = 0 < names.len; i++ { o = o + " " + tohex(names[i]) + " " + tohex(addrs[i]); }
             jout << o << "\n";
         }
         if mode == "build" {
@@ -50,7 +50,7 @@ fnv main() {
             MimeBuild b = MimeBuild::make();
             b.header("From", unhex(f[0])); b.header("To", unhex(f[1])); b.header("Subject", unhex(f[2])); b.text(unhex(f[3]));
             i64 n = f[4].to_int();
-            for k in 0..n { b.attach(unhex(f[5 + 3 * k]), unhex(f[6 + 3 * k]), unhex(f[7 + 3 * k])); }
+            for k = 0 < n; k++ { b.attach(unhex(f[5 + 3 * k]), unhex(f[6 + 3 * k]), unhex(f[7 + 3 * k])); }
             jout << tohex(b.render(1700000000000)) << "\n";
             b.free();
         }

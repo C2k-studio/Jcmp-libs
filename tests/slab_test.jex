@@ -13,7 +13,7 @@ fnv main() {
     Result<String, Error> r = Fs::read_text("tests/fixtures/slab_cases.txt");
     if r.is_err() { jout << "FAIL fixture tests/fixtures/slab_cases.txt not found (make it with: python3 -I tests/lb7_slab_gen.py > tests/fixtures/slab_cases.txt)\n"; return; }
     String[] ls = r.take().split("\n");
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] halves = ls[li].split(" | ");
         if halves.len != 2 { continue; }
         String[] ops = halves[0].split(" ");
@@ -21,7 +21,7 @@ fnv main() {
         Slab s = Slab::make(2, ops[1].to_int());
         i64 bad = 0;
         i64 total = 0;
-        for k in 2..ops.len {
+        for k = 2 < ops.len; k++ {
             String o = ops[k];
             i64 got = 0;
             if o == "t" { got = s.take(); } else { if s.give(o.slice(1, o.len).to_int()) { got = 1; } else { got = 0; } }
@@ -76,7 +76,7 @@ fnv main() {
     check_int("take again: 0", one.take(), 0);
     Slab big = Slab::make(8, 10000);
     i64 last = 0;
-    for i in 0..10000 { last = big.take(); }
+    for i = 0 < 10000; i++ { last = big.take(); }
     check_int("10000 blocks of 8 numbers: the last is 9999", last, 9999);
     check_int("and the next is -1", big.take(), 0 - 1);
     i64^ pb = big.ptr(9999);

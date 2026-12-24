@@ -37,9 +37,9 @@ void jp_setup() {
     z[40] = 29; z[41] = 22; z[42] = 15; z[43] = 23; z[44] = 30; z[45] = 37; z[46] = 44; z[47] = 51;
     z[48] = 58; z[49] = 59; z[50] = 52; z[51] = 45; z[52] = 38; z[53] = 31; z[54] = 39; z[55] = 46;
     z[56] = 53; z[57] = 60; z[58] = 61; z[59] = 54; z[60] = 47; z[61] = 55; z[62] = 62; z[63] = 63;
-    for i in 0..64 { jp_zz[i] = z[i]; }
-    for x in 0..8 {
-        for u in 0..8 {
+    for i = 0 < 64; i++ { jp_zz[i] = z[i]; }
+    for x = 0 < 8; x++ {
+        for u = 0 < 8; u++ {
             double cu = 0.5;
             if u == 0 { cu = 0.35355339059327373; }
             jp_cos[x * 8 + u] = cu * Math::cos((double)(2 * x + 1) * (double)u * 3.141592653589793 / 16.0);
@@ -69,7 +69,7 @@ i64 jp_bit() {
 
 i64 jp_receive(i64 n) {
     i64 v = 0;
-    for i in 0..n { v = (v << 1) | jp_bit(); }
+    for i = 0 < n; i++ { v = (v << 1) | jp_bit(); }
     return v;
 }
 
@@ -82,7 +82,7 @@ i64 jp_extend(i64 v, i64 n) {
 // the next symbol of the Huffman table t
 i64 jp_huff(i64 t) {
     i64 code = 0;
-    for l in 1..17 {
+    for l = 1 < 17; l++ {
         code = (code << 1) | jp_bit();
         i64 mx = jp_max[t * 17 + l];
         if mx >= 0 && code <= mx && code >= jp_min[t * 17 + l] {
@@ -97,7 +97,7 @@ i64 jp_huff(i64 t) {
 void jp_build(i64 t) {
     i64 code = 0;
     i64 k = 0;
-    for l in 1..17 {
+    for l = 1 < 17; l++ {
         i64 n = jp_cnt[t * 17 + l];
         jp_ptr[t * 17 + l] = k;
         jp_min[t * 17 + l] = code;
@@ -110,7 +110,7 @@ void jp_build(i64 t) {
 // the block of the component with the quantisation table q: decoded, de-quantised and inverse transformed into the plane at (px, py)
 bool jp_block(char^ plane, i64 stride, i64 px, i64 py, i64 dct, i64 act, i64 q, i64^ pred) {
     double blk[64];
-    for i in 0..64 { blk[i] = 0.0; }
+    for i = 0 < 64; i++ { blk[i] = 0.0; }
     i64 s = jp_huff(dct);
     if s < 0 { return false; }
     i64 diff = jp_extend(jp_receive(s), s);
@@ -135,17 +135,17 @@ bool jp_block(char^ plane, i64 stride, i64 px, i64 py, i64 dct, i64 act, i64 q, 
     }
     // rows then columns: out[x][y] = sum over u, v of c(x, u) c(y, v) blk[v][u]
     double tmp[64];
-    for v in 0..8 {
-        for x in 0..8 {
+    for v = 0 < 8; v++ {
+        for x = 0 < 8; x++ {
             double sum = 0.0;
-            for u in 0..8 { sum += jp_cos[x * 8 + u] * blk[v * 8 + u]; }
+            for u = 0 < 8; u++ { sum += jp_cos[x * 8 + u] * blk[v * 8 + u]; }
             tmp[v * 8 + x] = sum;
         }
     }
-    for x in 0..8 {
-        for y in 0..8 {
+    for x = 0 < 8; x++ {
+        for y = 0 < 8; y++ {
             double sum = 0.0;
-            for v in 0..8 { sum += jp_cos[y * 8 + v] * tmp[v * 8 + x]; }
+            for v = 0 < 8; v++ { sum += jp_cos[y * 8 + v] * tmp[v * 8 + x]; }
             i64 val = (i64)(sum + 128.5);
             if sum + 128.5 < 0.0 { val = 0; }
             if val > 255 { val = 255; }
@@ -187,8 +187,8 @@ struct Jpeg {
         jp_data = data;
         jp_pos = 0; jp_bits = 0; jp_nbits = 0; jp_hit = false;
         if data.len < 4 || (data[0] & 255) != 255 || (data[1] & 255) != 216 { jp_err = "not a JPEG file"; return im; }
-        for i in 0..256 { jp_q[i] = 1; }
-        for i in 0..136 { jp_cnt[i] = 0; jp_max[i] = 0 - 1; jp_min[i] = 0; jp_ptr[i] = 0; }
+        for i = 0 < 256; i++ { jp_q[i] = 1; }
+        for i = 0 < 136; i++ { jp_cnt[i] = 0; jp_max[i] = 0 - 1; jp_min[i] = 0; jp_ptr[i] = 0; }
         i64 w = 0; i64 h = 0; i64 nc = 0;
         i64 cid[4]; i64 ch[4]; i64 cv[4]; i64 cq[4];
         i64 cdc[4]; i64 cac[4];
@@ -216,7 +216,7 @@ struct Jpeg {
                 w = jp_be16(data, seg + 3);
                 nc = data[seg + 5] & 255;
                 if nc != 1 && nc != 3 { jp_err = "only grey and 3-part pictures are read"; return im; }
-                for c in 0..nc {
+                for c = 0 < nc; c++ {
                     i64 at = seg + 6 + c * 3;
                     cid[c] = data[at] & 255;
                     ch[c] = (data[at + 1] & 255) >> 4;
@@ -235,10 +235,10 @@ struct Jpeg {
                     i64 t = ((tc >> 4) & 1) * 4 + (tc & 3);
                     at += 1;
                     i64 total = 0;
-                    for l in 1..17 { jp_cnt[t * 17 + l] = data[at + l - 1] & 255; total += jp_cnt[t * 17 + l]; }
+                    for l = 1 < 17; l++ { jp_cnt[t * 17 + l] = data[at + l - 1] & 255; total += jp_cnt[t * 17 + l]; }
                     at += 16;
                     if total > 256 { jp_err = "bad Huffman table"; return im; }
-                    for i in 0..total { jp_sym[t * 256 + i] = data[at + i] & 255; }
+                    for i = 0 < total; i++ { jp_sym[t * 256 + i] = data[at + i] & 255; }
                     at += total;
                     jp_build(t);
                 }
@@ -248,7 +248,7 @@ struct Jpeg {
                     i64 pq = (data[at] & 255) >> 4;
                     i64 tq = data[at] & 3;
                     at += 1;
-                    for i in 0..64 {
+                    for i = 0 < 64; i++ {
                         i64 v = 0;
                         if pq == 0 { v = data[at] & 255; at += 1; } else { v = jp_be16(data, at); at += 2; }
                         jp_q[tq * 64 + jp_zz[i]] = v;
@@ -260,28 +260,28 @@ struct Jpeg {
                 if w == 0 || h == 0 { jp_err = "a scan before the frame"; return im; }
                 i64 ns = data[seg] & 255;
                 if ns != nc { jp_err = "only pictures in one scan are read"; return im; }
-                for s in 0..ns {
+                for s = 0 < ns; s++ {
                     i64 id = data[seg + 1 + s * 2] & 255;
                     i64 tt = data[seg + 2 + s * 2] & 255;
-                    for c in 0..nc { if cid[c] == id { cdc[c] = tt >> 4; cac[c] = tt & 3; } }
+                    for c = 0 < nc; c++ { if cid[c] == id { cdc[c] = tt >> 4; cac[c] = tt & 3; } }
                 }
                 mcux = (w + 8 * hmax - 1) / (8 * hmax);
                 mcuy = (h + 8 * vmax - 1) / (8 * vmax);
-                for c in 0..nc { stride[c] = mcux * ch[c] * 8; }
+                for c = 0 < nc; c++ { stride[c] = mcux * ch[c] * 8; }
                 i64 planes[4];
                 i64 psize[4];
                 i64 ptotal = 0;
-                for c in 0..nc { psize[c] = stride[c] * mcuy * cv[c] * 8; ptotal += psize[c] + 16; }
+                for c = 0 < nc; c++ { psize[c] = stride[c] * mcuy * cv[c] * 8; ptotal += psize[c] + 16; }
                 char^ pbuf = (char^)Mem::alloc(ptotal);                       // all the planes in one block: it is freed when this block ends
                 i64 pat = 0;
-                for c in 0..nc {
+                for c = 0 < nc; c++ {
                     planes[c] = (i64)pbuf + pat;
-                    for i in 0..psize[c] { pbuf[pat + i] = (char)128; }
+                    for i = 0 < psize[c]; i++ { pbuf[pat + i] = (char)128; }
                     pat += psize[c] + 16;
                 }
                 jp_pos = end; jp_nbits = 0; jp_hit = false;
                 i64 pred[4];
-                for c in 0..4 { pred[c] = 0; }
+                for c = 0 < 4; c++ { pred[c] = 0; }
                 i64 total_mcu = mcux * mcuy;
                 i64 mi = 0;
                 while mi < total_mcu {
@@ -290,13 +290,13 @@ struct Jpeg {
                         jp_nbits = 0; jp_hit = false;
                         while jp_pos + 1 < data.len && !((data[jp_pos] & 255) == 255 && (data[jp_pos + 1] & 255) >= 208 && (data[jp_pos + 1] & 255) <= 215) { jp_pos += 1; }
                         jp_pos += 2;
-                        for c in 0..4 { pred[c] = 0; }
+                        for c = 0 < 4; c++ { pred[c] = 0; }
                     }
                     i64 mx = mi % mcux;
                     i64 my = mi / mcux;
-                    for c in 0..nc {
-                        for bv in 0..cv[c] {
-                            for bh in 0..ch[c] {
+                    for c = 0 < nc; c++ {
+                        for bv = 0 < cv[c]; bv++ {
+                            for bh = 0 < ch[c]; bh++ {
                                 i64 px = (mx * ch[c] + bh) * 8;
                                 i64 py = (my * cv[c] + bv) * 8;
                                 i64 pr[1];
@@ -312,9 +312,9 @@ struct Jpeg {
                 got_scan = true;
                 // to red, green, blue, alpha
                 String px = "";
-                for i in 0..(w * h * 4) { px.push((char)255); }
-                for y in 0..h {
-                    for x in 0..w {
+                for i = 0 < (w * h * 4); i++ { px.push((char)255); }
+                for y = 0 < h; y++ {
+                    for x = 0 < w; x++ {
                         i64 o = (y * w + x) * 4;
                         char^ p0 = (char^)planes[0];
                         double yy = jp_samp(p0, stride[0], (w * ch[0] + hmax - 1) / hmax, (h * cv[0] + vmax - 1) / vmax, x, y, ch[0], cv[0], hmax, vmax);

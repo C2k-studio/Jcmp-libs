@@ -4,7 +4,7 @@
 //   r.add("LANGUAGE.md", text_of_the_file);           // cut into passages at blank lines and at lines that start with #
 //   r.build();                                        // once, after the last add
 //   Hits h = r.search("how do I open a file", 3);     // the best 3 passages
-//   for i in 0..h.n { jout << h.names[i] << "  " << h.scores[i] << "\n" << h.texts[i] << "\n"; }
+//   for i = 0 < h.n; i++ { jout << h.names[i] << "  " << h.scores[i] << "\n" << h.texts[i] << "\n"; }
 // Words are lower-case letters and digits (and _); Thai and other text without spaces is cut into pairs of characters, so a Thai question finds a Thai passage.
 // A word that is in every passage counts for nothing; a word that is in few passages counts a lot (BM25 with k1 = 1.5, b = 0.75).
 
@@ -93,7 +93,7 @@ struct Retrieve {
         if run.len == 1 {
             self.push_term(run[0], out, create);
         } else {
-            for k in 0..run.len - 1 { self.push_term(run[k] + run[k + 1], out, create); }
+            for k = 0 < run.len - 1; k++ { self.push_term(run[k] + run[k + 1], out, create); }
         }
         run.clear();
     }
@@ -110,7 +110,7 @@ struct Retrieve {
     void add(self, String doc, String text) {
         String cur = "";
         String[] lines = text.split("\n");
-        for li in 0..lines.len {
+        for li = 0 < lines.len; li++ {
             String line = lines[li];
             bool blank = line.trim().len == 0;
             bool head = line.len > 0 && line[0] == '#';
@@ -131,15 +131,15 @@ struct Retrieve {
         i64 np = self.pname.len;
         self.df.free();
         self.df = arr(self.nterms + 1);
-        for t in 0..self.nterms + 1 { self.df.push(0); }
-        for p in 0..np {
+        for t = 0 < self.nterms + 1; t++ { self.df.push(0); }
+        for p = 0 < np; p++ {
             i64 a = self.pstart[p];
             i64 b = self.pstart[p + 1];
             // count a term once for each passage
-            for i in a..b {
+            for i = a < b; i++ {
                 i64 t = self.tok[i];
                 bool seen = false;
-                for j in a..i { if self.tok[j] == t { seen = true; break; } }
+                for j = a < i; j++ { if self.tok[j] == t { seen = true; break; } }
                 if !seen { self.df[t] += 1; }
             }
         }
@@ -159,15 +159,15 @@ struct Retrieve {
         self.terms_of(query, q, false);
         i64 np = self.pname.len;
         double[] score = arr(np + 1);
-        for p in 0..np { score.push(0.0); }
-        for qi in 0..q.len {
+        for p = 0 < np; p++ { score.push(0.0); }
+        for qi = 0 < q.len; qi++ {
             i64 t = q[qi];
             double idf = Math::log(((double)np - (double)self.df[t] + 0.5) / ((double)self.df[t] + 0.5) + 1.0);
-            for p in 0..np {
+            for p = 0 < np; p++ {
                 i64 a = self.pstart[p];
                 i64 b = self.pstart[p + 1];
                 i64 tf = 0;
-                for i in a..b { if self.tok[i] == t { tf += 1; } }
+                for i = a < b; i++ { if self.tok[i] == t { tf += 1; } }
                 if tf > 0 {
                     double len = (double)(b - a);
                     double ftf = (double)tf;
@@ -175,10 +175,10 @@ struct Retrieve {
                 }
             }
         }
-        for r in 0..k {
+        for r = 0 < k; r++ {
             i64 best = -1;
             double bs = 0.0;
-            for p in 0..np { if score[p] > bs { bs = score[p]; best = p; } }
+            for p = 0 < np; p++ { if score[p] > bs { bs = score[p]; best = p; } }
             if best < 0 { break; }
             h.names.push(self.pname[best] + "");
             h.texts.push(self.ptext[best] + "");

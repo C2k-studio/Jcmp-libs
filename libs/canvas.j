@@ -34,7 +34,7 @@ struct Canvas {
     }
     // empties the canvas
     void clear(self) {
-        for i in 0..self.w * self.h {
+        for i = 0 < self.w * self.h; i++ {
             self.cells[i] = ' ';
             self.depth[i] = 1.0e9;
         }
@@ -50,7 +50,7 @@ struct Canvas {
     }
     // text from (x, y) to the right
     void text(self, i64 x, i64 y, String s) {
-        for i in 0..s.len { self.put(x + i, y, s[i]); }
+        for i = 0 < s.len; i++ { self.put(x + i, y, s[i]); }
     }
     // a point in 3D (the middle of the canvas is x = 0, y = 0)
     void plot(self, vec3 p, char c) {
@@ -68,7 +68,7 @@ struct Canvas {
     void line(self, vec3 a, vec3 b, char c) {
         vec3 d = b - a;
         i64 n = (i64)(d.length() * 2.0) + 1;
-        for i in 0..n + 1 {
+        for i = 0 < n + 1; i++ {
             vec3 q = a + d * ((double)i / (double)n);
             self.plot(q, c);
         }
@@ -110,8 +110,8 @@ struct Canvas {
         String out = "";
         out.push((char)27);
         out.append("[H");
-        for y in 0..self.h {
-            for x in 0..self.w { out.push(self.cells[y * self.w + x]); }
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ { out.push(self.cells[y * self.w + x]); }
             out.push((char)10);
         }
         return out;

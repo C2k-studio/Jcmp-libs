@@ -15,6 +15,6 @@ fnv main() {
     kv.put("theme", "dark");
     jout << "runs: " << runs << "\n";
     String[] keys = kv.keys();
-    for i in 0..keys.len { jout << "key: " << keys[i] << "\n"; }
+    for i = 0 < keys.len; i++ { jout << "key: " << keys[i] << "\n"; }
     kv.compact();
 }

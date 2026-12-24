@@ -20,7 +20,7 @@ void screen(void^ ctx) {
 }
 // the first y at which a tap presses the button (found by trying: the layout is the Ui's business)
 i64 find_button(Jexgui^ g, SoftCanvas^ sc, i64 t0) {
-    for k in 0..30 {
+    for k = 0 < 30; k++ {
         i64 y = k * 10 + 5;
         i64 before = presses;
         g^.touch(1, 100, y / 2);

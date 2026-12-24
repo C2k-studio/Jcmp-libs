@@ -7,7 +7,7 @@ Sprite solid(i64 w, i64 h, i64 rgb) {
     s.w = w;
     s.h = h;
     s.argb = arr(w * h + 1);
-    for i in 0..(w * h) { s.argb.push(4278190080 + rgb); }
+    for i = 0 < (w * h); i++ { s.argb.push(4278190080 + rgb); }
     return s;
 }
 
@@ -23,7 +23,7 @@ fnv main() {
     b.add(blue, 1, 0, 2);
     b.add(red, 0, 0, 1);
     i64[] dst = arr(5 * 3 + 1);
-    for i in 0..15 { dst.push(0); }
+    for i = 0 < 15; i++ { dst.push(0); }
     b.flush_to(dst, 5, 3);
     jout << "dot (0,0) " << dst[0] << "  dot (1,0) " << dst[1] << "  dot (4,0) " << dst[4] << "  drawn " << b.drawn << "\n";
     dst.free();

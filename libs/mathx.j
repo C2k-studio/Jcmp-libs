@@ -85,16 +85,16 @@ struct Mathx {
         if n < 2 { return false; }
         i64 small[12];
         small[0] = 2; small[1] = 3; small[2] = 5; small[3] = 7; small[4] = 11; small[5] = 13; small[6] = 17; small[7] = 19; small[8] = 23; small[9] = 29; small[10] = 31; small[11] = 37;
-        for i in 0..12 { if n == small[i] { return true; } if n % small[i] == 0 { return false; } }
+        for i = 0 < 12; i++ { if n == small[i] { return true; } if n % small[i] == 0 { return false; } }
         if n > 4611686018427387904 { return false; }
         i64 d = n - 1;
         i64 s = 0;
         while (d & 1) == 0 { d = d >> 1; s += 1; }
-        for i in 0..12 {
+        for i = 0 < 12; i++ {
             i64 x = Mathx::mod_pow(small[i], d, n);
             if x == 1 || x == n - 1 { continue; }
             bool composite = true;
-            for k in 1..s {
+            for k = 1 < s; k++ {
                 x = Mathx::mul_mod(x, x, n);
                 if x == n - 1 { composite = false; break; }
             }
@@ -125,7 +125,7 @@ struct Mathx {
     static i64 factorial(i64 n) {
         if n < 0 || n > 20 { return 0 - 1; }
         i64 r = 1;
-        for i in 2..n + 1 { r = r * i; }
+        for i = 2 < n + 1; i++ { r = r * i; }
         return r;
     }
     // n over k (the number of ways to choose k of n); 0 when k > n; -1 when the answer does not fit or n or k is negative
@@ -134,7 +134,7 @@ struct Mathx {
         if k > n { return 0; }
         if k > n - k { k = n - k; }
         i64 r = 1;
-        for i in 1..k + 1 {
+        for i = 1 < k + 1; i++ {
             i64 num = n - k + i;
             i64 g = Mathx::gcd(r, i);
             i64 r1 = r / g;
@@ -151,7 +151,7 @@ struct Mathx {
         if n < 0 || k < 0 { return 0 - 1; }
         if k > n { return 0; }
         i64 r = 1;
-        for i in 0..k {
+        for i = 0 < k; i++ {
             i64 f = n - i;
             if r > 9223372036854775807 / f { return 0 - 1; }
             r = r * f;
@@ -163,7 +163,7 @@ struct Mathx {
         if n < 0 || n > 92 { return 0 - 1; }
         i64 a = 0;
         i64 b = 1;
-        for i in 0..n { i64 t = a + b; a = b; b = t; }
+        for i = 0 < n; i++ { i64 t = a + b; a = b; b = t; }
         return a;
     }
     // division that rounds down, and the remainder that goes with it (never negative for a positive m)
@@ -214,7 +214,7 @@ struct Mathx {
         if x < 2.5 { return 1.0 - Mathx::erf(x); }
         if x > 27.0 { return 0.0; }
         double f = 0.0;
-        for k in 0..60 { double kk = (double)(60 - k); f = kk / 2.0 / (x + f); }
+        for k = 0 < 60; k++ { double kk = (double)(60 - k); f = kk / 2.0 / (x + f); }
         return Math::exp(0.0 - x * x) / (Math::sqrt(Math::pi()) * (x + f));
     }
     static double erf(double x) {
@@ -222,7 +222,7 @@ struct Mathx {
         if x >= 2.5 { return 1.0 - Mathx::erfc(x); }
         double term = x;
         double sum = x;
-        for n in 1..200 {
+        for n = 1 < 200; n++ {
             term = 0.0 - term * x * x / (double)n;
             double add = term / (double)(2 * n + 1);
             sum += add;
@@ -241,7 +241,7 @@ struct Mathx {
         double y = x - 1.0;
         double a = c[0];
         double t = y + 7.5;
-        for i in 1..9 { a += c[i] / (y + (double)i); }
+        for i = 1 < 9; i++ { a += c[i] / (y + (double)i); }
         c.free();
         return 0.5 * Math::log(2.0 * Math::pi()) + (y + 0.5) * Math::log(t) - t + Math::log(a);
     }
@@ -250,7 +250,7 @@ struct Mathx {
         if x <= 0.0 && Math::floor(x) == x { return Math::nan(); }
         if x == Math::floor(x) && x <= 171.0 && x >= 1.0 {
             double r = 1.0;
-            for i in 2..(i64)x { r = r * (double)i; }
+            for i = 2 < (i64)x; i++ { r = r * (double)i; }
             return r;
         }
         if x < 0.5 { return Math::pi() / (Math::sin(Math::pi() * x) * Mathx::gamma(1.0 - x)); }
@@ -272,12 +272,12 @@ struct Mathx {
         if p > 0.5 { return 2.0 * mean - Mathx::normal_quantile(1.0 - p, mean, sd); }       // the lower tail is where the sums are exact
         double lo = 0.0 - 40.0;
         double hi = 40.0;
-        for i in 0..200 {
+        for i = 0 < 200; i++ {
             double mid = (lo + hi) / 2.0;
             if Mathx::normal_cdf(mid, 0.0, 1.0) < p { lo = mid; } else { hi = mid; }
         }
         double z = (lo + hi) / 2.0;
-        for i in 0..4 {
+        for i = 0 < 4; i++ {
             double d = Mathx::normal_pdf(z, 0.0, 1.0);
             if d > 0.0 { z = z - (Mathx::normal_cdf(z, 0.0, 1.0) - p) / d; }
         }

@@ -32,9 +32,9 @@ fnv main() {
     check_dbl("its neighbours are not touched", (double)f.get(3), 4.0);
     check_dbl("and the one before", (double)f.get(1), 0.0 - 2.0);
     Floats big = Floats::make(1000);
-    for i in 0..1000 { big.set(i, (float)i * 0.25); }
+    for i = 0 < 1000; i++ { big.set(i, (float)i * 0.25); }
     i64 bad = 0;
-    for i in 0..1000 { if (double)big.get(i) != (double)i * 0.25 { bad += 1; } }
+    for i = 0 < 1000; i++ { if (double)big.get(i) != (double)i * 0.25 { bad += 1; } }
     check_int("1000 floats: each one is read back (k / 4 is exact in float32)", bad, 0);
     Floats none = Floats::make(0);
     check_int("Floats of 0 numbers: count 0", none.n, 0);

@@ -55,7 +55,7 @@ fnv main() {
     bool inside = true;
     bool inside_f = true;
     bool smooth = true;
-    for i in 0..400 {
+    for i = 0 < 400; i++ {
         double x = (double)(i % 20) * 0.37 - 3.0;
         double y = (double)(i / 20) * 0.53 - 4.0;
         double v = a.at(x, y);

@@ -117,7 +117,7 @@ struct Anim {
         i64 part = e % 8;
         String[] eighth = "▏ ▎ ▍ ▌ ▋ ▊ ▉".split(" ");
         String out = "";
-        for i in 0..full { out = out + "█"; }
+        for i = 0 < full; i++ { out = out + "█"; }
         i64 used = full;
         if part > 0 { out = out + eighth[part - 1]; used += 1; }
         while used < width { out = out + " "; used += 1; }
@@ -158,7 +158,7 @@ struct Anim {
             g_anim_speed = 100;
             String e = Env::get("ANIM_SPEED").or("");
             i64 v = 0;
-            for k in 0..e.len { if e[k] >= '0' && e[k] <= '9' && v < 100000 { v = v * 10 + (e[k] - '0'); } }
+            for k = 0 < e.len; k++ { if e[k] >= '0' && e[k] <= '9' && v < 100000 { v = v * 10 + (e[k] - '0'); } }
             if v >= 25 && v <= 400 { g_anim_speed = v; }
         }
         return g_anim_speed;
@@ -179,9 +179,9 @@ struct Anim {
         String[] bl = arr(8);
         if blips.trim().len > 0 { bl = blips.split(";"); }
         String out = "";
-        for y in 0..h {
+        for y = 0 < h; y++ {
             String row = "";
-            for x in 0..w {
+            for x = 0 < w; x++ {
                 i64 dx = x - cx;
                 i64 dy = y - cy;
                 double fx = (double)dx / (double)cx;
@@ -201,7 +201,7 @@ struct Anim {
                     }
                 }
                 // a blip on this cell
-                for b in 0..bl.len {
+                for b = 0 < bl.len; b++ {
                     String[] p = (bl[b] + "").trim().split(" ");
                     i64 bx = 0 - 1000;
                     i64 by = 0 - 1000;
@@ -256,14 +256,14 @@ struct Anim {
         if log.len == 0 { n = 0; }
         i64 from = n - 6;
         if from < 0 { from = 0; }
-        for i in from..n { out = out + "  " + ls[i] + "\n"; }
+        for i = from < n; i++ { out = out + "  " + ls[i] + "\n"; }
         return out;
     }
 
     // how many letters a plain text has (a letter may be more than one byte)
     static i64 letters(String t) {
         i64 n = 0;
-        for i in 0..t.len { if ((t[i] & 255) & 192) != 128 { n += 1; } }
+        for i = 0 < t.len; i++ { if ((t[i] & 255) & 192) != 128 { n += 1; } }
         return n;
     }
 
@@ -271,7 +271,7 @@ struct Anim {
     static String fit(String t, i64 n) {
         if n < 1 { return ""; }
         i64 seen = 0;
-        for i in 0..t.len {
+        for i = 0 < t.len; i++ {
             i64 b = t[i] & 255;
             if (b & 192) != 128 {
                 if seen == n { return t.slice(0, i) + ""; }
@@ -291,7 +291,7 @@ struct Anim {
         if rw % 2 == 0 { rw -= 1; }
         String out = "";
         if rw >= 7 { out = Anim::radar_color(t, 1600, rw, h, blips) + "\n"; }
-        else { for k in 0..h { out = out + "\n"; } }                    // too narrow for a radar: the same number of lines, empty
+        else { for k = 0 < h; k++ { out = out + "\n"; } }                    // too narrow for a radar: the same number of lines, empty
         String counts = " " + stg(done) + "/" + stg(total);
         // the status takes the width it needs (it was cut at half of the screen: "turn slow", "upg"); the bar only gets what is left, and goes when nothing is left
         String st = Anim::fit(status, room - 4 - counts.len);
@@ -305,7 +305,7 @@ struct Anim {
         if log.len == 0 { n = 0; }
         i64 from = n - 6;
         if from < 0 { from = 0; }
-        for i in from..n { out = out + Anim::fit("  " + ls[i], room) + "\n"; }
+        for i = from < n; i++ { out = out + Anim::fit("  " + ls[i], room) + "\n"; }
         return out;
     }
 
@@ -322,7 +322,7 @@ struct Anim {
     // where a dot for `name` goes on the radar and its colour word: "dx dy g" (the place follows from the name: the same on every run)
     static String dot(String name, String colour) {
         i64 hv = 7;
-        for ci in 0..name.len { hv = (hv * 31 + (name[ci] & 255)) % 100000; }
+        for ci = 0 < name.len; ci++ { hv = (hv * 31 + (name[ci] & 255)) % 100000; }
         i64 ring = 3 + hv % 8;
         i64 ang = (hv / 8) % 360;
         i64 bdx = (ring * Anim::sin1000(ang)) / 1000;
@@ -346,11 +346,11 @@ struct Anim {
         if total > 0 {
             i64 fill = got * width / total;
             if fill > width { fill = width; }
-            for i in 0..width { if i < fill { b = b + "█"; } else { b = b + "░"; } }
+            for i = 0 < width; i++ { if i < fill { b = b + "█"; } else { b = b + "░"; } }
             i64 pct = got * 100 / total;
             if pct > 100 { pct = 100; }
             pc = " " + stg(pct) + "%";
-        } else { for i in 0..width { b = b + "░"; } }
+        } else { for i = 0 < width; i++ { b = b + "░"; } }
         b = b + "]";
         String of = Anim::size(got);
         if total > 0 { of = Anim::size(got) + " / " + Anim::size(total); }
@@ -383,8 +383,8 @@ struct Anim {
         String[] ls = items.split("\n");
         String out = "";
         i64 namew = 0;
-        for i in 0..ls.len { String[] p = ls[i].split("|"); if p.len >= 1 && p[0].len > namew { namew = p[0].len; } }
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ { String[] p = ls[i].split("|"); if p.len >= 1 && p[0].len > namew { namew = p[0].len; } }
+        for i = 0 < ls.len; i++ {
             String[] p = ls[i].split("|");
             if p.len < 3 { continue; }
             String nm = p[0] + "";
@@ -394,7 +394,7 @@ struct Anim {
             if (p[2] + "") == "run" { mark = "▶"; } else if (p[2] + "") == "done" { mark = "✓"; } else if (p[2] + "") == "fail" { mark = "✗"; }
             String line = mark + " " + nm + " [";
             i64 fill = pct * width / 100;
-            for k in 0..width { if k < fill { line = line + "█"; } else { line = line + "░"; } }
+            for k = 0 < width; k++ { if k < fill { line = line + "█"; } else { line = line + "░"; } }
             line = line + "] " + stg(pct) + "%";
             if out.len > 0 { out = out + "\n"; }
             out = out + line;
@@ -414,10 +414,10 @@ struct Anim {
         String[] eighth = "▁ ▂ ▃ ▄ ▅ ▆ ▇ █".split(" ");
         i64 step = t / 90;
         String out = "";
-        for row in 0..h {
+        for row = 0 < h; row++ {
             i64 line = h - 1 - row;
             String s = "";
-            for c in 0..w {
+            for c = 0 < w; c++ {
                 i64 a = Anim::noise(c, step);
                 i64 b = Anim::noise(c, step + 1);
                 i64 frac = (t % 90) * 1000 / 90;
@@ -440,9 +440,9 @@ struct Anim {
         String digits = "0123456789ABCDEF";
         i64 step = t / 70;
         String out = "";
-        for row in 0..h {
+        for row = 0 < h; row++ {
             String s = "";
-            for c in 0..w {
+            for c = 0 < w; c++ {
                 i64 speed = 1 + Anim::noise(c, 7) % 3;
                 i64 head = (step * speed / 2 + Anim::noise(c, 3)) % (h + 6);
                 i64 d = head - row;
@@ -461,15 +461,15 @@ struct Anim {
         i64 reach = 0;
         if total > 0 { reach = done * w / total; }
         i64[] ys = arr(w + 1);
-        for c in 0..w {
+        for c = 0 < w; c++ {
             double ph = (double)c / 5.0 + (double)t / 220.0;
             double y = (Math::sin(ph) + 1.0) / 2.0;
             ys.push((i64)(y * (double)(h - 1) + 0.5));
         }
         String out = "";
-        for row in 0..h {
+        for row = 0 < h; row++ {
             String s = "";
-            for c in 0..w {
+            for c = 0 < w; c++ {
                 if ys[c] == row { if c < reach { s = s + "█"; } else { s = s + "░"; } }
                 else if ys[c] > row && c < reach { s = s + "▒"; }                       // the water under the wave, only where it is done
                 else { s = s + " "; }
@@ -492,7 +492,7 @@ struct Anim {
         if phase >= span { sx = span * 2 - phase - 1; }          // it goes to and fro
         sx = sx + 8;                                             // the middle of the satellite
         String[] rows = Anim::canvas(w, h);
-        for k in 0..7 {                                           // stars that twinkle
+        for k = 0 < 7; k++ {                                           // stars that twinkle
             i64 x = Anim::noise(k, 11) % w;
             i64 y = Anim::noise(k, 29) % 2;
             if (t / 350 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
@@ -504,7 +504,7 @@ struct Anim {
         rows[1] = Anim::put(rows[1] + "", sx + 1, "╱");
         i64 beam_h = h - 4;
         // the beam: two edges that come together at the ground station, the data in the middle
-        for k in 2..beam_h + 2 {
+        for k = 2 < beam_h + 2; k++ {
             i64 mid = sx + (gx - sx) * (k - 1) / (beam_h + 1);
             i64 half = 1 + (beam_h + 1 - (k - 1)) / 3;
             rows[k] = Anim::put(rows[k] + "", mid - half, "░");
@@ -513,7 +513,7 @@ struct Anim {
         // the packets run down the middle of the beam; more of them the faster the download; a bit string (01) in each
         i64 packets = 2 + rate * 2;
         String landed = "";
-        for p in 0..packets {
+        for p = 0 < packets; p++ {
             i64 pos = (t / 80 + p * (beam_h + 1) / packets) % (beam_h + 1);
             i64 k = pos + 2;
             i64 mid = sx + (gx - sx) * (k - 1) / (beam_h + 1);
@@ -533,12 +533,12 @@ struct Anim {
         String tank = "[";
         i64 tw = w - 10;
         i64 fill = pct * tw / 100;
-        for c in 0..tw { if c < fill { tank = tank + "█"; } else { tank = tank + "░"; } }
+        for c = 0 < tw; c++ { if c < fill { tank = tank + "█"; } else { tank = tank + "░"; } }
         tank = tank + "] " + stg(pct) + "%";
         rows[h - 1] = tank;
         if arc.len > 0 { rows[1] = Anim::put(rows[1] + "", sx + 3, arc); }
         String out = "";
-        for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
+        for r = 0 < h; r++ { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
         return out;
     }
 
@@ -569,11 +569,11 @@ struct Anim {
             tcells.push(text.slice(q, q + len2) + "");
             q += len2;
         }
-        for k in 0..tcells.len {
+        for k = 0 < tcells.len; k++ {
             i64 pos = x + k;
             if pos >= 0 && pos < cells.len { cells[pos] = tcells[k]; }
         }
-        for k in 0..cells.len { out = out + cells[k]; }
+        for k = 0 < cells.len; k++ { out = out + cells[k]; }
         return out;
     }
 
@@ -584,7 +584,7 @@ struct Anim {
             if tk < 3 { tk = 3; }
             String sh = "[";
             i64 fill_s = pct * tk / 100;
-            for c in 0..tk { if c < fill_s { sh = sh + "█"; } else { sh = sh + "░"; } }
+            for c = 0 < tk; c++ { if c < fill_s { sh = sh + "█"; } else { sh = sh + "░"; } }
             return sh + "] " + stg(pct) + "%";
         }
         i64 tank = 12;
@@ -592,13 +592,13 @@ struct Anim {
         if pipe < 6 { pipe = 6; }
         String p = "";
         i64 blocks = 2 + rate * 2;
-        for c in 0..pipe {
+        for c = 0 < pipe; c++ {
             i64 off = (c + t / 80) % (pipe / blocks + 1);
             if off == 0 { p = p + "▓"; } else { p = p + "═"; }
         }
         String tk = "[";
         i64 fill = pct * tank / 100;
-        for c in 0..tank { if c < fill { tk = tk + "█"; } else { tk = tk + "░"; } }
+        for c = 0 < tank; c++ { if c < fill { tk = tk + "█"; } else { tk = tk + "░"; } }
         tk = tk + "]";
         return "server " + p + "▶ " + tk + " " + stg(pct) + "%";
     }
@@ -611,14 +611,14 @@ struct Anim {
     static String[] canvas(i64 w, i64 h) {
         String[] rows = arr(h + 1);
         String blank = "";
-        for c in 0..w { blank = blank + " "; }
-        for r in 0..h { rows.push(blank + ""); }
+        for c = 0 < w; c++ { blank = blank + " "; }
+        for r = 0 < h; r++ { rows.push(blank + ""); }
         return rows;
     }
 
     static String join(String[] rows, i64 h) {
         String out = "";
-        for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
+        for r = 0 < h; r++ { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
         return out;
     }
 
@@ -633,7 +633,7 @@ struct Anim {
         String shape = "0 0 0 1 1 1 0 0 0 0 -1 4 -4 1 0 0 0 1 2 2 2 1 0 0 0 0";
         String[] sh = shape.split(" ");
         i64 prev = 0;
-        for c in 0..w {
+        for c = 0 < w; c++ {
             i64 p = (c + shift) % beat;
             i64 v = 0;
             switch Num::parse_int(sh[p] + "") { Result::Ok(x): { v = x; } Result::Err(e): { } }
@@ -646,7 +646,7 @@ struct Anim {
             i64 lo = y;
             i64 hi = prev;
             if lo > hi { lo = prev; hi = y; }
-            for k in lo + 1..hi { rows[k] = Anim::put(rows[k] + "", c, "│"); }
+            for k = lo + 1 < hi; k++ { rows[k] = Anim::put(rows[k] + "", c, "│"); }
             prev = y;
         }
         return Anim::join(rows, h);
@@ -659,12 +659,12 @@ struct Anim {
         i64 cx = w / 2;
         i64 cy = h / 2;
         // the paths: dotted ellipses
-        for k in 0..3 {
+        for k = 0 < 3; k++ {
             i64 rx = 5 + k * 4;
             if rx > cx - 2 { rx = cx - 2; }
             i64 ry = 1 + k;
             if ry > cy { ry = cy; }
-            for d in 0..72 {
+            for d = 0 < 72; d++ {
                 i64 a = d * 5;
                 i64 x = cx + rx * Anim::cos1000(a) / 1000;
                 i64 y = cy + ry * Anim::sin1000(a) / 1000;
@@ -675,13 +675,13 @@ struct Anim {
         rows[cy - 1] = Anim::put(rows[cy - 1] + "", cx - 1, "▄▄");
         rows[cy + 1] = Anim::put(rows[cy + 1] + "", cx - 1, "▀▀");
         // the moons (each with a tail of three dots behind it)
-        for k in 0..3 {
+        for k = 0 < 3; k++ {
             i64 rx = 5 + k * 4;
             if rx > cx - 2 { rx = cx - 2; }
             i64 ry = 1 + k;
             if ry > cy { ry = cy; }
             i64 speed = 9 + k * 5;
-            for tail in 0..4 {
+            for tail = 0 < 4; tail++ {
                 i64 deg = ((t / speed + k * 120) % 360 + 360 - tail * 14) % 360;
                 i64 x = cx + rx * Anim::cos1000(deg) / 1000;
                 i64 y = cy + ry * Anim::sin1000(deg) / 1000;
@@ -697,7 +697,7 @@ struct Anim {
     static String starfield(i64 t, i64 w, i64 h) {
         if w < 10 || h < 3 { return ""; }
         String[] rows = Anim::canvas(w, h);
-        for k in 0..w / 2 {
+        for k = 0 < w / 2; k++ {
             i64 y = Anim::noise(k, 5) % h;
             i64 speed = 1 + Anim::noise(k, 9) % 3;
             i64 x = (Anim::noise(k, 13) % w - (t / 60) * speed) % w;
@@ -715,13 +715,13 @@ struct Anim {
         String[] rows = Anim::canvas(w, h);
         i64 cx = w / 2;
         i64 cy = h / 2;
-        for k in 0..3 {
+        for k = 0 < 3; k++ {
             i64 age = (t / 70 + k * 6) % 18;                         // the radius grows with the age
             i64 rx = age;
             i64 ry = age / 2;
             String ch = "o";
             if age > 12 { ch = "·"; } else if age > 7 { ch = "°"; }
-            for deg in 0..24 {
+            for deg = 0 < 24; deg++ {
                 i64 a = deg * 15;
                 i64 x = cx + rx * Anim::cos1000(a) / 1000;
                 i64 y = cy + ry * Anim::sin1000(a) / 1000;
@@ -736,7 +736,7 @@ struct Anim {
         if w < 10 || h < 3 { return ""; }
         String[] rows = Anim::canvas(w, h);
         i64 mid = h / 2;
-        for c in 0..w {
+        for c = 0 < w; c++ {
             i64 deg = (c * 30 + t / 6) % 360;
             i64 y1 = mid + (h / 2 - 0) * Anim::sin1000(deg) / 1000;
             i64 y2 = mid - (h / 2 - 0) * Anim::sin1000(deg) / 1000;
@@ -747,7 +747,7 @@ struct Anim {
             if c % 4 == 0 && y1 != y2 {                                // the rungs
                 i64 lo = y1; i64 hi = y2;
                 if lo > hi { lo = y2; hi = y1; }
-                for y in lo + 1..hi { rows[y] = Anim::put(rows[y] + "", c, "│"); }
+                for y = lo + 1 < hi; y++ { rows[y] = Anim::put(rows[y] + "", c, "│"); }
             }
         }
         return Anim::join(rows, h);
@@ -757,7 +757,7 @@ struct Anim {
     static String rocket(i64 t, i64 w, i64 h, i64 pct) {
         if w < 8 || h < 6 { return ""; }
         String[] rows = Anim::canvas(w, h);
-        for k in 0..6 { rows[Anim::noise(k, 3) % (h - 2)] = Anim::put(rows[Anim::noise(k, 3) % (h - 2)] + "", Anim::noise(k, 17) % w, "·"); }
+        for k = 0 < 6; k++ { rows[Anim::noise(k, 3) % (h - 2)] = Anim::put(rows[Anim::noise(k, 3) % (h - 2)] + "", Anim::noise(k, 17) % w, "·"); }
         i64 x = w / 2;
         i64 y = (h - 4) - pct * (h - 4) / 100;                       // the top of the rocket
         rows[y] = Anim::put(rows[y] + "", x, "▲");
@@ -767,7 +767,7 @@ struct Anim {
         if (t / 100) % 2 == 0 { flame = "▽"; }
         if y + 3 < h { rows[y + 3] = Anim::put(rows[y + 3] + "", x, flame); }
         String ground = "";
-        for c in 0..w { ground = ground + "▔"; }
+        for c = 0 < w; c++ { ground = ground + "▔"; }
         rows[h - 1] = ground;
         return Anim::join(rows, h);
     }
@@ -777,7 +777,7 @@ struct Anim {
         String[] bars = "▂ ▄ ▆ █".split(" ");
         i64 on = (t / 250) % 5;
         String s = "";
-        for k in 0..4 { if k < on { s = s + bars[k]; } else { s = s + "·"; } }
+        for k = 0 < 4; k++ { if k < on { s = s + bars[k]; } else { s = s + "·"; } }
         return s;
     }
 
@@ -806,7 +806,7 @@ struct Anim {
         if y < 0 { y = 0; }
         rows[y] = Anim::put(rows[y] + "", x, "●");
         String ground = "";
-        for c in 0..w { ground = ground + "▔"; }
+        for c = 0 < w; c++ { ground = ground + "▔"; }
         rows[2] = Anim::put(rows[2] + "", 0, ground);
         if y == 2 { rows[2] = Anim::put(rows[2] + "", x, "●"); }
         return Anim::join(rows, 3);
@@ -816,7 +816,7 @@ struct Anim {
     static String fireworks(i64 t, i64 w, i64 h) {
         if w < 16 || h < 6 { return ""; }
         String[] rows = Anim::canvas(w, h);
-        for k in 0..3 {
+        for k = 0 < 3; k++ {
             i64 round = (t / 70 + k * 12) / 36;
             i64 age = (t / 70 + k * 12) % 36;
             i64 cx = 5 + Anim::noise(k, round) % (w - 10);
@@ -829,7 +829,7 @@ struct Anim {
                 i64 r = age - 8;                                      // the burst: 16 sparks that go out and then fall
                 String ch = "✦";
                 if r > 14 { ch = "·"; } else if r > 9 { ch = "∙"; } else if r > 5 { ch = "*"; }
-                for deg in 0..16 {
+                for deg = 0 < 16; deg++ {
                     i64 a = deg * 22 + 11;
                     i64 x = cx + r * Anim::cos1000(a) / 650;
                     i64 y = cy + r * Anim::sin1000(a) / 1500 + r * r / 40;       // gravity: the sparks fall
@@ -850,7 +850,7 @@ struct Anim {
         if cells < 3 { cells = 3; }
         i64 fill = pct * cells / 100;
         String b = "[";
-        for c in 0..cells { if c < fill { b = b + "█"; } else { b = b + "░"; } }
+        for c = 0 < cells; c++ { if c < fill { b = b + "█"; } else { b = b + "░"; } }
         return b + "]▮ " + stg(pct) + "%";
     }
 
@@ -889,7 +889,7 @@ struct Anim {
         String[] rows = Anim::canvas(w, h);
         i64 gx = w / 2;
         i64 sx = w / 2 + 8;                                        // the satellite hangs a little to the right
-        for k in 0..7 {
+        for k = 0 < 7; k++ {
             i64 x = Anim::noise(k, 11) % w;
             i64 y = Anim::noise(k, 29) % 2;
             if (t / 350 + k) % 3 != 0 { rows[y] = Anim::put(rows[y] + "", x, "·"); }
@@ -905,7 +905,7 @@ struct Anim {
         i64 laid = (t / 300) % (beam_h + 6);
         bool whole = false;
         if t > 2400 { laid = beam_h + 1; whole = true; }
-        for k in 1..beam_h + 1 {
+        for k = 1 < beam_h + 1; k++ {
             i64 x = sx + (gx - sx) * k / (beam_h + 1);
             if k <= laid { rows[k] = Anim::put(rows[k] + "", x, "░"); }
         }
@@ -920,7 +920,7 @@ struct Anim {
         if whole { state = "READY: " + wait_for; }
         rows[h - 1] = Anim::fit(state + " ", w - 1);
         String out = "";
-        for r in 0..h { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
+        for r = 0 < h; r++ { if r > 0 { out = out + "\n"; } out = out + rows[r]; }
         return out;
     }
 }

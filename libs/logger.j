@@ -38,14 +38,14 @@ struct Logger {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.keys.len { self.keys[i].free(); self.vals[i].free(); }
+        for i = 0 < self.keys.len; i++ { self.keys[i].free(); self.vals[i].free(); }
         self.keys.free(); self.vals.free(); self.name.free(); self.path.free();
     }
     void set_level(self, i64 level) { self.lvl = level; }
     void json(self, bool on) { self.as_json = on; }
     // a field that every following line carries (a second call with the same key changes it)
     void field(self, String key, String value) {
-        for i in 0..self.keys.len { if self.keys[i] == key { self.vals[i] = value + ""; return; } }
+        for i = 0 < self.keys.len; i++ { if self.keys[i] == key { self.vals[i] = value + ""; return; } }
         self.keys.push(key + "");
         self.vals.push(value + "");
     }
@@ -86,13 +86,13 @@ struct Logger {
     }
     static bool needs_quotes(String s) {
         if s.len == 0 { return true; }
-        for i in 0..s.len { char c = s[i]; if c == ' ' || c == '"' || c == '=' || c == '\\' || (c & 255) < 32 || c == 127 { return true; } }
+        for i = 0 < s.len; i++ { char c = s[i]; if c == ' ' || c == '"' || c == '=' || c == '\\' || (c & 255) < 32 || c == 127 { return true; } }
         return false;
     }
     static String quote(String s, bool json) {
         String o = "\"";
         String hex = "0123456789abcdef";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             char c = s[i];
             i64 v = c & 255;
             if c == '"' { o.append("\\\""); }
@@ -112,7 +112,7 @@ struct Logger {
     static String key_text(String s) {
         if s.len == 0 { return "_"; }
         String o = "";
-        for i in 0..s.len { char c = s[i]; if c == ' ' || c == '"' || c == '=' || c == '\\' || (c & 255) < 32 || c == 127 { o.push('_'); } else { o.push(c); } }
+        for i = 0 < s.len; i++ { char c = s[i]; if c == ' ' || c == '"' || c == '=' || c == '\\' || (c & 255) < 32 || c == 127 { o.push('_'); } else { o.push(c); } }
         return o;
     }
     static String value_text(String s) { if Logger::needs_quotes(s) { return Logger::quote(s, false); } return s + ""; }
@@ -121,11 +121,11 @@ struct Logger {
         String ln = Logger::level_name(level);
         if as_json {
             String o = "{\"ts\":\"" + ts + "\",\"level\":\"" + ln + "\",\"logger\":" + Logger::quote(name, true) + ",\"msg\":" + Logger::quote(msg, true);
-            for i in 0..keys.len { o = o + "," + Logger::quote(keys[i], true) + ":" + Logger::quote(vals[i], true); }
+            for i = 0 < keys.len; i++ { o = o + "," + Logger::quote(keys[i], true) + ":" + Logger::quote(vals[i], true); }
             return o + "}";
         }
         String o = "ts=" + ts + " level=" + ln + " logger=" + Logger::value_text(name) + " msg=" + Logger::quote(msg, false);
-        for i in 0..keys.len { o = o + " " + Logger::key_text(keys[i]) + "=" + Logger::value_text(vals[i]); }
+        for i = 0 < keys.len; i++ { o = o + " " + Logger::key_text(keys[i]) + "=" + Logger::value_text(vals[i]); }
         return o;
     }
     // writes `text` and a new line to the file; first turns the file over when it is over max_bytes
@@ -151,10 +151,10 @@ struct Logger {
         if level < self.lvl { return; }
         String[] ks = arr(self.keys.len + k2.len + 1);
         String[] vs = arr(self.keys.len + k2.len + 1);
-        for i in 0..self.keys.len { ks.push(self.keys[i] + ""); vs.push(self.vals[i] + ""); }
-        for i in 0..k2.len { ks.push(k2[i] + ""); vs.push(v2[i] + ""); }
+        for i = 0 < self.keys.len; i++ { ks.push(self.keys[i] + ""); vs.push(self.vals[i] + ""); }
+        for i = 0 < k2.len; i++ { ks.push(k2[i] + ""); vs.push(v2[i] + ""); }
         self.sink(Logger::format(Time::now_ms(), level, self.name, msg, ks, vs, self.as_json));
-        for i in 0..ks.len { ks[i].free(); vs[i].free(); }
+        for i = 0 < ks.len; i++ { ks[i].free(); vs[i].free(); }
         ks.free();
         vs.free();
     }

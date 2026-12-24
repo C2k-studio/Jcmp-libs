@@ -10,7 +10,7 @@ void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << 
 
 i64[] screen(i64 w, i64 h, i64 colour) {
     i64[] d = arr(w * h + 1);
-    for i in 0..(w * h) { d.push(colour); }
+    for i = 0 < (w * h); i++ { d.push(colour); }
     return d;
 }
 // a sprite of w x h whose dot (x, y) is the number 0xFF000000 | (y * 16 + x), so every dot is different and solid
@@ -19,7 +19,7 @@ Sprite numbered(i64 w, i64 h) {
     s.w = w;
     s.h = h;
     s.argb = arr(w * h + 1);
-    for y in 0..h { for x in 0..w { s.argb.push(4278190080 + y * 16 + x); } }
+    for y = 0 < h; y++ { for x = 0 < w; x++ { s.argb.push(4278190080 + y * 16 + x); } }
     return s;
 }
 
@@ -96,19 +96,19 @@ fnv main() {
     n.blit(c, 5, 4, 4, 3);
     check_int("blit clipped: the dot that is inside", c[3 * 5 + 4], 0);
     i64 changed = 0;
-    for i in 0..20 { if c[i] != 16777215 { changed += 1; } }
+    for i = 0 < 20; i++ { if c[i] != 16777215 { changed += 1; } }
     check_int("blit clipped: only one dot written", changed, 1);
     // clipped at the left and the top: sprite at (-2,-1): its dot (2,1) lands on (0,0)
     i64[] c2 = screen(5, 4, 16777215);
     n.blit(c2, 5, 4, 0 - 2, 0 - 1);
     check_int("blit clipped left/top: dot (2,1) lands on (0,0)", c2[0], 18);
     i64 changed2 = 0;
-    for i in 0..20 { if c2[i] != 16777215 { changed2 += 1; } }
+    for i = 0 < 20; i++ { if c2[i] != 16777215 { changed2 += 1; } }
     check_int("blit clipped left/top: only one dot written", changed2, 1);
     i64[] c3 = screen(5, 4, 16777215);
     n.blit(c3, 5, 4, 50, 50);
     i64 changed3 = 0;
-    for i in 0..20 { if c3[i] != 16777215 { changed3 += 1; } }
+    for i = 0 < 20; i++ { if c3[i] != 16777215 { changed3 += 1; } }
     check_int("blit far outside writes nothing", changed3, 0);
 
     // blit_part: the part (1,0) 2 x 2 of a 3 x 2 sprite at (0,0); flip turns it left to right
@@ -158,10 +158,10 @@ fnv main() {
     // property: drawing a sprite at every place of a 6 x 6 screen: each dot of the result is either the screen colour or the sprite dot
     // that a plain double loop says belongs there
     bool all_ok = true;
-    for oy in 0..11 { for ox in 0..11 {
+    for oy = 0 < 11; oy++ { for ox = 0 < 11; ox++ {
         i64[] sc2 = screen(6, 6, 16777215);
         n.blit(sc2, 6, 6, ox - 4, oy - 4);
-        for y in 0..6 { for x in 0..6 {
+        for y = 0 < 6; y++ { for x = 0 < 6; x++ {
             i64 sx = x - (ox - 4);
             i64 sy = y - (oy - 4);
             i64 want = 16777215;

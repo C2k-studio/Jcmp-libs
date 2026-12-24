@@ -24,7 +24,7 @@ struct Pop3Client {
     String[] uids;
     bool made;
 
-    void free(self) { if !self.made { return; } self.made = false; self.c.free(); self.error.free(); self.host.free(); self.status.free(); self.sizes.free(); for i in 0..self.uids.len { self.uids[i].free(); } self.uids.free(); }
+    void free(self) { if !self.made { return; } self.made = false; self.c.free(); self.error.free(); self.host.free(); self.status.free(); self.sizes.free(); for i = 0 < self.uids.len; i++ { self.uids[i].free(); } self.uids.free(); }
     bool fail(self, String why) { self.ok = false; self.error = why + ""; return false; }
     // reads the status line: true for +OK; false for -ERR (the text is in status) or a broken connection
     bool reply(self) {
@@ -78,18 +78,18 @@ struct Pop3Client {
         if !self.cmd("LIST") { return self.fail("LIST: " + self.status); }
         String b = self.body();
         String[] ls = b.split("\r\n");
-        for i in 0..ls.len { String[] w = ls[i].split(" "); if w.len >= 2 { self.sizes.push(w[1].to_int()); } }
+        for i = 0 < ls.len; i++ { String[] w = ls[i].split(" "); if w.len >= 2 { self.sizes.push(w[1].to_int()); } }
         ls.free();
         return true;
     }
     bool uidl(self) {
         if !self.ok { return false; }
-        for i in 0..self.uids.len { self.uids[i].free(); }
+        for i = 0 < self.uids.len; i++ { self.uids[i].free(); }
         self.uids.clear();
         if !self.cmd("UIDL") { return self.fail("UIDL: " + self.status); }
         String b = self.body();
         String[] ls = b.split("\r\n");
-        for i in 0..ls.len { String[] w = ls[i].split(" "); if w.len >= 2 { self.uids.push(w[1] + ""); } }
+        for i = 0 < ls.len; i++ { String[] w = ls[i].split(" "); if w.len >= 2 { self.uids.push(w[1] + ""); } }
         ls.free();
         return true;
     }

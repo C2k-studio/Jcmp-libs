@@ -4,7 +4,7 @@
 
 fnv main() {
     Ring<i64> r = Ring<i64>::make(3);
-    for i in 1..8 {
+    for i = 1 < 8; i++ {
         r.push(i * 10);
         jout << "push " << i * 10 << " -> size " << r.size() << ", oldest " << r.at(0) << ", newest " << r.newest() << "\n";
     }

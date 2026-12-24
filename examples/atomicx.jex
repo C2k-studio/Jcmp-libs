@@ -6,7 +6,7 @@
 i64 cells[2];
 i64^ total;
 void work(void^ arg) {
-    for i in 0..1000 { Atomicx::inc(total); }
+    for i = 0 < 1000; i++ { Atomicx::inc(total); }
     Atomicx::max(@total[1], (i64)arg * 10);
 }
 

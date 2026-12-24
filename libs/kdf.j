@@ -21,25 +21,25 @@ struct Kdf {
         i64 pl = password.len;
         char^ msg = (char^)Mem::alloc(salt.len + 4 + 1);
         char^ sp = salt.c();
-        for i in 0..salt.len { msg[i] = sp[i]; }
+        for i = 0 < salt.len; i++ { msg[i] = sp[i]; }
         String r = "";
         char u[64];
         char t[64];
         char v[64];
-        for b in 1..blocks + 1 {
+        for b = 1 < blocks + 1; b++ {
             msg[salt.len] = (char)((b >> 24) & 255);
             msg[salt.len + 1] = (char)((b >> 16) & 255);
             msg[salt.len + 2] = (char)((b >> 8) & 255);
             msg[salt.len + 3] = (char)(b & 255);
             Crypto::hmac(alg, pw, pl, msg, salt.len + 4, (char^)@u);            // U1
-            for i in 0..hs { t[i] = u[i]; }
-            for it in 1..iterations {
+            for i = 0 < hs; i++ { t[i] = u[i]; }
+            for it = 1 < iterations; it++ {
                 Crypto::hmac(alg, pw, pl, (char^)@u, hs, (char^)@v);            // Uj = HMAC(password, Uj-1)
-                for i in 0..hs { u[i] = v[i]; t[i] = (char)(t[i] xor v[i]); }
+                for i = 0 < hs; i++ { u[i] = v[i]; t[i] = (char)(t[i] xor v[i]); }
             }
             i64 take = hs;
             if r.len + take > dklen { take = dklen - r.len; }
-            for i in 0..take { r.push(t[i]); }
+            for i = 0 < take; i++ { r.push(t[i]); }
         }
         Mem::free((void^)msg);
         return r;

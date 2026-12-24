@@ -21,7 +21,7 @@ struct Template {
         return t;
     }
     i64 find(self, String name) {
-        for i in 0..self.key.len { if self.key[i] == name { return i; } }
+        for i = 0 < self.key.len; i++ { if self.key[i] == name { return i; } }
         return 0 - 1;
     }
     void set(self, String name, String value) {

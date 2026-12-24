@@ -25,15 +25,15 @@ struct Fuzzy {
         i64 m = y.len;
         i64[] prev = arr(m + 1);
         i64[] cur = arr(m + 1);
-        for j in 0..m + 1 { prev.push(j); cur.push(0); }
-        for i in 1..n + 1 {
+        for j = 0 < m + 1; j++ { prev.push(j); cur.push(0); }
+        for i = 1 < n + 1; i++ {
             cur[0] = i;
-            for j in 1..m + 1 {
+            for j = 1 < m + 1; j++ {
                 i64 cost = 1;
                 if x[i - 1] == y[j - 1] { cost = 0; }
                 cur[j] = Fuzzy::min3(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
             }
-            for j in 0..m + 1 { prev[j] = cur[j]; }
+            for j = 0 < m + 1; j++ { prev[j] = cur[j]; }
         }
         i64 r = prev[m];
         prev.free();
@@ -49,11 +49,11 @@ struct Fuzzy {
         i64 n = x.len;
         i64 m = y.len;
         i64[] d = arr((n + 1) * (m + 1) + 1);
-        for k in 0..(n + 1) * (m + 1) { d.push(0); }
-        for i in 0..n + 1 { d[i * (m + 1)] = i; }
-        for j in 0..m + 1 { d[j] = j; }
-        for i in 1..n + 1 {
-            for j in 1..m + 1 {
+        for k = 0 < (n + 1) * (m + 1); k++ { d.push(0); }
+        for i = 0 < n + 1; i++ { d[i * (m + 1)] = i; }
+        for j = 0 < m + 1; j++ { d[j] = j; }
+        for i = 1 < n + 1; i++ {
+            for j = 1 < m + 1; j++ {
                 i64 cost = 1;
                 if x[i - 1] == y[j - 1] { cost = 0; }
                 i64 v = Fuzzy::min3(d[(i - 1) * (m + 1) + j] + 1, d[i * (m + 1) + j - 1] + 1, d[(i - 1) * (m + 1) + j - 1] + cost);
@@ -84,7 +84,7 @@ struct Fuzzy {
         i64 r = 0 - 1;
         if x.len == y.len {
             r = 0;
-            for i in 0..x.len { if x[i] != y[i] { r += 1; } }
+            for i = 0 < x.len; i++ { if x[i] != y[i] { r += 1; } }
         }
         x.free();
         y.free();
@@ -104,22 +104,22 @@ struct Fuzzy {
             if range < 0 { range = 0; }
             i64[] ax = arr(n + 1);
             i64[] ay = arr(m + 1);
-            for i in 0..n { ax.push(0); }
-            for j in 0..m { ay.push(0); }
+            for i = 0 < n; i++ { ax.push(0); }
+            for j = 0 < m; j++ { ay.push(0); }
             i64 matches = 0;
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 i64 lo = i - range;
                 if lo < 0 { lo = 0; }
                 i64 hi = i + range + 1;
                 if hi > m { hi = m; }
-                for j in lo..hi {
+                for j = lo < hi; j++ {
                     if ay[j] == 0 && x[i] == y[j] { ax[i] = 1; ay[j] = 1; matches += 1; break; }
                 }
             }
             if matches > 0 {
                 i64 half = 0;
                 i64 k = 0;
-                for i in 0..n {
+                for i = 0 < n; i++ {
                     if ax[i] == 1 {
                         while ay[k] == 0 { k += 1; }
                         if x[i] != y[k] { half += 1; }
@@ -152,7 +152,7 @@ struct Fuzzy {
     static i64 closest(String q, String[] words, i64 max_dist) {
         i64 best = 0 - 1;
         i64 bd = max_dist + 1;
-        for i in 0..words.len {
+        for i = 0 < words.len; i++ {
             i64 d = Fuzzy::distance(q, words[i]);
             if d < bd { bd = d; best = i; }
         }

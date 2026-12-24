@@ -23,7 +23,7 @@ struct CborWriter {
         else if arg < 256 { self.put(m + 24); self.put(arg); }
         else if arg < 65536 { self.put(m + 25); self.put(arg >> 8); self.put(arg); }
         else if arg < 4294967296 { self.put(m + 26); self.put(arg >> 24); self.put(arg >> 16); self.put(arg >> 8); self.put(arg); }
-        else { self.put(m + 27); for i in 0..8 { self.put(arg >> (56 - 8 * i)); } }
+        else { self.put(m + 27); for i = 0 < 8; i++ { self.put(arg >> (56 - 8 * i)); } }
     }
     void uint(self, i64 v) { self.head(0, v); }
     void integer(self, i64 v) { if v >= 0 { self.head(0, v); } else { self.head(1, 0 - 1 - v); } }
@@ -36,7 +36,7 @@ struct CborWriter {
     void null(self) { self.put(246); }
     void undefined(self) { self.put(247); }
     void simple(self, i64 n) { if n < 24 { self.put(224 + n); } else { self.put(248); self.put(n); } }
-    void float64(self, double d) { i64 b = Math::to_bits(d); self.put(251); for i in 0..8 { self.put(b >> (56 - 8 * i)); } }
+    void float64(self, double d) { i64 b = Math::to_bits(d); self.put(251); for i = 0 < 8; i++ { self.put(b >> (56 - 8 * i)); } }
     // the shortest of half, single, double that holds the number exactly (NaN and the infinities are half)
     void number(self, double d) {
         i64 b = Math::to_bits(d);
@@ -94,12 +94,12 @@ struct CborText {
     static String hex(String s) {
         String o = "";
         String d = "0123456789abcdef";
-        for i in 0..s.len { i64 b = s[i] & 255; o.push(d[b >> 4]); o.push(d[b & 15]); }
+        for i = 0 < s.len; i++ { i64 b = s[i] & 255; o.push(d[b >> 4]); o.push(d[b & 15]); }
         return o;
     }
     static String quote(String s) {
         String o = "\"";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             char c = s[i];
             if c == '"' { o.append("\\\""); } else if c == '\\' { o.append("\\\\"); } else if c == '\n' { o.append("\\n"); } else if c == '\r' { o.append("\\r"); } else if c == '\t' { o.append("\\t"); } else { o.push(c); }
         }
@@ -123,7 +123,7 @@ struct CborUtf8 {
             else { return false; }
             if i + n >= s.len + 0 && i + n > s.len - 1 { return false; }
             i64 cp = c & (127 >> (n + 1));
-            for k in 1..n + 1 { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
+            for k = 1 < n + 1; k++ { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
             if cp < lo || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return false; }
             i += n + 1;
         }
@@ -136,17 +136,17 @@ struct CborMapBuilder {
     String[] keys;
     String[] vals;
     bool made;
-    void free(self) { if !self.made { return; } self.made = false; for i in 0..self.keys.len { self.keys[i].free(); self.vals[i].free(); } self.keys.free(); self.vals.free(); }
+    void free(self) { if !self.made { return; } self.made = false; for i = 0 < self.keys.len; i++ { self.keys[i].free(); self.vals[i].free(); } self.keys.free(); self.vals.free(); }
     void add(self, String key, String value) { self.keys.push(key + ""); self.vals.push(value + ""); }
     static bool less(String a, String b) {
         i64 n = a.len;
         if b.len < n { n = b.len; }
-        for i in 0..n { i64 x = a[i] & 255; i64 y = b[i] & 255; if x != y { return x < y; } }
+        for i = 0 < n; i++ { i64 x = a[i] & 255; i64 y = b[i] & 255; if x != y { return x < y; } }
         return a.len < b.len;
     }
     String build(self) {
         i64 n = self.keys.len;
-        for i in 1..n {
+        for i = 1 < n; i++ {
             i64 j = i;
             while j > 0 && CborMapBuilder::less(self.keys[j], self.keys[j - 1]) {
                 String tk = self.keys[j]; self.keys[j] = self.keys[j - 1]; self.keys[j - 1] = tk;
@@ -158,7 +158,7 @@ struct CborMapBuilder {
         w.out = ""; w.made = true;
         w.map(n);
         String o = w.take();
-        for i in 0..n { o.append(self.keys[i]); o.append(self.vals[i]); }
+        for i = 0 < n; i++ { o.append(self.keys[i]); o.append(self.vals[i]); }
         w.free();
         return o;
     }
@@ -208,7 +208,7 @@ struct CborReader {
         else { self.fail("a reserved additional information"); return 0 - 1; }
         if self.pos + n > self.data.len { self.fail("the data ends inside a head"); return 0 - 1; }
         i64 v = 0;
-        for i in 0..n { v = (v << 8) | self.byte_at(self.pos + i); }
+        for i = 0 < n; i++ { v = (v << 8) | self.byte_at(self.pos + i); }
         self.pos += n;
         if n == 8 && v < 0 { self.big = true; if !self.allow_big { self.fail("a number of 2^63 or more: read it with uint_bits()"); return 0 - 1; } }
         return v;
@@ -292,7 +292,7 @@ struct CborReader {
         if b == 250 {
             if self.pos + 5 > self.data.len { self.fail("the data ends inside a float"); return 0.0; }
             i64 s = 0;
-            for i in 0..4 { s = (s << 8) | self.byte_at(self.pos + 1 + i); }
+            for i = 0 < 4; i++ { s = (s << 8) | self.byte_at(self.pos + 1 + i); }
             self.pos += 5;
             i64 sign = (s >> 31) & 1;
             i64 e = (s >> 23) & 255;
@@ -307,7 +307,7 @@ struct CborReader {
         if b == 251 {
             if self.pos + 9 > self.data.len { self.fail("the data ends inside a float"); return 0.0; }
             i64 bits = 0;
-            for i in 0..8 { bits = (bits << 8) | self.byte_at(self.pos + 1 + i); }
+            for i = 0 < 8; i++ { bits = (bits << 8) | self.byte_at(self.pos + 1 + i); }
             self.pos += 9;
             return Math::from_bits(bits);
         }
@@ -351,7 +351,7 @@ struct CborReader {
             if d == 0.0 - Math::inf() { return "-Infinity"; }
             String ds = stg(d);
             bool plain = true;
-            for i in 0..ds.len { char c = ds[i]; if c == '.' || c == 'e' || c == 'E' { plain = false; } }
+            for i = 0 < ds.len; i++ { char c = ds[i]; if c == '.' || c == 'e' || c == 'E' { plain = false; } }
             if plain { ds.append(".0"); }
             return ds;
         }
@@ -393,7 +393,7 @@ struct CborReader {
                 if k == "map" { o.append("}"); } else { o.append("]"); }
                 return o;
             }
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 if i > 0 { o.append(", "); }
                 o.append(self.diag_item());
                 if k == "map" { o.append(": "); o.append(self.diag_item()); }

@@ -30,7 +30,7 @@ fnv main() {
     String text = "abababababababababababababababababababab";
     i64[] data = Gpt::bytes(text);
     i64[] starts = arr(32);
-    for i in 0..32 { starts.push(i); }
+    for i = 0 < 32; i++ { starts.push(i); }
     Gpt m = Gpt::make(256, 8, 16, 2, 1, 1);
     double l0 = m.loss_on(data, starts);
     check_dbl("a new model guesses at random: the loss is near ln 256 = 5.545", l0, 5.545, 0.8);
@@ -42,7 +42,7 @@ fnv main() {
     check_int("the sizes are kept: ctx", m.ctx, 8);
     check_int("the sizes are kept: heads", m.heads, 2);
     double last = l0;
-    for step in 0..150 { last = m.step(data, starts, 0.01, 0.0, 1.0); }
+    for step = 0 < 150; step++ { last = m.step(data, starts, 0.01, 0.0, 1.0); }
     check_true("training falls the loss far under ln 2 (" + stg(last) + ")", last < 0.4);
     double after = m.loss_on(data, starts);
     check_true("and a fresh measure says the same (" + stg(after) + ")", after < 0.4);

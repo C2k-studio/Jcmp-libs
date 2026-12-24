@@ -6,7 +6,7 @@ fnv main() {
     bool ok = false;
     String[] w = Shlex::split("cp 'my file' \"a b\" x\\ y", @ok);
     jout << ok << " " << w.len << " words\n";
-    for i in 0..w.len { jout << i << ": <" << w[i] << ">\n"; }
+    for i = 0 < w.len; i++ { jout << i << ": <" << w[i] << ">\n"; }
     jout << Shlex::quote("it's here") << "\n";
     jout << Shlex::join(w) << "\n";
     w.free();

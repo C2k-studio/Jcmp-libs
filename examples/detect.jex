@@ -4,7 +4,7 @@
 
 fnv main() {
     i64[] p = arr(64);
-    for i in 0..64 { p.push(0); }
+    for i = 0 < 64; i++ { p.push(0); }
     p[3 * 8 + 5] = 16711680;
     Found f = Detect::blob(p, 8, 8, 255, 0, 0, 20);
     jout << "found " << f.count << " at " << f.cx << "," << f.cy << "\n";

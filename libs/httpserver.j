@@ -67,7 +67,7 @@ struct HttpRequest {
     String header(self, String name) {
         String want = Net::http_lower_ascii(name);
         String[] ls = self.head.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String l = ls[i];
             if l.len > 0 && l[l.len - 1] == '\r' { l = l.slice(0, l.len - 1); }
             i64 c = l.find(":");
@@ -81,7 +81,7 @@ struct HttpRequest {
     // the value (decoded) of a name in the query, or ""
     String param(self, String name) {
         String[] ps = self.query.split("&");
-        for i in 0..ps.len {
+        for i = 0 < ps.len; i++ {
             i64 e = ps[i].find("=");
             String k = ps[i];
             String v = "";
@@ -100,7 +100,7 @@ struct HttpParse {
         String v = h.header("content-length");
         if v.len == 0 { return 0; }
         if v.len > 9 { return 0 - 1; }
-        for i in 0..v.len { if v[i] < '0' || v[i] > '9' { return 0 - 1; } }
+        for i = 0 < v.len; i++ { if v[i] < '0' || v[i] > '9' { return 0 - 1; } }
         return v.to_int();
     }
 
@@ -112,7 +112,7 @@ struct HttpParse {
         if w.len != 3 || w[0].len == 0 || !w[2].starts_with("HTTP/") || !w[1].starts_with("/") {
             return Result<HttpRequest, Error>::Err(Error::make(ErrorKind::Parse, "the request line is not METHOD /target HTTP/1.1"));
         }
-        for i in 0..w[0].len { if w[0][i] < 'A' || w[0][i] > 'Z' { return Result<HttpRequest, Error>::Err(Error::make(ErrorKind::Parse, "the method is not in capital letters")); } }
+        for i = 0 < w[0].len; i++ { if w[0][i] < 'A' || w[0][i] > 'Z' { return Result<HttpRequest, Error>::Err(Error::make(ErrorKind::Parse, "the method is not in capital letters")); } }
         HttpRequest q;
         q.method = w[0];
         q.version = w[2];

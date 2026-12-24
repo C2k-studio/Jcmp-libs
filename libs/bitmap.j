@@ -20,7 +20,7 @@ struct Bitmap {
         if n < 0 { n = 0; }
         b.n = n;
         b.words = arr(n / 64 + 2);
-        for i in 0..n / 64 + 1 { b.words.push(0); }
+        for i = 0 < n / 64 + 1; i++ { b.words.push(0); }
         b.made = true;
         return b;
     }
@@ -32,9 +32,9 @@ struct Bitmap {
     }
     void set(self, i64 i) { if i < 0 || i >= self.n { return; } self.words[i / 64] = self.words[i / 64] | (1 << (i % 64)); }
     void clear(self, i64 i) { if i < 0 || i >= self.n { return; } self.words[i / 64] = self.words[i / 64] & ((1 << (i % 64)) xor (0 - 1)); }
-    void set_range(self, i64 start, i64 count) { for k in 0..count { self.set(start + k); } }
-    void free_run(self, i64 start, i64 count) { for k in 0..count { self.clear(start + k); } }
-    i64 count_set(self) { i64 c = 0; for i in 0..self.n { if self.test(i) { c += 1; } } return c; }
+    void set_range(self, i64 start, i64 count) { for k = 0 < count; k++ { self.set(start + k); } }
+    void free_run(self, i64 start, i64 count) { for k = 0 < count; k++ { self.clear(start + k); } }
+    i64 count_set(self) { i64 c = 0; for i = 0 < self.n; i++ { if self.test(i) { c += 1; } } return c; }
     i64 count_free(self) { return self.n - self.count_set(); }
     // the first clear bit at or after `from`, or -1 (whole words that are full are skipped)
     i64 first_clear(self, i64 from) {
@@ -67,7 +67,7 @@ struct Bitmap {
     i64 largest_run(self) {
         i64 best = 0;
         i64 run = 0;
-        for i in 0..self.n { if self.test(i) { run = 0; } else { run += 1; if run > best { best = run; } } }
+        for i = 0 < self.n; i++ { if self.test(i) { run = 0; } else { run += 1; if run > best { best = run; } } }
         return best;
     }
 }

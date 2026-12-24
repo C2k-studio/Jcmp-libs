@@ -76,7 +76,7 @@ struct Gpu {
         g.cmd = arr(1024);
         g.key_at = arr(512);
         g.key_hit = arr(512);
-        for i in 0..512 { g.key_at.push(0 - 100000); g.key_hit.push(0); }
+        for i = 0 < 512; i++ { g.key_at.push(0 - 100000); g.key_hit.push(0); }
         bool in_app = false;
         switch Env::get("JARIC") {
             Option::Some(v): { in_app = true; }
@@ -96,7 +96,7 @@ struct Gpu {
         Sys::write(g.fd, g.buf, 4);
         Sys::tty_get(0, @gpu_tio);
         char r[64];
-        for i in 0..64 { r[i] = gpu_tio[i]; }
+        for i = 0 < 64; i++ { r[i] = gpu_tio[i]; }
         r[12] = r[12] & 244;
         Sys::tty_set(0, @r);
         gpu_raw = true;
@@ -154,7 +154,7 @@ struct Gpu {
         if r > 20 { steps = 48; }
         i64 px = cx + r;
         i64 py = cy;
-        for i in 1..steps + 1 {
+        for i = 1 < steps + 1; i++ {
             double a = 6.283185307 * (double)i / (double)steps;
             i64 nx = cx + (i64)((double)r * Math::cos(a));
             i64 ny = cy + (i64)((double)r * Math::sin(a));
@@ -180,7 +180,7 @@ struct Gpu {
         self.dt = (double)(now - self.last_ms) / 1000.0;
         if self.dt > 0.1 { self.dt = 0.1; }
         self.last_ms = now;
-        for i in 0..512 { self.key_hit[i] = 0; }
+        for i = 0 < 512; i++ { self.key_hit[i] = 0; }
         self.touch_hit = false;
         if !self.good { return; }
         while Input::ready(0) {
@@ -227,7 +227,7 @@ struct Gpu {
             self.buf[1] = (char)((n >> 8) & 255);
             self.buf[2] = (char)((n >> 16) & 255);
             self.buf[3] = (char)((n >> 24) & 255);
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 i64 v = self.cmd[i];
                 self.buf[4 + i * 4] = (char)(v & 255);
                 self.buf[5 + i * 4] = (char)((v >> 8) & 255);

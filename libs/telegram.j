@@ -5,7 +5,7 @@
 //   int next = 0;
 //   while true {
 //       TgUpdates up = bot.poll(next, 25)?;                       // waits up to 25 seconds for news (long polling)
-//       for i in 0..up.count() {
+//       for i = 0 < up.count(); i++ {
 //           TgMessage m = up.get(i);                              // m.chat  m.from  m.text  m.update_id
 //           bot.send(m.chat, "you said: " + m.text)?;
 //           next = m.update_id + 1;
@@ -129,7 +129,7 @@ struct Telegram {
                 i64 res = d.get(0, "result");
                 i64 n = 0;
                 if res >= 0 { n = d.len(res); }
-                for i in 0..n {
+                for i = 0 < n; i++ {
                     i64 up = d.at(res, i);
                     i64 id = 0;
                     i64 idn = d.get(up, "update_id");

@@ -57,7 +57,7 @@ fnv main() {
     check_int("rect whole: (3,3) is outside the box", r.get(3, 3), BLACK);
     check_int("rect whole: (0,1) is outside the box", r.get(0, 1), BLACK);
     i64 lit = 0;
-    for y in 0..6 { for x in 0..6 { if r.get(x, y) == WHITE { lit += 1; } } }
+    for y = 0 < 6; y++ { for x = 0 < 6; x++ { if r.get(x, y) == WHITE { lit += 1; } } }
     check_int("rect whole: exactly 4 white pixels", lit, 4);
     SoftCanvas hf;
     hf.make(4, 2);
@@ -153,7 +153,7 @@ fnv main() {
     check_int("circle: (8,5): the centre (8.5, 5.5) is 3.5355 away: coverage < 0 -> black", c.get(8, 5), BLACK);
     check_int("circle: (5,8): black for the same reason", c.get(5, 8), BLACK);
     double area = 0.0;
-    for y in 0..10 { for x in 0..10 { area += (double)(c.get(x, y) & 255) / 255.0; } }
+    for y = 0 < 10; y++ { for x = 0 < 10; x++ { area += (double)(c.get(x, y) & 255) / 255.0; } }
     check_true("circle: the sum of the coverage is about pi * 9 = 28.27 (27.5 .. 29.0)", area > 27.5 && area < 29.0);
 
     // images: the PNG made by Python

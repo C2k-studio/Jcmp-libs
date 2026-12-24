@@ -9,14 +9,14 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 
 fnv main() {
     Result<String, Error> r = Fs::read_text("tests/fixtures/uuid_named.txt");
     if r.is_err() { jout << "FAIL fixture tests/fixtures/uuid_named.txt not found\n"; return; }
     String[] ls = r.take().split("\n");
     i64 cases = 0;
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] f = ls[li].split(" ");
         if f.len < 5 { continue; }
         String ns = Uuid::ns_dns();

@@ -26,7 +26,7 @@ struct Sfx {
     static void tone(double[] s, i64 start_ms, i64 len_ms, double freq, i64 amp, double decay) {
         i64 from = start_ms * 22050 / 1000;
         i64 n = len_ms * 22050 / 1000;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 at = from + i;
             if at >= s.len { break; }
             double t = (double)i / 22050.0;
@@ -46,7 +46,7 @@ struct Sfx {
         i64 from = start_ms * 22050 / 1000;
         i64 n = len_ms * 22050 / 1000;
         double phase = 0.0;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 at = from + i;
             if at >= s.len { break; }
             double p = (double)i / (double)n;
@@ -79,7 +79,7 @@ struct Sfx {
         double[] s = arr(1);
         if ms == 0 { return s; }
         s = arr(ms * 22050 / 1000 + 1);
-        for i in 0..ms * 22050 / 1000 { s.push(0.0); }
+        for i = 0 < ms * 22050 / 1000; i++ { s.push(0.0); }
         if name == "radar_ping" {
             // the ping of a radar that finds a signal: a bright tone with a short drop in pitch, then the echoes that come back one after another, each weaker and lower
             Sfx::tone(s, 0, 700, 1000.0, 8500, 4.5);                           // the body of the ping: a clear tone that rings and fades slowly
@@ -112,7 +112,7 @@ struct Sfx {
         } else if name == "target_lost" {
             Sfx::sweep(s, 0, 600, 900.0, 300.0, 7500, 0.2);
         } else if name == "proximity_alert" {
-            for k in 0..4 { Sfx::tone(s, k * 220, 110, 1000.0, 7500, 0.0); }
+            for k = 0 < 4; k++ { Sfx::tone(s, k * 220, 110, 1000.0, 7500, 0.0); }
         } else if name == "biometric_scan" {
             Sfx::sweep(s, 0, 500, 500.0, 1400.0, 5500, 0.5);
             Sfx::sweep(s, 500, 400, 1400.0, 500.0, 5500, 0.5);
@@ -121,7 +121,7 @@ struct Sfx {
             Sfx::tone(s, 0, 110, 1760.0, 8000, 9.0);
             Sfx::tone(s, 120, 200, 2217.0, 8000, 8.0);
         }
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             if s[i] > 30000.0 { s[i] = 30000.0; }
             if s[i] < 0.0 - 30000.0 { s[i] = 0.0 - 30000.0; }
         }
@@ -151,7 +151,7 @@ struct Sfx {
         Sfx::le16(o, 16);
         o = o + "data";
         Sfx::le32(o, n * 2);
-        for i in 0..n {
+        for i = 0 < n; i++ {
             i64 v = (i64)s[i];
             if v < 0 { v = v + 65536; }
             Sfx::le16(o, v);
@@ -179,8 +179,8 @@ struct Sfx {
         String path = Env::get("PATH").or("");
         String[] dirs = path.split(":");
         String[] names = "paplay aplay afplay play mpv ffplay termux-media-player".split(" ");
-        for n in 0..names.len {
-            for d in 0..dirs.len {
+        for n = 0 < names.len; n++ {
+            for d = 0 < dirs.len; d++ {
                 String cand = dirs[d] + "/" + names[n];
                 if g_sfx_player.len == 0 && Fs::exists(cand) { g_sfx_player = names[n] + ""; }
             }

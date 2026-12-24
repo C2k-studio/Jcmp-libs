@@ -43,9 +43,9 @@ struct Golden {
     static i64 diff(i64[] a, i64[] b, i64 tol) {
         if a.len != b.len { return 0 - 1; }
         i64 n = 0;
-        for i in 0..a.len {
+        for i = 0 < a.len; i++ {
             bool bad = false;
-            for sh in 0..4 {
+            for sh = 0 < 4; sh++ {
                 i64 x = (a[i] >> (8 * sh)) & 255;
                 i64 y = (b[i] >> (8 * sh)) & 255;
                 i64 d = x - y;
@@ -58,7 +58,7 @@ struct Golden {
     }
     static String to_ppm(i64[] px, i64 w, i64 h) {
         String o = "P6\n" + stg(w) + " " + stg(h) + "\n255\n";
-        for i in 0..w * h {
+        for i = 0 < w * h; i++ {
             i64 v = px[i];
             o.push((char)((v >> 16) & 255));
             o.push((char)((v >> 8) & 255));
@@ -74,7 +74,7 @@ struct Golden {
         if s.len < 11 || s[0] != 'P' || s[1] != '6' { return out; }
         i64 at = 2;
         i64 vals[3];
-        for k in 0..3 {
+        for k = 0 < 3; k++ {
             while at < s.len && (s[at] == ' ' || s[at] == '\n') { at += 1; }
             i64 n = 0;
             i64 digits = 0;
@@ -87,7 +87,7 @@ struct Golden {
         w[0] = vals[0];
         h[0] = vals[1];
         i64[] px = arr(vals[0] * vals[1] + 1);
-        for i in 0..vals[0] * vals[1] {
+        for i = 0 < vals[0] * vals[1]; i++ {
             px.push(4278190080 + ((s[at] & 255) << 16) + ((s[at + 1] & 255) << 8) + (s[at + 2] & 255));
             at += 3;
         }

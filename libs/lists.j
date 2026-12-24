@@ -11,29 +11,29 @@
 struct Lists {
     static i64[] range(i64 from, i64 to) {
         i64[] r = arr(16);
-        for i in from..to { r.push(i); }
+        for i = from < to; i++ { r.push(i); }
         return r;
     }
-    static i64 sum(i64[] a) { i64 s = 0; for i in 0..a.len { s += a[i]; } return s; }
+    static i64 sum(i64[] a) { i64 s = 0; for i = 0 < a.len; i++ { s += a[i]; } return s; }
     static i64 min(i64[] a) {
         if a.len == 0 { return 0; }
         i64 m = a[0];
-        for i in 1..a.len { if a[i] < m { m = a[i]; } }
+        for i = 1 < a.len; i++ { if a[i] < m { m = a[i]; } }
         return m;
     }
     static i64 max(i64[] a) {
         if a.len == 0 { return 0; }
         i64 m = a[0];
-        for i in 1..a.len { if a[i] > m { m = a[i]; } }
+        for i = 1 < a.len; i++ { if a[i] > m { m = a[i]; } }
         return m;
     }
     static double average(i64[] a) {
         if a.len == 0 { return 0.0; }
         return (double)Lists::sum(a) / (double)a.len;
     }
-    static i64 index_of(i64[] a, i64 v) { for i in 0..a.len { if a[i] == v { return i; } } return 0 - 1; }
+    static i64 index_of(i64[] a, i64 v) { for i = 0 < a.len; i++ { if a[i] == v { return i; } } return 0 - 1; }
     static bool has(i64[] a, i64 v) { return Lists::index_of(a, v) >= 0; }
-    static i64 count(i64[] a, i64 v) { i64 n = 0; for i in 0..a.len { if a[i] == v { n += 1; } } return n; }
+    static i64 count(i64[] a, i64 v) { i64 n = 0; for i = 0 < a.len; i++ { if a[i] == v { n += 1; } } return n; }
     static void reverse(i64[] a) {
         i64 i = 0;
         i64 j = a.len - 1;
@@ -53,7 +53,7 @@ struct Lists {
     static i64[] unique(i64[] a) {
         i64[] r = arr(a.len + 1);
         Set<i64> seen;
-        for i in 0..a.len { if seen.add(a[i]) { r.push(a[i]); } }
+        for i = 0 < a.len; i++ { if seen.add(a[i]) { r.push(a[i]); } }
         return r;
     }
     // in a list that is in order: the place of v, or -1
@@ -69,13 +69,13 @@ struct Lists {
     }
     static String join(String[] a, String sep) {
         String r = "";
-        for i in 0..a.len { if i > 0 { r += sep; } r += a[i]; }
+        for i = 0 < a.len; i++ { if i > 0 { r += sep; } r += a[i]; }
         return r;
     }
     static String join_ints(i64[] a, String sep) {
         String r = "";
-        for i in 0..a.len { if i > 0 { r += sep; } r += stg(a[i]); }
+        for i = 0 < a.len; i++ { if i > 0 { r += sep; } r += stg(a[i]); }
         return r;
     }
-    static i64 find_text(String[] a, String v) { for i in 0..a.len { if a[i] == v { return i; } } return 0 - 1; }
+    static i64 find_text(String[] a, String v) { for i = 0 < a.len; i++ { if a[i] == v { return i; } } return 0 - 1; }
 }

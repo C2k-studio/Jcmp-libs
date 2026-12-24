@@ -48,11 +48,11 @@ struct VkBuf {
 
     void upload(self, float^ src, i64 n) {
         float^ dst = (float^)self.ptr;
-        for i in 0..n { dst[i] = src[i]; }
+        for i = 0 < n; i++ { dst[i] = src[i]; }
     }
     void download(self, float^ dst, i64 n) {
         float^ src = (float^)self.ptr;
-        for i in 0..n { dst[i] = src[i]; }
+        for i = 0 < n; i++ { dst[i] = src[i]; }
     }
     void destroy(self) {
         if self.ok {
@@ -281,7 +281,7 @@ struct Compute {
         Native::poke64(info + 16, b.size);
         // VkWriteDescriptorSet (64 bytes): sType 35 at 0, dstSet 16, dstBinding 24, descriptorCount 32, descriptorType 36 (7 = storage buffer), pBufferInfo 48
         i64 wr = (i64)Mem::alloc(72);
-        for i in 0..9 { Native::poke64(wr + i * 8, 0); }
+        for i = 0 < 9; i++ { Native::poke64(wr + i * 8, 0); }
         Native::poke32(wr, 35);
         Native::poke64(wr + 16, self.dset);
         Native::poke32(wr + 24, binding);
@@ -309,7 +309,7 @@ struct Compute {
         self.error = "";
         // VkCommandBufferBeginInfo: sType 42 at 0
         i64 bi = (i64)Mem::alloc(32);
-        for i in 0..4 { Native::poke64(bi + i * 8, 0); }
+        for i = 0 < 4; i++ { Native::poke64(bi + i * 8, 0); }
         Native::poke32(bi, 42);
         i64 rc = Native::call2(self.fn_begin, self.cmd, bi);
         if rc != 0 { self.error = "vkBeginCommandBuffer: " + vk_result_text(rc); return false; }
@@ -324,7 +324,7 @@ struct Compute {
         i64 pcmd = (i64)Mem::alloc(16);
         Native::poke64(pcmd, self.cmd);
         i64 si = (i64)Mem::alloc(80);
-        for i in 0..10 { Native::poke64(si + i * 8, 0); }
+        for i = 0 < 10; i++ { Native::poke64(si + i * 8, 0); }
         Native::poke32(si, 4);
         Native::poke32(si + 40, 1);
         Native::poke64(si + 48, pcmd);
@@ -372,13 +372,13 @@ struct Vk {
         if vk.lib == 0 { vk.log = "libvulkan.so not found (build the program with jexcmp -dyn)"; return vk; }
         // VkApplicationInfo: sType 0, pNext 8, pApplicationName 16, applicationVersion 24, pEngineName 32, engineVersion 40, apiVersion 44 (48 bytes)
         i64 app = (i64)Mem::alloc(64);
-        for i in 0..8 { Native::poke64(app + i * 8, 0); }
+        for i = 0 < 8; i++ { Native::poke64(app + i * 8, 0); }
         Native::poke32(app, 0);                                          // VK_STRUCTURE_TYPE_APPLICATION_INFO
         Native::poke64(app + 16, (i64)"Jaric".c());
         Native::poke32(app + 44, 4198400);                               // VK_API_VERSION_1_1
         // VkInstanceCreateInfo: sType 1 at 0, pApplicationInfo at 24 (64 bytes)
         i64 ici = (i64)Mem::alloc(80);
-        for i in 0..10 { Native::poke64(ici + i * 8, 0); }
+        for i = 0 < 10; i++ { Native::poke64(ici + i * 8, 0); }
         Native::poke32(ici, 1);
         Native::poke64(ici + 24, app);
         i64 pinst = (i64)Mem::alloc(16);
@@ -398,7 +398,7 @@ struct Vk {
         vk.phys = Native::peek64(devs);
         // VkPhysicalDeviceProperties: apiVersion 0, driverVersion 4, vendorID 8, deviceID 12, deviceType 16, deviceName 20 (256 bytes)
         i64 props = (i64)Mem::alloc(1024);
-        for i in 0..128 { Native::poke64(props + i * 8, 0); }
+        for i = 0 < 128; i++ { Native::poke64(props + i * 8, 0); }
         Native::call2(vk.fn("vkGetPhysicalDeviceProperties"), vk.phys, props);
         vk.api_version = Native::peek32(props);
         vk.vendor_id = Native::peek32(props + 8);
@@ -406,11 +406,11 @@ struct Vk {
         vk.device_name = Native::text(props + 20);
         // VkPhysicalDeviceMemoryProperties: memoryTypeCount 0, memoryTypes 4 (32 x 8), memoryHeapCount 260, memoryHeaps 264 (16 x 16: size 8, flags 4)
         i64 mem = (i64)Mem::alloc(1024);
-        for i in 0..128 { Native::poke64(mem + i * 8, 0); }
+        for i = 0 < 128; i++ { Native::poke64(mem + i * 8, 0); }
         Native::call2(vk.fn("vkGetPhysicalDeviceMemoryProperties"), vk.phys, mem);
         i64 heaps = Native::peek32(mem + 260);
         i64 total = 0;
-        for i in 0..heaps { total = total + Native::peek64(mem + 264 + i * 16) / 1048576; }
+        for i = 0 < heaps; i++ { total = total + Native::peek64(mem + 264 + i * 16) / 1048576; }
         vk.memory_mb = total;
         // the queue families: VkQueueFamilyProperties 24 bytes each, queueFlags at 0 (bit 2 = compute)
         i64 qcount = (i64)Mem::alloc(16);
@@ -422,7 +422,7 @@ struct Vk {
         i64 qprops = (i64)Mem::alloc(qn * 24 + 32);
         Native::call3(qf, vk.phys, qcount, qprops);
         vk.has_compute = false;
-        for i in 0..qn { if (Native::peek32(qprops + i * 24) & 2) != 0 { vk.has_compute = true; } }
+        for i = 0 < qn; i++ { if (Native::peek32(qprops + i * 24) & 2) != 0 { vk.has_compute = true; } }
         vk.ok = true;
         return vk;
     }
@@ -441,20 +441,20 @@ struct Vk {
         i64 qprops = (i64)Mem::alloc(qn * 24 + 32);
         Native::call3(qf, self.phys, qcount, qprops);
         self.family = -1;
-        for i in 0..qn { if self.family < 0 && (Native::peek32(qprops + i * 24) & 2) != 0 { self.family = i; } }
+        for i = 0 < qn; i++ { if self.family < 0 && (Native::peek32(qprops + i * 24) & 2) != 0 { self.family = i; } }
         if self.family < 0 { self.log = "no queue family that does compute"; return false; }
         i64 prio = (i64)Mem::alloc(16);
         Native::poke32(prio, 1065353216);                                 // 1.0f
         // VkDeviceQueueCreateInfo (40 bytes): sType 2 at 0, queueFamilyIndex 20, queueCount 24, pQueuePriorities 32
         i64 qci = (i64)Mem::alloc(48);
-        for i in 0..6 { Native::poke64(qci + i * 8, 0); }
+        for i = 0 < 6; i++ { Native::poke64(qci + i * 8, 0); }
         Native::poke32(qci, 2);
         Native::poke32(qci + 20, self.family);
         Native::poke32(qci + 24, 1);
         Native::poke64(qci + 32, prio);
         // VkDeviceCreateInfo (72 bytes): sType 3 at 0, queueCreateInfoCount 20, pQueueCreateInfos 24
         i64 dci = (i64)Mem::alloc(80);
-        for i in 0..10 { Native::poke64(dci + i * 8, 0); }
+        for i = 0 < 10; i++ { Native::poke64(dci + i * 8, 0); }
         Native::poke32(dci, 3);
         Native::poke32(dci + 20, 1);
         Native::poke64(dci + 24, qci);
@@ -469,7 +469,7 @@ struct Vk {
         self.queue = Native::peek64(pq);
         // keep the memory types
         self.mem_props = (i64)Mem::alloc(1024);
-        for i in 0..128 { Native::poke64(self.mem_props + i * 8, 0); }
+        for i = 0 < 128; i++ { Native::poke64(self.mem_props + i * 8, 0); }
         Native::call2(self.fn("vkGetPhysicalDeviceMemoryProperties"), self.phys, self.mem_props);
         return true;
     }
@@ -485,10 +485,10 @@ struct Vk {
         c.nbuf = nbuf;
         i64 bytes = spirv.len * 4;
         i64 code = (i64)Mem::alloc(bytes + 16);
-        for i in 0..spirv.len { Native::poke32(code + i * 4, spirv[i]); }
+        for i = 0 < spirv.len; i++ { Native::poke32(code + i * 4, spirv[i]); }
         // VkShaderModuleCreateInfo: sType 16 at 0, codeSize 24, pCode 32
         i64 smi = (i64)Mem::alloc(48);
-        for i in 0..5 { Native::poke64(smi + i * 8, 0); }
+        for i = 0 < 5; i++ { Native::poke64(smi + i * 8, 0); }
         Native::poke32(smi, 16);
         Native::poke64(smi + 24, bytes);
         Native::poke64(smi + 32, code);
@@ -500,7 +500,7 @@ struct Vk {
         c.module = module;
         // the layout of the set: nbuf storage buffers. VkDescriptorSetLayoutBinding (24 bytes): binding 0, type 4 (7), count 8, stages 12 (32 = compute)
         i64 binds = (i64)Mem::alloc(nbuf * 24 + 16);
-        for i in 0..nbuf {
+        for i = 0 < nbuf; i++ {
             i64 o = binds + i * 24;
             Native::poke64(o, 0); Native::poke64(o + 8, 0); Native::poke64(o + 16, 0);
             Native::poke32(o, i);
@@ -510,7 +510,7 @@ struct Vk {
         }
         // VkDescriptorSetLayoutCreateInfo: sType 32 at 0, bindingCount 20, pBindings 24
         i64 dsl = (i64)Mem::alloc(48);
-        for i in 0..5 { Native::poke64(dsl + i * 8, 0); }
+        for i = 0 < 5; i++ { Native::poke64(dsl + i * 8, 0); }
         Native::poke32(dsl, 32);
         Native::poke32(dsl + 20, nbuf);
         Native::poke64(dsl + 24, binds);
@@ -523,7 +523,7 @@ struct Vk {
         i64 psl = (i64)Mem::alloc(16);
         Native::poke64(psl, setlayout);
         i64 pli = (i64)Mem::alloc(64);
-        for i in 0..8 { Native::poke64(pli + i * 8, 0); }
+        for i = 0 < 8; i++ { Native::poke64(pli + i * 8, 0); }
         Native::poke32(pli, 30);
         Native::poke32(pli + 20, 1);
         Native::poke64(pli + 24, psl);
@@ -533,7 +533,7 @@ struct Vk {
         c.layout = Native::peek64(p1);
         // VkComputePipelineCreateInfo (96 bytes): sType 29 at 0; stage (VkPipelineShaderStageCreateInfo, 48 bytes) at 24: sType 18, stage 44 (32), module 48, pName 56; layout 72
         i64 cpi = (i64)Mem::alloc(112);
-        for i in 0..14 { Native::poke64(cpi + i * 8, 0); }
+        for i = 0 < 14; i++ { Native::poke64(cpi + i * 8, 0); }
         Native::poke32(cpi, 29);
         Native::poke32(cpi + 24, 18);
         Native::poke32(cpi + 44, 32);
@@ -549,7 +549,7 @@ struct Vk {
         Native::poke32(ps, 7);
         Native::poke32(ps + 4, nbuf);
         i64 dpi = (i64)Mem::alloc(48);
-        for i in 0..5 { Native::poke64(dpi + i * 8, 0); }
+        for i = 0 < 5; i++ { Native::poke64(dpi + i * 8, 0); }
         Native::poke32(dpi, 33);
         Native::poke32(dpi + 20, 1);
         Native::poke32(dpi + 24, 1);
@@ -561,7 +561,7 @@ struct Vk {
         c.pool = pool;
         // VkDescriptorSetAllocateInfo: sType 34, descriptorPool 16, descriptorSetCount 24, pSetLayouts 32
         i64 dai = (i64)Mem::alloc(48);
-        for i in 0..5 { Native::poke64(dai + i * 8, 0); }
+        for i = 0 < 5; i++ { Native::poke64(dai + i * 8, 0); }
         Native::poke32(dai, 34);
         Native::poke64(dai + 16, pool);
         Native::poke32(dai + 24, 1);
@@ -572,7 +572,7 @@ struct Vk {
         c.dset = Native::peek64(p1);
         // a command pool and one command buffer. VkCommandPoolCreateInfo: sType 39, flags 16 (2 = reset), queueFamilyIndex 20
         i64 cpo = (i64)Mem::alloc(32);
-        for i in 0..4 { Native::poke64(cpo + i * 8, 0); }
+        for i = 0 < 4; i++ { Native::poke64(cpo + i * 8, 0); }
         Native::poke32(cpo, 39);
         Native::poke32(cpo + 16, 2);
         Native::poke32(cpo + 20, self.family);
@@ -583,7 +583,7 @@ struct Vk {
         c.cpool = cpool;
         // VkCommandBufferAllocateInfo: sType 40, commandPool 16, level 24 (0), commandBufferCount 28
         i64 cai = (i64)Mem::alloc(48);
-        for i in 0..4 { Native::poke64(cai + i * 8, 0); }
+        for i = 0 < 4; i++ { Native::poke64(cai + i * 8, 0); }
         Native::poke32(cai, 40);
         Native::poke64(cai + 16, cpool);
         Native::poke32(cai + 28, 1);
@@ -612,7 +612,7 @@ struct Vk {
     // the index of a memory type that is in the bits and has all the flags (bit 0 device local, 1 host visible, 2 host coherent), or -1
     i64 memory_type(self, i64 bits, i64 flags) {
         i64 n = Native::peek32(self.mem_props);
-        for i in 0..n {
+        for i = 0 < n; i++ {
             if (bits & (1 << i)) != 0 && (Native::peek32(self.mem_props + 4 + i * 8) & flags) == flags { return i; }
         }
         return -1;
@@ -629,7 +629,7 @@ struct Vk {
         b.device = self.device;
         // VkBufferCreateInfo (56 bytes): sType 12 at 0, size 24, usage 32 (storage 0x20 | transfer src 1 | dst 2), sharingMode 36
         i64 ci = (i64)Mem::alloc(64);
-        for i in 0..8 { Native::poke64(ci + i * 8, 0); }
+        for i = 0 < 8; i++ { Native::poke64(ci + i * 8, 0); }
         Native::poke32(ci, 12);
         Native::poke64(ci + 24, bytes);
         Native::poke32(ci + 32, 35);
@@ -639,7 +639,7 @@ struct Vk {
         if rc != 0 { self.log = "vkCreateBuffer: " + vk_result_text(rc); return b; }
         b.buffer = Native::peek64(pb);
         i64 req = (i64)Mem::alloc(32);
-        for i in 0..4 { Native::poke64(req + i * 8, 0); }
+        for i = 0 < 4; i++ { Native::poke64(req + i * 8, 0); }
         Native::call3(self.fn("vkGetBufferMemoryRequirements"), self.device, b.buffer, req);
         i64 need = Native::peek64(req);
         i64 bits = Native::peek32(req + 16);
@@ -648,7 +648,7 @@ struct Vk {
         if t < 0 { self.log = "no memory the CPU and the GPU both see"; return b; }
         // VkMemoryAllocateInfo: sType 5 at 0, allocationSize 16, memoryTypeIndex 24
         i64 ai = (i64)Mem::alloc(48);
-        for i in 0..4 { Native::poke64(ai + i * 8, 0); }
+        for i = 0 < 4; i++ { Native::poke64(ai + i * 8, 0); }
         Native::poke32(ai, 5);
         Native::poke64(ai + 16, need);
         Native::poke32(ai + 24, t);

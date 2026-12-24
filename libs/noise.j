@@ -50,7 +50,7 @@ struct Noise {
         double total = 0.0;
         double fx = x;
         double fy = y;
-        for i in 0..layers {
+        for i = 0 < layers; i++ {
             sum += amp * self.at(fx, fy);
             total += amp;
             amp = amp * 0.5;

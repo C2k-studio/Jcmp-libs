@@ -7,15 +7,15 @@ int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_near(String name, double got, double want) { n_run += 1; double d = got - want; if d < 0.0 { d = 0.0 - d; } double aw = want; if aw < 0.0 { aw = 0.0 - aw; } double lim = 0.000000001 * (1.0 + aw); if d > lim { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
-double[] dl(String t) { double[] r = arr(8); if t == "-" { return r; } String[] p = t.split(","); for i in 0..p.len { r.push(p[i].to_double()); } return r; }
-void near_list(String name, double[] got, String want) { double[] w = dl(want); check_int(name + ": length", got.len, w.len); if got.len == w.len { for i in 0..w.len { check_near(name + " [" + stg(i) + "]", got[i], w[i]); } } }
+double[] dl(String t) { double[] r = arr(8); if t == "-" { return r; } String[] p = t.split(","); for i = 0 < p.len; i++ { r.push(p[i].to_double()); } return r; }
+void near_list(String name, double[] got, String want) { double[] w = dl(want); check_int(name + ": length", got.len, w.len); if got.len == w.len { for i = 0 < w.len; i++ { check_near(name + " [" + stg(i) + "]", got[i], w[i]); } } }
 
 fnv main() {
     Result<String, Error> r = Fs::read_text("tests/fixtures/stats_cases.txt");
     if r.is_err() { jout << "FAIL fixture tests/fixtures/stats_cases.txt not found\n"; return; }
     String[] ls = r.take().split("\n");
     i64 cases = 0;
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] f = ls[li].split("|");
         if f.len < 17 { continue; }
         double[] xs = dl(f[1]);
@@ -25,7 +25,7 @@ fnv main() {
         check_near("sample_stddev " + tag, Stats::sample_stddev(xs), f[4].to_double());
         double[] ps = dl(f[5]);
         double[] pq = dl("0,10,25,50,90,100,33.3");
-        for k in 0..ps.len { check_near("percentile " + stg(k) + " " + tag, Stats::percentile(xs, pq[k]), ps[k]); }
+        for k = 0 < ps.len; k++ { check_near("percentile " + stg(k) + " " + tag, Stats::percentile(xs, pq[k]), ps[k]); }
         check_near("mode " + tag, Stats::mode(xs), f[6].to_double());
         check_near("covariance " + tag, Stats::covariance(xs, ys), f[7].to_double());
         check_near("correlation " + tag, Stats::correlation(xs, ys), f[8].to_double());
@@ -36,7 +36,7 @@ fnv main() {
         near_list("moving_average " + tag, Stats::moving_average(xs, f[12].to_int()), f[13]);
         i64[] h = Stats::histogram(xs, 5, 0.0 - 50.0, 50.0);
         String hs = "";
-        for k in 0..h.len { if k > 0 { hs.push(','); } hs = hs + stg(h[k]); }
+        for k = 0 < h.len; k++ { if k > 0 { hs.push(','); } hs = hs + stg(h[k]); }
         check_true("histogram " + tag + " " + hs, hs == f[14]);
         near_list("cumsum " + tag, Stats::cumsum(xs), f[15]);
         near_list("sorted " + tag, Stats::sorted(xs), f[16]);

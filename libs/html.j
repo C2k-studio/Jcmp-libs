@@ -19,7 +19,7 @@ bool html_void(String t) {
 // is word (lower case letters) at place i of s, in any case
 bool html_at(String s, i64 i, String word) {
     if i + word.len > s.len { return false; }
-    for k in 0..word.len {
+    for k = 0 < word.len; k++ {
         i64 c = s[i + k];
         if c >= 'A' && c <= 'Z' { c = c + 32; }
         if c != word[k] { return false; }
@@ -28,7 +28,7 @@ bool html_at(String s, i64 i, String word) {
 }
 String html_lower(String s, i64 from, i64 to) {
     String out = "";
-    for k in from..to {
+    for k = from < to; k++ {
         i64 c = s[k];
         if c >= 'A' && c <= 'Z' { c = c + 32; }
         out.push((char)c);
@@ -173,7 +173,7 @@ struct Html {
                 }
             }
             bool seen = false;                               // the first of two equal names counts
-            for k in self.afrom[n]..self.aname.len { if self.aname[k] == key { seen = true; } }
+            for k = self.afrom[n] < self.aname.len; k++ { if self.aname[k] == key { seen = true; } }
             if !seen {
                 self.aname.push(key + "");
                 self.aval.push(value + "");
@@ -251,7 +251,7 @@ struct Html {
     }
     static i64 find_attr(Html^ d, i64 node, String name) {
         if node < 0 || node >= d^.kind.len { return 0 - 1; }
-        for k in d^.afrom[node]..d^.afrom[node] + d^.acount[node] { if d^.aname[k] == name { return k; } }
+        for k = d^.afrom[node] < d^.afrom[node] + d^.acount[node]; k++ { if d^.aname[k] == name { return k; } }
         return 0 - 1;
     }
     static bool has_attr(Html^ d, i64 node, String name) { return Html::find_attr(d, node, name) >= 0; }

@@ -1,7 +1,7 @@
 // sqlite 0.1.0 -- a reader of SQLite 3 database files, written in Jex from the file format (not a binding: no libsqlite3 is needed). Stage 1 of the port: open a file, list the tables, read their rows.   #import <sqlite>   (license: MPL-2.0)
 //   using Sqlite;   // the short form: then write the calls without Sqlite::   (the full form Sqlite::name(...) always works)
 //   SqliteDb db = Sqlite::open(Fs::read_bytes("app.db").take());     // the bytes of the file; db.ok false: db.error says why (not a database, cut short, a page outside the file, a feature that is not read yet)
-//   for i in 0..db.tbl_name.len { db.tbl_name[i] db.tbl_root[i] db.tbl_type[i] ("table" "index" "view" "trigger") db.tbl_sql[i] }       // the schema (the table sqlite_master)
+//   for i = 0 < db.tbl_name.len; i++ { db.tbl_name[i] db.tbl_root[i] db.tbl_type[i] ("table" "index" "view" "trigger") db.tbl_sql[i] }       // the schema (the table sqlite_master)
 //   SqliteRows r = db.rows("people");                                  // every row of a table; r.ncols, r.count(), r.rowid[i], and for row i column j:  r.kind(i, j) 0 NULL, 1 integer, 2 real, 3 text, 4 blob;  r.int(i, j)  r.real(i, j)  r.text(i, j)  r.blob(i, j)
 //   db.columns("people")                                                // the column names from the CREATE TABLE text, as a list; the column that is INTEGER PRIMARY KEY has the rowid in it
 //   db.page_size  db.pages  db.encoding (1 UTF-8, 2 UTF-16le, 3 UTF-16be)  db.user_version  db.free_pages
@@ -19,7 +19,7 @@ struct SqliteRows {
     String error;
     bool made;
 
-    void free(self) { if !self.made { return; } self.made = false; self.rowid.free(); self.k.free(); self.iv.free(); for i in 0..self.sv.len { self.sv[i].free(); } self.sv.free(); self.error.free(); }
+    void free(self) { if !self.made { return; } self.made = false; self.rowid.free(); self.k.free(); self.iv.free(); for i = 0 < self.sv.len; i++ { self.sv[i].free(); } self.sv.free(); self.error.free(); }
     i64 count(self) { return self.rowid.len; }
     i64 kind(self, i64 row, i64 col) { if row < 0 || row >= self.rowid.len || col < 0 || col >= self.ncols { return 0; } return self.k[row * self.ncols + col]; }
     i64 int(self, i64 row, i64 col) { if self.kind(row, col) != 1 { return 0; } return self.iv[row * self.ncols + col]; }
@@ -54,7 +54,7 @@ struct SqliteDb {
         if !self.made { return; }
         self.made = false;
         self.error.free(); self.data.free();
-        for i in 0..self.tbl_name.len { self.tbl_type[i].free(); self.tbl_name[i].free(); self.tbl_tbl[i].free(); self.tbl_sql[i].free(); }
+        for i = 0 < self.tbl_name.len; i++ { self.tbl_type[i].free(); self.tbl_name[i].free(); self.tbl_tbl[i].free(); self.tbl_sql[i].free(); }
         self.tbl_type.free(); self.tbl_name.free(); self.tbl_tbl.free(); self.tbl_root.free(); self.tbl_sql.free();
     }
     bool fail(self, String why) { self.ok = false; self.error = why + ""; return false; }
@@ -65,7 +65,7 @@ struct SqliteDb {
     // a varint at `at`: the value; len[0] gets its length (1 to 9). 9 bytes use all 8 bits of the last byte.
     i64 varint(self, i64 at, i64^ len) {
         i64 v = 0;
-        for i in 0..8 {
+        for i = 0 < 8; i++ {
             if at + i >= self.data.len { len[0] = 0; return 0; }
             i64 b = self.data[at + i] & 255;
             v = (v << 7) | (b & 127);
@@ -140,7 +140,7 @@ struct SqliteDb {
         i64 vpos = hsize;
         i64 col = 0;
         i64 base = r^.k.len;
-        for c in 0..r^.ncols { r^.k.push(0); r^.iv.push(0); r^.sv.push(""); }
+        for c = 0 < r^.ncols; c++ { r^.k.push(0); r^.iv.push(0); r^.sv.push(""); }
         while pos < hsize {
             i64 st = 0;
             i64 n = 0;
@@ -155,10 +155,10 @@ struct SqliteDb {
                 else if st >= 1 && st <= 6 {
                     i64 v = 0;
                     if (rec[vpos] & 128) != 0 { v = 0 - 1; }
-                    for q in 0..size { v = (v << 8) | (rec[vpos + q] & 255); }
+                    for q = 0 < size; q++ { v = (v << 8) | (rec[vpos + q] & 255); }
                     r^.k[at] = 1; r^.iv[at] = v;
                 }
-                else if st == 7 { i64 v = 0; for q in 0..8 { v = (v << 8) | (rec[vpos + q] & 255); } r^.k[at] = 2; r^.iv[at] = v; }
+                else if st == 7 { i64 v = 0; for q = 0 < 8; q++ { v = (v << 8) | (rec[vpos + q] & 255); } r^.k[at] = 2; r^.iv[at] = v; }
                 else if st == 8 { r^.k[at] = 1; r^.iv[at] = 0; }
                 else if st == 9 { r^.k[at] = 1; r^.iv[at] = 1; }
                 else if st >= 12 && st % 2 == 0 { r^.k[at] = 4; r^.sv[at] = rec.slice(vpos, vpos + size); }
@@ -186,7 +186,7 @@ struct SqliteDb {
         if kind == 5 {
             i64 cp = hb + 12;
             if cp + ncell * 2 > po + self.page_size { r^.error = "a cell pointer array outside its page"; return false; }
-            for i in 0..ncell {
+            for i = 0 < ncell; i++ {
                 i64 cell = po + self.u16(cp + i * 2);
                 if cell < po || cell + 4 > po + self.page_size { r^.error = "a cell outside its page"; return false; }
                 if !self.walk(self.u32(cell), r, alias, depth + 1) { return false; }
@@ -198,7 +198,7 @@ struct SqliteDb {
         if cp + ncell * 2 > po + self.page_size { r^.error = "a cell pointer array outside its page"; return false; }
         i64 maxlocal = self.usable - 35;
         i64 minlocal = ((self.usable - 12) * 32 / 255) - 23;
-        for i in 0..ncell {
+        for i = 0 < ncell; i++ {
             i64 cell = po + self.u16(cp + i * 2);
             if cell < po || cell + 2 > po + self.page_size { r^.error = "a cell outside its page"; return false; }
             i64 l1 = 0;
@@ -251,7 +251,7 @@ struct SqliteDb {
             else if c == ',' && depth == 0 { items.push(sql.slice(start, i) + ""); start = i + 1; }
             i += 1;
         }
-        for k in 0..items.len {
+        for k = 0 < items.len; k++ {
             String it = items[k].trim();
             String iu = it.upper();
             if iu.starts_with("PRIMARY ") || iu.starts_with("UNIQUE") || iu.starts_with("CHECK") || iu.starts_with("FOREIGN ") || iu.starts_with("CONSTRAINT ") { continue; }
@@ -275,7 +275,7 @@ struct SqliteDb {
             i64 cut = after.len;
             String[] stops = arr(10);
             stops.push(" PRIMARY"); stops.push(" NOT "); stops.push(" NULL"); stops.push(" UNIQUE"); stops.push(" DEFAULT"); stops.push(" CHECK"); stops.push(" REFERENCES"); stops.push(" COLLATE"); stops.push(" GENERATED"); stops.push(" CONSTRAINT");
-            for q in 0..stops.len { i64 f = after.find(stops[q]); if f >= 0 && f < cut { cut = f; } }
+            for q = 0 < stops.len; q++ { i64 f = after.find(stops[q]); if f >= 0 && f < cut { cut = f; } }
             stops.free();
             String ty = after.slice(0, cut).trim();
             aff.push(ty + "");
@@ -283,7 +283,7 @@ struct SqliteDb {
             out.push(name + "");
         }
         // PRIMARY KEY(x) as a table constraint on a column declared exactly INTEGER is the rowid alias too
-        for k in 0..items.len {
+        for k = 0 < items.len; k++ {
             String it = items[k].trim();
             String iu = it.upper();
             if !iu.starts_with("PRIMARY KEY") { continue; }
@@ -294,7 +294,7 @@ struct SqliteDb {
             if inner.find(",") >= 0 { continue; }
             if inner.len > 0 && (inner[0] == '"' || inner[0] == '`' || inner[0] == '[') { inner = inner.slice(1, inner.len - 1); }
             String want = inner.lower();
-            for c in 0..out.len { String cn = out[c].lower(); if cn == want && c < aff.len && aff[c] == "INTEGER" && alias[0] < 0 { alias[0] = c; } }
+            for c = 0 < out.len; c++ { String cn = out[c].lower(); if cn == want && c < aff.len && aff[c] == "INTEGER" && alias[0] < 0 { alias[0] = c; } }
         }
         items.free();
         return out;
@@ -306,7 +306,7 @@ struct SqliteDb {
     }
     i64 find_table(self, String name) {
         String want = name.lower();
-        for i in 0..self.tbl_name.len { String n = self.tbl_name[i].lower(); if self.tbl_type[i] == "table" && n == want { return i; } }
+        for i = 0 < self.tbl_name.len; i++ { String n = self.tbl_name[i].lower(); if self.tbl_type[i] == "table" && n == want { return i; } }
         return 0 - 1;
     }
     String[] columns(self, String table) {
@@ -334,17 +334,17 @@ struct SqliteDb {
         if wr == 1 { r.error = "a WITHOUT ROWID table is not read yet"; aff.free(); return r; }
         self.walk(self.tbl_root[t], @r, al, 0);
         // a REAL column keeps a whole number as an integer in the file (to save room) and gives it back as a real
-        for c in 0..r.ncols {
+        for c = 0 < r.ncols; c++ {
             bool isreal = false;
             if c < aff.len { String ty = aff[c] + ""; isreal = SqliteDb::is_real_affinity(ty); }
             if isreal {
-                for row in 0..r.rowid.len {
+                for row = 0 < r.rowid.len; row++ {
                     i64 at = row * r.ncols + c;
                     if r.k[at] == 1 { double d = (double)r.iv[at]; r.iv[at] = Math::to_bits(d); r.k[at] = 2; }
                 }
             }
         }
-        for i in 0..aff.len { aff[i].free(); }
+        for i = 0 < aff.len; i++ { aff[i].free(); }
         aff.free();
         return r;
     }
@@ -380,7 +380,7 @@ struct Sqlite {
         SqliteRows r;
         r.rowid = arr(16); r.k = arr(16); r.iv = arr(16); r.sv = arr(16); r.error = ""; r.ncols = 5; r.made = true;
         if !d.walk(1, @r, 0 - 1, 0) { d.ok = false; d.error = "the schema cannot be read: " + r.error; r.free(); return d; }
-        for i in 0..r.count() {
+        for i = 0 < r.count(); i++ {
             d.tbl_type.push(r.text(i, 0));
             d.tbl_name.push(r.text(i, 1));
             d.tbl_tbl.push(r.text(i, 2));

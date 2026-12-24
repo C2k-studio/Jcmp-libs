@@ -39,12 +39,12 @@ struct Obstacle {
     void feed(self, i64 cm) {
         if cm <= 0 || cm > 400 { self.bad += 1; return; }
         if self.last.len == self.window {
-            for i in 1..self.last.len { self.last[i - 1] = self.last[i]; }
+            for i = 1 < self.last.len; i++ { self.last[i - 1] = self.last[i]; }
             self.last[self.window - 1] = cm;
         } else { self.last.push(cm); }
         i64[] s = arr(self.window + 1);
-        for i in 0..self.last.len { s.push(self.last[i]); }
-        for i in 1..s.len {
+        for i = 0 < self.last.len; i++ { s.push(self.last[i]); }
+        for i = 1 < s.len; i++ {
             i64 v = s[i];
             i64 j = i - 1;
             while j >= 0 && s[j] > v { s[j + 1] = s[j]; j -= 1; }

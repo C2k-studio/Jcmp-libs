@@ -10,7 +10,7 @@ fnv main() {
     sc.make(400, 300);
     Ui u;
     u.start();
-    for f in 0..3 {
+    for f = 0 < 3; f++ {
         u.set_time(1.0);
         u.th.bgstyle = 0;
         u.begin(@sc, 400.0, 300.0);

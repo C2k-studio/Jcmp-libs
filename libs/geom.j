@@ -97,7 +97,7 @@ struct Geom {
     static double ray_rect(double ox, double oy, double dx, double dy, double rx, double ry, double rw, double rh) {
         double tmin = 0.0;
         double tmax = 1.0e30;
-        for axis in 0..2 {
+        for axis = 0 < 2; axis++ {
             double o = ox;
             double d = dx;
             double lo = rx;
@@ -136,7 +136,7 @@ struct Geom {
     static bool point_in_polygon(double px, double py, double^ xs, double^ ys, i64 n) {
         bool inside = false;
         i64 j = n - 1;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             if (ys[i] > py) != (ys[j] > py) {
                 double x = (xs[j] - xs[i]) * (py - ys[i]) / (ys[j] - ys[i]) + xs[i];
                 if px < x { inside = !inside; }
@@ -151,7 +151,7 @@ struct Geom {
     static double polygon_area(double^ xs, double^ ys, i64 n) {
         double a = 0.0;
         i64 j = n - 1;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             a += (xs[j] + xs[i]) * (ys[j] - ys[i]);
             j = i;
         }

@@ -11,8 +11,8 @@ fnv check(String name, i64 got, i64 want) {
 // a black 16 x 16 with a 4 x 4 square of one colour at (left, top)
 i64[] square(i64 left, i64 top, i64 colour) {
     i64[] p = arr(256);
-    for y in 0..16 {
-        for x in 0..16 {
+    for y = 0 < 16; y++ {
+        for x = 0 < 16; x++ {
             i64 c = 0;
             if x >= left && x < left + 4 && y >= top && y < top + 4 { c = colour; }
             p.push(c);
@@ -42,7 +42,7 @@ fnv main() {
     check("blob cy", c.cy, 10);
     check("blob none", Detect::blob(red, 16, 16, 0, 255, 0, 10).count, 0);
     i64[] line = arr(256);
-    for y in 0..16 { for x in 0..16 { i64 v = 0; if x == 8 { v = 16777215; } line.push(v); } }
+    for y = 0 < 16; y++ { for x = 0 < 16; x++ { i64 v = 0; if x == 8 { v = 16777215; } line.push(v); } }
     i64[] e = Detect::edges(line, 16, 16);
     check("edge size", e.len, 256);
     check("edge left of line", e[5 * 16 + 7], 255);

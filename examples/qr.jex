@@ -6,8 +6,8 @@ fnv main() {
     i64 n = Qr::make("hello jex", 1);
     if n == 0 { jout << Qr::error() << "\n"; return; }
     jout << "size: " << n << "\n";
-    for y in 0..n {
-        for x in 0..n {
+    for y = 0 < n; y++ {
+        for x = 0 < n; x++ {
             if Qr::dark(x, y) == 1 { jout << "##"; } else { jout << "  "; }
         }
         jout << "\n";

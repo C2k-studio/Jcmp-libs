@@ -80,7 +80,7 @@ struct UiFx {
     // a soft round light: many circles on top of each other, each with a little alpha; the centre gets `strength` (0..1)
     static void glow(Canvas2d^ c, double cx, double cy, double r, i64 col, double strength, i64 layers) {
         double a = strength * 1.3 / (double)layers;
-        for i in 0..layers {
+        for i = 0 < layers; i++ {
             double rr = r * (double)(i + 1) / (double)layers;
             c^.circle(cx, cy, rr, UiFx::alpha(col, a));
         }
@@ -88,7 +88,7 @@ struct UiFx {
     // a soft shadow under a rounded box: bigger and bigger boxes with a little alpha
     static void shadow(Canvas2d^ c, double x, double y, double w, double h, double r, i64 col, double spread, double dy, i64 layers) {
         double a = 0.5 / (double)layers;
-        for i in 0..layers {
+        for i = 0 < layers; i++ {
             double g = spread * (double)(layers - i) / (double)layers;
             UiFx::round_rect(c, x - g, y - g + dy, w + 2.0 * g, h + 2.0 * g, r + g, UiFx::alpha(col, a), UiFx::alpha(col, a), 1.0, 3.0);
         }
@@ -237,7 +237,7 @@ struct Ui {
         self.last_sig = 0;
         self.same_frame = false;
         self.k = 1.0;
-        for i in 0..64 { self.hov[i] = 0.0; self.pos[i] = 0.0; }
+        for i = 0 < 64; i++ { self.hov[i] = 0.0; self.pos[i] = 0.0; }
     }
 
     // the colours: 0 midnight, 1 aurora, 2 sunset, 3 light, 4 neon
@@ -338,7 +338,7 @@ struct Ui {
         }
         i64 n = 32;
         double sh = self.h / (double)n;
-        for i in 0..n {
+        for i = 0 < n; i++ {
             cv^.rect(0.0, (double)i * sh, self.w, sh + 1.0, UiFx::mix(self.th.bg, self.th.bg2, ((double)i + 0.5) / (double)n));
         }
         if self.th.bgstyle >= 2 {
@@ -399,7 +399,7 @@ struct Ui {
     }
     void text(self, double x, double y, String s, i64 color) {
         self.sg.mix(7); self.sg.mixd(x); self.sg.mixd(y); self.sg.mix(color); self.sg.mix(s.len);
-        for i in 0..s.len { self.sg.mix(s[i] & 255); }
+        for i = 0 < s.len; i++ { self.sg.mix(s[i] & 255); }
         if self.fnt != null { self.fnt^.text_draw(self.real, x * self.k, y * self.k, s, self.fpx * self.k, color); return; }
         canvas_text(self.c, x, y, s, self.th.scale, color);
     }
@@ -588,7 +588,7 @@ struct Ui {
     bool tabs(self, String names, i64^ sel) {
         self.id += 1;
         i64 n = 1;
-        for i in 0..names.len { if names[i] == '|' { n += 1; } }
+        for i = 0 < names.len; i++ { if names[i] == '|' { n += 1; } }
         double bh = self.th.row_h - 8.0;
         double tw = self.cw / (double)n;
         bool changed = false;
@@ -610,7 +610,7 @@ struct Ui {
         UiFx::round_rect(self.c, px + 2.0, self.y + 8.0, pw - 4.0, (bh - 12.0) * 0.5, (bh - 16.0) / 2.0, 0x38ffffff, 0x00ffffff, 1.0, 2.0);
         i64 k = 0;
         i64 start = 0;
-        for i in 0..names.len + 1 {
+        for i = 0 < names.len + 1; i++ {
             if i == names.len || names[i] == '|' {
                 String one = names.slice(start, i);
                 double bx = self.x + (double)k * tw;

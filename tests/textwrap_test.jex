@@ -9,18 +9,18 @@ int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 String hex_of(String x) {
     if x.len == 0 { return "."; }
     String digits = "0123456789abcdef";
     String r = "";
-    for k in 0..x.len { i64 b = x[k] & 255; r.push(digits[b >> 4]); r.push(digits[b & 15]); }
+    for k = 0 < x.len; k++ { i64 b = x[k] & 255; r.push(digits[b >> 4]); r.push(digits[b & 15]); }
     return r;
 }
 String lines_hex(String[] l) {
     if l.len == 0 { return "-"; }
     String r = "";
-    for i in 0..l.len { if i > 0 { r.push(','); } r.append(hex_of(l[i])); }
+    for i = 0 < l.len; i++ { if i > 0 { r.push(','); } r.append(hex_of(l[i])); }
     return r;
 }
 String all_cases() {
@@ -37,7 +37,7 @@ fnv main() {
     i64 ni = 0;
     i64 nd = 0;
     i64 ns = 0;
-    for li in 0..lines.len {
+    for li = 0 < lines.len; li++ {
         String[] f = lines[li].split(" ");
         if f.len < 3 { continue; }
         if f[0] == "wrap" {

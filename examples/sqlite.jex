@@ -25,15 +25,15 @@ fnv main() {
     hexdata.append("00000000000000000000000000000000000000000000000000140204002b01e0b8aae0b8a1e0b88ae0b8b2e0b8a2070f0104001307416e6e40230000");
     hexdata.append("00000000");
     String bytes = "";
-    for i in 0..(hexdata.len / 2) { bytes.push((char)(hexv(hexdata[2 * i]) * 16 + hexv(hexdata[2 * i + 1]))); }
+    for i = 0 < (hexdata.len / 2); i++ { bytes.push((char)(hexv(hexdata[2 * i]) * 16 + hexv(hexdata[2 * i + 1]))); }
     SqliteDb db = Sqlite::open(bytes);
     jout << "ok " << db.ok << ", page size " << db.page_size << ", " << db.pages << " pages\n";
-    for i in 0..db.tbl_name.len { jout << db.tbl_type[i] << " " << db.tbl_name[i] << "\n"; }
+    for i = 0 < db.tbl_name.len; i++ { jout << db.tbl_type[i] << " " << db.tbl_name[i] << "\n"; }
     String[] cols = db.columns("people");
     SqliteRows r = db.rows("people");
-    for i in 0..r.count() {
+    for i = 0 < r.count(); i++ {
         String line = "row " + stg(r.rowid[i]);
-        for c in 0..r.ncols {
+        for c = 0 < r.ncols; c++ {
             line = line + "  " + cols[c] + "=";
             i64 k = r.kind(i, c);
             if k == 1 { line = line + stg(r.int(i, c)); }

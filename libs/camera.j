@@ -36,8 +36,8 @@ struct Frame {
         r.w = self.w;
         r.h = self.h;
         r.px = "";
-        for y in 0..self.h {
-            for x in 0..self.w {
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ {
                 i64 o = (y * self.w + (self.w - 1 - x)) * 4;
                 r.px.push(self.px[o]); r.px.push(self.px[o + 1]); r.px.push(self.px[o + 2]); r.px.push(self.px[o + 3]);
             }
@@ -84,8 +84,8 @@ struct Camera {
         String path = t.slice(0, sp1);
         String ws = t.slice(sp1 + 1, sp2);
         String hs = t.slice(sp2 + 1, b);
-        for i in 0..ws.len { if ws[i] < '0' || ws[i] > '9' { return "the width is not a number: " + ws; } }
-        for i in 0..hs.len { if hs[i] < '0' || hs[i] > '9' { return "the height is not a number: " + hs; } }
+        for i = 0 < ws.len; i++ { if ws[i] < '0' || ws[i] > '9' { return "the width is not a number: " + ws; } }
+        for i = 0 < hs.len; i++ { if hs[i] < '0' || hs[i] > '9' { return "the height is not a number: " + hs; } }
         if ws.len == 0 || hs.len == 0 || ws.len > 5 || hs.len > 5 { return "the size is not a number: " + ws + " " + hs; }
         i64 nw = ws.to_int();
         i64 nh = hs.to_int();

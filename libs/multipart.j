@@ -2,7 +2,7 @@
 //   using Multipart;   // the short form: then write the calls without Multipart::   (the full form Multipart::name(...) always works)
 //   MultipartForm f = Multipart::parse(content_type, body);       // content_type: the value of the Content-Type header ("multipart/form-data; boundary=...")
 //   if !f.ok { jerr << f.error << "\n"; return; }
-//   for i in 0..f.count() { f.name(i)  f.filename(i) ("" for a plain field; f.is_file(i))  f.ctype(i) ("text/plain" when the part gave none)  f.data(i) (the bytes) }       // in the order sent
+//   for i = 0 < f.count(); i++ { f.name(i)  f.filename(i) ("" for a plain field; f.is_file(i))  f.ctype(i) ("text/plain" when the part gave none)  f.data(i) (the bytes) }       // in the order sent
 //   f.get("title")   f.find("photo")                              // the text of the first field of that name, or ""; the number of the first part of that name, or -1
 //   MultipartBuild b = Multipart::builder();   b.field("title", "hello");   b.file("photo", "a.png", "image/png", bytes);   String body = b.body();   String ct = b.content_type();    // send both
 // A part header may be folded; names and file names may be in quotes (with \" and \\) or as filename*=UTF-8''%E0%B8%81 (RFC 5987). The data are exact bytes: the line break before a boundary is not part of them. Limits: 1000 parts, a header of 8 KB for a part;
@@ -21,7 +21,7 @@ struct MultipartForm {
         if !self.made { return; }
         self.made = false;
         self.error.free();
-        for i in 0..self.names.len { self.names[i].free(); self.files[i].free(); self.types[i].free(); self.datas[i].free(); }
+        for i = 0 < self.names.len; i++ { self.names[i].free(); self.files[i].free(); self.types[i].free(); self.datas[i].free(); }
         self.names.free(); self.files.free(); self.types.free(); self.datas.free();
     }
     i64 count(self) { return self.names.len; }
@@ -30,7 +30,7 @@ struct MultipartForm {
     String ctype(self, i64 i) { return self.types[i] + ""; }
     String data(self, i64 i) { return self.datas[i] + ""; }
     bool is_file(self, i64 i) { return self.files[i].len > 0; }
-    i64 find(self, String name) { for i in 0..self.names.len { if self.names[i] == name { return i; } } return 0 - 1; }
+    i64 find(self, String name) { for i = 0 < self.names.len; i++ { if self.names[i] == name { return i; } } return 0 - 1; }
     String get(self, String name) { i64 i = self.find(name); if i < 0 { return ""; } return self.datas[i] + ""; }
 }
 
@@ -97,7 +97,7 @@ struct MultipartText {
         Sys::random((void^)@rnd, 24);
         String abc = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
         String o = "----jexform";
-        for i in 0..24 { o.push(abc[(rnd[i] & 255) % 62]); }
+        for i = 0 < 24; i++ { o.push(abc[(rnd[i] & 255) % 62]); }
         return o;
     }
     // the offset of `needle` in `hay` from `from`, or -1
@@ -125,7 +125,7 @@ struct MultipartBuild {
     void free(self) { if !self.made { return; } self.made = false; self.boundary.free(); self.out.free(); }
     String q(self, String s) {
         String o = "\"";
-        for i in 0..s.len { char c = s[i]; if c == '"' { o.append("%22"); } else if c == '\r' { o.append("%0D"); } else if c == '\n' { o.append("%0A"); } else { o.push(c); } }
+        for i = 0 < s.len; i++ { char c = s[i]; if c == '"' { o.append("%22"); } else if c == '\r' { o.append("%0D"); } else if c == '\n' { o.append("%0A"); } else { o.push(c); } }
         o.push('"');
         return o;
     }
@@ -182,7 +182,7 @@ struct Multipart {
             String disp = "";
             String ctype = "";
             String[] lines = head.replace("\r\n ", " ").replace("\r\n\t", " ").split("\r\n");
-            for i in 0..lines.len {
+            for i = 0 < lines.len; i++ {
                 i64 c = lines[i].find(":");
                 if c < 0 { continue; }
                 String hn = lines[i].slice(0, c).trim().lower();

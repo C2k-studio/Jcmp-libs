@@ -9,7 +9,7 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 fnv main() {
     i64 w = 0;
     i64 h = 0;
@@ -23,7 +23,7 @@ fnv main() {
     check_int("the biggest size", w * 10000 + h, 19201080);
     p = Camera::parse_answer("f 1 1", @w, @h, @ok);
     check_true("the smallest size", ok && w == 1 && h == 1);
-    for k in 0..8 {
+    for k = 0 < 8; k++ {
         String bad = "";
         String want = "";
         if k == 0 { bad = "no size here"; want = "the width is not a number: size"; }

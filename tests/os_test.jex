@@ -47,7 +47,7 @@ fnv main() {
     check_int("alloc(40) is rounded to 48: it follows at a + 16 + 16", b, a + 32);
     check_int("alloc(40) left: 4048 - 48 - 16", Heap::left(), 3984);
     i64^ pb = (i64^)b;
-    for k in 0..6 { check_int("block b is zeroed (word " + stg(k) + ")", pb[k], 0); }
+    for k = 0 < 6; k++ { check_int("block b is zeroed (word " + stg(k) + ")", pb[k], 0); }
     pa[0] = 1111;
     pb[0] = 2222;
     pb[5] = 3333;

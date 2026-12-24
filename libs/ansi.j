@@ -52,12 +52,12 @@ struct Ansi {
     static i64 choose(String question, String options) {
         String[] o = options.split("|");
         jout << question << "\n";
-        for i in 0..o.len { jout << "  " << i + 1 << ". " << o[i] << "\n"; }
+        for i = 0 < o.len; i++ { jout << "  " << i + 1 << ". " << o[i] << "\n"; }
         jout << "> ";
         String a = Input::line().trim() + "";
         if a.len == 0 || a.len > 6 { return 0 - 1; }
         i64 n = 0;
-        for i in 0..a.len { if a[i] < '0' || a[i] > '9' { return 0 - 1; } n = n * 10 + (a[i] - '0'); }
+        for i = 0 < a.len; i++ { if a[i] < '0' || a[i] > '9' { return 0 - 1; } n = n * 10 + (a[i] - '0'); }
         if n < 1 || n > o.len { return 0 - 1; }
         return n - 1;
     }

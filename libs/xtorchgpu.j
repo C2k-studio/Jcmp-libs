@@ -48,7 +48,7 @@ i64 ng_matmul(float^ a, float^ b, float^ c, i64 m, i64 k, i64 n) {
     i64 mapped = Native::call4(ng_gl.fn("glMapBufferRange"), 37074, 0, m * n * 4, 1);
     if mapped == 0 { return 0; }
     float^ src = (float^)mapped;
-    for i in 0..m * n { c[i] = src[i]; }
+    for i = 0 < m * n; i++ { c[i] = src[i]; }
     Native::call1(ng_gl.fn("glUnmapBuffer"), 37074);
     return 1;
 }

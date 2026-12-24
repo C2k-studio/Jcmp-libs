@@ -3,7 +3,7 @@
 #import <stdlib>
 #import <imap>
 #import <digest>
-String hexs(String f) { String hex = "0123456789abcdef"; String o = ""; for i in 0..f.len { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
+String hexs(String f) { String hex = "0123456789abcdef"; String o = ""; for i = 0 < f.len; i++ { i64 v = f[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); } return o; }
 fnv main() {
     String[] a = Env::args();
     ImapClient c = Imap::connect_with(a[3], a[1].to_int(), a[2], a[4] == "1");
@@ -18,27 +18,27 @@ fnv main() {
     if sc == "basic" {
         c.list("*");
         String folders = "";
-        for i in 0..c.f_name.len { if i > 0 { folders.push('|'); } folders = folders + c.f_name[i]; }
+        for i = 0 < c.f_name.len; i++ { if i > 0 { folders.push('|'); } folders = folders + c.f_name[i]; }
         String decoded = "";
-        for i in 0..c.f_name.len { if i > 0 { decoded.push('|'); } decoded = decoded + Imap::utf7_decode(c.f_name[i]); }
+        for i = 0 < c.f_name.len; i++ { if i > 0 { decoded.push('|'); } decoded = decoded + Imap::utf7_decode(c.f_name[i]); }
         jout << "folders=" << folders << "\nfolders_decoded=" << decoded << "\ndelim=" << c.f_delim << "\n";
         bool sel = c.select("INBOX", false);
         jout << "select_ok=" << sel << "\nexists=" << c.exists << "\nuidvalidity=" << c.uidvalidity << "\nuidnext=" << c.uidnext << "\n";
         i64[] all = c.search("ALL");
         String ids = "";
-        for i in 0..all.len { if i > 0 { ids.push(','); } ids = ids + stg(all[i]); }
+        for i = 0 < all.len; i++ { if i > 0 { ids.push(','); } ids = ids + stg(all[i]); }
         jout << "all=" << ids << "\n";
         i64[] un = c.search("UNSEEN");
         String uns = "";
-        for i in 0..un.len { if i > 0 { uns.push(','); } uns = uns + stg(un[i]); }
+        for i = 0 < un.len; i++ { if i > 0 { uns.push(','); } uns = uns + stg(un[i]); }
         jout << "unseen=" << uns << "\n";
         i64[] fr = c.search("FROM \"carol\"");
         jout << "from_carol=" << fr.len << "\n";
         i64[] sub = c.search("SUBJECT \"report\"");
         jout << "subject_report=" << sub.len << "\n";
         c.fetch_headers("1:*");
-        for i in 0..c.m_uid.len { jout << "h" << i << "=" << c.m_uid[i] << " " << hexs(c.m_flags[i]) << " " << c.m_size[i] << " " << Md5::hex(c.m_head[i]) << "\n"; }
-        for i in 0..all.len {
+        for i = 0 < c.m_uid.len; i++ { jout << "h" << i << "=" << c.m_uid[i] << " " << hexs(c.m_flags[i]) << " " << c.m_size[i] << " " << Md5::hex(c.m_head[i]) << "\n"; }
+        for i = 0 < all.len; i++ {
             String raw = c.fetch_message(all[i]);
             jout << "m" << all[i] << "=" << raw.len << " " << Md5::hex(raw) << "\n";
         }

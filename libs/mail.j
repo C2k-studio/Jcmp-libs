@@ -117,7 +117,7 @@ struct Mail {
     static String redact(String text) {
         String[] lines = text.split("\n");
         String o = "";
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             String l = lines[i] + "";
             String up = l.upper();
             String out = l;

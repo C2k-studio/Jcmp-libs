@@ -12,14 +12,14 @@ struct Drive {
         if name.len == 0 { return false; }
         if name.len == 1 {
             String sys = "hsrctlpdnvf";
-            for i in 0..sys.len { if name[0] == sys[i] { return true; } }
+            for i = 0 < sys.len; i++ { if name[0] == sys[i] { return true; } }
         }
         if name[0] >= '0' && name[0] <= '9' { return true; }
         return false;
     }
     static bool name_ok(String name) {
         if name.len == 0 || name.len > 12 { return false; }
-        for i in 0..name.len {
+        for i = 0 < name.len; i++ {
             char c = name[i];
             bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
             bool digit = c >= '0' && c <= '9';
@@ -33,7 +33,7 @@ struct Drive {
         if c < 0 || c > 12 { return false; }
         if p.len < c + 2 || p[c + 1] != '/' { return false; }
         if p.len > c + 2 && p[c + 2] == '/' { return false; }
-        for i in 0..c { if p[i] == '/' { return false; } }
+        for i = 0 < c; i++ { if p[i] == '/' { return false; } }
         return true;
     }
     static String home() {
@@ -53,7 +53,7 @@ struct Drive {
         Result<String, Error> r = Fs::read_text(file);
         if r.is_err() { return ""; }
         String[] ls = r.take().split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String ln = ls[i].trim();
             if ln.len == 0 || ln[0] == '#' { continue; }
             i64 sp = ln.find(" ");

@@ -10,11 +10,11 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
 // the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 // two byte strings are the same (length and every byte)
 bool same(String a, String b) {
     if a.len != b.len { return false; }
-    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    for i = 0 < a.len; i++ { if (a[i] & 255) != (b[i] & 255) { return false; } }
     return true;
 }
 #import <zipcore>
@@ -54,9 +54,9 @@ String raw_deflated() { return unhex("0bc94855282ccd4cce56482aca2fcf5348cbaf50c8
 
 bool has(String s, String t) {
     if t.len > s.len { return false; }
-    for i in 0..(s.len - t.len + 1) {
+    for i = 0 < (s.len - t.len + 1); i++ {
         bool m = true;
-        for j in 0..t.len { if s[i + j] != t[j] { m = false; break; } }
+        for j = 0 < t.len; j++ { if s[i + j] != t[j] { m = false; break; } }
         if m { return true; }
     }
     return false;
@@ -86,7 +86,7 @@ fnv main() {
     check_true("inflate of a part of a string (from, to): ok", ok);
     check_bytes("inflate of a part of a string", back, raw_text());
     String cutz = "";
-    for i in 0..(rd.len - 3) { cutz.push(rd[i]); }
+    for i = 0 < (rd.len - 3); i++ { cutz.push(rd[i]); }
     back = inflate_raw(cutz, 0, cutz.len, @ok);
     check_true("inflate of a cut stream: not ok", !ok);
     String mine = deflate_raw(raw_text());
@@ -103,7 +103,7 @@ fnv main() {
     String dec = zc_decrypt(zs, 0, zs.len);
     check_int("ZipCrypto: the check byte (byte 11) is the high byte of the CRC (APPNOTE)", dec[11] & 255, zc_check());
     String body = "";
-    for i in 12..dec.len { body.push(dec[i]); }
+    for i = 12 < dec.len; i++ { body.push(dec[i]); }
     check_bytes("ZipCrypto: the text after the 12 header bytes", body, z_secret());
     zc_start("pass");
     String again = zc_encrypt(dec);
@@ -182,7 +182,7 @@ fnv main() {
     check_true("not a zip: empty", !zip_list(""));
     String cut = "";
     String zz = z_py();
-    for i in 0..(zz.len - 30) { cut.push(zz[i]); }
+    for i = 0 < (zz.len - 30); i++ { cut.push(zz[i]); }
     check_true("a zip with the end cut (no end record)", !zip_list(cut));
 
     // ---- the writer: add entries, finish, read them back with the reader
@@ -229,7 +229,7 @@ fnv main() {
     // ---- read_bin: bytes with zero bytes inside, a missing file
     String path = Env::get("TMPDIR").or("/tmp") + "/zipcore_test_bin.dat";
     String blob = "";
-    for i in 0..300 { blob.push((char)blob_byte(i)); }
+    for i = 0 < 300; i++ { blob.push((char)blob_byte(i)); }
     Fs::write_bytes(path, blob);
     bool rok = false;
     String rb = read_bin(path, @rok);

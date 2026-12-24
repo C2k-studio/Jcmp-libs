@@ -12,7 +12,7 @@ fnv main() {
     String rep = Sysinfo::report();
     String[] keys = arr(12);
     keys.push("os "); keys.push("arch "); keys.push("cpus "); keys.push("memory "); keys.push("disk free "); keys.push("pid "); keys.push("uid "); keys.push("home "); keys.push("cwd "); keys.push("hostname "); keys.push("kernel "); keys.push("uptime ");
-    for i in 0..keys.len { check_true("the report has a line for " + keys[i], rep.find("\n" + keys[i]) >= 0 || rep.starts_with(keys[i])); }
+    for i = 0 < keys.len; i++ { check_true("the report has a line for " + keys[i], rep.find("\n" + keys[i]) >= 0 || rep.starts_with(keys[i])); }
     SysFacts f = Sysinfo::info();
     check_true("os is known", f.os == "linux" || f.os == "android" || f.os == "windows");
     check_true("pid is positive", f.pid > 0);

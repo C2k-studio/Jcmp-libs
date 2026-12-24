@@ -26,7 +26,7 @@ struct XmlText {
             else { return false; }
             if i + n >= s.len { return false; }
             i64 cp = c & (127 >> (n + 1));
-            for k in 1..n + 1 { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
+            for k = 1 < n + 1; k++ { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
             if cp < lo || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return false; }
             i += n + 1;
         }
@@ -34,12 +34,12 @@ struct XmlText {
     }
     static String escape_text(String s) {
         String o = "";
-        for i in 0..s.len { char c = s[i]; if c == '&' { o.append("&amp;"); } else if c == '<' { o.append("&lt;"); } else if c == '>' { o.append("&gt;"); } else if c == '\r' { o.append("&#13;"); } else { o.push(c); } }
+        for i = 0 < s.len; i++ { char c = s[i]; if c == '&' { o.append("&amp;"); } else if c == '<' { o.append("&lt;"); } else if c == '>' { o.append("&gt;"); } else if c == '\r' { o.append("&#13;"); } else { o.push(c); } }
         return o;
     }
     static String escape_attr(String s) {
         String o = "";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             char c = s[i];
             if c == '&' { o.append("&amp;"); } else if c == '<' { o.append("&lt;"); } else if c == '"' { o.append("&quot;"); } else if c == '\n' { o.append("&#10;"); } else if c == '\r' { o.append("&#13;"); } else if c == '\t' { o.append("&#9;"); } else { o.push(c); }
         }
@@ -70,17 +70,17 @@ struct XmlDoc {
         if !self.made { return; }
         self.made = false;
         self.src.free(); self.error.free();
-        for i in 0..self.nm.len { self.nm[i].free(); self.tx[i].free(); }
-        for i in 0..self.an.len { self.an[i].free(); self.av[i].free(); }
+        for i = 0 < self.nm.len; i++ { self.nm[i].free(); self.tx[i].free(); }
+        for i = 0 < self.an.len; i++ { self.an[i].free(); self.av[i].free(); }
         self.kind.free(); self.nm.free(); self.tx.free(); self.par.free(); self.fst.free(); self.lst.free(); self.nxt.free(); self.at.free(); self.atn.free(); self.ln.free(); self.an.free(); self.av.free();
     }
     bool fail(self, String why) {
         if self.ok { self.ok = false; self.error = why + " (line " + stg(self.line_at(self.pos)) + ")"; }
         return false;
     }
-    i64 line_at(self, i64 p) { i64 n = 1; i64 e = p; if e > self.src.len { e = self.src.len; } for i in 0..e { if self.src[i] == '\n' { n += 1; } } return n; }
+    i64 line_at(self, i64 p) { i64 n = 1; i64 e = p; if e > self.src.len { e = self.src.len; } for i = 0 < e; i++ { if self.src[i] == '\n' { n += 1; } } return n; }
     // ---- the tree
-    i64 root(self) { for i in 0..self.kind.len { if self.kind[i] == 0 && self.par[i] < 0 { return i; } } return 0 - 1; }
+    i64 root(self) { for i = 0 < self.kind.len; i++ { if self.kind[i] == 0 && self.par[i] < 0 { return i; } } return 0 - 1; }
     bool is_text(self, i64 n) { return self.kind[n] == 1; }
     String name(self, i64 n) { return self.nm[n] + ""; }
     String text(self, i64 n) { return self.tx[n] + ""; }
@@ -91,8 +91,8 @@ struct XmlDoc {
     i64 attr_count(self, i64 n) { return self.atn[n]; }
     String attr_name(self, i64 n, i64 i) { return self.an[self.at[n] + i] + ""; }
     String attr_value(self, i64 n, i64 i) { return self.av[self.at[n] + i] + ""; }
-    bool has_attr(self, i64 n, String name) { for i in 0..self.atn[n] { if self.an[self.at[n] + i] == name { return true; } } return false; }
-    String attr(self, i64 n, String name) { for i in 0..self.atn[n] { if self.an[self.at[n] + i] == name { return self.av[self.at[n] + i] + ""; } } return ""; }
+    bool has_attr(self, i64 n, String name) { for i = 0 < self.atn[n]; i++ { if self.an[self.at[n] + i] == name { return true; } } return false; }
+    String attr(self, i64 n, String name) { for i = 0 < self.atn[n]; i++ { if self.an[self.at[n] + i] == name { return self.av[self.at[n] + i] + ""; } } return ""; }
     // the first child element with this name, or -1
     i64 child(self, i64 n, String name) { i64 c = self.fst[n]; while c >= 0 { if self.kind[c] == 0 && self.nm[c] == name { return c; } c = self.nxt[c]; } return 0 - 1; }
     i64 child_count(self, i64 n) { i64 k = 0; i64 c = self.fst[n]; while c >= 0 { if self.kind[c] == 0 { k += 1; } c = self.nxt[c]; } return k; }
@@ -132,7 +132,7 @@ struct XmlDoc {
         }
         return n;
     }
-    bool at_str(self, String s) { if self.pos + s.len > self.src.len { return false; } for i in 0..s.len { if self.src[self.pos + i] != s[i] { return false; } } return true; }
+    bool at_str(self, String s) { if self.pos + s.len > self.src.len { return false; } for i = 0 < s.len; i++ { if self.src[self.pos + i] != s[i] { return false; } } return true; }
     bool is_space(self, char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
     void skip_ws(self) { while self.pos < self.src.len && self.is_space(self.src[self.pos]) { self.pos += 1; } }
     bool name_start(self, char c) { i64 b = c & 255; return (b >= 65 && b <= 90) || (b >= 97 && b <= 122) || b == 95 || b == 58 || b >= 128; }
@@ -184,7 +184,7 @@ struct XmlDoc {
                 i64 base = 10;
                 if ref[1] == 'x' { from = 2; base = 16; }
                 if from >= ref.len { good = false; }
-                for k in from..ref.len {
+                for k = from < ref.len; k++ {
                     i64 b = ref[k] & 255;
                     i64 dv = 0 - 1;
                     if b >= 48 && b <= 57 { dv = b - 48; } else if base == 16 && b >= 97 && b <= 102 { dv = b - 87; } else if base == 16 && b >= 65 && b <= 70 { dv = b - 55; }
@@ -221,7 +221,7 @@ struct XmlDoc {
             if self.pos >= self.src.len { return self.fail("the data ends inside an attribute value"); }
             String raw = self.src.slice(s, self.pos);
             self.pos += 1;
-            for k in 0..self.atn[el] { if self.an[self.at[el] + k] == an { return self.fail("the attribute " + an + " is given twice"); } }
+            for k = 0 < self.atn[el]; k++ { if self.an[self.at[el] + k] == an { return self.fail("the attribute " + an + " is given twice"); } }
             String v = self.decode(raw, true);
             if !self.ok { return false; }
             self.an.push(an); self.av.push(v);
@@ -327,7 +327,7 @@ struct XmlWriter {
     String[] stack;
     bool open;                 // a start tag is still open: '>' not written yet
     bool made;
-    void free(self) { if !self.made { return; } self.made = false; self.out.free(); for i in 0..self.stack.len { self.stack[i].free(); } self.stack.free(); }
+    void free(self) { if !self.made { return; } self.made = false; self.out.free(); for i = 0 < self.stack.len; i++ { self.stack[i].free(); } self.stack.free(); }
     void close_tag(self) { if self.open { self.out.append(">"); self.open = false; } }
     void start(self, String name) { self.close_tag(); self.out.append("<"); self.out.append(name); self.stack.push(name + ""); self.open = true; }
     // an attribute of the element just started

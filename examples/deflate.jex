@@ -2,7 +2,7 @@
 #import <deflate>
 void main() {
     String text = "";
-    for i in 0..100 { text.append("hello hello hello "); }
+    for i = 0 < 100; i++ { text.append("hello hello hello "); }
     String gz = Gzip::pack(text);                   // a .gz made in memory (write it with Fs::write_bytes to a file)
     bool ok = false;
     String back = Gzip::unpack(gz, @ok);            // ok is false when the data is damaged

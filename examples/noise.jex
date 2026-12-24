@@ -5,8 +5,8 @@
 fnv main() {
     Noise n = Noise::make(42);
     String shade = " .:-=+*#%@";
-    for y in 0..8 {
-        for x in 0..40 {
+    for y = 0 < 8; y++ {
+        for x = 0 < 40; x++ {
             double h = n.fbm((double)x * 0.1, (double)y * 0.2, 3);
             int k = (int)(h * 10.0);
             if k > 9 { k = 9; }

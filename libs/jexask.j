@@ -51,7 +51,7 @@ struct Jexask {
     }
     static Jexask make_fake(bool color) { Jexask a = Jexask::make(color); a.fake = true; a.tty = true; return a; }
     void feed(self, i64 key) { self.keys.push(key); }
-    void feed_text(self, String s) { for i in 0..s.len { self.keys.push(s[i] & 255); } }
+    void feed_text(self, String s) { for i = 0 < s.len; i++ { self.keys.push(s[i] & 255); } }
     // the next key: from the queue of a fake terminal (-1 when it is empty), or from the terminal
     i64 next_key(self) {
         if self.fake {
@@ -150,7 +150,7 @@ struct Jexask {
     // the numbers of the choices that pass the filter
     i64[] pass(self, String[] items, String filter) {
         i64[] r = arr(8);
-        for i in 0..items.len { if self.has_filter(items[i], filter) { r.push(i); } }
+        for i = 0 < items.len; i++ { if self.has_filter(items[i], filter) { r.push(i); } }
         return r;
     }
     // draws the question and the list; `drawn` is the number of lines that the last drawing took (0: the first time); returns the lines of this drawing
@@ -161,7 +161,7 @@ struct Jexask {
         if filter.len > 0 { line = line + " " + self.cyan("filter: " + filter); }
         self.put(line + "\n");
         i64 n = 1;
-        for j in 0..shown.len {
+        for j = 0 < shown.len; j++ {
             if j == sel { self.put(self.cyan("> " + items[shown[j]]) + "\n"); } else { self.put("  " + items[shown[j]] + "\n"); }
             n += 1;
         }
@@ -215,7 +215,7 @@ struct Jexask {
         if near.len > 0 { o.append("Did you mean this?\n        " + near + "\n\n"); }
         o.append("Usage:  " + path + " " + usage_tail + "\n\nAvailable commands:\n");
         String[] names = commands.split("\n");
-        for i in 0..names.len { if names[i].len > 0 { o.append("  " + names[i] + "\n"); } }
+        for i = 0 < names.len; i++ { if names[i].len > 0 { o.append("  " + names[i] + "\n"); } }
         names.free();
         return o;
     }
@@ -228,26 +228,26 @@ struct Jexask {
         String o = "";
         String[] t = topics.split("\n");
         i64 w = 0;
-        for i in 0..t.len { i64 bar = t[i].find("|"); if bar > w { w = bar; } }
+        for i = 0 < t.len; i++ { i64 bar = t[i].find("|"); if bar > w { w = bar; } }
         if topics.len > 0 {
             o.append(b0 + "HELP TOPICS" + b1 + "\n");
-            for i in 0..t.len { i64 bar = t[i].find("|"); if bar >= 0 { o.append("  " + Jexask::pad(t[i].slice(0, bar) + ":", w + 1) + " " + t[i].slice(bar + 1, t[i].len) + "\n"); } }
+            for i = 0 < t.len; i++ { i64 bar = t[i].find("|"); if bar >= 0 { o.append("  " + Jexask::pad(t[i].slice(0, bar) + ":", w + 1) + " " + t[i].slice(bar + 1, t[i].len) + "\n"); } }
             o.append("\n");
         }
         t.free();
         String[] f = flags.split("\n");
         w = 0;
-        for i in 0..f.len { i64 bar = f[i].find("|"); if bar > w { w = bar; } }
+        for i = 0 < f.len; i++ { i64 bar = f[i].find("|"); if bar > w { w = bar; } }
         if flags.len > 0 {
             o.append(b0 + "FLAGS" + b1 + "\n");
-            for i in 0..f.len { i64 bar = f[i].find("|"); if bar >= 0 { o.append("  " + Jexask::pad(f[i].slice(0, bar), w + 3) + f[i].slice(bar + 1, f[i].len) + "\n"); } }
+            for i = 0 < f.len; i++ { i64 bar = f[i].find("|"); if bar >= 0 { o.append("  " + Jexask::pad(f[i].slice(0, bar), w + 3) + f[i].slice(bar + 1, f[i].len) + "\n"); } }
             o.append("\n");
         }
         f.free();
         if examples.len > 0 {
             o.append(b0 + "EXAMPLES" + b1 + "\n");
             String[] e = examples.split("\n");
-            for i in 0..e.len { if e[i].len > 0 { o.append("  $ " + e[i] + "\n"); } }
+            for i = 0 < e.len; i++ { if e[i].len > 0 { o.append("  $ " + e[i] + "\n"); } }
             e.free();
             o.append("\n");
         }

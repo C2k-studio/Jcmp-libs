@@ -7,13 +7,13 @@ int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
-void put(String s, i64 v, i64 n, bool little) { for i in 0..n { i64 sh = 8 * i; if !little { sh = 8 * (n - 1 - i); } s.push((char)((v >> sh) & 255)); } }
+void put(String s, i64 v, i64 n, bool little) { for i = 0 < n; i++ { i64 sh = 8 * i; if !little { sh = 8 * (n - 1 - i); } s.push((char)((v >> sh) & 255)); } }
 
 fnv main() {
     // ELF64 little endian: header 64 bytes, one program header of 56 bytes at 64
     String a = "";
     a.push((char)127); a.push('E'); a.push('L'); a.push('F'); a.push((char)2); a.push((char)1); a.push((char)1); a.push((char)0);
-    for i in 0..8 { a.push((char)0); }
+    for i = 0 < 8; i++ { a.push((char)0); }
     put(a, 2, 2, true); put(a, 183, 2, true); put(a, 1, 4, true); put(a, 0x80000, 8, true); put(a, 64, 8, true); put(a, 0, 8, true);
     put(a, 0, 4, true); put(a, 64, 2, true); put(a, 56, 2, true); put(a, 1, 2, true); put(a, 64, 2, true); put(a, 0, 2, true); put(a, 0, 2, true);
     put(a, 1, 4, true); put(a, 5, 4, true); put(a, 0, 8, true); put(a, 0x80000, 8, true); put(a, 0x80000, 8, true); put(a, 0x1000, 8, true); put(a, 0x3000, 8, true); put(a, 0x1000, 8, true);
@@ -51,7 +51,7 @@ fnv main() {
     // ELF32 big endian, no program headers: the header is 52 bytes
     String b = "";
     b.push((char)127); b.push('E'); b.push('L'); b.push('F'); b.push((char)1); b.push((char)2); b.push((char)1); b.push((char)0);
-    for i in 0..8 { b.push((char)0); }
+    for i = 0 < 8; i++ { b.push((char)0); }
     put(b, 2, 2, false); put(b, 8, 2, false); put(b, 1, 4, false); put(b, 0xA0000000, 4, false); put(b, 0, 4, false); put(b, 0, 4, false); put(b, 0, 4, false);
     put(b, 52, 2, false); put(b, 32, 2, false); put(b, 0, 2, false); put(b, 40, 2, false); put(b, 0, 2, false); put(b, 0, 2, false);
     check_int("the file is 52 bytes", b.len, 52);

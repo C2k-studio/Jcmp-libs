@@ -29,7 +29,7 @@ struct SoftCanvas impl Canvas2d {
         self.iw = arr(16);
         self.ih = arr(16);
         self.ipx = arr(16);
-        for i in 0..width * height { self.px.push(0xff000000); }
+        for i = 0 < width * height; i++ { self.px.push(0xff000000); }
     }
 
     // blend the colour argb over the pixel (x, y); cov (0..1) scales the alpha (the part of the pixel that is covered)
@@ -50,7 +50,7 @@ struct SoftCanvas impl Canvas2d {
     void end(self) { }
     void clear(self, i64 argb) {
         i64 c = 0xff000000 | (argb & 0xffffff);
-        for i in 0..self.w * self.h { self.px[i] = c; }
+        for i = 0 < self.w * self.h; i++ { self.px[i] = c; }
     }
 
     void rect(self, double x, double y, double rw, double rh, i64 argb) {
@@ -66,14 +66,14 @@ struct SoftCanvas impl Canvas2d {
         if y0 < 0 { y0 = 0; }
         if x1 > self.w { x1 = self.w; }
         if y1 > self.h { y1 = self.h; }
-        for py in y0..y1 {
+        for py = y0 < y1; py++ {
             double oy = (double)(py + 1);
             if y + rh < oy { oy = y + rh; }
             double sy = (double)py;
             if y > sy { sy = y; }
             double cy = oy - sy;
             if cy <= 0.0 { continue; }
-            for pxl in x0..x1 {
+            for pxl = x0 < x1; pxl++ {
                 double ox = (double)(pxl + 1);
                 if x + rw < ox { ox = x + rw; }
                 double sx = (double)pxl;
@@ -87,8 +87,8 @@ struct SoftCanvas impl Canvas2d {
     // the coverage (0..1) of the pixel by a triangle: 3 x 3 samples
     double tri_cov(self, i64 px0, i64 py0, double ax, double ay, double bx, double by, double cx, double cy) {
         i64 n = 0;
-        for sy in 0..3 {
-            for sx in 0..3 {
+        for sy = 0 < 3; sy++ {
+            for sx = 0 < 3; sx++ {
                 double qx = (double)px0 + ((double)sx + 0.5) / 3.0;
                 double qy = (double)py0 + ((double)sy + 0.5) / 3.0;
                 double d1 = (qx - bx) * (ay - by) - (ax - bx) * (qy - by);
@@ -111,8 +111,8 @@ struct SoftCanvas impl Canvas2d {
         i64 iy0 = (i64)miny - 1; if iy0 < 0 { iy0 = 0; }
         i64 ix1 = (i64)maxx + 2; if ix1 > self.w { ix1 = self.w; }
         i64 iy1 = (i64)maxy + 2; if iy1 > self.h { iy1 = self.h; }
-        for py in iy0..iy1 {
-            for pxl in ix0..ix1 {
+        for py = iy0 < iy1; py++ {
+            for pxl = ix0 < ix1; pxl++ {
                 double cv = self.tri_cov(pxl, py, x0, y0, x1, y1, x2, y2);
                 if cv > 0.0 { self.put(pxl, py, argb, cv); }
             }
@@ -132,8 +132,8 @@ struct SoftCanvas impl Canvas2d {
         double dx = x1 - x0;
         double dy = y1 - y0;
         double len2 = dx * dx + dy * dy;
-        for py in iy0..iy1 {
-            for pxl in ix0..ix1 {
+        for py = iy0 < iy1; py++ {
+            for pxl = ix0 < ix1; pxl++ {
                 double qx = (double)pxl + 0.5;
                 double qy = (double)py + 0.5;
                 double t = 0.0;
@@ -155,8 +155,8 @@ struct SoftCanvas impl Canvas2d {
         i64 iy0 = (i64)(cy - r) - 1; if iy0 < 0 { iy0 = 0; }
         i64 ix1 = (i64)(cx + r) + 2; if ix1 > self.w { ix1 = self.w; }
         i64 iy1 = (i64)(cy + r) + 2; if iy1 > self.h { iy1 = self.h; }
-        for py in iy0..iy1 {
-            for pxl in ix0..ix1 {
+        for py = iy0 < iy1; py++ {
+            for pxl = ix0 < ix1; pxl++ {
                 double ex = (double)pxl + 0.5 - cx;
                 double ey = (double)py + 0.5 - cy;
                 double cv = r - Math::sqrt(ex * ex + ey * ey) + 0.5;
@@ -192,8 +192,8 @@ struct SoftCanvas impl Canvas2d {
         double tx = fu - (double)x0;
         double ty = fv - (double)y0;
         double acc = 0.0;
-        for dy in 0..2 {
-            for dx in 0..2 {
+        for dy = 0 < 2; dy++ {
+            for dx = 0 < 2; dx++ {
                 i64 xx = x0 + dx;
                 i64 yy = y0 + dy;
                 double wgt = 1.0;
@@ -220,8 +220,8 @@ struct SoftCanvas impl Canvas2d {
         double tg = (double)((tint >> 8) & 255) / 255.0;
         double tb = (double)(tint & 255) / 255.0;
         double ta = (double)((tint >> 24) & 255) / 255.0;
-        for py in iy0..iy1 {
-            for pxl in ix0..ix1 {
+        for py = iy0 < iy1; py++ {
+            for pxl = ix0 < ix1; pxl++ {
                 double u = ((double)pxl + 0.5 - x) * kx;
                 double v = ((double)py + 0.5 - y) * ky;
                 double a = self.sample(pic, u, v, 3) / 255.0 * ta;
@@ -250,9 +250,9 @@ struct SoftCanvas impl Canvas2d {
         String head = "P6\n" + stg(self.w) + " " + stg(self.h) + "\n255\n";
         Sys::write(fd, (void^)head.c(), head.len);
         char row[12288];
-        for y in 0..self.h {
+        for y = 0 < self.h; y++ {
             i64 n = 0;
-            for x in 0..self.w {
+            for x = 0 < self.w; x++ {
                 i64 c = self.px[y * self.w + x];
                 row[n] = (char)((c >> 16) & 255);
                 row[n + 1] = (char)((c >> 8) & 255);

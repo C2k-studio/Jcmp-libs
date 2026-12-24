@@ -7,7 +7,7 @@
 //   Integral ii = g.integral();   i64 sum = ii.sum(x, y, w, h);          // the sum of a box in 4 reads
 //   Cascade c = Cascade::parse(text);                         // a trained cascade (the text format below; tools/cv_cascade_to_text.py makes it from the XML of OpenCV)
 //   Rects faces = c.detect(@g, 1.2, 3, 24);                    // scale step, how many neighbours, the smallest window: the boxes found
-//   for i in 0..faces.n { jout << faces.x[i] << " " << faces.y[i] << " " << faces.w[i] << " " << faces.h[i] << "\n"; }
+//   for i = 0 < faces.n; i++ { jout << faces.x[i] << " " << faces.y[i] << " " << faces.w[i] << " " << faces.h[i] << "\n"; }
 // The grey of a dot is (19595 r + 38470 g + 7471 b + 32768) >> 16 (ITU-R BT.601, the number that Pillow gives for convert("L")). The edges are |Sobel x| + |Sobel y| cut to 255. The border of
 // a picture repeats its last row and column (the same as OpenCV BORDER_REPLICATE). resize: bilinear with the centre of a dot at +0.5 (OpenCV INTER_LINEAR); it does not average when the picture
 // gets smaller (use blur first for a big reduction).
@@ -49,7 +49,7 @@ struct Gray {
         g.w = w;
         g.h = h;
         g.d = arr(w * h + 1);
-        for i in 0..w * h { g.d.push(0); }
+        for i = 0 < w * h; i++ { g.d.push(0); }
         return g;
     }
     i64 at(self, i64 x, i64 y) {
@@ -62,7 +62,7 @@ struct Gray {
     // the grey picture of RGBA dots (4 bytes a dot); the alpha is not used
     static Gray from_rgba(String px, i64 w, i64 h) {
         Gray o = Gray::make(w, h);
-        for i in 0..w * h {
+        for i = 0 < w * h; i++ {
             if i * 4 + 2 >= px.len { break; }
             i64 r = px[i * 4] & 255;
             i64 gr = px[i * 4 + 1] & 255;
@@ -80,12 +80,12 @@ struct Gray {
         Gray r = Gray::make(nw, nh);
         double sx = (double)self.w / (double)nw;
         double sy = (double)self.h / (double)nh;
-        for y in 0..nh {
+        for y = 0 < nh; y++ {
             double fy = ((double)y + 0.5) * sy - 0.5;
             if fy < 0.0 { fy = 0.0; }
             i64 y0 = (i64)fy;
             double ty = fy - (double)y0;
-            for x in 0..nw {
+            for x = 0 < nw; x++ {
                 double fx = ((double)x + 0.5) * sx - 0.5;
                 if fx < 0.0 { fx = 0.0; }
                 i64 x0 = (i64)fx;
@@ -106,18 +106,18 @@ struct Gray {
         if r < 1 { return self.copy(); }
         i64 n = 2 * r + 1;
         Gray tmp = Gray::make(self.w, self.h);
-        for y in 0..self.h {
-            for x in 0..self.w {
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ {
                 i64 s = 0;
-                for k in -r..r + 1 { s += self.at(x + k, y); }
+                for k = -r < r + 1; k++ { s += self.at(x + k, y); }
                 tmp.d[y * self.w + x] = s;
             }
         }
         Gray o = Gray::make(self.w, self.h);
-        for y in 0..self.h {
-            for x in 0..self.w {
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ {
                 i64 s = 0;
-                for k in -r..r + 1 { s += tmp.at(x, y + k); }
+                for k = -r < r + 1; k++ { s += tmp.at(x, y + k); }
                 o.d[y * self.w + x] = (s + n * n / 2) / (n * n);
             }
         }
@@ -126,7 +126,7 @@ struct Gray {
 
     Gray copy(self) {
         Gray o = Gray::make(self.w, self.h);
-        for i in 0..self.w * self.h { o.d[i] = self.d[i]; }
+        for i = 0 < self.w * self.h; i++ { o.d[i] = self.d[i]; }
         return o;
     }
 
@@ -134,11 +134,11 @@ struct Gray {
     Gray convolve3(self, i64[] k, i64 div, i64 bias) {
         if div == 0 { div = 1; }
         Gray o = Gray::make(self.w, self.h);
-        for y in 0..self.h {
-            for x in 0..self.w {
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ {
                 i64 s = 0;
-                for j in 0..3 {
-                    for i in 0..3 { s += k[j * 3 + i] * self.at(x + i - 1, y + j - 1); }
+                for j = 0 < 3; j++ {
+                    for i = 0 < 3; i++ { s += k[j * 3 + i] * self.at(x + i - 1, y + j - 1); }
                 }
                 i64 d = div;
                 i64 n = s;
@@ -157,8 +157,8 @@ struct Gray {
     // |Sobel x| + |Sobel y|, cut to 255
     Gray edges(self) {
         Gray o = Gray::make(self.w, self.h);
-        for y in 0..self.h {
-            for x in 0..self.w {
+        for y = 0 < self.h; y++ {
+            for x = 0 < self.w; x++ {
                 i64 gx = (self.at(x + 1, y - 1) + 2 * self.at(x + 1, y) + self.at(x + 1, y + 1)) - (self.at(x - 1, y - 1) + 2 * self.at(x - 1, y) + self.at(x - 1, y + 1));
                 i64 gy = (self.at(x - 1, y + 1) + 2 * self.at(x, y + 1) + self.at(x + 1, y + 1)) - (self.at(x - 1, y - 1) + 2 * self.at(x, y - 1) + self.at(x + 1, y - 1));
                 if gx < 0 { gx = 0 - gx; }
@@ -174,15 +174,15 @@ struct Gray {
     // 255 where the dot is above t, else 0
     Gray threshold(self, i64 t) {
         Gray o = Gray::make(self.w, self.h);
-        for i in 0..self.w * self.h { if self.d[i] > t { o.d[i] = 255; } }
+        for i = 0 < self.w * self.h; i++ { if self.d[i] > t { o.d[i] = 255; } }
         return o;
     }
 
     // the 256 counts of the grey values
     i64[] histogram(self) {
         i64[] h = arr(257);
-        for i in 0..256 { h.push(0); }
-        for i in 0..self.w * self.h { h[self.d[i]] += 1; }
+        for i = 0 < 256; i++ { h.push(0); }
+        for i = 0 < self.w * self.h; i++ { h[self.d[i]] += 1; }
         return h;
     }
 
@@ -192,12 +192,12 @@ struct Gray {
         i64 total = self.w * self.h;
         if total == 0 { return 0; }
         i64 sum_all = 0;
-        for i in 0..256 { sum_all += i * h[i]; }
+        for i = 0 < 256; i++ { sum_all += i * h[i]; }
         i64 w0 = 0;
         i64 sum0 = 0;
         double best = -1.0;
         i64 bt = 0;
-        for t in 0..256 {
+        for t = 0 < 256; t++ {
             w0 += h[t];
             sum0 += t * h[t];
             i64 w1 = total - w0;
@@ -217,10 +217,10 @@ struct Gray {
         ii.h = self.h;
         i64 st = self.w + 1;
         ii.s = arr(st * (self.h + 1) + 1);
-        for i in 0..st * (self.h + 1) { ii.s.push(0); }
-        for y in 0..self.h {
+        for i = 0 < st * (self.h + 1); i++ { ii.s.push(0); }
+        for y = 0 < self.h; y++ {
             i64 row = 0;
-            for x in 0..self.w {
+            for x = 0 < self.w; x++ {
                 row += self.d[y * self.w + x];
                 ii.s[(y + 1) * st + x + 1] = ii.s[y * st + x + 1] + row;
             }
@@ -231,7 +231,7 @@ struct Gray {
     // the sum of the squares (for the standard deviation of a window)
     Integral integral_sq(self) {
         Gray q = Gray::make(self.w, self.h);
-        for i in 0..self.w * self.h { q.d[i] = self.d[i] * self.d[i]; }
+        for i = 0 < self.w * self.h; i++ { q.d[i] = self.d[i] * self.d[i]; }
         return q.integral();
     }
 
@@ -239,7 +239,7 @@ struct Gray {
     i64 mean(self) {
         if self.w * self.h == 0 { return 0; }
         i64 s = 0;
-        for i in 0..self.w * self.h { s += self.d[i]; }
+        for i = 0 < self.w * self.h; i++ { s += self.d[i]; }
         return (s + self.w * self.h / 2) / (self.w * self.h);
     }
 
@@ -251,19 +251,19 @@ struct Gray {
         if y + h > self.h { h = self.h - y; }
         if w < 1 || h < 1 { return Gray::make(1, 1); }
         Gray o = Gray::make(w, h);
-        for j in 0..h { for i in 0..w { o.d[j * w + i] = self.d[(y + j) * self.w + x + i]; } }
+        for j = 0 < h; j++ { for i = 0 < w; i++ { o.d[j * w + i] = self.d[(y + j) * self.w + x + i]; } }
         return o;
     }
 
     // a box drawn into a grey picture (its border, 1 dot wide) with the value v: to see what was found
     void draw_box(self, i64 x, i64 y, i64 w, i64 h, i64 v) {
-        for i in 0..w {
+        for i = 0 < w; i++ {
             if x + i >= 0 && x + i < self.w {
                 if y >= 0 && y < self.h { self.d[y * self.w + x + i] = v; }
                 if y + h - 1 >= 0 && y + h - 1 < self.h { self.d[(y + h - 1) * self.w + x + i] = v; }
             }
         }
-        for j in 0..h {
+        for j = 0 < h; j++ {
             if y + j >= 0 && y + j < self.h {
                 if x >= 0 && x < self.w { self.d[(y + j) * self.w + x] = v; }
                 if x + w - 1 >= 0 && x + w - 1 < self.w { self.d[(y + j) * self.w + x + w - 1] = v; }
@@ -274,7 +274,7 @@ struct Gray {
     // the grey picture as RGBA bytes (grey in red green blue, alpha 255): to save with <png> writers or show
     String to_rgba(self) {
         String o = "";
-        for i in 0..self.w * self.h {
+        for i = 0 < self.w * self.h; i++ {
             char c = (char)self.d[i];
             o.push(c); o.push(c); o.push(c); o.push((char)255);
         }
@@ -375,7 +375,7 @@ struct Cascade {
             if line.len == 0 || line.starts_with("#") { continue; }
             String[] f = line.split(" ");
             String[] w = arr(8);
-            for i in 0..f.len { if f[i].len > 0 { w.push(f[i] + ""); } }
+            for i = 0 < f.len; i++ { if f[i].len > 0 { w.push(f[i] + ""); } }
             if w.len == 0 { continue; }
             if w[0] == "cascade" {
                 if w.len < 3 { c.error = "line " + stg(li) + ": cascade needs W and H"; return c; }
@@ -397,7 +397,7 @@ struct Cascade {
                 c.wright.push(w[3].to_double());
                 c.wfirst.push(c.rx.len);
                 c.wnr.push(nr);
-                for r in 0..nr {
+                for r = 0 < nr; r++ {
                     if li >= lines.len { c.error = "the text ends inside a feature"; return c; }
                     String rl = lines[li].trim();
                     String[] rf = rl.split(" ");
@@ -425,11 +425,11 @@ struct Cascade {
         double sd = 1.0;
         if var > 0.0 { sd = Math::sqrt(var); }
         if var <= 1.0 { return false; }                              // a flat window is nothing (OpenCV does the same)
-        for s in 0..self.nstages {
+        for s = 0 < self.nstages; s++ {
             double total = 0.0;
-            for k in self.stage_first[s]..self.stage_first[s + 1] {
+            for k = self.stage_first[s] < self.stage_first[s + 1]; k++ {
                 double v = 0.0;
-                for r in self.wfirst[k]..self.wfirst[k] + self.wnr[k] {
+                for r = self.wfirst[k] < self.wfirst[k] + self.wnr[k]; r++ {
                     i64 rx = x + (i64)((double)self.rx[r] * sc + 0.5);
                     i64 ry = y + (i64)((double)self.ry[r] * sc + 0.5);
                     i64 rw = (i64)((double)self.rw[r] * sc + 0.5);
@@ -479,27 +479,27 @@ struct Cascade {
     static Rects group(Rects^ r, i64 neighbours) {
         i64 n = r^.n;
         i64[] label = arr(n + 1);
-        for i in 0..n { label.push(i); }
+        for i = 0 < n; i++ { label.push(i); }
         // the same group: the overlap above half of the smaller area (a simple union by passes)
         bool changed = true;
         while changed {
             changed = false;
-            for i in 0..n {
-                for j in (i + 1)..n {
+            for i = 0 < n; i++ {
+                for j = (i + 1) < n; j++ {
                     if label[i] != label[j] && Cascade::overlap_big(r, i, j) {
                         i64 from = label[j];
                         i64 to = label[i];
                         if from < to { to = from; from = label[i]; }
-                        for k in 0..n { if label[k] == from { label[k] = to; changed = true; } }
+                        for k = 0 < n; k++ { if label[k] == from { label[k] = to; changed = true; } }
                     }
                 }
             }
         }
         Rects out = Rects::make();
-        for l in 0..n {
+        for l = 0 < n; l++ {
             i64 cnt = 0;
             i64 sx = 0; i64 sy = 0; i64 sw = 0; i64 sh = 0;
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 if label[i] == l { cnt += 1; sx += r^.x[i]; sy += r^.y[i]; sw += r^.w[i]; sh += r^.h[i]; }
             }
             if cnt > neighbours && cnt > 0 { out.add((sx + cnt / 2) / cnt, (sy + cnt / 2) / cnt, (sw + cnt / 2) / cnt, (sh + cnt / 2) / cnt); }

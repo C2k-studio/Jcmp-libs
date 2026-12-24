@@ -36,23 +36,23 @@ fnv main() {
     check_text("third datagram", got(a, 2), "three");
     // all byte values
     String all = "";
-    for i in 0..256 { all.push((char)i); }
+    for i = 0 < 256; i++ { all.push((char)i); }
     check_int("256 bytes sent", sent(b.send_to("127.0.0.1", a.port(), all)), 256);
     String back = got(a, 2);
     check_int("256 bytes received", back.len, 256);
     i64 bad = 0;
-    for i in 0..256 { if (back[i] & 255) != i { bad += 1; } }
+    for i = 0 < 256; i++ { if (back[i] & 255) != i { bad += 1; } }
     check_int("every byte value is the same (0 and 255 too): bytes that differ", bad, 0);
     // an empty datagram
     check_int("0 bytes sent", sent(b.send_to("127.0.0.1", a.port(), "")), 0);
     check_text("an empty datagram is received empty", got(a, 2), "");
     // sizes
     String k = "";
-    for i in 0..1400 { k.push((char)(65 + i % 26)); }
+    for i = 0 < 1400; i++ { k.push((char)(65 + i % 26)); }
     b.send_to("127.0.0.1", a.port(), k);
     check_true("1400 bytes: the same", got(a, 2) == k);
     String big = "";
-    for i in 0..20000 { big.push((char)(i % 251)); }
+    for i = 0 < 20000; i++ { big.push((char)(i % 251)); }
     Result<i64, Error> rb = b.send_to("127.0.0.1", a.port(), big);
     check_int("20000 bytes sent", sent(rb), 20000);
     check_true("20000 bytes: the same", got(a, 2) == big);

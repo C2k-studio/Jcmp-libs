@@ -17,7 +17,7 @@ i64 zero_fn(void^ arg) { return 0; }
 Channel<i64> shared;
 i64 produce(void^ arg) {
     i64 n = (i64)arg;
-    for i in 0..n { shared.send(i); }
+    for i = 0 < n; i++ { shared.send(i); }
     return n;
 }
 i64 slow_then_value(void^ arg) {
@@ -44,9 +44,9 @@ fnv main() {
     check_true("ready() is true after the wait", ts.ready());
     // many tasks at the same time: each answer is its own square
     Task many[16];
-    for k in 0..16 { many[k] = Task::run(square, (void^)(k + 1)); }
+    for k = 0 < 16; k++ { many[k] = Task::run(square, (void^)(k + 1)); }
     i64 ok_all = 1;
-    for k in 0..16 {
+    for k = 0 < 16; k++ {
         i64 r = many[k].wait();
         if r != (k + 1) * (k + 1) { ok_all = 0; jout << "FAIL many " << k << " got " << r << "\n"; }
     }
@@ -97,9 +97,9 @@ fnv main() {
 
     // more than the first 16 items (the queue grows)
     Channel<i64> g = Channel<i64>::make();
-    for i in 0..100 { g.send(i * 3); }
+    for i = 0 < 100; i++ { g.send(i * 3); }
     i64 ok_g = 1;
-    for i in 0..100 { if g.receive() != i * 3 { ok_g = 0; } }
+    for i = 0 < 100; i++ { if g.receive() != i * 3 { ok_g = 0; } }
     check_int("100 values come back in order (i*3)", ok_g, 1);
 
     // another type: Channel<double>
@@ -114,7 +114,7 @@ fnv main() {
     Task p = Task::run(produce, (void^)1000);
     i64 sum = 0;
     i64 in_order = 1;
-    for i in 0..1000 {
+    for i = 0 < 1000; i++ {
         i64 x = shared.receive();
         if x != i { in_order = 0; }
         sum += x;

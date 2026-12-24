@@ -4,7 +4,7 @@
 
 fnv main() {
     String[] f = csv_parse_line("a,\"b,c\",\"say \"\"hi\"\"\"");
-    for i in 0..f.len { jout << i << ": <" << f[i] << ">\n"; }
+    for i = 0 < f.len; i++ { jout << i << ": <" << f[i] << ">\n"; }
     jout << csv_write_line(f) << "\n";
     String[][] rows = csv_parse("x,y\r\n1,2\r\n");
     jout << rows.len << " rows\n";

@@ -69,9 +69,9 @@ struct App {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.stack.len { self.stack[i].free(); }
-        for i in 0..self.ev_kind.len { self.ev_kind[i].free(); self.ev_name[i].free(); }
-        for i in 0..self.t_name.len { self.t_name[i].free(); }
+        for i = 0 < self.stack.len; i++ { self.stack[i].free(); }
+        for i = 0 < self.ev_kind.len; i++ { self.ev_kind[i].free(); self.ev_name[i].free(); }
+        for i = 0 < self.t_name.len; i++ { self.t_name[i].free(); }
         self.name.free(); self.dir.free(); self.kind.free(); self.ev_name_now.free();
         self.stack.free(); self.ev_kind.free(); self.ev_name.free(); self.ev_x.free(); self.ev_y.free();
         self.t_name.free(); self.t_at.free(); self.t_period.free(); self.t_live.free();
@@ -127,7 +127,7 @@ struct App {
     // ---- timers (the time is what tick() was told)
     i64 add_timer(self, i64 ms, i64 period, String name) {
         i64 live = 0;
-        for i in 0..self.t_live.len { if self.t_live[i] == 1 { live += 1; } }
+        for i = 0 < self.t_live.len; i++ { if self.t_live[i] == 1 { live += 1; } }
         if live >= 64 || ms < 0 { return 0 - 1; }
         self.t_name.push(name + "");
         self.t_at.push(self.clock + ms);
@@ -148,9 +148,9 @@ struct App {
     void tick(self, i64 now) {
         if now < self.clock { return; }
         self.clock = now;
-        for round in 0..1000 {
+        for round = 0 < 1000; round++ {
             i64 best = 0 - 1;
-            for i in 0..self.t_live.len {
+            for i = 0 < self.t_live.len; i++ {
                 if self.t_live[i] == 1 && self.t_at[i] <= now && (best < 0 || self.t_at[i] < self.t_at[best]) { best = i; }
             }
             if best < 0 { break; }
@@ -197,7 +197,7 @@ struct App {
         bool ok = false;
         SaveData t = SaveData::load(Path::join(d, "settings.txt"), @ok);
         if !ok { t.free(); return false; }
-        for i in 0..t.keys.len { self.settings.set(t.keys[i], t.vals[i]); }
+        for i = 0 < t.keys.len; i++ { self.settings.set(t.keys[i], t.vals[i]); }
         t.free();
         return true;
     }

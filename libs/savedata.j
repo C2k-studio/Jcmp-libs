@@ -18,7 +18,7 @@ struct SaveData {
     void free(self) {
         if !self.made { return; }
         self.made = false;
-        for i in 0..self.keys.len { self.keys[i].free(); self.vals[i].free(); }
+        for i = 0 < self.keys.len; i++ { self.keys[i].free(); self.vals[i].free(); }
         self.keys.free(); self.vals.free();
     }
 
@@ -31,7 +31,7 @@ struct SaveData {
     }
 
     i64 find(self, String key) {
-        for i in 0..self.keys.len { if self.keys[i] == key { return i; } }
+        for i = 0 < self.keys.len; i++ { if self.keys[i] == key { return i; } }
         return 0 - 1;
     }
     bool has(self, String key) { return self.find(key) >= 0; }
@@ -72,7 +72,7 @@ struct SaveData {
     void remove(self, String key) {
         i64 i = self.find(key);
         if i < 0 { return; }
-        for k in i..self.keys.len - 1 {
+        for k = i < self.keys.len - 1; k++ {
             self.keys[k] = self.keys[k + 1] + "";
             self.vals[k] = self.vals[k + 1] + "";
         }
@@ -82,7 +82,7 @@ struct SaveData {
 
     static String pack(String s) {
         String r = "";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             char c = s[i];
             if c == '\\' { r.push('\\'); r.push('\\'); }
             else if c == '\n' { r.push('\\'); r.push('n'); }
@@ -109,7 +109,7 @@ struct SaveData {
 
     String text(self) {
         String out = "";
-        for i in 0..self.keys.len {
+        for i = 0 < self.keys.len; i++ {
             String line = SaveData::pack(self.keys[i]) + "=" + SaveData::pack(self.vals[i]);
             out = out + line + "\n";
         }
@@ -118,7 +118,7 @@ struct SaveData {
     static SaveData parse(String text) {
         SaveData s = SaveData::make();
         String[] lines = text.split("\n");
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             String line = lines[i] + "";
             i64 eq = line.find("=");
             if eq < 0 { continue; }

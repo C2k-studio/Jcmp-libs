@@ -13,7 +13,7 @@ struct MsgpackWriter {
     bool made;
     void free(self) { if !self.made { return; } self.made = false; self.out.free(); }
     void put(self, i64 b) { self.out.push((char)(b & 255)); }
-    void be(self, i64 v, i64 n) { for i in 0..n { self.put(v >> (8 * (n - 1 - i))); } }
+    void be(self, i64 v, i64 n) { for i = 0 < n; i++ { self.put(v >> (8 * (n - 1 - i))); } }
     void nil(self) { self.put(192); }
     void boolean(self, bool b) { if b { self.put(195); } else { self.put(194); } }
     void integer(self, i64 v) {
@@ -75,12 +75,12 @@ struct MsgpackText {
     static String hex(String s) {
         String o = "";
         String d = "0123456789abcdef";
-        for i in 0..s.len { i64 b = s[i] & 255; o.push(d[b >> 4]); o.push(d[b & 15]); }
+        for i = 0 < s.len; i++ { i64 b = s[i] & 255; o.push(d[b >> 4]); o.push(d[b & 15]); }
         return o;
     }
     static String quote(String s) {
         String o = "\"";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             char c = s[i];
             if c == '"' { o.append("\\\""); } else if c == '\\' { o.append("\\\\"); } else if c == '\n' { o.append("\\n"); } else if c == '\r' { o.append("\\r"); } else if c == '\t' { o.append("\\t"); } else { o.push(c); }
         }
@@ -100,7 +100,7 @@ struct MsgpackText {
             else { return false; }
             if i + n >= s.len { return false; }
             i64 cp = c & (127 >> (n + 1));
-            for k in 1..n + 1 { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
+            for k = 1 < n + 1; k++ { i64 d = s[i + k] & 255; if (d & 192) != 128 { return false; } cp = (cp << 6) | (d & 63); }
             if cp < lo || cp > 1114111 || (cp >= 55296 && cp <= 57343) { return false; }
             i += n + 1;
         }
@@ -147,7 +147,7 @@ struct MsgpackReader {
     i64 be(self, i64 n) {
         if self.pos + n > self.data.len { self.fail("the data ends inside a number"); return 0 - 1; }
         i64 v = 0;
-        for i in 0..n { v = (v << 8) | self.byte_at(self.pos + i); }
+        for i = 0 < n; i++ { v = (v << 8) | self.byte_at(self.pos + i); }
         self.pos += n;
         return v;
     }
@@ -268,7 +268,7 @@ struct MsgpackReader {
             if d == 0.0 - Math::inf() { return "-Infinity"; }
             String ds = stg(d);
             bool plain = true;
-            for i in 0..ds.len { char c = ds[i]; if c == '.' || c == 'e' || c == 'E' { plain = false; } }
+            for i = 0 < ds.len; i++ { char c = ds[i]; if c == '.' || c == 'e' || c == 'E' { plain = false; } }
             if plain { ds.append(".0"); }
             return ds;
         }
@@ -287,7 +287,7 @@ struct MsgpackReader {
             String o = "[";
             if k == "map" { o = "{"; }
             self.depth += 1;
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 if i > 0 { o.append(", "); }
                 o.append(self.show_item());
                 if k == "map" { o.append(": "); o.append(self.show_item()); }

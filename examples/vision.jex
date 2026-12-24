@@ -7,11 +7,11 @@ fnv main() {
     Cascade c = Cascade::parse(text);
     if c.error != "" { jout << c.error << "\n"; return; }
     Gray g = Gray::make(32, 24);
-    for i in 0..32 * 24 { g.d[i] = 50; }
-    for y in 4..12 { for x in 8..12 { g.d[y * 32 + x] = 10; } for x in 12..16 { g.d[y * 32 + x] = 200; } }
+    for i = 0 < 32 * 24; i++ { g.d[i] = 50; }
+    for y = 4 < 12; y++ { for x = 8 < 12; x++ { g.d[y * 32 + x] = 10; } for x = 12 < 16; x++ { g.d[y * 32 + x] = 200; } }
     jout << "otsu threshold " << g.otsu() << ", mean " << g.mean() << "\n";
     Rects found = c.detect(@g, 1.25, 3, 8);
-    for i in 0..found.n { jout << "found " << found.x[i] << " " << found.y[i] << " " << found.w[i] << " " << found.h[i] << "\n"; }
+    for i = 0 < found.n; i++ { jout << "found " << found.x[i] << " " << found.y[i] << " " << found.w[i] << " " << found.h[i] << "\n"; }
     Gray e = g.edges();
     jout << "edge at the middle of the block: " << e.d[8 * 32 + 12] << "\n";
 }

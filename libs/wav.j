@@ -60,7 +60,7 @@ String wav_decode(String d, Wav^ out) {
     w.n = count / ch;
     w.s = arr(count + 1);
     i64 p = data_at;
-    for k in 0..count {
+    for k = 0 < count; k++ {
         double v = 0.0;
         if is_float {
             if bits == 32 {
@@ -127,7 +127,7 @@ String wav_encode(Wav^ w) {
     wav_put16(o, 16);
     o.append("data");
     wav_put32(o, count * 2);
-    for k in 0..count {
+    for k = 0 < count; k++ {
         double v = w^.s[k];
         if v > 1.0 { v = 1.0; }
         if v < 0.0 - 1.0 { v = 0.0 - 1.0; }
@@ -140,7 +140,7 @@ String wav_encode(Wav^ w) {
 // the largest sample, 0.0 to 1.0 or more
 double wav_peak(Wav^ w) {
     double m = 0.0;
-    for k in 0..(w^.n * w^.ch) {
+    for k = 0 < (w^.n * w^.ch); k++ {
         double v = w^.s[k];
         if v < 0.0 { v = 0.0 - v; }
         if v > m { m = v; }
@@ -154,7 +154,7 @@ double wav_number(String t) {
     double whole = 0.0;
     double scale = 1.0;
     bool dot = false;
-    for k in 0..t.len {
+    for k = 0 < t.len; k++ {
         char c = t[k];
         if c == '.' && !dot { dot = true; continue; }
         if c < '0' || c > '9' { return 0.0 - 1.0; }

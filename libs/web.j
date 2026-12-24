@@ -38,7 +38,7 @@ struct Web {
             host = hostport.slice(0, colon);
             String ps = hostport.slice(colon + 1, hostport.len);
             port = 0;
-            for i in 0..ps.len {
+            for i = 0 < ps.len; i++ {
                 if ps[i] < '0' || ps[i] > '9' { return Web::bad(ErrorKind::Invalid, "bad port in " + url); }
                 port = port * 10 + (ps[i] - '0');
             }
@@ -69,7 +69,7 @@ struct Web {
         String rbody = all.slice(he + 4, all.len);
         if head.len < 12 || !head.starts_with("HTTP/") { return Web::bad(ErrorKind::Parse, "the answer of " + host + " is not HTTP"); }
         i64 code = 0;
-        for i in 9..12 {
+        for i = 9 < 12; i++ {
             if head[i] < '0' || head[i] > '9' { return Web::bad(ErrorKind::Parse, "bad status line from " + host); }
             code = code * 10 + (head[i] - '0');
         }
@@ -122,7 +122,7 @@ struct Web {
     static String url_encode(String s) {
         String hex = "0123456789ABCDEF";
         String r = "";
-        for i in 0..s.len {
+        for i = 0 < s.len; i++ {
             i64 c = s[i] & 255;
             bool keep = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' || c == '~';
             if keep { r.push((char)c); }

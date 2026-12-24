@@ -9,9 +9,9 @@ fnv main() {
     d.go("start");
     int turn = 0;
     while !d.over() && turn < 5 {
-        for i in 0..d.lines.len { jout << d.lines[i] << "\n"; }
+        for i = 0 < d.lines.len; i++ { jout << d.lines[i] << "\n"; }
         if d.choices.len == 0 { break; }
-        for i in 0..d.choices.len { jout << "  " << i << ") " << d.choices[i] << "\n"; }
+        for i = 0 < d.choices.len; i++ { jout << "  " << i << ") " << d.choices[i] << "\n"; }
         d.choose(0);                              // a game takes the number the player picked
         turn += 1;
     }

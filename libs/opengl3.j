@@ -68,7 +68,7 @@ struct Gl {
     String[] names;
 
     i64 fn(self, String name) {
-        for i in 0..self.names.len { if self.names[i] == name { return self.fns[i]; } }
+        for i = 0 < self.names.len; i++ { if self.names[i] == name { return self.fns[i]; } }
         i64 a = Native::sym(self.gles, name);
         if a == 0 && self.egl != 0 {
             i64 gp = Native::sym(self.egl, "eglGetProcAddress");
@@ -120,7 +120,7 @@ struct Gl {
         words[12] = 12344;
         // the attribute list as 32-bit integers in memory
         i64 a32 = (i64)Mem::alloc(128);
-        for i in 0..13 { Native::poke32(a32 + i * 4, words[i]); }
+        for i = 0 < 13; i++ { Native::poke32(a32 + i * 4, words[i]); }
         i64 cfg_ptr = (i64)Mem::alloc(16);
         i64 cnt_ptr = (i64)Mem::alloc(16);
         Native::poke64(cfg_ptr, 0);
@@ -344,7 +344,7 @@ struct Gl {
         Native::call7(self.fn("glReadPixels"), x, y, w, h, 6408, 5121, buf);
         String r = "";
         char^ p = (char^)buf;
-        for i in 0..n { r.push(p[i]); }
+        for i = 0 < n; i++ { r.push(p[i]); }
         return r;
     }
 
@@ -371,7 +371,7 @@ struct Gl {
         Floats out = Floats::make(data.n);
         i64 mapped = Native::call4(self.fn("glMapBufferRange"), 37074, 0, data.n * 4, 1);   // GL_MAP_READ_BIT
         if mapped != 0 {
-            for i in 0..data.n * 4 {
+            for i = 0 < data.n * 4; i++ {
                 char^ src_p = (char^)mapped;
                 char^ dst_p = (char^)out.ptr;
                 dst_p[i] = src_p[i];

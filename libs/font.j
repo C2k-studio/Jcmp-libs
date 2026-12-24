@@ -47,7 +47,7 @@ struct Ttf {
         i64 nt = self.u16(4);
         self.glyf = 0; self.loca = 0; self.hmtx = 0; self.cmap4 = 0; self.cmap12 = 0;
         i64 head = 0; i64 hhea = 0; i64 maxp = 0; i64 cmap = 0;
-        for i in 0..nt {
+        for i = 0 < nt; i++ {
             i64 o = 12 + i * 16;
             i64 t = self.u32(o);
             i64 off = self.u32(o + 8);
@@ -67,7 +67,7 @@ struct Ttf {
         self.desc = self.i16(hhea + 6);
         self.nhm = self.u16(hhea + 34);
         i64 nsub = self.u16(cmap + 2);
-        for i in 0..nsub {
+        for i = 0 < nsub; i++ {
             i64 pid = self.u16(cmap + 4 + i * 8);
             i64 eid = self.u16(cmap + 6 + i * 8);
             i64 off = cmap + self.u32(cmap + 8 + i * 8);
@@ -85,7 +85,7 @@ struct Ttf {
     i64 glyph(self, i64 cp) {
         if self.cmap12 != 0 {
             i64 n = self.u32(self.cmap12 + 12);
-            for i in 0..n {
+            for i = 0 < n; i++ {
                 i64 o = self.cmap12 + 16 + i * 12;
                 i64 s = self.u32(o);
                 i64 e = self.u32(o + 4);
@@ -156,7 +156,7 @@ struct Raster {
         self.h = height;
         i64 n = (width + 3) * height;
         self.acc = arr(n);
-        for i in 0..n { self.acc.push(0.0); }
+        for i = 0 < n; i++ { self.acc.push(0.0); }
     }
 
     // one segment, in pixel units with y down; the part above row 0 or below the bitmap is ignored
@@ -173,7 +173,7 @@ struct Raster {
         if (double)ye < by { ye += 1; }
         if ye > self.h { ye = self.h; }
         i64 stride = self.w + 3;
-        for y in ys..ye {
+        for y = ys < ye; y++ {
             double top = (double)y;
             if ay > top { top = ay; }
             double bot = (double)(y + 1);
@@ -208,7 +208,7 @@ struct Raster {
                 } else {
                     double a1 = s * (1.5 - x0f);
                     self.acc[base + x0i + 1] += d * (a1 - a0);
-                    for xi in x0i + 2..x1i - 1 { self.acc[base + xi] += d * s; }
+                    for xi = x0i + 2 < x1i - 1; xi++ { self.acc[base + xi] += d * s; }
                     double a2 = a1 + (double)(x1i - x0i - 3) * s;
                     self.acc[base + x1i - 1] += d * (1.0 - a2 - am);
                 }
@@ -234,7 +234,7 @@ struct Raster {
         if n > 24 { n = 24; }
         double x0 = self.px;
         double y0 = self.py;
-        for i in 1..n + 1 {
+        for i = 1 < n + 1; i++ {
             double t = (double)i / (double)n;
             double mt = 1.0 - t;
             double qx = mt * mt * x0 + 2.0 * mt * t * cx + t * t * x;
@@ -250,9 +250,9 @@ struct Raster {
     // the coverage of the cells, 0..255
     void to_bytes(self, char[] out) {
         i64 stride = self.w + 3;
-        for y in 0..self.h {
+        for y = 0 < self.h; y++ {
             double run = 0.0;
-            for x in 0..self.w {
+            for x = 0 < self.w; x++ {
                 run += self.acc[y * stride + x];
                 double v = Math::abs(run);
                 if v > 1.0 { v = 1.0; }
@@ -317,7 +317,7 @@ void ttf_outline(Ttf^ t, i64 g, Outline^ o, double ma, double mb, double mc, dou
         // x, then y (short vectors, or same as before, or a 16 bit change)
         double[] xs = arr(npts + 1);
         i64 v = 0;
-        for i in 0..npts {
+        for i = 0 < npts; i++ {
             i64 f = fl[i];
             if (f & 2) != 0 {
                 i64 dv = t^.u8(fp);
@@ -330,7 +330,7 @@ void ttf_outline(Ttf^ t, i64 g, Outline^ o, double ma, double mb, double mc, dou
             xs.push((double)v);
         }
         v = 0;
-        for i in 0..npts {
+        for i = 0 < npts; i++ {
             i64 f = fl[i];
             if (f & 4) != 0 {
                 i64 dv = t^.u8(fp);
@@ -346,7 +346,7 @@ void ttf_outline(Ttf^ t, i64 g, Outline^ o, double ma, double mb, double mc, dou
             o^.y.push(mb * px + md * py + dy);
             o^.on.push(fl[i] & 1);
         }
-        for c in 0..nc { o^.ends.push(base + t^.u16(endp + c * 2)); }
+        for c = 0 < nc; c++ { o^.ends.push(base + t^.u16(endp + c * 2)); }
         fl.free();
         xs.free();
     } else {
@@ -402,7 +402,7 @@ bool ttf_render(Ttf^ t, i64 g, double px, Glyph^ out) {
     i64 n = o.x.len;
     if n == 0 { o.x.free(); o.y.free(); o.on.free(); o.ends.free(); return false; }
     double minx = o.x[0]; double maxx = o.x[0]; double miny = o.y[0]; double maxy = o.y[0];
-    for i in 1..n {
+    for i = 1 < n; i++ {
         if o.x[i] < minx { minx = o.x[i]; }
         if o.x[i] > maxx { maxx = o.x[i]; }
         if o.y[i] < miny { miny = o.y[i]; }
@@ -418,14 +418,14 @@ bool ttf_render(Ttf^ t, i64 g, double px, Glyph^ out) {
     Raster r;
     r.make(bw, bh);
     i64 start = 0;
-    for ci in 0..o.ends.len {
+    for ci = 0 < o.ends.len; ci++ {
         i64 e = o.ends[ci];
         i64 cnt = e - start + 1;
         if cnt >= 2 {
             // the start point: the first on-curve point, or the middle of the first two off-curve points
             i64 s0 = start;
             bool found = false;
-            for k in 0..cnt {
+            for k = 0 < cnt; k++ {
                 if !found && o.on[start + k] == 1 { s0 = start + k; found = true; }
             }
             double sx = 0.0;
@@ -482,9 +482,9 @@ i64 font_crc[256];
 bool font_crc_ready;
 
 void font_crc_init() {
-    for n in 0..256 {
+    for n = 0 < 256; n++ {
         i64 c = n;
-        for k in 0..8 {
+        for k = 0 < 8; k++ {
             if (c & 1) != 0 { c = 0xedb88320 xor (c >> 1); } else { c = c >> 1; }
         }
         font_crc[n] = c;
@@ -501,8 +501,8 @@ void font_chunk(String png, String type, String data) {
     font_be32(png, data.len);
     png.push(type[0]); png.push(type[1]); png.push(type[2]); png.push(type[3]);
     i64 crc = 0xffffffff;
-    for i in 0..4 { crc = font_crc[(crc xor (type[i] & 255)) & 255] xor (crc >> 8); }
-    for i in 0..data.len {
+    for i = 0 < 4; i++ { crc = font_crc[(crc xor (type[i] & 255)) & 255] xor (crc >> 8); }
+    for i = 0 < data.len; i++ {
         png.push(data[i]);
         crc = font_crc[(crc xor (data[i] & 255)) & 255] xor (crc >> 8);
     }
@@ -513,9 +513,9 @@ void font_chunk(String png, String type, String data) {
 bool font_write_png(String path, i64 w, i64 h, char[] alpha) {
     if !font_crc_ready { font_crc_init(); }
     String raw = "";
-    for y in 0..h {
+    for y = 0 < h; y++ {
         raw.push((char)0);
-        for x in 0..w {
+        for x = 0 < w; x++ {
             raw.push((char)255); raw.push((char)255); raw.push((char)255);
             raw.push(alpha[y * w + x]);
         }
@@ -526,7 +526,7 @@ bool font_write_png(String path, i64 w, i64 h, char[] alpha) {
     i64 pos = 0;
     i64 a = 1;
     i64 b = 0;
-    for i in 0..raw.len {
+    for i = 0 < raw.len; i++ {
         a = (a + (raw[i] & 255)) % 65521;
         b = (b + a) % 65521;
     }
@@ -539,7 +539,7 @@ bool font_write_png(String path, i64 w, i64 h, char[] alpha) {
         z.push((char)last);
         z.push((char)(n & 255)); z.push((char)((n >> 8) & 255));
         z.push((char)((~n) & 255)); z.push((char)(((~n) >> 8) & 255));
-        for i in 0..n { z.push(raw[pos + i]); }
+        for i = 0 < n; i++ { z.push(raw[pos + i]); }
         pos += n;
     }
     z.push((char)((b >> 8) & 255)); z.push((char)(b & 255)); z.push((char)((a >> 8) & 255)); z.push((char)(a & 255));
@@ -574,7 +574,7 @@ struct Font impl Text2d {
     bool open(self, String path) {
         self.keys = arr(4096);
         self.pics = arr(4096);
-        for i in 0..4096 { self.keys.push(0); self.pics.push(0); }
+        for i = 0 < 4096; i++ { self.keys.push(0); self.pics.push(0); }
         self.ready = self.a.open(path);
         return self.ready;
     }

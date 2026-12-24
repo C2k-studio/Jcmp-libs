@@ -44,15 +44,15 @@ struct ImapClient {
         if !self.made { return; }
         self.made = false;
         self.c.free(); self.error.free(); self.status.free(); self.text.free(); self.caps.free(); self.host.free(); self.f_delim.free();
-        for i in 0..self.f_name.len { self.f_name[i].free(); self.f_flags[i].free(); }
-        for i in 0..self.m_flags.len { self.m_flags[i].free(); self.m_head[i].free(); }
+        for i = 0 < self.f_name.len; i++ { self.f_name[i].free(); self.f_flags[i].free(); }
+        for i = 0 < self.m_flags.len; i++ { self.m_flags[i].free(); self.m_head[i].free(); }
         self.clear_un();
         self.f_name.free(); self.f_flags.free(); self.m_uid.free(); self.m_flags.free(); self.m_size.free(); self.m_head.free(); self.un.free(); self.lits.free();
     }
     bool fail(self, String why) { self.ok = false; self.error = why + ""; return false; }
     void clear_un(self) {
-        for i in 0..self.un.len { self.un[i].free(); }
-        for i in 0..self.lits.len { self.lits[i].free(); }
+        for i = 0 < self.un.len; i++ { self.un[i].free(); }
+        for i = 0 < self.lits.len; i++ { self.lits[i].free(); }
         self.un.clear();
         self.lits.clear();
     }
@@ -82,7 +82,7 @@ struct ImapClient {
                 String num = full.slice(ob + 1, full.len - 1);
                 if num.len > 0 && num[num.len - 1] == '+' { num = num.slice(0, num.len - 1); }
                 bool digits = num.len > 0;
-                for i in 0..num.len { if num[i] < '0' || num[i] > '9' { digits = false; } }
+                for i = 0 < num.len; i++ { if num[i] < '0' || num[i] > '9' { digits = false; } }
                 if !digits { break; }
                 i64 n = num.to_int();
                 String data = self.c.take(n);
@@ -104,11 +104,11 @@ struct ImapClient {
     bool read_caps(self) {
         if !self.must("CAPABILITY", "CAPABILITY") { return false; }
         self.caps = "";
-        for i in 0..self.un.len { if self.un[i].upper().starts_with("* CAPABILITY ") { self.caps = self.un[i].slice(13, self.un[i].len).upper() + ""; } }
+        for i = 0 < self.un.len; i++ { if self.un[i].upper().starts_with("* CAPABILITY ") { self.caps = self.un[i].slice(13, self.un[i].len).upper() + ""; } }
         return true;
     }
     bool may_send_secret(self) { return self.secure || self.c.is_loopback(self.host); }
-    static String quote(String s) { String o = "\""; for i in 0..s.len { if s[i] == '"' || s[i] == '\\' { o.push('\\'); } o.push(s[i]); } o.push('"'); return o; }
+    static String quote(String s) { String o = "\""; for i = 0 < s.len; i++ { if s[i] == '"' || s[i] == '\\' { o.push('\\'); } o.push(s[i]); } o.push('"'); return o; }
 
     bool login(self, String user, String pass) {
         if !self.ok { return false; }
@@ -138,11 +138,11 @@ struct ImapClient {
     }
     bool list(self, String pattern) {
         if !self.ok { return false; }
-        for i in 0..self.f_name.len { self.f_name[i].free(); self.f_flags[i].free(); }
+        for i = 0 < self.f_name.len; i++ { self.f_name[i].free(); self.f_flags[i].free(); }
         self.f_name.clear();
         self.f_flags.clear();
         if !self.must("LIST \"\" " + ImapClient::quote(pattern), "LIST") { return false; }
-        for i in 0..self.un.len {
+        for i = 0 < self.un.len; i++ {
             String l = self.un[i] + "";
             if !l.upper().starts_with("* LIST ") { continue; }
             i64 ob = l.find("(");
@@ -168,7 +168,7 @@ struct ImapClient {
         if readonly { verb = "EXAMINE "; }
         if !self.must(verb + ImapClient::quote(folder), "SELECT") { return false; }
         self.exists = 0; self.recent = 0; self.uidvalidity = 0; self.uidnext = 0;
-        for i in 0..self.un.len {
+        for i = 0 < self.un.len; i++ {
             String l = self.un[i] + "";
             String up = l.upper();
             if up.starts_with("* ") && up.ends_with(" EXISTS") { self.exists = l.slice(2, l.len - 7).to_int(); }
@@ -185,11 +185,11 @@ struct ImapClient {
         i64[] out = arr(8);
         if !self.ok { return out; }
         if !self.must("UID SEARCH " + criteria, "SEARCH") { return out; }
-        for i in 0..self.un.len {
+        for i = 0 < self.un.len; i++ {
             String l = self.un[i] + "";
             if !l.upper().starts_with("* SEARCH") { continue; }
             String[] w = l.slice(8, l.len).trim().split(" ");
-            for k in 0..w.len { if w[k].len > 0 { out.push(w[k].to_int()); } }
+            for k = 0 < w.len; k++ { if w[k].len > 0 { out.push(w[k].to_int()); } }
         }
         return out;
     }
@@ -201,7 +201,7 @@ struct ImapClient {
         if a < 0 { return 0 - 1; }
         String r = l.slice(a + key.len + 2, l.len);
         String d = "";
-        for i in 0..r.len { if r[i] >= '0' && r[i] <= '9' { d.push(r[i]); } else { break; } }
+        for i = 0 < r.len; i++ { if r[i] >= '0' && r[i] <= '9' { d.push(r[i]); } else { break; } }
         if d.len == 0 { return 0 - 1; }
         return d.to_int();
     }
@@ -217,10 +217,10 @@ struct ImapClient {
     }
     bool fetch_headers(self, String uid_set) {
         if !self.ok { return false; }
-        for i in 0..self.m_flags.len { self.m_flags[i].free(); self.m_head[i].free(); }
+        for i = 0 < self.m_flags.len; i++ { self.m_flags[i].free(); self.m_head[i].free(); }
         self.m_uid.clear(); self.m_flags.clear(); self.m_size.clear(); self.m_head.clear();
         if !self.must("UID FETCH " + uid_set + " (UID FLAGS RFC822.SIZE BODY.PEEK[HEADER])", "FETCH") { return false; }
-        for i in 0..self.un.len {
+        for i = 0 < self.un.len; i++ {
             String l = self.un[i] + "";
             if l.upper().find(" FETCH (") < 0 { continue; }
             i64 fo = l.upper().find("FLAGS (");
@@ -236,7 +236,7 @@ struct ImapClient {
     String fetch_message(self, i64 uid) {
         if !self.ok { return ""; }
         if !self.must("UID FETCH " + stg(uid) + " (BODY.PEEK[])", "FETCH") { return ""; }
-        for i in 0..self.un.len {
+        for i = 0 < self.un.len; i++ {
             String l = self.un[i] + "";
             if l.upper().find(" FETCH (") < 0 { continue; }
             return self.literal_after(l, "BODY[]");
@@ -310,7 +310,7 @@ struct Imap {
                 if b.len == 0 { o.push('&'); }
                 else {
                     String std = "";
-                    for k in 0..b.len { if b[k] == ',' { std.push('/'); } else { std.push(b[k]); } }
+                    for k = 0 < b.len; k++ { if b[k] == ',' { std.push('/'); } else { std.push(b[k]); } }
                     String raw = Mime::base64_decode(std);
                     i64 k = 0;
                     while k + 1 < raw.len {
@@ -346,7 +346,7 @@ struct Imap {
             }
             String b = Mime::base64_encode(raw, false);
             String t = "";
-            for q in 0..b.len { if b[q] == '=' { continue; } if b[q] == '/' { t.push(','); } else { t.push(b[q]); } }
+            for q = 0 < b.len; q++ { if b[q] == '=' { continue; } if b[q] == '/' { t.push(','); } else { t.push(b[q]); } }
             o.append("&" + t + "-");
         }
         return o;

@@ -11,16 +11,16 @@ void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << 
 
 String esc(String f) {
     String o = "";
-    for i in 0..f.len {
+    for i = 0 < f.len; i++ {
         if f[i] == '\n' { o += "\\n"; } else if f[i] == '\r' { o += "\\r"; } else { o.push(f[i]); }
     }
     return o;
 }
 String ser(String[][] rows) {
     String o = "";
-    for r in 0..rows.len {
+    for r = 0 < rows.len; r++ {
         if r > 0 { o.push(';'); }
-        for c in 0..rows[r].len { o += "<" + esc(rows[r][c]) + ">"; }
+        for c = 0 < rows[r].len; c++ { o += "<" + esc(rows[r][c]) + ">"; }
     }
     return o;
 }
@@ -33,7 +33,7 @@ String[] mk(i64 n, String a, String b, String c) {
 }
 String ser1(String[] row) {
     String o = "";
-    for c in 0..row.len { o += "<" + esc(row[c]) + ">"; }
+    for c = 0 < row.len; c++ { o += "<" + esc(row[c]) + ">"; }
     return o;
 }
 
@@ -85,18 +85,18 @@ fnv main() {
     piece.push("a"); piece.push(","); piece.push("\""); piece.push("\n"); piece.push("\r"); piece.push(" "); piece.push("é"); piece.push("");
     bool round_ok = true;
     i64 tried = 0;
-    for k in 0..4000 {
+    for k = 0 < 4000; k++ {
         String[] f = arr(4);
         i64 nf = 1 + k % 3;
         i64 seed = k * 2654435761 % 4294967296;
-        for q in 0..nf {
+        for q = 0 < nf; q++ {
             String s = "";
             i64 np = (seed >> (q * 3)) % 4;
-            for z in 0..np { s += piece[(seed >> (q * 7 + z * 3 + 5)) % 8]; }
+            for z = 0 < np; z++ { s += piece[(seed >> (q * 7 + z * 3 + 5)) % 8]; }
             f.push(s);
         }
         String[] back = csv_parse_line(csv_write_line(f));
-        if back.len != f.len { round_ok = false; } else { for q in 0..f.len { if back[q] != f[q] { round_ok = false; } } }
+        if back.len != f.len { round_ok = false; } else { for q = 0 < f.len; q++ { if back[q] != f[q] { round_ok = false; } } }
         tried += 1;
     }
     check_true("property: write then parse_line returns the same fields (3620 cases)", round_ok);

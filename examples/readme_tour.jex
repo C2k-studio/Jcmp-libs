@@ -12,6 +12,6 @@ fnv main() {
     jout << Glob::matches("*.jex", "main.jex") << " " << Glob::path_matches("src/**/*.jex", "src/a/b/x.jex") << "\n";
     jout << Uuid::valid("123e4567-e89b-42d3-a456-426614174000") << " " << Uuid::valid("not-an-id") << "\n";
     BigInt f = BigInt::from(1);
-    for i in 1..26 { BigInt n = BigInt::from(i); f = f.mul(@n); }
+    for i = 1 < 26; i++ { BigInt n = BigInt::from(i); f = f.mul(@n); }
     jout << "25! = " << f.text() << "\n";
 }

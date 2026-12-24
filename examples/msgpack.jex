@@ -12,7 +12,7 @@ fnv main() {
     jout << Msgpack::hex(b) << "\n" << Msgpack::show(b) << "\n";
     MsgpackReader r = Msgpack::reader(b);
     i64 n = r.map_len();
-    for i in 0..n { String k = r.str(); jout << k << " is a " << r.kind() << "\n"; r.skip(); }
+    for i = 0 < n; i++ { String k = r.str(); jout << k << " is a " << r.kind() << "\n"; r.skip(); }
     r.free();
     w.free();
 }

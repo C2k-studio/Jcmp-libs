@@ -10,11 +10,11 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
 // the bytes of a hex text (the data below is made by tests/lb2_batch4_gen.py)
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 // two byte strings are the same (length and every byte)
 bool same(String a, String b) {
     if a.len != b.len { return false; }
-    for i in 0..a.len { if (a[i] & 255) != (b[i] & 255) { return false; } }
+    for i = 0 < a.len; i++ { if (a[i] & 255) != (b[i] & 255) { return false; } }
     return true;
 }
 #import <gguf>
@@ -43,7 +43,7 @@ void check_tensor(GgufFile f, String name, i64 rows, i64 cols, double[] want) {
     check_int(name + ": rows", t.rows(), rows);
     check_int(name + ": cols", t.cols(), cols);
     check_int(name + ": number of values", t.d.len, want.len);
-    for i in 0..want.len { if i < t.d.len { check_dbl(name + ": value " + stg(i), (double)t.d[i], want[i], 0.000001); } }
+    for i = 0 < want.len; i++ { if i < t.d.len { check_dbl(name + ": value " + stg(i), (double)t.d[i], want[i], 0.000001); } }
 }
 
 fnv main() {
@@ -137,7 +137,7 @@ fnv main() {
             i8^ wq = (i8^)m8.wq;
             i64[] want8 = gg_q8_ints();
             i64 bad8 = 0;
-            for i in 0..64 { if (i64)wq[i] != want8[i] { bad8 += 1; } }
+            for i = 0 < 64; i++ { if (i64)wq[i] != want8[i] { bad8 += 1; } }
             check_int("Q8_0: the 64 int8 weights (number that differ)", bad8, 0);
             float^ ws = (float^)m8.ws;
             check_dbl("Q8_0 scale of block 0", (double)ws[0], 0.5, 0.0);
@@ -150,7 +150,7 @@ fnv main() {
             i8^ wq4 = (i8^)m4.wq;
             i64[] want4 = gg_q4_ints();
             i64 bad4 = 0;
-            for i in 0..32 { if (i64)wq4[i] != want4[i] { bad4 += 1; } }
+            for i = 0 < 32; i++ { if (i64)wq4[i] != want4[i] { bad4 += 1; } }
             check_int("Q4_0: the 32 weights (nibble - 8, low nibbles first)", bad4, 0);
             float^ ws4 = (float^)m4.ws;
             check_dbl("Q4_0 scale", (double)ws4[0], 0.25, 0.0);
@@ -188,7 +188,7 @@ fnv main() {
     }
     String cut = "";
     String whole = gg_file();
-    for i in 0..200 { cut.push(whole[i]); }
+    for i = 0 < 200; i++ { cut.push(whole[i]); }
     Fs::write_bytes(junk, cut);
     switch Gg::open(junk) {
         Result::Ok(f): { check_true("a cut header is an error", false); }
@@ -201,7 +201,7 @@ fnv main() {
     }
     // a file whose tensor data is cut: the header opens, the load says not ok
     String trunc = "";
-    for i in 0..(gg_data_start() + 10) { trunc.push(whole[i]); }
+    for i = 0 < (gg_data_start() + 10); i++ { trunc.push(whole[i]); }
     Fs::write_bytes(junk, trunc);
     switch Gg::open(junk) {
         Result::Ok(f): {

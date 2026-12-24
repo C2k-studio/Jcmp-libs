@@ -25,9 +25,9 @@ void llama_qx(float[] x) {
         lm_xs = (float^)Sys::mmap(32768);
     }
     i64 nb = x.len / 32;
-    for b in 0..nb {
+    for b = 0 < nb; b++ {
         float amax = 0.0;
-        for j in 0..32 {
+        for j = 0 < 32; j++ {
             float v = x[b * 32 + j];
             if v < 0.0 { v = 0.0 - v; }
             if v > amax { amax = v; }
@@ -35,7 +35,7 @@ void llama_qx(float[] x) {
         float inv = 0.0;
         if amax > 0.0 { inv = 127.0 / amax; }
         lm_xs[b] = amax / 127.0;
-        for j in 0..32 {
+        for j = 0 < 32; j++ {
             float v = x[b * 32 + j] * inv;
             i64 q = 0;
             if v >= 0.0 { q = (i64)(v + 0.5); } else { q = 0 - (i64)(0.5 - v); }
@@ -47,7 +47,7 @@ void llama_qx(float[] x) {
 // one row of a quantised matrix against the quantised x: nb blocks of 32 weights, two SDOT instructions each (the lanes are added without a call)
 float llama_qrow(i8^ wp, float^ wsp, i8^ xq, float^ xs, i64 nb) {
     float acc = 0.0;
-    for b in 0..nb {
+    for b = 0 < nb; b++ {
         i32x4 d0 = i8x16::load(wp, b * 32).dot(i8x16::load(xq, b * 32));
         i32x4 d1 = i8x16::load(wp, b * 32 + 16).dot(i8x16::load(xq, b * 32 + 16));
         i32x4 dd = d0 + d1;
@@ -68,14 +68,14 @@ float[] llama_mv(QMat m, float[] x) {
         i64 nb = cols / 32;
         float^ xs = lm_xs;
         i8^ xq = lm_xq;
-        for j in 0..rows { y.push(llama_qrow((i8^)(m.wq + j * cols), (float^)(m.ws + j * nb * 4), xq, xs, nb)); }
+        for j = 0 < rows; j++ { y.push(llama_qrow((i8^)(m.wq + j * cols), (float^)(m.ws + j * nb * 4), xq, xs, nb)); }
         return y;
     }
     Tensor32 w = m.f;
     if cols % 8 == 0 {
         float^ wp = @w.d[0];
         float^ xp = @x[0];
-        for j in 0..rows {
+        for j = 0 < rows; j++ {
             i64 o = j * cols;
             f32x4 s0 = {0.0, 0.0, 0.0, 0.0};
             f32x4 s1 = {0.0, 0.0, 0.0, 0.0};
@@ -90,10 +90,10 @@ float[] llama_mv(QMat m, float[] x) {
         }
         return y;
     }
-    for j in 0..rows {
+    for j = 0 < rows; j++ {
         i64 o = j * cols;
         float s0 = 0.0;
-        for i in 0..cols { s0 += w.d[o + i] * x[i]; }
+        for i = 0 < cols; i++ { s0 += w.d[o + i] * x[i]; }
         y.push(s0);
     }
     return y;
@@ -105,20 +105,20 @@ float[] llama_row(QMat m, i64 r) {
     if m.quant == 1 {
         i8^ wp = (i8^)(m.wq + r * m.cols);
         float^ wsp = (float^)(m.ws + r * (m.cols / 32) * 4);
-        for j in 0..m.cols { y.push((float)wp[j] * wsp[j / 32]); }
+        for j = 0 < m.cols; j++ { y.push((float)wp[j] * wsp[j / 32]); }
         return y;
     }
-    for j in 0..m.cols { y.push(m.f.d[r * m.cols + j]); }
+    for j = 0 < m.cols; j++ { y.push(m.f.d[r * m.cols + j]); }
     return y;
 }
 
 float[] llama_rms(float[] x, Tensor32 gain, double eps) {
     i64 n = x.len;
     double ss = 0.0;
-    for i in 0..n { ss += (double)x[i] * (double)x[i]; }
+    for i = 0 < n; i++ { ss += (double)x[i] * (double)x[i]; }
     float k = (float)(1.0 / Math::sqrt(ss / (double)n + eps));
     float[] y = arr(n + 1);
-    for i in 0..n { y.push(x[i] * k * gain.d[i]); }
+    for i = 0 < n; i++ { y.push(x[i] * k * gain.d[i]); }
     return y;
 }
 
@@ -170,19 +170,19 @@ struct Llama {
         i64 half = self.rope_dims / 2;
         float[] rc = arr(half + 1);                                      // cos and sin of the angles of this position (the same in every layer)
         float[] rs = arr(half + 1);
-        for i in 0..half {
+        for i = 0 < half; i++ {
             double ang = (double)p * Math::pow(self.rope_base, 0.0 - 2.0 * (double)i / (double)self.rope_dims);
             rc.push((float)Math::cos(ang));
             rs.push((float)Math::sin(ang));
         }
-        for l in 0..self.layers {
+        for l = 0 < self.layers; l++ {
             float[] h = llama_rms(x, self.anorm[l], self.eps);
             float[] q = llama_mv(self.wq[l], h);
             float[] k = llama_mv(self.wk[l], h);
             float[] v = llama_mv(self.wv[l], h);
             // RoPE: the pairs (2i, 2i+1) of every head are turned by the angle p * base^(-2i / dims)
-            for hh in 0..self.heads {
-                for i in 0..half {
+            for hh = 0 < self.heads; hh++ {
+                for i = 0 < half; i++ {
                     i64 a = hh * self.hd + 2 * i;
                     float q0 = q[a];
                     float q1 = q[a + 1];
@@ -190,8 +190,8 @@ struct Llama {
                     q[a + 1] = q0 * rs[i] + q1 * rc[i];
                 }
             }
-            for hh in 0..self.kv_heads {
-                for i in 0..half {
+            for hh = 0 < self.kv_heads; hh++ {
+                for i = 0 < half; i++ {
                     i64 a = hh * self.hd + 2 * i;
                     float k0 = k[a];
                     float k1 = k[a + 1];
@@ -200,45 +200,45 @@ struct Llama {
                 }
             }
             i64 base = (l * self.ctx + p) * kvd;
-            for i in 0..kvd { self.kc[base + i] = k[i]; self.vc[base + i] = v[i]; }
+            for i = 0 < kvd; i++ { self.kc[base + i] = k[i]; self.vc[base + i] = v[i]; }
             float[] att = arr(e + 1);
-            for i in 0..e { att.push(0.0); }
-            for hh in 0..self.heads {
+            for i = 0 < e; i++ { att.push(0.0); }
+            for hh = 0 < self.heads; hh++ {
                 i64 kvh = hh / group;
                 float[] sc = arr(p + 2);
                 double mx = -1.0e30;
-                for t in 0..p + 1 {
+                for t = 0 < p + 1; t++ {
                     i64 kb = (l * self.ctx + t) * kvd + kvh * self.hd;
                     double dot = 0.0;
-                    for d in 0..self.hd { dot += (double)q[hh * self.hd + d] * (double)self.kc[kb + d]; }
+                    for d = 0 < self.hd; d++ { dot += (double)q[hh * self.hd + d] * (double)self.kc[kb + d]; }
                     dot = dot * inv;
                     sc.push((float)dot);
                     if dot > mx { mx = dot; }
                 }
                 double z = 0.0;
-                for t in 0..p + 1 { double ex = Math::exp((double)sc[t] - mx); sc[t] = (float)ex; z += ex; }
-                for t in 0..p + 1 {
+                for t = 0 < p + 1; t++ { double ex = Math::exp((double)sc[t] - mx); sc[t] = (float)ex; z += ex; }
+                for t = 0 < p + 1; t++ {
                     float w = (float)((double)sc[t] / z);
                     i64 vb = (l * self.ctx + t) * kvd + kvh * self.hd;
-                    for d in 0..self.hd { att[hh * self.hd + d] += w * self.vc[vb + d]; }
+                    for d = 0 < self.hd; d++ { att[hh * self.hd + d] += w * self.vc[vb + d]; }
                 }
             }
             float[] o = llama_mv(self.wo[l], att);
-            for i in 0..e { x[i] += o[i]; }
+            for i = 0 < e; i++ { x[i] += o[i]; }
             float[] h2 = llama_rms(x, self.fnorm[l], self.eps);
             float[] g = llama_mv(self.gate[l], h2);
             float[] u = llama_mv(self.up[l], h2);
-            for i in 0..self.ffn {
+            for i = 0 < self.ffn; i++ {
                 double gv = (double)g[i];
                 g[i] = (float)(gv / (1.0 + Math::exp(0.0 - gv))) * u[i];
             }
             float[] dn = llama_mv(self.down[l], g);
-            for i in 0..e { x[i] += dn[i]; }
+            for i = 0 < e; i++ { x[i] += dn[i]; }
         }
         float[] fin = llama_rms(x, self.out_norm, self.eps);
         float[] lg = llama_mv(self.output, fin);
         Tensor32 r = Tensor32::zeros(1, self.vocab);
-        for i in 0..self.vocab { r.d[i] = lg[i]; }
+        for i = 0 < self.vocab; i++ { r.d[i] = lg[i]; }
         self.pos = p + 1;
         return r;
     }
@@ -254,7 +254,7 @@ struct Llama {
     }
     i64[] encode(self, String text) {
         String t = "\xe2\x96\x81";                                      // ▁ in front, and instead of every space
-        for i in 0..text.len {
+        for i = 0 < text.len; i++ {
             if text[i] == ' ' { t = t + "\xe2\x96\x81"; } else { t.push(text[i]); }
         }
         String[] sym = arr(t.len + 1);                                  // one UTF-8 character each
@@ -270,7 +270,7 @@ struct Llama {
         while true {
             double best = -1.0e30;
             i64 at = -1;
-            for j in 0..sym.len - 1 {
+            for j = 0 < sym.len - 1; j++ {
                 String pair = sym[j] + sym[j + 1];
                 i64 id = self.id_of(pair);
                 if id >= 0 && self.scores[id] > best { best = self.scores[id]; at = j; }
@@ -283,11 +283,11 @@ struct Llama {
         }
         i64[] out = arr(sym.len + 2);
         out.push(self.bos);
-        for j in 0..sym.len {
+        for j = 0 < sym.len; j++ {
             i64 id = self.id_of(sym[j]);
             if id >= 0 { out.push(id); }
             else {                                                       // a piece that is not in the vocabulary: its bytes (<0xNN> tokens)
-                for b in 0..sym[j].len {
+                for b = 0 < sym[j].len; b++ {
                     String hex = "0123456789ABCDEF";
                     i64 bv = sym[j][b] & 255;
                     String name = "<0x" + hex.slice(bv / 16, bv / 16 + 1) + hex.slice(bv % 16, bv % 16 + 1) + ">";
@@ -332,7 +332,7 @@ struct Llama {
     i64 sample(self, Tensor32 logits, double temp, i64 top_k, double top_p) {
         i64 n = self.vocab;
         i64 best = 0;
-        for i in 1..n { if logits.d[i] > logits.d[best] { best = i; } }
+        for i = 1 < n; i++ { if logits.d[i] > logits.d[best] { best = i; } }
         if temp <= 0.0 { return best; }
         // the candidates sorted by score (only the top ones are needed: a partial selection)
         i64 m = n;
@@ -340,7 +340,7 @@ struct Llama {
         if top_p < 1.0 && m > 64 { m = 64; }
         i64[] cand = arr(m + 1);
         float[] val = arr(m + 1);
-        for i in 0..n {
+        for i = 0 < n; i++ {
             float v = logits.d[i];
             if cand.len < m {
                 cand.push(i);
@@ -365,20 +365,20 @@ struct Llama {
         double mx = (double)val[0];
         double[] pr = arr(m + 1);
         double z = 0.0;
-        for i in 0..m { double e = Math::exp(((double)val[i] - mx) / temp); pr.push(e); z += e; }
-        for i in 0..m { pr[i] = pr[i] / z; }
+        for i = 0 < m; i++ { double e = Math::exp(((double)val[i] - mx) / temp); pr.push(e); z += e; }
+        for i = 0 < m; i++ { pr[i] = pr[i] / z; }
         i64 keep = m;
         if top_p < 1.0 {
             double acc = 0.0;
             keep = 0;
-            for i in 0..m { acc += pr[i]; keep = i + 1; if acc >= top_p { break; } }
+            for i = 0 < m; i++ { acc += pr[i]; keep = i + 1; if acc >= top_p { break; } }
             double z2 = 0.0;
-            for i in 0..keep { z2 += pr[i]; }
-            for i in 0..keep { pr[i] = pr[i] / z2; }
+            for i = 0 < keep; i++ { z2 += pr[i]; }
+            for i = 0 < keep; i++ { pr[i] = pr[i] / z2; }
         }
         double r = (double)(self.next_rand() % 1000000) / 1000000.0;
         double acc2 = 0.0;
-        for i in 0..keep { acc2 += pr[i]; if r < acc2 { return cand[i]; } }
+        for i = 0 < keep; i++ { acc2 += pr[i]; if r < acc2 { return cand[i]; } }
         return cand[keep - 1];
     }
 
@@ -388,9 +388,9 @@ struct Llama {
         self.rng = seed * 2654435761 + 88172645463325252;
         if self.rng == 0 { self.rng = 1; }
         Tensor32 lg = Tensor32::zeros(1, 1);
-        for i in 0..prompt.len { lg = self.step(prompt[i]); }
+        for i = 0 < prompt.len; i++ { lg = self.step(prompt[i]); }
         String out = "";
-        for k in 0..count {
+        for k = 0 < count; k++ {
             if self.pos >= self.ctx { break; }
             i64 t = self.sample(lg, temp, top_k, top_p);
             if t == self.eos { break; }
@@ -434,7 +434,7 @@ struct Lm {
                 if !ok { m.output = m.tok_emb; }                         // tied embeddings
                 m.wq = arr(m.layers + 1); m.wk = arr(m.layers + 1); m.wv = arr(m.layers + 1); m.wo = arr(m.layers + 1);
                 m.anorm = arr(m.layers + 1); m.gate = arr(m.layers + 1); m.down = arr(m.layers + 1); m.up = arr(m.layers + 1); m.fnorm = arr(m.layers + 1);
-                for l in 0..m.layers {
+                for l = 0 < m.layers; l++ {
                     String pre = "blk." + stg(l) + ".";
                     m.wq.push(f.load_mat(pre + "attn_q.weight", @ok));
                     if !ok { return Lm::bad("missing " + pre + "attn_q.weight"); }
@@ -458,13 +458,13 @@ struct Lm {
                 i64 kvd = m.kv_heads * m.hd;
                 m.kc = arr(m.layers * m.ctx * kvd + 1);
                 m.vc = arr(m.layers * m.ctx * kvd + 1);
-                for i in 0..m.layers * m.ctx * kvd { m.kc.push(0.0); m.vc.push(0.0); }
+                for i = 0 < m.layers * m.ctx * kvd; i++ { m.kc.push(0.0); m.vc.push(0.0); }
                 m.pos = 0;
                 m.pieces = f.tokens;
                 m.scores = f.scores;
                 Map<String, i64> idm;
                 m.ids = idm;
-                for i in 0..m.pieces.len { m.ids.put(m.pieces[i] + "", i); }
+                for i = 0 < m.pieces.len; i++ { m.ids.put(m.pieces[i] + "", i); }
                 m.bos = f.meta_int("tokenizer.ggml.bos_token_id", 1);
                 m.eos = f.meta_int("tokenizer.ggml.eos_token_id", 2);
                 m.rng = 1;

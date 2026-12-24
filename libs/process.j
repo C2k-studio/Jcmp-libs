@@ -22,12 +22,12 @@ struct Process {
     // the full path of a program: as it is when it has a /, else the first PATH folder that has it as a file you can run; "" when none
     static String which(String name) {
         if name.len == 0 { return ""; }
-        for i in 0..name.len { if name[i] == '/' { if Sys::access(name.c()) == 0 { return name; } return ""; } }
+        for i = 0 < name.len; i++ { if name[i] == '/' { if Sys::access(name.c()) == 0 { return name; } return ""; } }
         String path = "/usr/bin:/bin";
         Option<String> p = Env::get("PATH");
         switch p { Option::Some(v): { if v.len > 0 { path = v; } } Option::None: { } }
         i64 start = 0;
-        for i in 0..path.len + 1 {
+        for i = 0 < path.len + 1; i++ {
             if i == path.len || path[i] == ':' {
                 String dir = path.slice(start, i);
                 if dir.len == 0 { dir = "."; }
@@ -48,20 +48,20 @@ struct Process {
         while gg1[0] != 0 && arg(argc() + 1 + ne) != null { ne += 1; }
         i64^ envp = (i64^)Mem::alloc(8 * (ne + extra.len + 1));
         i64 k = 0;
-        for i in 0..ne {
+        for i = 0 < ne; i++ {
             char^ e = arg(argc() + 1 + i);
             bool replaced = false;
-            for x in 0..extra.len {
+            for x = 0 < extra.len; x++ {
                 i64 eq = extra[x].find("=");
                 if eq > 0 {
                     bool same = true;
-                    for c in 0..eq + 1 { if e[c] != extra[x][c] { same = false; break; } }
+                    for c = 0 < eq + 1; c++ { if e[c] != extra[x][c] { same = false; break; } }
                     if same { replaced = true; }
                 }
             }
             if !replaced { envp[k] = (i64)e; k += 1; }
         }
-        for x in 0..extra.len { envp[k] = (i64)extra[x].c(); k += 1; }
+        for x = 0 < extra.len; x++ { envp[k] = (i64)extra[x].c(); k += 1; }
         envp[k] = 0;
         return envp;
     }
@@ -86,7 +86,7 @@ struct Process {
         i64 na = args.len;
         i64^ argv = (i64^)Mem::alloc(8 * (na + 2));
         argv[0] = (i64)cmd.c();
-        for i in 0..na { argv[i + 1] = (i64)args[i].c(); }
+        for i = 0 < na; i++ { argv[i + 1] = (i64)args[i].c(); }
         argv[na + 1] = 0;
         i64^ envp = Process::make_env(env);
         i64 pid = Sys::fork();
@@ -140,11 +140,11 @@ struct Process {
             }
             if out_open && ((pf[1] >> 48) & 65535) != 0 {
                 i64 n = Sys::read(out_r, @buf, 8192);
-                if n > 0 { for i in 0..n { o.out.push(buf[i]); } } else { out_open = false; }
+                if n > 0 { for i = 0 < n; i++ { o.out.push(buf[i]); } } else { out_open = false; }
             }
             if err_open && ((pf[2] >> 48) & 65535) != 0 {
                 i64 n = Sys::read(err_r, @buf, 8192);
-                if n > 0 { for i in 0..n { o.err.push(buf[i]); } } else { err_open = false; }
+                if n > 0 { for i = 0 < n; i++ { o.err.push(buf[i]); } } else { err_open = false; }
             }
             if deadline > 0 && Process::now_ms() > deadline && !o.timed_out {
                 o.timed_out = true;

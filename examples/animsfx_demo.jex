@@ -4,7 +4,7 @@
 
 i64 main() {
     String[] names = Sfx::names().split(" ");
-    for i in 0..names.len {
+    for i = 0 < names.len; i++ {
         jout << names[i] << "\n";
         Sfx::play(names[i] + "");
         Time::sleep_ms(Sfx::length_ms(names[i] + "") + 300);

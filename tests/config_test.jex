@@ -7,7 +7,7 @@ int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
-String[] words(String line) { String[] w = arr(8); String[] p = line.split(" "); for i in 0..p.len { w.push(p[i]); } return w; }
+String[] words(String line) { String[] w = arr(8); String[] p = line.split(" "); for i = 0 < p.len; i++ { w.push(p[i]); } return w; }
 
 fnv main() {
     Config c = Config::make("TESTAPP_NEVER_SET");

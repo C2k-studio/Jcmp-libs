@@ -2,7 +2,7 @@
 //   using Socbt;   // the short form: then write the calls without Socbt::   (the full form Socbt::name(...) always works)
 //   Socbt b = Socbt::scan();
 //   if !b.ok() { jout << b.why() << "\n"; }
-//   for i in 0..b.count() { jout << b.name(i) << "  " << b.address(i) << "  " << b.dbm(i) << " dBm  " << b.state(i) << "\n"; }
+//   for i = 0 < b.count(); i++ { jout << b.name(i) << "  " << b.address(i) << "  " << b.dbm(i) << " dBm  " << b.state(i) << "\n"; }
 //   String answer = Socbt::pair("AA:BB:CC:00:11:22");        // the answer of the system in words
 // It works inside the app cmf (the app has the Bluetooth permission of the phone) and on Linux where bluetoothctl is (BlueZ; it lists the devices that the system knows: the
 // strength is 0 there). When none works, ok() is false and why() says in words what is needed. The reading of the answers is its own function (parse_app, parse_bluetoothctl)
@@ -46,7 +46,7 @@ struct Socbt {
     static Socbt parse_app(String text) {
         Socbt b = Socbt::empty();
         String[] ls = text.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String[] f = ls[i].split("|");
             if f.len < 4 { continue; }
             b.add(f[0] + "", f[1] + "", Socbt::num(f[2] + "", 0), f[3] + "");
@@ -58,7 +58,7 @@ struct Socbt {
     static Socbt parse_bluetoothctl(String text) {
         Socbt b = Socbt::empty();
         String[] ls = text.split("\n");
-        for i in 0..ls.len {
+        for i = 0 < ls.len; i++ {
             String l = ls[i].trim() + "";
             if !l.starts_with("Device ") { continue; }
             String rest = l.slice(7, l.len) + "";
@@ -132,7 +132,7 @@ struct Socbt {
     // the number of the strongest device (the largest dBm; the ones with no strength are not counted); -1 when there is none
     i64 strongest(self) {
         i64 best = 0 - 1;
-        for i in 0..self.dbm_.len { if self.dbm_[i] != 0 && (best < 0 || self.dbm_[i] > self.dbm_[best]) { best = i; } }
+        for i = 0 < self.dbm_.len; i++ { if self.dbm_[i] != 0 && (best < 0 || self.dbm_[i] > self.dbm_[best]) { best = i; } }
         return best;
     }
 }

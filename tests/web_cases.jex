@@ -10,13 +10,13 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 String base;
 
 // the value of a line "key=value" of the answer of /echo (the body is the last item: it may hold more lines)
 String field(String body, String key) {
     String[] ls = body.split("\n");
-    for i in 0..ls.len {
+    for i = 0 < ls.len; i++ {
         if ls[i].starts_with(key + "=") { return ls[i].slice(key.len + 1, ls[i].len) + ""; }
     }
     return "<missing " + key + ">";
@@ -173,7 +173,7 @@ fnv main() {
 
     // ---- url_encode against Python
     String[] lines = unhex("200a3631363236333264356632653765353835393561333033313339206162632d5f2e7e58595a3031390a3631323036322061253230620a63336139202543332541390a36313236363233643633206125323662253344630a3331333033303235203130302532350a653062383831202545302542382538310a326633663233356235643430323132343237323832393261326232633362202532462533462532332535422535442534302532312532342532372532382532392532412532422532432533420a36633639366536353061363237323635363136623039373436313632206c696e65253041627265616b2530397461620a30303766666620253030253746254646").split("\n");
-    for i in 0..lines.len {
+    for i = 0 < lines.len; i++ {
         String[] f = lines[i].split(" ");
         String input = "";
         if f[0] != "" { input = unhex(f[0]); }

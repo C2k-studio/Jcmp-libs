@@ -12,7 +12,7 @@ struct Md5 {
         i64[] r = arr(64);
         String rs = "7 12 17 22 7 12 17 22 7 12 17 22 7 12 17 22 5 9 14 20 5 9 14 20 5 9 14 20 5 9 14 20 4 11 16 23 4 11 16 23 4 11 16 23 4 11 16 23 6 10 15 21 6 10 15 21 6 10 15 21 6 10 15 21";
         String[] rp = rs.split(" ");
-        for i in 0..64 {
+        for i = 0 < 64; i++ {
             r.push(rp[i].to_int());
             double v = Math::abs(Math::sin((double)(i + 1))) * 4294967296.0;
             k.push((i64)Math::floor(v));
@@ -26,15 +26,15 @@ struct Md5 {
         m.push((char)128);
         while m.len % 64 != 56 { m.push((char)0); }
         i64 bits = len * 8;
-        for i in 0..8 { m.push((char)((bits >> (8 * i)) & 255)); }
-        for off in 0..m.len / 64 {
+        for i = 0 < 8; i++ { m.push((char)((bits >> (8 * i)) & 255)); }
+        for off = 0 < m.len / 64; off++ {
             i64[] w = arr(16);
-            for i in 0..16 {
+            for i = 0 < 16; i++ {
                 i64 p = off * 64 + i * 4;
                 w.push(((i64)m[p] & 255) | (((i64)m[p + 1] & 255) << 8) | (((i64)m[p + 2] & 255) << 16) | (((i64)m[p + 3] & 255) << 24));
             }
             i64 a = a0; i64 b = b0; i64 c = c0; i64 d = d0;
-            for i in 0..64 {
+            for i = 0 < 64; i++ {
                 i64 f = 0;
                 i64 g = 0;
                 if i < 16 { f = (b & c) | ((b xor 4294967295) & d); g = i; }
@@ -50,7 +50,7 @@ struct Md5 {
         String out = "";
         i64[] parts = arr(4);
         parts.push(a0); parts.push(b0); parts.push(c0); parts.push(d0);
-        for q in 0..4 { for i in 0..4 { out = out + Fmt::pad_left(Fmt::hex((parts[q] >> (8 * i)) & 255), 2, '0'); } }
+        for q = 0 < 4; q++ { for i = 0 < 4; i++ { out = out + Fmt::pad_left(Fmt::hex((parts[q] >> (8 * i)) & 255), 2, '0'); } }
         return out;
     }
 }
@@ -69,16 +69,16 @@ struct Sha1 {
         m.push((char)128);
         while m.len % 64 != 56 { m.push((char)0); }
         i64 bits = len * 8;
-        for i in 0..8 { m.push((char)((bits >> (8 * (7 - i))) & 255)); }
-        for off in 0..m.len / 64 {
+        for i = 0 < 8; i++ { m.push((char)((bits >> (8 * (7 - i))) & 255)); }
+        for off = 0 < m.len / 64; off++ {
             i64[] w = arr(80);
-            for i in 0..16 {
+            for i = 0 < 16; i++ {
                 i64 p = off * 64 + i * 4;
                 w.push((((i64)m[p] & 255) << 24) | (((i64)m[p + 1] & 255) << 16) | (((i64)m[p + 2] & 255) << 8) | ((i64)m[p + 3] & 255));
             }
-            for i in 16..80 { i64 x = w[i - 3] xor w[i - 8]; x = x xor w[i - 14]; x = x xor w[i - 16]; w.push(Sha1::rotl(x, 1)); }
+            for i = 16 < 80; i++ { i64 x = w[i - 3] xor w[i - 8]; x = x xor w[i - 14]; x = x xor w[i - 16]; w.push(Sha1::rotl(x, 1)); }
             i64 a = h0; i64 b = h1; i64 c = h2; i64 d = h3; i64 e = h4;
-            for i in 0..80 {
+            for i = 0 < 80; i++ {
                 i64 f = 0;
                 i64 k = 0;
                 if i < 20 { f = (b & c) | ((b xor 4294967295) & d); k = 1518500249; }
@@ -93,7 +93,7 @@ struct Sha1 {
         String out = "";
         i64[] parts = arr(5);
         parts.push(h0); parts.push(h1); parts.push(h2); parts.push(h3); parts.push(h4);
-        for q in 0..5 { out = out + Fmt::pad_left(Fmt::hex(parts[q]), 8, '0'); }
+        for q = 0 < 5; q++ { out = out + Fmt::pad_left(Fmt::hex(parts[q]), 8, '0'); }
         return out;
     }
 }

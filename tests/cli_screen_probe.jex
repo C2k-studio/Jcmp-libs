@@ -3,13 +3,13 @@
 #import <stdlib>
 #import <cli>
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { if h == "." { return ""; } String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { if h == "." { return ""; } String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 String col(String c) { if c == "." { return ""; } return c + ""; }
 fnv main() {
     String[] a = Env::args();
     CliScreen sc = CliScreen::make(a[2].to_int(), a[3].to_int());
     String[] ls = Fs::read_text(a[1]).take().split("\n");
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] f = ls[li].split(" ");
         if f[0] == "look" { sc.look(f[1], col(f[2])); }
         if f[0] == "window" { sc.window(f[1].to_int(), f[2].to_int(), f[3].to_int(), f[4].to_int(), unhex(f[5]), unhex(f[6])); }
@@ -19,7 +19,7 @@ fnv main() {
     String r = sc.render();
     String hex = "0123456789abcdef";
     String o = "";
-    for i in 0..r.len { i64 v = r[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); }
+    for i = 0 < r.len; i++ { i64 v = r[i] & 255; o.push(hex[v >> 4]); o.push(hex[v & 15]); }
     jout << o << "\n";
     sc.free();
 }

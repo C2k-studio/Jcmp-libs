@@ -72,14 +72,14 @@ fnv main() {
     check_text("writer: str, bin, nil, array, ext", Msgpack::hex(w.take()), "a161c403010203c093010203d6ff5e0b0a00c70301010203");
     String s31 = "";
     String s32 = "";
-    for i in 0..31 { s31.push('x'); }
-    for i in 0..32 { s32.push('x'); }
+    for i = 0 < 31; i++ { s31.push('x'); }
+    for i = 0 < 32; i++ { s32.push('x'); }
     w.str(s31); String h31 = Msgpack::hex(w.take());
     w.str(s32); String h32 = Msgpack::hex(w.take());
     check_true("a string of 31 bytes has a fixstr head (bf)", h31.starts_with("bf78") && h31.len == 2 + 62);
     check_true("a string of 32 bytes has a str8 head (d920)", h32.starts_with("d92078") && h32.len == 4 + 64);
     String s256 = "";
-    for i in 0..256 { s256.push('y'); }
+    for i = 0 < 256; i++ { s256.push('y'); }
     w.str(s256);
     check_true("256 bytes: str16 (da0100)", Msgpack::hex(w.take()).starts_with("da010079"));
     w.array(16); check_text("array of 16: array16", Msgpack::hex(w.take()), "dc0010");
@@ -111,7 +111,7 @@ fnv main() {
     check_err("cd01", "ends inside"); check_err("a261", "ends inside"); check_err("c4ff01", "ends inside"); check_err("9301", "longer than the data"); check_err("c1", "reserved"); check_err("", "ended");
     check_err("a1ff", "not valid UTF-8"); check_err("a2c328", "not valid UTF-8"); check_err("a3eda080", "not valid UTF-8"); check_err("d5", "ends inside"); check_err("0100", "bytes are left");
     String deep = "";
-    for i in 0..70 { deep.append("91"); }
+    for i = 0 < 70; i++ { deep.append("91"); }
     deep.append("00");
     check_true("nesting 70 deep is refused", Msgpack::show(unhex(deep)).find("deeper than 64") >= 0);
     if n_bad == 0 { jout << "PASS " << n_run << "/" << n_run << "\n"; } else { jout << "FAILED " << n_bad << " of " << n_run << "\n"; }

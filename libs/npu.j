@@ -47,7 +47,7 @@ void npu_init() {
     i64 pdev = (i64)Mem::alloc(16);
     i64 pname = (i64)Mem::alloc(16);
     i64 found = 0;
-    for i in 0..Native::peek32(cnt) {
+    for i = 0 < Native::peek32(cnt); i++ {
         Native::poke64(pdev, 0);
         Native::call2(getd, i, pdev);
         Native::poke64(pname, 0);
@@ -78,7 +78,7 @@ void npu_init() {
 // the type of an operand: type 3 is a tensor of float32, 1 a number of 32 bits (a scalar has no dimensions)
 i64 npu_type(i64 type, i64 d0, i64 d1) {
     i64 t = (i64)Mem::alloc(48);
-    for i in 0..6 { Native::poke64(t + i * 8, 0); }
+    for i = 0 < 6; i++ { Native::poke64(t + i * 8, 0); }
     Native::poke32(t, type);
     i64 nd = 0;
     if d0 > 0 { nd = 1; }
@@ -122,7 +122,7 @@ struct NpuLinear {
         float^ b0 = bias;
         if bias == null {
             b0 = (float^)Mem::alloc(n * 4 + 16);
-            for i in 0..n { b0[i] = 0.0; }
+            for i = 0 < n; i++ { b0[i] = 0.0; }
         }
         i64 act = (i64)Mem::alloc(16);
         Native::poke32(act, 0);
@@ -179,7 +179,7 @@ struct NpuLinear {
 
 // the type of a tensor of float32 with four dimensions, written into t (48 bytes of the caller)
 void npu_type4(i64 t, i64 d0, i64 d1, i64 d2, i64 d3) {
-    for i in 0..6 { Native::poke64(t + i * 8, 0); }
+    for i = 0 < 6; i++ { Native::poke64(t + i * 8, 0); }
     Native::poke32(t, 3);
     Native::poke32(t + 4, 4);
     Native::poke64(t + 8, t + 32);
@@ -237,13 +237,13 @@ struct NpuConv2d {
         npu_type4(ta, s.out_ch, s.kernel, s.kernel, s.in_ch);
         rc = rc + Native::call2(npu_f_add_operand, model, ta);                                // 1 the filters
         rc = rc + Native::call2(npu_f_add_operand, model, npu_type(3, s.out_ch, 0));          // 2 the bias
-        for i in 0..4 { rc = rc + Native::call2(npu_f_add_operand, model, npu_type(1, 0, 0)); }      // 3 padding, 4 step across, 5 step down, 6 activation
+        for i = 0 < 4; i++ { rc = rc + Native::call2(npu_f_add_operand, model, npu_type(1, 0, 0)); }      // 3 padding, 4 step across, 5 step down, 6 activation
         npu_type4(ta, 1, c.out_h, c.out_w, s.out_ch);
         rc = rc + Native::call2(npu_f_add_operand, model, ta);                                // 7 the output
         float^ b0 = bias;
         if bias == null {
             b0 = (float^)Mem::alloc(s.out_ch * 4 + 16);
-            for i in 0..s.out_ch { b0[i] = 0.0; }
+            for i = 0 < s.out_ch; i++ { b0[i] = 0.0; }
         }
         rc = rc + Native::call4(npu_f_set_value, model, 1, (i64)f, s.out_ch * s.kernel * s.kernel * s.in_ch * 4);
         rc = rc + Native::call4(npu_f_set_value, model, 2, (i64)b0, s.out_ch * 4);
@@ -254,10 +254,10 @@ struct NpuConv2d {
         i64 act = 0;                                                                          // 0: none, 1: relu
         if s.relu { act = 1; }
         Native::poke32(va, pad); Native::poke32(va + 4, s.stride); Native::poke32(va + 8, s.stride); Native::poke32(va + 12, act);
-        for i in 0..4 { rc = rc + Native::call4(npu_f_set_value, model, 3 + i, va + 4 * i, 4); }
+        for i = 0 < 4; i++ { rc = rc + Native::call4(npu_f_set_value, model, 3 + i, va + 4 * i, 4); }
         char list[32];
         i64 ins = (i64)@list;
-        for i in 0..7 { Native::poke32(ins + 4 * i, i); }
+        for i = 0 < 7; i++ { Native::poke32(ins + 4 * i, i); }
         i64 outs = (i64)Mem::alloc(16);
         Native::poke32(outs, 7);
         rc = rc + Native::call6(npu_f_add_operation, model, 3, 7, ins, 1, outs);              // 3: CONV_2D
@@ -380,7 +380,7 @@ struct NpuNet {
     void operation(self, i64 kind, i64[] ins, i64 result) {
         char a[64];
         i64 list = (i64)@a;
-        for i in 0..ins.len { Native::poke32(list + 4 * i, ins[i]); }
+        for i = 0 < ins.len; i++ { Native::poke32(list + 4 * i, ins[i]); }
         char b[8];
         i64 out = (i64)@b;
         Native::poke32(out, result);
@@ -399,7 +399,7 @@ struct NpuNet {
         ins.push(self.t_op[x]);
         ins.push(self.constant(filters, out_ch, k, k, self.t_c[x]));
         ins.push(self.constant(bias, out_ch, 0, 0, 0));
-        for i in 0..4 { ins.push(self.number(pad)); }
+        for i = 0 < 4; i++ { ins.push(self.number(pad)); }
         ins.push(self.number(step)); ins.push(self.number(step)); ins.push(self.number(0));
         i64 r = self.tensor(h, w, out_ch);
         if r < 0 { return -1; }
@@ -417,7 +417,7 @@ struct NpuNet {
         ins.push(self.t_op[x]);
         ins.push(self.constant(filters, 1, k, k, ch));
         ins.push(self.constant(bias, ch, 0, 0, 0));
-        for i in 0..4 { ins.push(self.number(pad)); }
+        for i = 0 < 4; i++ { ins.push(self.number(pad)); }
         ins.push(self.number(step)); ins.push(self.number(step)); ins.push(self.number(1)); ins.push(self.number(0));
         i64 r = self.tensor(h, w, ch);
         if r < 0 { return -1; }
@@ -430,8 +430,8 @@ struct NpuNet {
         if self.t_h[x] < 2 || self.t_w[x] < 2 { self.code = -2; return -1; }
         i64[] ins = arr(12);
         ins.push(self.t_op[x]);
-        for i in 0..4 { ins.push(self.number(0)); }
-        for i in 0..4 { ins.push(self.number(2)); }
+        for i = 0 < 4; i++ { ins.push(self.number(0)); }
+        for i = 0 < 4; i++ { ins.push(self.number(2)); }
         ins.push(self.number(0));
         i64 r = self.tensor(self.t_h[x] / 2, self.t_w[x] / 2, self.t_c[x]);
         if r < 0 { return -1; }
@@ -455,7 +455,7 @@ struct NpuNet {
         if four < 0 { return -1; }
         i64[] ins = arr(8);
         ins.push(self.t_op[x]);
-        for i in 0..3 { i64 c = self.copy(x); if c < 0 { return -1; } ins.push(self.t_op[c]); }
+        for i = 0 < 3; i++ { i64 c = self.copy(x); if c < 0 { return -1; } ins.push(self.t_op[c]); }
         ins.push(self.number(3));                                   // along the channels
         self.operation(2, ins, self.t_op[four]);                    // CONCATENATION
         i64[] two = arr(4);
@@ -501,7 +501,7 @@ struct NpuNet {
     // where output k starts in the numbers that run gives
     i64 out_at(self, i64 k) {
         i64 at = 0;
-        for i in 0..k { i64 t = self.outs[i]; at += self.t_h[t] * self.t_w[t] * self.t_c[t]; }
+        for i = 0 < k; i++ { i64 t = self.outs[i]; at += self.t_h[t] * self.t_w[t] * self.t_c[t]; }
         return at;
     }
 
@@ -511,7 +511,7 @@ struct NpuNet {
         i64 ins = (i64)@a;
         Native::poke32(ins, self.t_op[0]);
         i64 list = (i64)Mem::alloc(4 * self.outs.len + 8);
-        for i in 0..self.outs.len { Native::poke32(list + 4 * i, self.t_op[self.outs[i]]); }
+        for i = 0 < self.outs.len; i++ { Native::poke32(list + 4 * i, self.t_op[self.outs[i]]); }
         i64 rc = Native::call5(npu_f_identify, self.model, 1, ins, self.outs.len, list);
         rc = rc + Native::call2(npu_f_relax, self.model, 1);
         rc = rc + Native::call1(npu_f_finish, self.model);
@@ -537,7 +537,7 @@ struct NpuNet {
         if Native::call2(npu_f_exec_create, self.comp, pe) != 0 { return false; }
         i64 ex = Native::peek64(pe);
         i64 rc = Native::call5(npu_f_exec_input, ex, 0, 0, (i64)x, self.in_total * 4);
-        for k in 0..self.outs.len {
+        for k = 0 < self.outs.len; k++ {
             i64 t = self.outs[k];
             i64 size = self.t_h[t] * self.t_w[t] * self.t_c[t];
             rc = rc + Native::call5(npu_f_exec_output, ex, k, 0, (i64)y + self.out_at(k) * 4, size * 4);          // a pointer plus a number counts bytes

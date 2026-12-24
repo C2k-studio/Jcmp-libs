@@ -20,7 +20,7 @@ struct Textwrap {
         String[] chunks = arr(16);
         String cur = "";
         bool in_ws = false;
-        for i in 0..text.len {
+        for i = 0 < text.len; i++ {
             char c = text[i];
             bool w = Textwrap::is_ws(c);
             if i > 0 && w != in_ws { chunks.push(cur + ""); cur.clear(); }
@@ -58,7 +58,7 @@ struct Textwrap {
     static String fill(String text, i64 width) {
         String[] l = Textwrap::wrap(text, width);
         String r = "";
-        for i in 0..l.len { if i > 0 { r.push('\n'); } r.append(l[i]); }
+        for i = 0 < l.len; i++ { if i > 0 { r.push('\n'); } r.append(l[i]); }
         return r;
     }
 
@@ -71,7 +71,7 @@ struct Textwrap {
             bool any = false;
             while e < text.len && text[e] != '\n' { if !Textwrap::is_ws(text[e]) { any = true; } e += 1; }
             if any { r.append(prefix); }
-            for k in i..e { r.push(text[k]); }
+            for k = i < e; k++ { r.push(text[k]); }
             if e < text.len { r.push('\n'); }
             i = e + 1;
         }
@@ -109,7 +109,7 @@ struct Textwrap {
             if s < e {
                 i64 skip = margin.len;
                 if skip > s - i { skip = s - i; }
-                for k in (i + skip)..e { r.push(text[k]); }
+                for k = (i + skip) < e; k++ { r.push(text[k]); }
             }
             if e < text.len { r.push('\n'); }
             i = e + 1;
@@ -122,18 +122,18 @@ struct Textwrap {
         String ph = " [...]";
         String[] words = arr(8);
         String cur = "";
-        for i in 0..text.len + 1 {
+        for i = 0 < text.len + 1; i++ {
             if i == text.len || Textwrap::is_ws(text[i]) {
                 if cur.len > 0 { words.push(cur + ""); cur.clear(); }
             } else { cur.push(text[i]); }
         }
         String all = "";
-        for i in 0..words.len { if i > 0 { all.push(' '); } all.append(words[i]); }
+        for i = 0 < words.len; i++ { if i > 0 { all.push(' '); } all.append(words[i]); }
         if all.len <= width { return all; }
         if width < 5 { return ""; }
         String r = "";
         String best = "";
-        for i in 0..words.len {
+        for i = 0 < words.len; i++ {
             if i > 0 { r.push(' '); }
             r.append(words[i]);
             if r.len + ph.len <= width { best = r + ph; } else { break; }

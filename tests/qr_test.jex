@@ -12,7 +12,7 @@ void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jo
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
 void check_text(String name, String got, String want) { n_run += 1; if got != want { jout << "FAIL " << name << " got <" << got << "> want <" << want << ">\n"; n_bad += 1; } }
 i64 hexv(char c) { if c >= '0' && c <= '9' { return c - '0'; } return c - 'a' + 10; }
-String unhex(String h) { String o = ""; for i in 0..(h.len / 2) { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
+String unhex(String h) { String o = ""; for i = 0 < (h.len / 2); i++ { o.push((char)(hexv(h[2 * i]) * 16 + hexv(h[2 * i + 1]))); } return o; }
 
 String fixture() {
     switch Fs::read_text("tests/fixtures/qr_cases.txt") {
@@ -37,8 +37,8 @@ String render(String bits, i64 n, i64 scale, i64 rot, bool fade, i64^ side) {
     i64 len = (n + 2 * q) * scale;
     side[0] = len;
     String px = "";
-    for y in 0..len {
-        for x in 0..len {
+    for y = 0 < len; y++ {
+        for x = 0 < len; x++ {
             i64 m = module_at(bits, n, x / scale - q, y / scale - q, rot);
             i64 v = 255;
             if m == 1 { v = 0; }
@@ -53,7 +53,7 @@ String render(String bits, i64 n, i64 scale, i64 rot, bool fade, i64^ side) {
 
 String flip(String bits, i64 at) {
     String o = "";
-    for i in 0..bits.len { if i == at { if bits[i] == '1' { o.push('0'); } else { o.push('1'); } } else { o.push(bits[i]); } }
+    for i = 0 < bits.len; i++ { if i == at { if bits[i] == '1' { o.push('0'); } else { o.push('1'); } } else { o.push(bits[i]); } }
     return o;
 }
 
@@ -70,7 +70,7 @@ fnv main() {
         String text = unhex(f[2]);
         i64 n = f[3].to_int();
         String[] masks = arr(8);
-        for k in 0..8 { String[] mf = lines[li + 1 + k].split(" "); masks.push(mf[2] + ""); }
+        for k = 0 < 8; k++ { String[] mf = lines[li + 1 + k].split(" "); masks.push(mf[2] + ""); }
         li += 9;
         String shown = text;
         if shown.len > 12 { shown = text.slice(0, 12) + ""; }
@@ -82,10 +82,10 @@ fnv main() {
         if got == n && mk >= 0 && mk < 8 {
             String want = masks[mk];
             i64 diff = 0;
-            for y in 0..n { for x in 0..n { if Qr::dark(x, y) != want[y * n + x] - '0' { diff += 1; } } }
+            for y = 0 < n; y++ { for x = 0 < n; x++ { if Qr::dark(x, y) != want[y * n + x] - '0' { diff += 1; } } }
             check_int(label + ": the modules differ from Python's matrix of mask " + stg(mk), diff, 0);
             // the picture of Python's matrix is read back (turns, a fade, two scales)
-            for rot in 0..4 {
+            for rot = 0 < 4; rot++ {
                 i64 side = 0;
                 String px = render(want, n, 4, rot, rot % 2 == 1, @side);
                 bool ok = false;
@@ -103,7 +103,7 @@ fnv main() {
     i64 mk2 = Qr::mask();
     i64 n2 = Qr::make("HELLO WORLD", 3);
     String bits = "";
-    for y in 0..n2 { for x in 0..n2 { if Qr::dark(x, y) == 1 { bits.push('1'); } else { bits.push('0'); } } }
+    for y = 0 < n2; y++ { for x = 0 < n2; x++ { if Qr::dark(x, y) == 1 { bits.push('1'); } else { bits.push('0'); } } }
     i64 side = 0;
     String clean = render(bits, n2, 4, 0, false, @side);
     bool ok = false;
@@ -111,14 +111,14 @@ fnv main() {
     check_true("the code that the library made is read by the library: ok", ok);
     check_text("and the text is back", t0, "HELLO WORLD");
     String damaged = bits;
-    for k in 0..5 { damaged = flip(damaged, (n2 - 1 - 3 * k) * n2 + (n2 - 2 - 4 * k)); }
+    for k = 0 < 5; k++ { damaged = flip(damaged, (n2 - 1 - 3 * k) * n2 + (n2 - 2 - 4 * k)); }
     String px5 = render(damaged, n2, 4, 0, false, @side);
     String t5 = Qr::scan(px5, side, side, @ok);
     check_true("5 modules turned over (level H repairs them): ok", ok);
     check_text("5 modules turned over: the text is still right", t5, "HELLO WORLD");
     // too many: a block of 12 x 12 modules at the lower right (far over the 30 %)
     String wrecked = bits;
-    for y in (n2 - 14)..(n2 - 2) { for x in (n2 - 14)..(n2 - 2) { wrecked = flip(wrecked, y * n2 + x); } }
+    for y = (n2 - 14) < (n2 - 2); y++ { for x = (n2 - 14) < (n2 - 2); x++ { wrecked = flip(wrecked, y * n2 + x); } }
     String pw = render(wrecked, n2, 4, 0, false, @side);
     String tw = Qr::scan(pw, side, side, @ok);
     check_true("a wrecked code is not read (or says so)", !ok || tw != "HELLO WORLD");
@@ -126,13 +126,13 @@ fnv main() {
 
     // ---- nothing to read
     String white = "";
-    for i in 0..(100 * 100) { white.push((char)255); white.push((char)255); white.push((char)255); white.push((char)255); }
+    for i = 0 < (100 * 100); i++ { white.push((char)255); white.push((char)255); white.push((char)255); white.push((char)255); }
     String tn = Qr::scan(white, 100, 100, @ok);
     check_true("a white picture: not ok", !ok);
     check_text("a white picture: the error", Qr::error(), "no QR code found");
     check_text("a white picture: no text", tn, "");
     String small = "";
-    for i in 0..(10 * 10) { small.push((char)0); small.push((char)0); small.push((char)0); small.push((char)255); }
+    for i = 0 < (10 * 10); i++ { small.push((char)0); small.push((char)0); small.push((char)0); small.push((char)255); }
     Qr::scan(small, 10, 10, @ok);
     check_true("a picture of 10 x 10 is too small: not ok", !ok);
     Qr::scan("abc", 100, 100, @ok);
@@ -141,7 +141,7 @@ fnv main() {
     check_true("an empty picture: not ok", !ok);
     String noise = "";
     i64 s = 5;
-    for i in 0..(120 * 120) { s = (s * 1103515245 + 12345) & 2147483647; i64 v = (s >> 10) & 255; noise.push((char)v); noise.push((char)v); noise.push((char)v); noise.push((char)255); }
+    for i = 0 < (120 * 120); i++ { s = (s * 1103515245 + 12345) & 2147483647; i64 v = (s >> 10) & 255; noise.push((char)v); noise.push((char)v); noise.push((char)v); noise.push((char)255); }
     Qr::scan(noise, 120, 120, @ok);
     check_true("a picture of noise: not ok", !ok);
 

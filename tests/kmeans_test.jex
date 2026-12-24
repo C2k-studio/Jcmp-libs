@@ -7,15 +7,15 @@ int n_bad = 0;
 int n_run = 0;
 void check_int(String name, i64 got, i64 want) { n_run += 1; if got != want { jout << "FAIL " << name << " got " << got << " want " << want << "\n"; n_bad += 1; } }
 void check_true(String name, bool ok) { n_run += 1; if !ok { jout << "FAIL " << name << "\n"; n_bad += 1; } }
-i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
-double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i in 0..p.len { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
+i64[] il(String t) { i64[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_int()); } } return r; }
+double[] dl(String t) { double[] r = arr(8); String[] p = t.split(","); for i = 0 < p.len; i++ { if p[i].len > 0 { r.push(p[i].to_double()); } } return r; }
 
 void fit_case(String name, double[] x, i64 rows, i64 cols, i64 k, i64 max_rounds, double[] centers, i64[] labels, double inertia, i64 rounds) {
     Kmeans m = Kmeans::fit(x, rows, cols, k, max_rounds);
     i64 lbad = 0;
-    for i in 0..rows { if m.labels[i] != labels[i] { lbad += 1; } }
+    for i = 0 < rows; i++ { if m.labels[i] != labels[i] { lbad += 1; } }
     i64 cbad = 0;
-    for i in 0..k * cols { double d = m.centers[i] - centers[i]; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { cbad += 1; } }
+    for i = 0 < k * cols; i++ { double d = m.centers[i] - centers[i]; if d < 0.0 { d = 0.0 - d; } if d > 0.000000001 { cbad += 1; } }
     check_int(name + ": labels that differ from numpy", lbad, 0);
     check_int(name + ": coordinates of the middles that differ", cbad, 0);
     double di = m.inertia - inertia;
@@ -28,24 +28,24 @@ void fit_case(String name, double[] x, i64 rows, i64 cols, i64 k, i64 max_rounds
 void blobs_case(double[] x, i64[] truth) {
     Kmeans m = Kmeans::fit(x, 60, 2, 3, 100);
     i64 mixed = 0;
-    for g in 0..3 { for i in 0..20 { if m.labels[g * 20 + i] != m.labels[g * 20] { mixed += 1; } } }
+    for g = 0 < 3; g++ { for i = 0 < 20; i++ { if m.labels[g * 20 + i] != m.labels[g * 20] { mixed += 1; } } }
     check_int("blobs: rows that are not with the rest of their true group", mixed, 0);
     check_true("blobs: the three groups have three different labels", m.labels[0] != m.labels[20] && m.labels[0] != m.labels[40] && m.labels[20] != m.labels[40]);
     check_true("blobs: it stopped before 100 rounds", m.rounds < 100);
     // every middle is the mean of its rows, every row is nearest its middle
     i64 off = 0;
-    for c in 0..3 {
+    for c = 0 < 3; c++ {
         double sx = 0.0;
         double sy = 0.0;
         i64 n = 0;
-        for i in 0..60 { if m.labels[i] == c { sx += x[i * 2]; sy += x[i * 2 + 1]; n += 1; } }
+        for i = 0 < 60; i++ { if m.labels[i] == c { sx += x[i * 2]; sy += x[i * 2 + 1]; n += 1; } }
         double dx = sx / (double)n - m.centers[c * 2];
         double dy = sy / (double)n - m.centers[c * 2 + 1];
         if dx * dx + dy * dy > 0.000000000001 { off += 1; }
     }
     check_int("blobs: middles that are not the mean of their rows", off, 0);
     i64 farther = 0;
-    for i in 0..60 {
+    for i = 0 < 60; i++ {
         double[] row = arr(3);
         row.push(x[i * 2]); row.push(x[i * 2 + 1]);
         if m.predict_one(row) != m.labels[i] { farther += 1; }
@@ -58,7 +58,7 @@ void predict_case(double[] x, double[] pts, i64[] want, i64 n) {
     i64[] got = m.predict(pts, n);
     check_int("predict: the number of answers", got.len, n);
     i64 bad = 0;
-    for i in 0..n { if got[i] != want[i] { bad += 1; } }
+    for i = 0 < n; i++ { if got[i] != want[i] { bad += 1; } }
     check_int("predict: answers that differ from numpy", bad, 0);
 }
 

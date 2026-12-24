@@ -9,5 +9,5 @@ fnv main() {
     r.add("net.md", "A socket connects two programs over a network.");
     r.build();
     Hits h = r.search("open a file", 1);
-    for i in 0..h.n { jout << h.names[i] << ": " << h.texts[i] << "\n"; }
+    for i = 0 < h.n; i++ { jout << h.names[i] << ": " << h.texts[i] << "\n"; }
 }

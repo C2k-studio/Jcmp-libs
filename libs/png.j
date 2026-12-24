@@ -58,7 +58,7 @@ struct Png {
         if data.len < 33 { return im; }
         i64 sig[8];
         sig[0] = 137; sig[1] = 80; sig[2] = 78; sig[3] = 71; sig[4] = 13; sig[5] = 10; sig[6] = 26; sig[7] = 10;
-        for i in 0..8 { if (data[i] & 255) != sig[i] { return im; } }
+        for i = 0 < 8; i++ { if (data[i] & 255) != sig[i] { return im; } }
         i64 w = 0;
         i64 h = 0;
         i64 depth = 0;
@@ -84,11 +84,11 @@ struct Png {
                 ctype = data[body + 9] & 255;
                 interlace = data[body + 12] & 255;
             } else if t0 == 80 && t1 == 76 && t2 == 84 && t3 == 69 {          // PLTE
-                for k in 0..len { pal.push(data[body + k]); }
+                for k = 0 < len; k++ { pal.push(data[body + k]); }
             } else if t0 == 116 && t1 == 82 && t2 == 78 && t3 == 83 {         // tRNS
-                for k in 0..len { trns.push(data[body + k]); }
+                for k = 0 < len; k++ { trns.push(data[body + k]); }
             } else if t0 == 73 && t1 == 68 && t2 == 65 && t3 == 84 {          // IDAT
-                for k in 0..len { idat.push(data[body + k]); }
+                for k = 0 < len; k++ { idat.push(data[body + k]); }
             } else if t0 == 73 && t1 == 69 && t2 == 78 && t3 == 68 {          // IEND
                 break;
             }
@@ -110,12 +110,12 @@ struct Png {
         if step < 1 { step = 1; }
         if raw.len < h * (rowbytes + 1) { return im; }
         // take the filters away, row by row (in place)
-        for y in 0..h {
+        for y = 0 < h; y++ {
             i64 rs = y * (rowbytes + 1);
             i64 f = raw[rs] & 255;
             i64 row = rs + 1;
             i64 prev = row - (rowbytes + 1);
-            for i in 0..rowbytes {
+            for i = 0 < rowbytes; i++ {
                 i64 cur = raw[row + i] & 255;
                 i64 a = 0;
                 if i >= step { a = raw[row + i - step] & 255; }
@@ -133,7 +133,7 @@ struct Png {
         }
         // to red, green, blue, alpha
         String px = "";
-        for i in 0..(w * h * 4) { px.push((char)0); }
+        for i = 0 < (w * h * 4); i++ { px.push((char)0); }
         i64 tkey = 0 - 1;                                                         // a grey colour that is see-through (tRNS of a grey picture)
         i64 tr = 0 - 1;
         i64 tg = 0 - 1;
@@ -144,9 +144,9 @@ struct Png {
             tg = ((trns[2] & 255) << 8) | (trns[3] & 255);
             tb = ((trns[4] & 255) << 8) | (trns[5] & 255);
         }
-        for y in 0..h {
+        for y = 0 < h; y++ {
             i64 row = y * (rowbytes + 1) + 1;
-            for x in 0..w {
+            for x = 0 < w; x++ {
                 i64 o = (y * w + x) * 4;
                 i64 r = 0;
                 i64 g = 0;

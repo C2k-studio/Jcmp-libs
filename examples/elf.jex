@@ -10,7 +10,7 @@ fnv main() {
     Elf e = Elf::parse(data);
     if !e.ok { jout << "not an ELF file: " << e.error << "\n"; e.free(); return; }
     jout << e.bits << "-bit, machine " << Elf::machine_name(e.machine) << ", entry " << Elf::hex(e.entry) << "\n";
-    for i in 0..e.ph_type.len {
+    for i = 0 < e.ph_type.len; i++ {
         if e.ph_type[i] != 1 { continue; }
         jout << "load " << Elf::hex(e.ph_vaddr[i]) << " size " << e.ph_memsz[i] << " (file " << e.ph_filesz[i] << ") flags " << e.ph_flags[i] << "\n";
     }

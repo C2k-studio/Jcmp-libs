@@ -15,14 +15,14 @@ fnv main() {
     switch r { Result::Ok(v): { text = v; } Result::Err(e): { } }
     String[] ls = text.split("\n");
     i64 scripts = 0;
-    for li in 0..ls.len {
+    for li = 0 < ls.len; li++ {
         String[] halves = ls[li].split(" | ");
         if halves.len != 2 { continue; }
         String[] ops = halves[0].split(" ");
         String[] ans = halves[1].split(" ");
         Bitmap b = Bitmap::make(ops[1].to_int());
         i64 bad = 0;
-        for k in 2..ops.len {
+        for k = 2 < ops.len; k++ {
             String o = ops[k];
             i64 want = ans[k - 2].to_int();
             i64 got = 0;

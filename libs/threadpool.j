@@ -53,11 +53,11 @@ struct Threadpool {
         p.n = threads;
         p.joined = false;
         p.st = arr(6 + capacity * 2 + 2);
-        for i in 0..6 + capacity * 2 + 2 { p.st.push(0); }
+        for i = 0 < 6 + capacity * 2 + 2; i++ { p.st.push(0); }
         p.state = (i64^)@p.st[0];
         p.state[5] = capacity;
         p.th = arr(threads + 1);
-        for k in 0..threads { p.th.push(Thread::create(tpool_worker, (void^)p.state)); }
+        for k = 0 < threads; k++ { p.th.push(Thread::create(tpool_worker, (void^)p.state)); }
         return p;
     }
 
@@ -93,7 +93,7 @@ struct Threadpool {
     void close(self) {
         Atomicx::store(@self.state[4], 1);
         if !self.joined {
-            for k in 0..self.th.len { self.th[k].join(); }
+            for k = 0 < self.th.len; k++ { self.th[k].join(); }
             self.joined = true;
         }
     }

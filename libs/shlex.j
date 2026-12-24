@@ -57,10 +57,10 @@ struct Shlex {
     static String quote(String w) {
         if w.len == 0 { return "''"; }
         bool plain = true;
-        for i in 0..w.len { if !Shlex::safe(w[i]) { plain = false; break; } }
+        for i = 0 < w.len; i++ { if !Shlex::safe(w[i]) { plain = false; break; } }
         if plain { return w + ""; }
         String r = "'";
-        for i in 0..w.len {
+        for i = 0 < w.len; i++ {
             if w[i] == '\'' { r.append("'\"'\"'"); } else { r.push(w[i]); }
         }
         r.push('\'');
@@ -69,7 +69,7 @@ struct Shlex {
 
     static String join(String[] words) {
         String r = "";
-        for i in 0..words.len {
+        for i = 0 < words.len; i++ {
             if i > 0 { r.push(' '); }
             r.append(Shlex::quote(words[i]));
         }

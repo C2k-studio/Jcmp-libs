@@ -70,7 +70,7 @@ fnv main() {
     TileMap f = TileMap::make(32, 32, 1);
     f.fill(0, 14, 15, 3, 2, 8);
     bool fill_ok = true;
-    for y in 14..18 { for x in 13..18 {
+    for y = 14 < 18; y++ { for x = 13 < 18; x++ {
         i64 want = 0;
         if x >= 14 && x < 17 && y >= 15 && y < 17 { want = 8; }
         if f.get(0, x, y) != want { fill_ok = false; }
@@ -132,9 +132,9 @@ fnv main() {
     // property: random moves (made by a counter) on a 50 x 37 map with 2 layers against a flat array; every tile must agree, and after save and load too
     TileMap p = TileMap::make(50, 37, 2);
     i64[] flat = arr(50 * 37 * 2 + 1);
-    for i in 0..(50 * 37 * 2) { flat.push(0); }
+    for i = 0 < (50 * 37 * 2); i++ { flat.push(0); }
     i64 seed = 12345;
-    for step in 0..3000 {
+    for step = 0 < 3000; step++ {
         seed = (seed * 1103515245 + 12345) & 2147483647;
         i64 l = (seed >> 3) % 2;
         i64 x = (seed >> 5) % 52 - 1;                  // -1 .. 50: a few go outside
@@ -144,7 +144,7 @@ fnv main() {
         if x >= 0 && x < 50 && y >= 0 && y < 37 { flat[(l * 37 + y) * 50 + x] = t; }
     }
     bool same = true;
-    for l in 0..2 { for y in 0..37 { for x in 0..50 { if p.get(l, x, y) != flat[(l * 37 + y) * 50 + x] { same = false; } } } }
+    for l = 0 < 2; l++ { for y = 0 < 37; y++ { for x = 0 < 50; x++ { if p.get(l, x, y) != flat[(l * 37 + y) * 50 + x] { same = false; } } } }
     check_true("property: 3000 random sets agree with a flat array (3700 tiles)", same);
     String path2 = Env::get("TMPDIR").or("/tmp") + "/tilemap_test2_" + stg(Time::mono_ns()) + ".jw";
     p.save(path2);
@@ -152,7 +152,7 @@ fnv main() {
     TileMap q = TileMap::load(path2, @ok4);
     Fs::remove(path2);
     bool same2 = ok4;
-    for l in 0..2 { for y in 0..37 { for x in 0..50 { if q.get(l, x, y) != flat[(l * 37 + y) * 50 + x] { same2 = false; } } } }
+    for l = 0 < 2; l++ { for y = 0 < 37; y++ { for x = 0 < 50; x++ { if q.get(l, x, y) != flat[(l * 37 + y) * 50 + x] { same2 = false; } } } }
     check_true("property: save then load gives the same tiles", same2);
 
     // a number above 65535 (the header says a tile is 0..65535)

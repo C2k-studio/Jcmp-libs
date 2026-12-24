@@ -4,8 +4,8 @@
 
 fnv main() {
     String[][] rows = csv_parse("name,note\nant,\"small, busy\"\nbee,\"says \"\"bzz\"\"\"\n");
-    for r in 0..rows.len {
-        for i in 0..rows[r].len { jout << "[" << rows[r][i] << "]"; }
+    for r = 0 < rows.len; r++ {
+        for i = 0 < rows[r].len; i++ { jout << "[" << rows[r][i] << "]"; }
         jout << "\n";
     }
     String[] f = arr(2);

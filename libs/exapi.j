@@ -34,7 +34,7 @@ String[] ex_words(String line) {
     String w = "";
     bool have = false;
     char quote = (char)0;
-    for i in 0..line.len {
+    for i = 0 < line.len; i++ {
         char c = line[i];
         if quote != (char)0 {
             if c == quote { quote = (char)0; } else { w.push(c); }
@@ -72,15 +72,15 @@ struct Ex {
         String path = Env::get("CMF_API").or("");
         if path.len == 0 { return ex_result(false, "this is not cmf (or the app is too old: cnf app update)"); }
         char addr[112];
-        for i in 0..112 { addr[i] = 0; }
+        for i = 0 < 112; i++ { addr[i] = 0; }
         if path.len > 106 { return ex_result(false, "the path of the app is too long"); }
         addr[0] = 1;                                                 // AF_UNIX
-        for i in 0..path.len { addr[2 + i] = path[i]; }
+        for i = 0 < path.len; i++ { addr[2 + i] = path[i]; }
         i64 fd = Sys::socket_local();                   // socket(AF_UNIX, SOCK_STREAM)
         if fd < 0 { return ex_result(false, "no socket"); }
         if Sys::connect(fd, @addr, 2 + path.len + 1) < 0 { Sys::close(fd); return ex_result(false, "the app does not answer (is cmf open?)"); }
         String all = "";
-        for i in 0..words.len { if i > 0 { all.push((char)0); } all.append(words[i]); }
+        for i = 0 < words.len; i++ { if i > 0 { all.push((char)0); } all.append(words[i]); }
         i64 off = 0;
         while off < all.len {
             i64 n = Sys::write(fd, all.c() + off, all.len - off);
@@ -111,7 +111,7 @@ struct Ex {
             } else if pr <= 0 { continue; }
             i64 n = Sys::read(fd, @buf, 4096);
             if n <= 0 { break; }
-            for i in 0..n { got.push(buf[i]); }
+            for i = 0 < n; i++ { got.push(buf[i]); }
         }
         Sys::close(fd);
         if got.len == 0 { return ex_result(false, "the app gave no answer"); }
@@ -195,7 +195,7 @@ struct Ex {
         a.push("-c");
         a.push("\"$0\" \"$@\" 2>&1");
         a.push(found + "");
-        for i in 1..w.len { a.push(w[i] + ""); }
+        for i = 1 < w.len; i++ { a.push(w[i] + ""); }
         i64 fds[1];
         if Sys::pipe(@fds) < 0 { return ex_result(false, "no pipe"); }
         i64 rfd = fds[0] & 4294967295;
@@ -207,7 +207,7 @@ struct Ex {
         char buf[4096];
         i64 n = Sys::read(rfd, @buf, 4096);
         while n > 0 {
-            for i in 0..n { text.push(buf[i]); }
+            for i = 0 < n; i++ { text.push(buf[i]); }
             n = Sys::read(rfd, @buf, 4096);
         }
         Sys::close(rfd);
@@ -227,7 +227,7 @@ String ex_find(String name) {
     if name.contains("/") { if Fs::exists(name) { return name + ""; } return ""; }
     String path = Env::get("PATH").or("");
     String[] dirs = path.split(":");
-    for i in 0..dirs.len {
+    for i = 0 < dirs.len; i++ {
         if dirs[i].len == 0 { continue; }
         String f = dirs[i] + "/" + name;
         if Fs::exists(f) { return f; }

@@ -43,14 +43,14 @@ String canvas_font() { return "0000022202550005757536736512452525322000122214222
 // text in squares of `scale` dots; returns the x after the last letter
 double canvas_text(Canvas2d^ c, double x, double y, String s, double scale, i64 argb) {
     String font = canvas_font();
-    for i in 0..s.len {
+    for i = 0 < s.len; i++ {
         i64 ch = s[i] & 255;
         if ch >= 97 && ch <= 122 { ch = ch - 32; }
         if ch < 32 || ch > 95 { ch = 63; }
         i64 g = (ch - 32) * 5;
-        for ry in 0..5 {
+        for ry = 0 < 5; ry++ {
             i64 bits = font[g + ry] - 48;
-            for rx in 0..3 {
+            for rx = 0 < 3; rx++ {
                 if ((bits >> (2 - rx)) & 1) != 0 { c^.rect(x + (double)rx * scale, y + (double)ry * scale, scale, scale, argb); }
             }
         }

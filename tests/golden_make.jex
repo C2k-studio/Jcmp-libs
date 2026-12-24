@@ -3,7 +3,7 @@
 #import <softcanvas>
 #import <golden>
 fnv main() {
-    for k in 0..Golden::scenes() {
+    for k = 0 < Golden::scenes(); k++ {
         SoftCanvas sc;
         sc.make(64, 48);
         Golden::draw(@sc, k, 64, 48);

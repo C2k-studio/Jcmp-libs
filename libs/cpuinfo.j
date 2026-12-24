@@ -17,7 +17,7 @@ i64 cpuinfo_number(String s) {
     i64 from = 0;
     if s.len > 2 && s[0] == '0' && s[1] == 'x' { base = 16; from = 2; }
     i64 n = 0;
-    for i in from..s.len {
+    for i = from < s.len; i++ {
         i64 c = s[i];
         i64 d = 99;
         if c >= '0' && c <= '9' { d = c - '0'; }
@@ -44,7 +44,7 @@ struct Cpuinfo {
         if !self.made { return; }
         self.made = false;
         self.arch.free(); self.vendor.free(); self.model.free();
-        for i in 0..self.features.len { self.features[i].free(); }
+        for i = 0 < self.features.len; i++ { self.features[i].free(); }
         self.features.free();
     }
 
@@ -61,7 +61,7 @@ struct Cpuinfo {
         c.part = 0;
         i64 version = 0;
         String[] lines = text.split("\n");
-        for i in 0..lines.len {
+        for i = 0 < lines.len; i++ {
             String l = lines[i] + "";
             i64 colon = l.find(":");
             if colon < 0 { continue; }
@@ -75,11 +75,11 @@ struct Cpuinfo {
             else if k == "CPU architecture" && version == 0 { version = cpuinfo_number(v); }
             else if (k == "flags" || k == "Features") && c.features.len == 0 {
                 String[] w = v.split(" ");
-                for j in 0..w.len { if w[j].len > 0 { c.features.push(w[j] + ""); } }
+                for j = 0 < w.len; j++ { if w[j].len > 0 { c.features.push(w[j] + ""); } }
             }
         }
         if version == 8 { c.arch = "aarch64"; }
-        for j in 0..c.features.len { if c.features[j] == "lm" { c.arch = "x86_64"; } }
+        for j = 0 < c.features.len; j++ { if c.features[j] == "lm" { c.arch = "x86_64"; } }
         if c.implementer == 65 && c.vendor.len == 0 { c.vendor = "ARM"; }
         c.ok = c.cores > 0;
         return c;
@@ -92,7 +92,7 @@ struct Cpuinfo {
         return Cpuinfo::parse(s);
     }
     static bool has(Cpuinfo^ info, String feature) {
-        for i in 0..info^.features.len { if info^.features[i] == feature { return true; } }
+        for i = 0 < info^.features.len; i++ { if info^.features[i] == feature { return true; } }
         return false;
     }
     static String arm_name(i64 implementer, i64 part) {

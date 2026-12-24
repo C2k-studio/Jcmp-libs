@@ -5,7 +5,7 @@
 fnv main() {
     String text = "The quick brown fox jumps over the lazy dog.";
     String[] lines = Textwrap::wrap(text, 16);
-    for i in 0..lines.len { jout << "<" << lines[i] << ">\n"; }
+    for i = 0 < lines.len; i++ { jout << "<" << lines[i] << ">\n"; }
     jout << Textwrap::indent(Textwrap::fill(text, 20), "  | ") << "\n";
     jout << Textwrap::dedent("    a\n      b\n") << "|\n";
     jout << Textwrap::shorten(text, 24) << "\n";
