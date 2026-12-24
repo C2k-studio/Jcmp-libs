@@ -19,7 +19,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<app>`](app.md) | 0.1.0 | screens, events, timers and settings for an app |
 | [`<args>`](args.md) | 0.1.2 | read the command line of a tool without writing the loop again: flags, options with a value, plain words |
 | [`<astar>`](astar.md) | 0.2.1 | the shortest way on a grid of tiles (A*): for characters that walk around walls |
-| [`<atomicx>`](atomics.md) | 0.1.0 | the whole set of atomic operations on a whole number that threads share |
+| [`<atomicx>`](atomicx.md) | 0.1.0 | the whole set of atomic operations on a whole number that threads share |
 | [`<bigint>`](bigint.md) | 0.1.2 | whole numbers of any length (0 and up): add, subtract, multiply, divide by a small number |
 | [`<bitmap>`](bitmap.md) | 0.1.0 | a bit map and aligned first-fit runs for page frames |
 | [`<bpe>`](bpe.md) | 0.1.0 | byte pair encoding tokenizer for language models |
@@ -133,7 +133,7 @@ A short tour of the small libraries for games and tools: [utility-libs.md](utili
 | [`<spritebatch>`](spritebatch.md) | 0.1.3 | many sprites drawn in order: a texture atlas and a batch |
 | [`<sqlite>`](sqlite.md) | 0.1.0 | a reader of SQLite 3 database files (stage 1 of the port) |
 | [`<stats>`](stats.md) | 0.9.188 | numbers about a list of numbers |
-| [`<syncx>`](sync.md) | 0.1.0 | locks, semaphores, condition variables and barriers for threads |
+| [`<syncx>`](syncx.md) | 0.1.0 | locks, semaphores, condition variables and barriers for threads |
 | [`<sysinfo>`](sysinfo.md) | 0.1.0 | facts about the machine and a way to run programs |
 | [`<table>`](table.md) | 0.1.2 | print rows of text in tidy columns (for tools and for the console of a game) |
 | [`<tasks>`](tasks.md) | 0.1.3 | a function that runs on its own thread and gives a value (Task), and a queue between threads (Channel<T>) |
